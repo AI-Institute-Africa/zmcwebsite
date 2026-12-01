@@ -131,6 +131,32 @@ describe("PressReleasesPage", () => {
     getSingleRecord.mockRejectedValue(new Error("Failed to load press release"));
     renderDetail("/press-releases/999");
     await waitFor(() => expect(screen.getByText("Failed to load press release")).toBeInTheDocument());
-    expect(screen.getByText("Back to Home")).toBeInTheDocument();
+    // Back is always present, in every render state, and returns to the list — not "Back to Home".
+    expect(screen.getByText("Back to Releases")).toBeInTheDocument();
+    expect(screen.getByTestId("button-back-releases")).toBeInTheDocument();
+    expect(screen.queryByText("Back to Home")).not.toBeInTheDocument();
+  });
+
+  it("shows a back link to releases while loading", () => {
+    getSingleRecord.mockReturnValue(new Promise(() => {})); // never resolves -> stays loading
+    renderDetail("/press-releases/5");
+    expect(screen.getByText("Back to Releases")).toBeInTheDocument();
+    expect(screen.getByText("Loading release...")).toBeInTheDocument();
+  });
+
+  it("back to releases navigates to the press releases list", async () => {
+    getSingleRecord.mockRejectedValue(new Error("Failed to load press release"));
+    const location = memoryLocation({ path: "/press-releases/999", record: true });
+    render(
+      <LanguageProvider>
+        <Router hook={location.hook}>
+          <Route path="/press-releases/:id" component={() => <PressReleasesPage onNavigate={vi.fn()} />} />
+        </Router>
+      </LanguageProvider>,
+    );
+    await waitFor(() => expect(screen.getByText("Failed to load press release")).toBeInTheDocument());
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId("button-back-releases"));
+    expect(location.history.at(-1)).toBe("/press-releases");
   });
 });

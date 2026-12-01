@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { Newspaper, Calendar, Loader2, ArrowLeft, ExternalLink, BellRing, ArrowRight } from "lucide-react";
+import { Newspaper, Calendar, Loader2, BellRing, ArrowRight } from "lucide-react";
 import { useLocation, useParams } from "wouter";
 import PageHero from "../components/PageHero";
+import BackLink from "../components/BackLink";
 import { portalApi, portalAssetUrl } from "../lib/api";
 
 interface PressReleasesPageProps {
@@ -58,78 +59,63 @@ function PressReleaseDetail({ id }: { id: string }) {
     fetchDetail();
   }, [id]);
 
-  if (isLoading) {
-    return (
-      <div className="flex flex-col items-center justify-center py-24 gap-4">
-        <Loader2 className="w-10 h-10 animate-spin text-primary" />
-        <p className="text-neutral-500 font-medium">Loading release...</p>
-      </div>
-    );
-  }
-
-  if (error || !release) {
-    return (
-      <div className="text-center py-20 bg-white rounded-3xl border border-neutral-100 shadow-sm max-w-[700px] mx-auto">
-        <p className="text-neutral-600 mb-6">{error || "Press release not found."}</p>
-        <button
-          onClick={() => setLocation("/")}
-          className="py-2 px-6 rounded-xl font-semibold text-white"
-          style={{ background: "var(--primary)" }}
-        >
-          Back to Home
-        </button>
-      </div>
-    );
-  }
-
-  const containsHtml = /<[a-zA-Z][\s\S]*>/.test(release.body || "");
-  const img = imageUrl(release);
+  const containsHtml = /<[a-zA-Z][\s\S]*>/.test(release?.body || "");
+  const img = release ? imageUrl(release) : "";
 
   return (
     <div className="py-12 md:py-16 px-4 md:px-8">
       <div className="max-w-[860px] mx-auto">
-        <button
+        <BackLink
+          label="Back to Releases"
           onClick={() => setLocation("/press-releases")}
-          className="inline-flex items-center gap-2 mb-6 text-sm font-semibold cursor-pointer bg-transparent border-none"
-          style={{ color: "var(--primary)" }}
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Releases
-        </button>
+          testId="button-back-releases"
+          className="mb-6"
+        />
 
-        <article
-          className="bg-white rounded-3xl overflow-hidden"
-          style={{ boxShadow: "var(--shadow-lg)", border: "1px solid var(--neutral-100)" }}
-        >
-          {img && (
-            <div className="relative h-[240px] md:h-[360px] w-full" style={{ background: "#0f172a" }}>
-              <img src={img} alt={release.image_alt_text || release.title} className="w-full h-full object-contain" />
-            </div>
-          )}
-<div
-              className="p-6 md:p-10">
-            <span
-              className="inline-block py-1 px-3 rounded text-[0.7rem] font-semibold mb-4 uppercase tracking-wide text-white"
-              style={{ background: "var(--primary)" }}
-            >
-              {release.notice_category || release.category || "Press Release"}
-            </span>
-            <h1 className="text-2xl md:text-3xl mb-3 leading-tight" style={{ color: "var(--primary-dark)" }}>
-              {release.title}
-            </h1>
-            <div className="flex items-center gap-1.5 text-sm mb-6" style={{ color: "var(--neutral-500)" }}>
-              <Calendar className="w-4 h-4" />
-              {release.published_at ? formatDate(release.published_at) : formatDate(release.created_at)}
-              {release.author_name && <span> • {release.author_name}</span>}
-            </div>
-
-            <div
-              className={`article-body${containsHtml ? "" : " whitespace-pre-line"}`}
-              dangerouslySetInnerHTML={containsHtml ? { __html: release.body } : undefined}
-            >
-              {containsHtml ? undefined : release.body}
-            </div>
+        {isLoading ? (
+          <div className="flex flex-col items-center justify-center py-24 gap-4">
+            <Loader2 className="w-10 h-10 animate-spin text-primary" />
+            <p className="text-neutral-500 font-medium">Loading release...</p>
           </div>
-        </article>
+        ) : error || !release ? (
+          <div className="text-center py-20 bg-white rounded-3xl border border-neutral-100 shadow-sm max-w-[700px] mx-auto">
+            <p className="text-neutral-600 mb-6">{error || "Press release not found."}</p>
+          </div>
+        ) : (
+          <article
+            className="bg-white rounded-3xl overflow-hidden"
+            style={{ boxShadow: "var(--shadow-lg)", border: "1px solid var(--neutral-100)" }}
+          >
+            {img && (
+              <div className="relative h-[240px] md:h-[360px] w-full" style={{ background: "#0f172a" }}>
+                <img src={img} alt={release.image_alt_text || release.title} className="w-full h-full object-contain" />
+              </div>
+            )}
+            <div className="p-6 md:p-10">
+              <span
+                className="inline-block py-1 px-3 rounded text-[0.7rem] font-semibold mb-4 uppercase tracking-wide text-white"
+                style={{ background: "var(--primary)" }}
+              >
+                {release.notice_category || release.category || "Press Release"}
+              </span>
+              <h1 className="text-2xl md:text-3xl mb-3 leading-tight" style={{ color: "var(--primary-dark)" }}>
+                {release.title}
+              </h1>
+              <div className="flex items-center gap-1.5 text-sm mb-6" style={{ color: "var(--neutral-500)" }}>
+                <Calendar className="w-4 h-4" />
+                {release.published_at ? formatDate(release.published_at) : formatDate(release.created_at)}
+                {release.author_name && <span> • {release.author_name}</span>}
+              </div>
+
+              <div
+                className={`article-body${containsHtml ? "" : " whitespace-pre-line"}`}
+                dangerouslySetInnerHTML={containsHtml ? { __html: release.body } : undefined}
+              >
+                {containsHtml ? undefined : release.body}
+              </div>
+            </div>
+          </article>
+        )}
       </div>
     </div>
   );
@@ -327,7 +313,7 @@ export default function PressReleasesPage({ onNavigate }: PressReleasesPageProps
           <PageHero
             title="Press Release"
             subtitle="Full press release from the Zimbabwe Media Commission"
-            breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Centre" }, { label: "Press Releases" }, { label: "View Release" }]}
+            breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Centre" }, { label: "Press Releases", onClick: () => onNavigate("press-releases") }, { label: "View Release" }]}
           />
           <PressReleaseDetail id={itemId} />
         </>

@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
-import { FileText, Calendar, Loader2, ChevronLeft, Tag, Package, ExternalLink, Clock, Building2 } from "lucide-react";
+import { FileText, Calendar, Loader2, Tag, Package, ExternalLink, Clock, Building2 } from "lucide-react";
 import PageHero from "../components/PageHero";
+import BackLink from "../components/BackLink";
 import { portalApi, PRAZ_EGP_URL } from "../lib/api";
 
 interface TenderDetailPageProps {
@@ -98,14 +99,7 @@ export default function TenderDetailPage({ onNavigate }: TenderDetailPageProps) 
 
       <div className="py-12 md:py-16 px-4 md:px-8">
         <div className="max-w-[900px] mx-auto">
-          <button
-            onClick={() => onNavigate("tenders")}
-            className="flex items-center gap-2 text-sm font-medium mb-8 bg-transparent border-none cursor-pointer hover:opacity-80 p-0"
-            style={{ color: "var(--primary)" }}
-            data-testid="button-back-tenders"
-          >
-            <ChevronLeft className="w-4 h-4" /> Back to all tenders
-          </button>
+          <BackLink label="Back to all tenders" onClick={() => onNavigate("tenders")} testId="button-back-tenders" />
 
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
