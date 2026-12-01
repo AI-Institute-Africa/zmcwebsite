@@ -166,6 +166,35 @@ class IndividualDashboardController extends Controller
         ));
     }
 
+    /** Dedicated view of the practitioner's accreditation, renewal state and history. */
+    public function myAccreditation()
+    {
+        $user = Auth::user();
+        abort_unless($user, 403);
+
+        $record = self::currentRecord($user)
+            ?? AccreditationRecord::where('holder_user_id', $user->id)->latest('id')->first();
+
+        $renewal = $record ? app(\App\Services\RenewalDraftService::class)->existingRenewal($record) : null;
+
+        $applications = \App\Models\Application::where('applicant_user_id', $user->id)
+            ->where('application_type', 'accreditation')
+            ->latest('id')
+            ->limit(10)
+            ->get();
+
+        $organisations = MediaHouseStaff::with('mediaHouse')
+            ->where('journalist_user_id', $user->id)
+            ->where('status', 'active')
+            ->get();
+
+        $daysLeft = ($record && $record->expires_at)
+            ? (int) now()->startOfDay()->diffInDays($record->expires_at->startOfDay(), false)
+            : null;
+
+        return view('portal.accreditation.my-accreditation', compact('record', 'renewal', 'applications', 'organisations', 'daysLeft'));
+    }
+
     public function complaints()
     {
         $user = Auth::user();

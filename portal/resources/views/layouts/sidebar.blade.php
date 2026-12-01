@@ -56,6 +56,12 @@
         </a>
       </li>
 
+      <li class="{{ request()->routeIs('accreditation.my-accreditation') ? 'active' : '' }}">
+        <a href="{{ route('accreditation.my-accreditation') }}">
+          <i class="ri-shield-user-line"></i><span>My Accreditation</span>
+        </a>
+      </li>
+
       <li class="{{ request()->routeIs('accreditation.digital-id') ? 'active' : '' }}">
         <a href="{{ route('accreditation.digital-id') }}">
           <i class="ri-id-card-line"></i><span>Digital ID</span>

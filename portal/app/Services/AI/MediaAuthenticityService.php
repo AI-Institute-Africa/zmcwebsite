@@ -29,6 +29,10 @@ class MediaAuthenticityService
 
     private const IMAGE_MIMES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
 
+    /** Audio/video get metadata and duplicate checks only; their content is not analysed. */
+    private const MEDIA_MIMES = ['video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo', 'video/x-matroska',
+        'audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg'];
+
     /** Image types that get the (paid) AI review. Everything else only gets the local rules. */
     private function aiDocTypes(): array
     {
@@ -37,7 +41,9 @@ class MediaAuthenticityService
 
     public function isAnalysable(ApplicationDocument $doc): bool
     {
-        return in_array(strtolower((string) $doc->mime), self::IMAGE_MIMES, true);
+        $mime = strtolower((string) $doc->mime);
+
+        return in_array($mime, self::IMAGE_MIMES, true) || in_array($mime, self::MEDIA_MIMES, true);
     }
 
     /** @return array{risk:string, score:int, signals:array, ai_ran:bool, ai_summary:?string} */
@@ -89,6 +95,12 @@ class MediaAuthenticityService
 
     private function ruleChecks(ApplicationDocument $doc, string $path, array &$signals): void
     {
+        if (in_array(strtolower((string) $doc->mime), self::MEDIA_MIMES, true)) {
+            $this->mediaChecks($doc, $path, $signals);
+
+            return;
+        }
+
         // 1) Provenance metadata that declares the image generated or edited by AI tools.
         $head = (string) @file_get_contents($path, false, null, 0, 262144);
         if ($head !== '' && preg_match('/trainedAlgorithmicMedia|compositeWithTrainedAlgorithmicMedia|Stable Diffusion|midjourney|DALL.?E|Adobe Firefly|firefly|generative ?fill|c2pa\.ai/i', $head)) {
@@ -122,6 +134,35 @@ class MediaAuthenticityService
         $size = @getimagesize($path);
         if ($size && ($size[0] < 200 || $size[1] < 200)) {
             $signals[] = ['code' => 'very_low_resolution', 'label' => 'Very low resolution image', 'weight' => self::WEIGHTS['very_low_resolution'], 'source' => 'rules'];
+        }
+    }
+
+    /**
+     * Audio/video: look for generator or provenance markers in the container metadata
+     * (start and end of the file, where MP4 keeps its metadata) and for files reused by another applicant.
+     * This cannot detect a deepfake from the picture or voice itself.
+     */
+    private function mediaChecks(ApplicationDocument $doc, string $path, array &$signals): void
+    {
+        $size = (int) @filesize($path);
+        $head = (string) @file_get_contents($path, false, null, 0, 262144);
+        $tail = $size > 262144 ? (string) @file_get_contents($path, false, null, max(0, $size - 262144), 262144) : '';
+
+        if (preg_match('/trainedAlgorithmicMedia|c2pa\.ai|Synthesia|HeyGen|D-ID|Runway|Pika Labs|Sora|ElevenLabs|WaveSpeed|FaceSwap|DeepFaceLab|Wav2Lip|Kling|Luma Dream/i', $head . $tail)) {
+            $signals[] = ['code' => 'ai_generation_metadata', 'label' => 'Media metadata names an AI generation or face-swap tool', 'weight' => self::WEIGHTS['ai_generation_metadata'], 'source' => 'rules'];
+        }
+
+        if ($doc->sha256) {
+            $ownerId = DB::table('applications')->where('id', $doc->application_id)->value('applicant_user_id');
+            $reused = DB::table('application_documents as d')
+                ->join('applications as a', 'a.id', '=', 'd.application_id')
+                ->where('d.sha256', $doc->sha256)
+                ->where('d.id', '!=', $doc->id)
+                ->where('a.applicant_user_id', '!=', $ownerId)
+                ->exists();
+            if ($reused) {
+                $signals[] = ['code' => 'duplicate_document', 'label' => 'Identical media file was submitted by a different applicant', 'weight' => self::WEIGHTS['duplicate_document'], 'source' => 'rules'];
+            }
         }
     }
 

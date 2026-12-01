@@ -780,7 +780,11 @@ class AccreditationPortalController extends Controller
         try {
             ApplicationDocument::where('application_id', $application->id)
                 ->where('is_current', true)
-                ->whereIn('mime', ['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                ->whereIn('mime', [
+                    'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+                    'video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo', 'video/x-matroska',
+                    'audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg',
+                ])
                 ->pluck('id')
                 ->each(fn ($id) => \App\Jobs\IntakeAutomation\AnalyzeUploadAuthenticity::dispatch($id));
         } catch (\Throwable $e) {

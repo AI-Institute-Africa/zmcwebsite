@@ -78,3 +78,8 @@ These changes were written without a runnable Laravel install (no `vendor/`), so
 ## AP6 second pass
 - [ ] AP6 asks for the date the financial year ended (paper item 5 "Ending"); future dates rejected; the date and the signatory show on the review screen and under the entity on the Accounts pending-levies list.
 - [ ] AP6 category list includes the paper's examples (News Agency, Magazine / Periodical, Newspaper) alongside the registration categories.
+
+## Loose ends: risk summary, audio/video checks, My Accreditation
+- [ ] Officer screens (details card and the modals on the officer, registrar, production and accounts dashboards) show a "Risk summary" banner only when the level is medium or high. Test with: an ID number already on another applicant's application, a file identical to another applicant's, an earlier rejected application, an employer-reported departure.
+- [ ] A submitted video/audio file produces an authenticity check row (queue worker running); metadata naming an AI or face-swap tool, or a file reused by another applicant, raises a flag. It does not analyse the picture or voice itself.
+- [ ] "My Accreditation" appears in the practitioner sidebar: shows details, days left, renewal state (draft / in progress), a link to review the pre-filled renewal draft, linked organisations and application history.

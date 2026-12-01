@@ -332,6 +332,19 @@
   .application-review-card thead.bg-white th { color: #334155 !important; background: #fff !important; }
 </style>
 @php
+  $riskSummary = app(\App\Services\ApplicationRiskSummary::class)->summarize($application);
+@endphp
+@if($riskSummary && $riskSummary['level'] !== 'low' && count($riskSummary['signals']))
+  <div class="alert alert-{{ $riskSummary['level'] === 'high' ? 'danger' : 'warning' }} mb-3">
+    <strong>Risk summary: {{ strtoupper($riskSummary['level']) }} ({{ $riskSummary['score'] }}/100)</strong> — advisory only:
+    <ul class="mb-0 mt-1">
+      @foreach($riskSummary['signals'] as $sig)
+        <li>{{ $sig['label'] }}</li>
+      @endforeach
+    </ul>
+  </div>
+@endif
+@php
   $authFlags = \App\Models\DocumentAuthenticityCheck::where('application_id', $application->id ?? 0)
       ->whereIn('risk', ['medium', 'high'])->get();
 @endphp
