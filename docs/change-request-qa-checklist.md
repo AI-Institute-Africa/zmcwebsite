@@ -1,0 +1,58 @@
+# Change Request – manual QA checklist
+
+These changes were written without a runnable Laravel install (no `vendor/`), so they were only syntax-checked. Run this on staging before release.
+
+## Before testing
+- `php artisan migrate` – pending migrations: phone-verified, staff departure, policy consent, document authenticity checks.
+- Set/confirm `.env`: `WEBSITE_URL`, `SESSION_SECURE_COOKIE=true` (HTTPS), Twilio keys (phone OTP), `ANTHROPIC_API_KEY` (optional, AI image review), queue worker running (`php artisan queue:work`).
+- Raise PHP `post_max_size` / `upload_max_filesize` and nginx `client_max_body_size` above 50MB if large videos are needed.
+
+## Sign-up and login (item 1, 7)
+- [ ] Register: policy checkbox required; `users.policies_accepted_at` set.
+- [ ] Applicant login sends an OTP by email; wrong code 5 times locks; resend works.
+- [ ] Unverified account: login offers email or phone verification.
+- [ ] Staff login requires the emailed OTP.
+
+## AP3 accreditation form (items 2, 3, 5, 12)
+- [ ] Local, Foreign (standard) and Foreign (temporary) paths each submit.
+- [ ] New fields saved and shown in staff details: place of birth, previous card no., qualifications, cell/fax, organisation HQ/editor contacts, proposed arrival, convicted question (+details when "yes").
+- [ ] Validation messages appear inline (no browser alerts); first invalid field is focused.
+- [ ] Save draft then reopen: qualification and link rows are restored.
+- [ ] Reporter appears under Designation; Radio/TV can submit with no links; Letters of Accreditation uploads.
+- [ ] Preview shows exactly the fields entered (no Driver's Licence), values escaped.
+- [ ] Submit blocked without the declaration/policy tick.
+
+## AP5 renewal (item 2)
+- [ ] Contact, address and previous-registration fields save; "describe changes" required when changes = yes.
+
+## Uploads (item 4)
+- [ ] pdf/doc/docx/images/audio/video accepted where listed; oversize rejected with a clear message.
+
+## Directory and verification (item 15)
+- [ ] Directory shows only Name, Profession, Job Title; search by name/profession/job title works.
+- [ ] Verify page shows number, name, designation, profession, validity – no nationality/organisation/medium.
+
+## Individual dashboard (items 9, 10)
+- [ ] Digital ID opens with QR; QR resolves on the website verify page; print works.
+- [ ] Complaints list shows only the user's complaints; status change notifies them.
+- [ ] Recommended events listed; renewal form pre-filled.
+
+## Organisation portal (item 14)
+- [ ] Link request → practitioner sees it on the dashboard → Accept. Decline works. Organisation cannot see ID or pay until accepted.
+- [ ] Organisation: View ID, Renew & pay → Paynow → returns to staff page; payment appears under "Payments for staff" and Accounts sees payer = organisation.
+- [ ] Cannot pay for a practitioner who is not actively linked (try a hand-built URL: expect 403).
+- [ ] Report departure: officer sees the warning banner on that practitioner's renewal.
+
+## Automation (item 9)
+- [ ] `php artisan accreditation:process-expiries --create-drafts --dry-run` lists expected actions.
+- [ ] Real run: holder reminder at 60/30/14/7/0 days and once at -7/-30; organisation digest; one pre-filled draft per expiring record; re-run creates no duplicates.
+- [ ] `php artisan drafts:clean-expired` keeps auto-created renewal drafts.
+
+## Authenticity check (item 16)
+- [ ] Submit an application with a passport photo: a check row is created (queue worker running).
+- [ ] Image with AI/editing metadata or reused by another applicant → officer sees the red "authenticity check" banner and a follow-up item. Nothing is rejected automatically.
+- [ ] With no `ANTHROPIC_API_KEY` only local rules run; no errors.
+
+## Staff dashboards
+- [ ] Old applications still show Driver's Licence and link descriptions where present; new ones show neither empty column.
+- [ ] "Accreditation Letter (N)" labelled in documents.

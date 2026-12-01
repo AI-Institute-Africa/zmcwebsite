@@ -1195,5 +1195,6 @@
   </script>
 
   @stack('scripts')
+@include('partials.legal-links')
 </body>
 </html>

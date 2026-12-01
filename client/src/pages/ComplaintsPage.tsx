@@ -42,6 +42,7 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
       formData.append("email", email);
       formData.append("phone", "");
       formData.append("subject", "Public Complaint");
+      formData.append("accept_policies", "1");
       formData.append("message", description);
       if (evidenceLink) {
         formData.append("message", `${description}\n\nEvidence Link: ${evidenceLink}`);
@@ -257,6 +258,15 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
                       />
                       <p className="text-xs mt-1" style={{ color: "var(--neutral-500)" }}>If the evidence is on a website, paste the link here.</p>
                     </div>
+                    <label className="flex items-start gap-2 text-sm" style={{ color: "var(--neutral-700)" }}>
+                      <input type="checkbox" required className="mt-1" data-testid="input-complaint-policies" />
+                      <span>
+                        I have read and accept the{" "}
+                        <a href="/data-protection" target="_blank" rel="noopener noreferrer" className="underline">Data Protection Policy</a>{" "}
+                        and{" "}
+                        <a href="/cybersecurity" target="_blank" rel="noopener noreferrer" className="underline">Cybersecurity Policy</a>.
+                      </span>
+                    </label>
                     {submitError && (
                       <div className="p-3 rounded-xl text-sm" style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c" }} data-testid="text-submit-error">
                         {submitError}

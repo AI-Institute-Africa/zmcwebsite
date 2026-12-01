@@ -6,6 +6,9 @@ use App\Http\Controllers\Controller;
 use App\Models\AccreditationRecord;
 use App\Models\Complaint;
 use App\Models\Event;
+use App\Models\MediaHouseStaff;
+use App\Notifications\StaffLinkNotification;
+use Illuminate\Http\Request;
 use App\Models\User;
 use Endroid\QrCode\ErrorCorrectionLevel;
 use Endroid\QrCode\QrCode;
@@ -87,6 +90,49 @@ class IndividualDashboardController extends Controller
         $user = Auth::user();
         abort_unless($user, 403);
 
+        return self::renderDigitalId($user);
+    }
+
+    /** Pending organisation link requests awaiting this practitioner's consent. */
+    public static function pendingOrgLinks(User $user)
+    {
+        return MediaHouseStaff::with('mediaHouse')
+            ->where('journalist_user_id', $user->id)
+            ->where('status', 'pending')
+            ->latest()
+            ->get();
+    }
+
+    public function respondOrgLink(Request $request, MediaHouseStaff $staff)
+    {
+        $user = Auth::user();
+        abort_unless($user && (int) $staff->journalist_user_id === (int) $user->id, 403);
+
+        $data = $request->validate(['decision' => ['required', 'in:accept,decline']]);
+
+        if ($staff->status !== 'pending') {
+            return back()->with('error', 'This request has already been answered.');
+        }
+
+        $accept = $data['decision'] === 'accept';
+        $staff->update(['status' => $accept ? 'active' : 'declined']);
+
+        \App\Support\AuditTrail::log($accept ? 'media_house_staff_link_accepted' : 'media_house_staff_link_declined', $staff, [
+            'media_house_id' => $staff->media_house_user_id,
+        ]);
+
+        try {
+            $staff->mediaHouse?->notify(new StaffLinkNotification($accept ? 'accepted' : 'declined', $staff->mediaHouse->name ?: 'Organisation', $user->name, route('mediahouse.staff.index')));
+        } catch (\Throwable $e) {
+            \Log::warning('Staff link response notification failed: ' . $e->getMessage());
+        }
+
+        return back()->with('success', $accept ? 'You accepted the link request.' : 'You declined the link request.');
+    }
+
+    /** Render a practitioner's Digital ID (own, or an organisation's active staff member). */
+    public static function renderDigitalId(User $user, array $extra = [])
+    {
         $record = self::currentRecord($user);
 
         $qr = null;
@@ -113,7 +159,11 @@ class IndividualDashboardController extends Controller
             $expired = $record->expires_at && $record->expires_at->isPast();
         }
 
-        return view('portal.accreditation.digital-id', compact('record', 'qr', 'verifyUrl', 'photoUrl', 'expired'));
+        return view('portal.accreditation.digital-id', array_merge(
+            compact('record', 'qr', 'verifyUrl', 'photoUrl', 'expired'),
+            ['backUrl' => route('accreditation.home'), 'renewUrl' => route('accreditation.renewals.index'), 'forOrganisation' => false],
+            $extra
+        ));
     }
 
     public function complaints()

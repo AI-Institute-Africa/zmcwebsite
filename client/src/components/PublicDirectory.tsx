@@ -16,6 +16,8 @@ interface DirectoryRecord {
   organisation_name?: string;
   organisation?: string;
   category?: string;
+  profession?: string;
+  job_title?: string;
   accreditation_number?: string;
   registration_no?: string;
   province?: string;
@@ -30,13 +32,6 @@ const formatDate = (value?: string | null) => {
   const d = new Date(value);
   if (Number.isNaN(d.getTime())) return value;
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
-};
-
-const resolveStatus = (expiresAt?: string | null) => {
-  if (!expiresAt) return "Active";
-  const d = new Date(expiresAt);
-  if (Number.isNaN(d.getTime())) return "Active";
-  return d.getTime() < Date.now() ? "Expired" : "Active";
 };
 
 export default function PublicDirectory({ variant }: PublicDirectoryProps) {
@@ -100,19 +95,15 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
     ? "Journalists and media practitioners currently accredited by the Zimbabwe Media Commission."
     : "Mass media services currently registered with the Zimbabwe Media Commission.";
   const placeholder = isPractitioner
-    ? "Search by name, media house or accreditation number"
+    ? "Search by name, profession or job title"
     : "Search by media house, registration number or province";
 
   const columns: PdfColumn[] = isPractitioner
     ? [
         { header: "#", key: "index" },
-        { header: "Full Name", key: "fullName" },
-        { header: "Category", key: "category" },
-        { header: "Media House", key: "mediaHouse" },
-        { header: "Accreditation Number", key: "accreditationNumber" },
-        { header: "Approved On", key: "approvedOn" },
-        { header: "Valid Until", key: "validUntil" },
-        { header: "Status", key: "status" },
+        { header: "Name", key: "fullName" },
+        { header: "Profession", key: "profession" },
+        { header: "Job Title", key: "jobTitle" },
       ]
     : [
         { header: "#", key: "index" },
@@ -134,12 +125,8 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
       ? {
           index: String(index),
           fullName: displayName(record),
-          category: record.category?.trim() || "—",
-          mediaHouse: record.organisation?.trim() || "—",
-          accreditationNumber: record.accreditation_number?.trim() || "—",
-          approvedOn: formatDate(record.issued_at),
-          validUntil: formatDate(record.expires_at),
-          status: resolveStatus(record.expires_at),
+          profession: (record.profession ?? record.category)?.trim() || "—",
+          jobTitle: record.job_title?.trim() || "—",
         }
       : {
           index: String(index),
@@ -155,7 +142,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
     let currentPage = 1;
     let totalPages = 1;
     do {
-      const params: { page: number; per_page: number; search?: string } = { page: currentPage, per_page: 100 };
+      const params: { page: number; per_page: number; search?: string } = { page: currentPage, per_page: isPractitioner ? 50 : 100 };
       if (applySearch && search) params.search = search;
       const res: any = isPractitioner
         ? await portalApi.getAccreditedPractitioners(params)
@@ -363,7 +350,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
                 const row = toRow(record, (page - 1) * PER_PAGE + index + 1);
                 return (
                   <tr
-                    key={`${record.accreditation_number ?? record.registration_no ?? index}`}
+                    key={`${record.registration_no ?? index}-${index}`}
                     style={{ borderTop: "1px solid var(--neutral-100)", background: index % 2 ? "var(--neutral-50)" : "#fff" }}
                     data-testid={`directory-row-${index}`}
                   >

@@ -87,6 +87,20 @@ class ApplicationDetailsController extends Controller
             }
         }
 
+        // Employer-reported departure (set by the media house portal) so officers can verify.
+        $app['employer_left'] = \App\Models\AccreditationRecord::employerLeftNotice($application->applicant_user_id);
+        $app['authenticity_flags'] = \App\Models\DocumentAuthenticityCheck::where('application_id', $application->id)
+            ->whereIn('risk', ['medium', 'high'])
+            ->get(['doc_type', 'risk', 'score', 'signals', 'ai_summary', 'reviewed_at'])
+            ->map(fn ($c) => [
+                'doc_type' => str_replace('_', ' ', (string) $c->doc_type),
+                'risk' => $c->risk,
+                'score' => $c->score,
+                'signals' => array_column((array) $c->signals, 'label'),
+                'ai_summary' => $c->ai_summary,
+                'reviewed' => (bool) $c->reviewed_at,
+            ])->values();
+
         // AP1 convenience blocks (if stored under ap1 / directors / managers)
         $ap1 = [];
         if (isset($fd['ap1']) && is_array($fd['ap1'])) {
@@ -116,6 +130,9 @@ class ApplicationDetailsController extends Controller
 
         $documents = $application->documents->map(function ($d) {
             $type = $d->doc_type ?? $d->document_type ?? 'document';
+            if (str_starts_with($type, 'accreditation_letter_')) {
+                $type = 'Accreditation Letter (' . str_replace('accreditation_letter_', '', $type) . ')';
+            }
             if (str_starts_with($type, 'past_work_sample_')) {
                 $type = 'Past Work Sample (' . str_replace('past_work_sample_', '', $type) . ')';
             }

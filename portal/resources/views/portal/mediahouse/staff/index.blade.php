@@ -50,7 +50,12 @@
         <tbody>
           @forelse($staff as $member)
             <tr>
-              <td class="fw-bold text-dark">{{ $member->journalist->name }}</td>
+              <td class="fw-bold text-dark">
+                {{ $member->journalist->name }}
+                @if($member->status === 'pending')
+                  <span class="badge text-bg-warning ms-1" title="Waiting for the practitioner to accept">Awaiting consent</span>
+                @endif
+              </td>
               <td>{{ $member->journalist->email }}</td>
               <td>{{ $member->role ?? '—' }}</td>
               <td class="small">
@@ -64,12 +69,27 @@
               </td>
               <td class="small text-muted">{{ $member->created_at->format('d M Y H:i') }}</td>
               <td class="text-end text-nowrap">
+                @if($member->status === 'active')
+                  @if($rec)
+                    <a href="{{ route('mediahouse.staff.digital-id', $member) }}" class="btn btn-sm btn-outline-dark zmc-icon-btn" title="View Digital ID">
+                      <i class="ri-id-card-line"></i>
+                    </a>
+                    <form action="{{ route('mediahouse.staff.renewals.start', $member) }}" method="POST" class="d-inline">
+                      @csrf
+                      <button type="submit" class="btn btn-sm btn-outline-success zmc-icon-btn" title="Renew &amp; pay for this practitioner">
+                        <i class="ri-refresh-line"></i>
+                      </button>
+                    </form>
+                  @endif
+                @endif
+                @if($member->status === 'active')
                 <button type="button" class="btn btn-sm btn-outline-warning zmc-icon-btn" title="Report that this person has left"
                         data-bs-toggle="modal" data-bs-target="#leftStaffModal"
                         data-action="{{ route('mediahouse.staff.left', $member) }}" data-name="{{ $member->journalist->name }}">
                   <i class="ri-logout-box-r-line"></i>
                 </button>
-                <form action="{{ route('mediahouse.staff.unlink', $member) }}" method="POST" onsubmit="return confirm('Are you sure you want to unlink this media practitioner?')">
+                @endif
+                <form action="{{ route('mediahouse.staff.unlink', $member) }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to unlink this media practitioner?')">
                   @csrf
                   @method('DELETE')
                   <button type="submit" class="btn btn-sm btn-outline-danger zmc-icon-btn" title="Unlink">
@@ -87,6 +107,28 @@
       </table>
     </div>
   </div>
+
+  @if(isset($payments) && $payments->count())
+    <div class="zmc-card p-0 shadow-sm border-0 mt-4">
+      <div class="p-3 border-bottom"><h2 class="fw-bold m-0"><i class="ri-bank-card-line me-2"></i>Payments for staff</h2></div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 zmc-mini-table">
+          <thead><tr><th>Date</th><th>Practitioner</th><th>Reference</th><th>Amount</th><th>Status</th></tr></thead>
+          <tbody>
+            @foreach($payments as $p)
+              <tr>
+                <td class="small text-muted">{{ $p->created_at->format('d M Y H:i') }}</td>
+                <td>{{ data_get($p->application?->form_data, 'first_name') }} {{ data_get($p->application?->form_data, 'surname') }}</td>
+                <td class="small">{{ $p->receipt_number ?? $p->reference }}</td>
+                <td>{{ $p->currency }} {{ number_format((float) $p->amount, 2) }}</td>
+                <td><span class="badge text-bg-{{ $p->status === 'paid' ? 'success' : 'secondary' }}">{{ ucfirst($p->status) }}</span></td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @endif
 
   @if(isset($formerStaff) && $formerStaff->count())
     <div class="zmc-card p-0 shadow-sm border-0 mt-4">

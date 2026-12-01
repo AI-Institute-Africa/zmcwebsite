@@ -49,9 +49,7 @@ describe("VerifyAccreditation", () => {
         first_name: "Tendai",
         surname: "Moyo",
         designation: "Senior Reporter",
-        organisation: "Daily News",
-        medium: "Print",
-        nationality: "Zimbabwean",
+        category: "Journalist",
         employment_type: "employed",
         expires_at: "2027-06-30T00:00:00Z",
       },
@@ -63,8 +61,9 @@ describe("VerifyAccreditation", () => {
     expect(screen.getByText("Tendai Moyo")).toBeInTheDocument();
     expect(screen.getByText("Employed (worker)")).toBeInTheDocument();
     expect(screen.getByText("Senior Reporter")).toBeInTheDocument();
-    expect(screen.getByText("Daily News")).toBeInTheDocument();
-    expect(screen.getByText("Print")).toBeInTheDocument();
+    expect(screen.getByText("Journalist")).toBeInTheDocument();
+    // Sensitive details are not shown publicly.
+    expect(screen.queryByText("Zimbabwean")).not.toBeInTheDocument();
     expect(verifyAccreditation).toHaveBeenCalledWith("ZMC/ACC/2026/0001");
   });
 

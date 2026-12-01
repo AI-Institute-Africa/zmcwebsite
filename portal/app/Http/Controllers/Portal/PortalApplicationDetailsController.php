@@ -274,6 +274,19 @@ class PortalApplicationDetailsController extends Controller
             }
         }
 
+        $app['employer_left'] = \App\Models\AccreditationRecord::employerLeftNotice($application->applicant_user_id);
+        $app['authenticity_flags'] = \App\Models\DocumentAuthenticityCheck::where('application_id', $application->id)
+            ->whereIn('risk', ['medium', 'high'])
+            ->get(['doc_type', 'risk', 'score', 'signals', 'ai_summary', 'reviewed_at'])
+            ->map(fn ($c) => [
+                'doc_type' => str_replace('_', ' ', (string) $c->doc_type),
+                'risk' => $c->risk,
+                'score' => $c->score,
+                'signals' => array_column((array) $c->signals, 'label'),
+                'ai_summary' => $c->ai_summary,
+                'reviewed' => (bool) $c->reviewed_at,
+            ])->values();
+
         return response()->json([
             'ok' => true,
             'application' => $app,

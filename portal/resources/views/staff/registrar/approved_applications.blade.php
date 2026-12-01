@@ -376,6 +376,12 @@
       }
 
       let html = '';
+      if (app.authenticity_flags && app.authenticity_flags.length) {
+        html += `<div class="alert alert-danger small mb-3"><strong>Automatic authenticity check flagged ${app.authenticity_flags.length} document(s) for review</strong> (advisory only):<ul class="mb-0 mt-1">${app.authenticity_flags.map(f => `<li><strong>${zmcEsc(f.doc_type)}</strong> — ${zmcEsc(f.risk)} risk${f.reviewed ? ' (reviewed)' : ''}: ${f.signals.map(zmcEsc).join('; ')}${f.ai_summary ? ' — ' + zmcEsc(f.ai_summary) : ''}</li>`).join('')}</ul></div>`;
+      }
+      if (app.employer_left) {
+        html += `<div class="alert alert-warning small mb-3"><strong>Employer reports departure:</strong> ${zmcEsc(app.employer_left.media_house || 'The organisation')} reported that this practitioner left on ${zmcEsc(app.employer_left.left_on || 'an unspecified date')} (${zmcEsc(String(app.employer_left.reason || '').replace(/_/g, ' '))}). Verify employment details before approving.</div>`;
+      }
       const fdAll = (data.form_data && typeof data.form_data === 'object') ? data.form_data : {};
       const flatFd = Object.assign({}, fdAll);
       if (flatFd.ap1 && typeof flatFd.ap1 === 'object' && !Array.isArray(flatFd.ap1)) {

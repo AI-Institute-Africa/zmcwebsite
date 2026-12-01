@@ -47,17 +47,13 @@ describe("PublicDirectory", () => {
     await screen.findByText("No records to display yet");
   });
 
-  it("renders practitioner rows with a derived status badge", async () => {
+  it("renders practitioner rows with only name, profession and job title", async () => {
     getPractitioners.mockResolvedValue({
       data: [
         {
-          first_name: "Tendai",
-          surname: "Moyo",
-          category: "Journalist",
-          organisation: "Daily News",
-          accreditation_number: "ZMC/ACC/2026/0001",
-          issued_at: "2025-01-01T00:00:00Z",
-          expires_at: "2099-01-01T00:00:00Z",
+          full_name: "Tendai Moyo",
+          profession: "Journalist",
+          job_title: "Senior Reporter",
         },
       ],
       meta: { last_page: 1, total: 1 },
@@ -67,21 +63,11 @@ describe("PublicDirectory", () => {
 
     expect(await screen.findByTestId("directory-table-practitioners")).toBeInTheDocument();
     expect(screen.getByTestId("directory-row-0")).toHaveTextContent("Tendai Moyo");
-    expect(screen.getByTestId("directory-row-0")).toHaveTextContent("ZMC/ACC/2026/0001");
-    expect(screen.getByText("Active")).toBeInTheDocument();
+    expect(screen.getByTestId("directory-row-0")).toHaveTextContent("Journalist");
+    expect(screen.getByTestId("directory-row-0")).toHaveTextContent("Senior Reporter");
+    expect(screen.queryByText("Accreditation Number")).not.toBeInTheDocument();
+    expect(screen.queryByText("Status")).not.toBeInTheDocument();
     expect(screen.getByText("1 record")).toBeInTheDocument();
-  });
-
-  it("marks expired records with an Expired status", async () => {
-    getPractitioners.mockResolvedValue({
-      data: [{ full_name: "Old Timer", expires_at: "2000-01-01T00:00:00Z" }],
-      meta: { last_page: 1, total: 1 },
-    });
-
-    renderWithProviders(<PublicDirectory variant="practitioners" />);
-
-    expect(await screen.findByText("Expired")).toBeInTheDocument();
-    expect(screen.getByTestId("directory-row-0")).toHaveTextContent("Old Timer");
   });
 
   it("shows an error state when the directory fails to load", async () => {

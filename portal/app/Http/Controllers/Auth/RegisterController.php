@@ -76,11 +76,13 @@ class RegisterController extends Controller
             'profile_data' => $profile,
             'email_verification_token' => hash('sha256', $rawToken),
             'email_verification_sent_at' => now(),
+            'policies_accepted_at' => now(),
+            'policies_version' => config('zmc.policies_version', '2026-12'),
         ]);
 
         $this->sendVerificationEmail($user, $rawToken);
 
-        \App\Support\AuditTrail::log('account_created_applicant', $user);
+        \App\Support\AuditTrail::log('account_created_applicant', $user, ['policies_accepted' => true]);
 
         if ($portal) {
             $request->session()->put('public_selected_portal', $portal);

@@ -30,7 +30,7 @@
       <i class="ri-information-line me-1"></i>
       You do not have an active accreditation yet. Your Digital ID becomes available once your accreditation is issued.
     </div>
-    <a href="{{ route('accreditation.home') }}" class="btn btn-dark btn-sm">Back to dashboard</a>
+    <a href="{{ $backUrl ?? route('accreditation.home') }}" class="btn btn-dark btn-sm">Back</a>
   @else
     <div class="did-card" id="digital-id-card">
       <div class="did-head">
@@ -64,10 +64,13 @@
     <div class="d-flex gap-2 justify-content-center mt-3 no-print">
       <button type="button" class="btn btn-dark btn-sm" onclick="window.print()"><i class="ri-printer-line me-1"></i> Print / Save as PDF</button>
       <a href="{{ $verifyUrl }}" target="_blank" rel="noopener" class="btn btn-outline-dark btn-sm"><i class="ri-shield-check-line me-1"></i> Public verification page</a>
+      @if(!empty($forOrganisation))
+        <a href="{{ $backUrl }}" class="btn btn-outline-secondary btn-sm">Back to staff</a>
+      @endif
     </div>
     @if($expired)
       <div class="alert alert-warning mt-3 no-print">
-        This accreditation has expired. <a href="{{ route('accreditation.renewals.index') }}">Renew it</a> to keep your Digital ID valid.
+        This accreditation has expired. <a href="{{ $renewUrl ?? route('accreditation.renewals.index') }}">Renew it</a> to keep the Digital ID valid.
       </div>
     @endif
   @endif

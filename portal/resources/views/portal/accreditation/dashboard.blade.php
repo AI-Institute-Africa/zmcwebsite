@@ -705,6 +705,29 @@
       </div>
     </div>
 
+    @if(isset($orgLinkRequests) && $orgLinkRequests->count())
+    <div class="zd-card">
+      <div class="zd-card-head">
+        <h4 class="zd-card-title"><i class="ri-building-line"></i> Organisation requests</h4>
+      </div>
+      <div class="zd-list">
+        @foreach($orgLinkRequests as $req)
+          <div class="zd-list-item">
+            <div>
+              <div class="zd-list-title">{{ $req->mediaHouse?->name ?? 'A media house' }} wants to link you as staff</div>
+              <div class="zd-list-meta">If you accept, they can view your Digital ID and pay your accreditation renewals.</div>
+              <form method="POST" action="{{ route('accreditation.org-links.respond', $req) }}" class="d-flex gap-2 mt-2">
+                @csrf
+                <button name="decision" value="accept" class="btn btn-sm btn-dark">Accept</button>
+                <button name="decision" value="decline" class="btn btn-sm btn-outline-secondary">Decline</button>
+              </form>
+            </div>
+          </div>
+        @endforeach
+      </div>
+    </div>
+    @endif
+
     <div class="zd-card">
       <div class="zd-card-head">
         <h4 class="zd-card-title"><i class="ri-id-card-line"></i> Digital ID</h4>

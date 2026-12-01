@@ -8,7 +8,7 @@ Artisan::command('inspire', function () {
     $this->comment(Inspiring::quote());
 })->purpose('Display an inspiring quote');
 
-Schedule::command('accreditation:process-expiries')->dailyAt('08:00');
+Schedule::command('accreditation:process-expiries --create-drafts')->dailyAt('08:00');
 Schedule::command('drafts:clean-expired')->dailyAt('02:00');
 Schedule::command('audit:archive-old-logs')->yearlyOn(1, 1, '01:30');
 

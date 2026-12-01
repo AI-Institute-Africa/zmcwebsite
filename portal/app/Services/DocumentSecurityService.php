@@ -56,7 +56,7 @@ class DocumentSecurityService
         }
 
         // Check 5: Malware scan (optional, if enabled)
-        if (config('intake-automation.enable_malware_scanning')) {
+        if (config('intake-automation.security.enable_malware_scanning')) {
             $malwareResult = $this->scanForMalware($disk, $file);
             if ($malwareResult['status'] === 'fail') {
                 return array_merge($malwareResult, ['check_type' => 'virus_scan']);
@@ -269,6 +269,8 @@ class DocumentSecurityService
         // canonical validation families.
         if (str_starts_with($documentType, 'past_work_sample')) {
             $documentType = 'past_work';
+        } elseif (str_starts_with($documentType, 'accreditation_letter')) {
+            $documentType = 'accreditation_letter';
         } elseif (str_starts_with($documentType, 'educational_certificate')) {
             $documentType = 'graduation_certificate';
         } elseif (in_array($documentType, ['id_scan', 'national_id'], true)) {
@@ -283,6 +285,11 @@ class DocumentSecurityService
             'employment_letter' => ['image/jpeg', 'image/png', 'application/pdf'],
             'clearance_letter' => ['image/jpeg', 'image/png', 'application/pdf'],
             'payment_proof' => ['image/jpeg', 'image/png', 'application/pdf'],
+            'accreditation_letter' => [
+                'image/jpeg', 'image/png', 'image/webp', 'application/pdf',
+                'application/msword',
+                'application/vnd.openxmlformats-officedocument.wordprocessingml.document',
+            ],
             'past_work' => [
                 'image/jpeg',
                 'image/png',
