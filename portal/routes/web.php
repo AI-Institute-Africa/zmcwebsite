@@ -474,6 +474,8 @@ Route::prefix('portal/accreditation')
 
             Route::post('/reminders/{reminder}/acknowledge', [AccreditationPortalController::class, 'acknowledgeReminder'])->name('reminders.acknowledge');
 
+            Route::get('/digital-id', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'digitalId'])->name('digital-id');
+            Route::get('/complaints', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'complaints'])->name('complaints');
             Route::get('/payments', [AccreditationPortalController::class, 'payments'])->name('payments');
             Route::get('/notices', [AccreditationPortalController::class, 'notices'])->name('notices');
             Route::get('/howto', [AccreditationPortalController::class, 'howto'])->name('howto');
@@ -548,6 +550,7 @@ Route::prefix('portal/accreditation')
             // Staff Management (Linking Journalists)
             Route::get('/staff-members', [\App\Http\Controllers\MediaHouseStaffController::class, 'index'])->name('staff.index');
             Route::post('/staff-members/link', [\App\Http\Controllers\MediaHouseStaffController::class, 'link'])->name('staff.link');
+            Route::post('/staff-members/{staff}/left', [\App\Http\Controllers\MediaHouseStaffController::class, 'markLeft'])->name('staff.left');
             Route::delete('/staff-members/{staff}', [\App\Http\Controllers\MediaHouseStaffController::class, 'unlink'])->name('staff.unlink');
 
             // NEW RENEWAL FLOW (AP5) - Number-Only Lookup

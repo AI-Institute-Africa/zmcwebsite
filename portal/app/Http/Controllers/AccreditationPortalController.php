@@ -146,7 +146,15 @@ class AccreditationPortalController extends Controller
                 ->get();
         }
 
-        return view('portal.accreditation.dashboard', compact('stats', 'recentApplications', 'actionRequired', 'drafts', 'notices', 'events', 'reminders'));
+        $digitalIdRecord = \App\Http\Controllers\Portal\IndividualDashboardController::currentRecord($user);
+        $myComplaints = \App\Http\Controllers\Portal\IndividualDashboardController::complaintsFor($user);
+        $recommendedEvents = \App\Http\Controllers\Portal\IndividualDashboardController::recommendedEvents($user);
+
+        if ($digitalIdRecord && $digitalIdRecord->expires_at) {
+            $stats['renewals_due'] = $digitalIdRecord->expires_at->lte(now()->addDays(60)) ? 1 : 0;
+        }
+
+        return view('portal.accreditation.dashboard', compact('stats', 'recentApplications', 'actionRequired', 'drafts', 'notices', 'events', 'reminders', 'digitalIdRecord', 'myComplaints', 'recommendedEvents'));
     }
 
     public function new()
@@ -1213,7 +1221,33 @@ class AccreditationPortalController extends Controller
             $draft = $drafts->firstWhere('reference', $request->input('draft'));
         }
 
-        return view('portal.accreditation.renewals', compact('drafts', 'draft', 'ap5Type'));
+        $prefill = $this->renewalPrefill($user);
+
+        return view('portal.accreditation.renewals', compact('drafts', 'draft', 'ap5Type', 'prefill'));
+    }
+
+    /**
+     * Existing accreditation details used to pre-fill AP5 so the applicant
+     * only confirms or updates them. Null when the user holds no record.
+     */
+    private function renewalPrefill($user): ?array
+    {
+        $r = \App\Http\Controllers\Portal\IndividualDashboardController::currentRecord($user)
+            ?? \App\Models\AccreditationRecord::where('holder_user_id', $user->id)->latest('id')->first();
+        if (!$r) {
+            return null;
+        }
+
+        return array_filter([
+            'surname' => $r->surname,
+            'first_name' => $r->first_name,
+            'other_names' => $r->other_names,
+            'dob' => optional($r->date_of_birth)->format('Y-m-d'),
+            'nationality' => $r->nationality,
+            'national_id' => $r->id_number,
+            'accreditation_number' => $r->accreditation_number,
+            'gender' => $r->sex ? strtolower($r->sex) : null,
+        ], fn ($v) => $v !== null && $v !== '');
     }
 
     public function replacementForm(Request $request)
@@ -1233,7 +1267,9 @@ class AccreditationPortalController extends Controller
             $draft = $drafts->firstWhere('reference', $request->input('draft'));
         }
 
-        return view('portal.accreditation.renewals', compact('drafts', 'draft', 'ap5Type'));
+        $prefill = $this->renewalPrefill($user);
+
+        return view('portal.accreditation.renewals', compact('drafts', 'draft', 'ap5Type', 'prefill'));
     }
 
     public function renewals(Request $request)

@@ -17,6 +17,16 @@ class MediaHouseStaff extends Model
         'journalist_user_id',
         'status',
         'role',
+        'left_on',
+        'left_reason',
+        'left_note',
+        'left_reported_at',
+        'left_reported_by',
+    ];
+
+    protected $casts = [
+        'left_on' => 'date',
+        'left_reported_at' => 'datetime',
     ];
 
     public function mediaHouse(): BelongsTo
