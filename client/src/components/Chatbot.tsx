@@ -49,7 +49,7 @@ const CATEGORIES: Category[] = [
   { key: "registration", label: "Registration", icon: Building2, color: "#1B5E3F", page: "registration" },
   { key: "complaints", label: "Media Complaints Handling", icon: AlertTriangle, color: "#C62828", page: "complaints" },
   { key: "appeals", label: "FOIA Appeals", icon: Scale, color: "#0277BD", page: "appeals" },
-  { key: "training", label: "Training & Capacitation", icon: GraduationCap, color: "#D4AF37", page: "media-hub" },
+  { key: "training", label: "Capacity Building", icon: GraduationCap, color: "#D4AF37", page: "media-hub" },
 ];
 
 export default function Chatbot({ onNavigate }: ChatbotProps) {
@@ -167,7 +167,7 @@ Requirements — Foreign Representative Office:
       case "complaints":
         return {
           type: "bot",
-          content: `⚖️ Media Complaints
+          content: `⚖️ Media Complaint Handling
 
 The Zimbabwe Media Commission handles complaints related to media and media practitioners — covering print, broadcast and digital media.
 
@@ -184,14 +184,14 @@ Under the FOIA, the Zimbabwe Media Commission reviews decisions relating to acce
 
 You have the right to appeal if a public entity has refused your request, delayed unreasonably, charged excessive fees, or provided incomplete information.
 
-The FOIA forms (the Request Form and the Appeal Form) are contained in the Statutory Instrument documents — specifically SI 229 of 2021, the Freedom of Information (General) Regulations — which you can download from the Reports & Documents page.`,
+The FOIA forms (the Request Form and the Appeal Form) are contained in the Statutory Instrument documents — specifically SI 229 of 2021, the Freedom of Information (General) Regulations — which you can download from the Resources page.`,
           actions: [{ label: "Main Menu", value: "menu", icon: "menu" }],
           link: { label: "How to Submit an Appeal", page: "appeals" },
         };
       case "training":
         return {
           type: "bot",
-          content: `🎓 Training & Capacitation
+          content: `🎓 Capacity Building
 
 In line with its mandate to promote freedom of expression and uphold professional standards, the ZMC provides targeted capacity-building programs for media practitioners.
 
@@ -367,7 +367,7 @@ Office Hours: Mon–Fri, 8:00 AM – 4:30 PM`,
 
     return {
       type: "bot",
-      content: "I can help with Accreditation, Registration, Media Complaints, FOIA Appeals, Training & Capacitation, fees, and contact details. Tap the Main Menu button below to browse categories, or rephrase your question.",
+      content: "I can help with Accreditation, Registration, Media Complaint Handling, FOIA Appeals, Capacity Building, fees, and contact details. Tap the Main Menu button below to browse categories, or rephrase your question.",
       actions: [{ label: "Main Menu", value: "menu", icon: "menu" }],
     };
   };
