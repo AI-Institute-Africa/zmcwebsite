@@ -23,7 +23,7 @@ describe("ComplaintsPage", () => {
 
   it("renders the hero and the media complaint categories", () => {
     setup();
-    expect(screen.getByRole("heading", { level: 1, name: "Media Complaints" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { level: 1, name: "Media Complaint Handling" })).toBeInTheDocument();
     expect(screen.getByText("Print Media")).toBeInTheDocument();
     expect(screen.getByText("Radio")).toBeInTheDocument();
     expect(screen.getByText("Television")).toBeInTheDocument();

@@ -994,6 +994,21 @@
       applyAp5DocRequirements();
     }
 
+    // Pre-fill from the practitioner's existing accreditation record (they confirm or update).
+    @if(!empty($prefill) && empty($draft))
+      (function(){
+        const prefill = @json($prefill);
+        Object.keys(prefill).forEach(function(key){
+          document.querySelectorAll('#renewal-page [name="'+key+'"]').forEach(function(el){
+            if (el.type === 'radio') { el.checked = (el.value === prefill[key]); }
+            else if (el.type !== 'file' && el.type !== 'hidden' && !el.value) { el.value = prefill[key]; }
+          });
+        });
+        const nid = document.getElementById('ap5_search_nid'); if (nid && prefill.national_id) nid.value = prefill.national_id;
+        const acc = document.getElementById('ap5_search_accnum'); if (acc && prefill.accreditation_number) acc.value = prefill.accreditation_number;
+      })();
+    @endif
+
     @if(isset($draft) && $draft)
       const draftData = @json($draft->form_data ?? []);
       if (draftData) {

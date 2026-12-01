@@ -158,7 +158,7 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
           {hasManagedPeople && (
             <>
               <div className="mb-10">
-                <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>Tier 1 — Chairperson</h3>
+                <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>Chairperson</h3>
                 <div className="flex justify-center">
                   <div className="max-w-[380px] w-full">
                     {chairperson ? <PersonCard title={chairperson.position || "Chairperson"} name={chairperson.name} scope={chairperson.biography || undefined} image={chairperson.image_url} size="lg" highlight /> : <div className="rounded-2xl border border-dashed p-8 text-center text-sm" style={{ borderColor: "var(--primary-light)", color: "var(--neutral-500)" }}>Position currently vacant</div>}
@@ -166,7 +166,7 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
                 </div>
               </div>
               <div className="mb-10">
-                <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>Tier 2 — Vice Chairperson</h3>
+                <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>Vice Chairperson</h3>
                 <div className="flex justify-center">
                   <div className="max-w-[340px] w-full">
                     {deputy ? <PersonCard title={deputy.position || "Vice Chairperson"} name={deputy.name} scope={deputy.biography || undefined} image={deputy.image_url} size="md" highlight /> : <div className="rounded-2xl border border-dashed p-8 text-center text-sm" style={{ borderColor: "var(--primary-light)", color: "var(--neutral-500)" }}>Position currently vacant</div>}
@@ -219,7 +219,7 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
           {/* Commissioners */}
           <div className="mb-12">
             <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>
-              {hasManagedPeople ? "Tier 3 — Commissioners" : "Commissioners"}
+              Commissioners
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 max-w-[1200px] mx-auto">
               {(hasManagedPeople ? commissioners ?? [] : board.commissioners).map((person, index) => (

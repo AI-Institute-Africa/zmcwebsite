@@ -105,7 +105,7 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
       <PageHero
         title={t.pages.complaints.title}
         subtitle={t.pages.complaints.subtitle}
-        breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Complaints" }]}
+        breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Complaint Handling" }]}
       />
 
       <div className="py-8 md:py-12 px-4 md:px-8" style={{ background: "var(--accent-soft)" }}>

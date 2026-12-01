@@ -205,7 +205,7 @@ class MediaHousePortalController extends Controller
             'collection_region' => 'required|in:harare,bulawayo',
             'form_data' => 'required',
             'documents' => 'sometimes|array',
-            'documents.*' => 'file|max:10240|extensions:pdf,jpg,jpeg,png,zip',
+            'documents.*' => 'file|max:40960|extensions:pdf,doc,docx,jpg,jpeg,png,webp,zip,mp3,wav,m4a,mp4,mov,webm',
         ]);
 
         $formDataRaw = $validated['form_data'];
@@ -323,7 +323,7 @@ class MediaHousePortalController extends Controller
         'collection_region' => 'nullable|in:harare,bulawayo',
         'form_data'         => 'required',
         'documents'         => 'sometimes|array',
-        'documents.*'       => 'file|max:10240|extensions:pdf,jpg,jpeg,png,zip',
+        'documents.*'       => 'file|max:40960|extensions:pdf,doc,docx,jpg,jpeg,png,webp,zip,mp3,wav,m4a,mp4,mov,webm',
     ]);
 
     $raw = $validated['form_data'];
@@ -427,7 +427,7 @@ class MediaHousePortalController extends Controller
             'collection_region' => 'required|in:harare,bulawayo',
             'form_data' => 'required',
             'documents' => 'sometimes|array',
-            'documents.*' => 'file|max:10240|extensions:pdf,jpg,jpeg,png,zip',
+            'documents.*' => 'file|max:40960|extensions:pdf,doc,docx,jpg,jpeg,png,webp,zip,mp3,wav,m4a,mp4,mov,webm',
         ]);
 
         $formDataRaw = $validated['form_data'];
@@ -1445,7 +1445,7 @@ class MediaHousePortalController extends Controller
             'gross_annual_turnover' => 'required|numeric|min:0',
             'currency' => 'required|in:USD,ZWL,ZiG',
             'documents' => 'sometimes|array',
-            'documents.*' => 'file|max:10240|extensions:pdf,jpg,jpeg,png',
+            'documents.*' => 'file|max:40960|extensions:pdf,doc,docx,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm',
         ]);
 
         $existingLevy = \App\Models\LevyRecord::where('user_id', $user->id)

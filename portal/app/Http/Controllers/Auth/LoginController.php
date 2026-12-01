@@ -95,12 +95,8 @@ class LoginController extends Controller
     protected function authenticated(Request $request, $user)
     {
         if (($user->account_status ?? 'active') === 'pending_verification') {
-            Auth::logout();
-            $request->session()->invalidate();
-            $request->session()->regenerateToken();
-            $request->session()->put('verification_email', $user->email);
-            return redirect()->route('verification.notice')
-                ->with('error', 'Please verify your email address before signing in. Check your inbox for the verification link.');
+            // Unverified: prompt to verify by email or phone OTP before any access.
+            return ApplicantOtpController::begin($request, $user, true);
         }
 
         if (($user->account_status ?? 'active') !== 'active') {
@@ -121,11 +117,8 @@ class LoginController extends Controller
                 ->withCookie(\App\Http\Middleware\TokenAuth::forgetAuthCookie());
         }
 
-        \App\Support\AuditTrail::log('login_applicant', $user);
-        \App\Support\LoginHistory::record($user, $request, true);
-
-        return redirect()->route('home')
-            ->withCookie(\App\Http\Middleware\TokenAuth::makeAuthCookie($user, 'applicant'));
+        // Password OK: require a one-time code before granting access.
+        return ApplicantOtpController::begin($request, $user, false);
     }
 
     public function logout(Request $request)

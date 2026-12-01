@@ -707,34 +707,68 @@
 
     <div class="zd-card">
       <div class="zd-card-head">
-        <h4 class="zd-card-title"><i class="ri-calendar-event-line"></i> Events</h4>
+        <h4 class="zd-card-title"><i class="ri-id-card-line"></i> Digital ID</h4>
+        <a href="{{ route('accreditation.digital-id') }}" class="zd-link">Open</a>
+      </div>
+      <div class="zd-list">
+        @if(!empty($digitalIdRecord))
+          <div class="zd-list-item">
+            <div>
+              <div class="zd-list-title">{{ $digitalIdRecord->accreditation_number }}</div>
+              <div class="zd-list-meta">
+                Valid until {{ optional($digitalIdRecord->expires_at)->format('d M Y') ?? '—' }}
+                @if(($stats['renewals_due'] ?? 0) > 0) &bull; <a href="{{ route('accreditation.renewals.index') }}">Renewal due</a> @endif
+              </div>
+            </div>
+          </div>
+        @else
+          <div class="zd-empty py-4"><h5>No Digital ID yet</h5><p>It appears here once your accreditation is issued.</p></div>
+        @endif
+      </div>
+    </div>
+
+    <div class="zd-card">
+      <div class="zd-card-head">
+        <h4 class="zd-card-title"><i class="ri-chat-1-line"></i> Complaints</h4>
+        <a href="{{ route('accreditation.complaints') }}" class="zd-link">View all</a>
+      </div>
+      <div class="zd-list">
+        @forelse(($myComplaints ?? collect())->take(3) as $c)
+          <div class="zd-list-item">
+            <div>
+              <div class="zd-list-title">{{ \Illuminate\Support\Str::limit($c->subject, 50) }}</div>
+              <div class="zd-list-meta">{{ $c->reference_number }} &bull; {{ ucfirst(str_replace('_', ' ', $c->status)) }}</div>
+            </div>
+          </div>
+        @empty
+          <div class="zd-empty py-4"><h5>No complaints</h5><p>Complaints you lodge appear here.</p></div>
+        @endforelse
+      </div>
+    </div>
+
+    <div class="zd-card">
+      <div class="zd-card-head">
+        <h4 class="zd-card-title"><i class="ri-calendar-event-line"></i> Recommended events &amp; workshops</h4>
         <a href="{{ route('accreditation.notices') }}" class="zd-link">View all</a>
       </div>
-
       <div class="zd-list">
-        @forelse(($events ?? collect())->take(4) as $e)
+        @forelse(($recommendedEvents ?? collect()) as $e)
           <div class="zd-list-item">
             <div class="zd-date-chip">
               <span class="d">{{ optional($e->starts_at)->format('d') ?? '--' }}</span>
               <span class="m">{{ optional($e->starts_at)->format('M') ?? 'TBA' }}</span>
             </div>
             <div>
-              <div class="zd-list-title">{{ $e->title }}</div>
-              <div class="zd-list-meta">
-                {{ optional($e->starts_at)->format('d M Y') ?? 'Date to be announced' }}
-                {{ $e->location ? (' • ' . $e->location) : '' }}
-              </div>
+              <div class="zd-list-title">{{ $e->title }} @if($e->is_workshop)<span class="badge text-bg-warning">Workshop</span>@endif</div>
+              <div class="zd-list-meta">{{ optional($e->starts_at)->format('d M Y') ?? 'Date to be announced' }}{{ $e->location ? (' • ' . $e->location) : '' }}</div>
             </div>
           </div>
         @empty
-          <div class="zd-empty py-4">
-            <div class="zd-empty-icon"><i class="ri-calendar-event-line"></i></div>
-            <h5>No events yet</h5>
-            <p>Upcoming ZMC events will be listed here.</p>
-          </div>
+          <div class="zd-empty py-4"><h5>No upcoming events</h5><p>Relevant events and workshops will be listed here.</p></div>
         @endforelse
       </div>
     </div>
+
   </div>
 
   {{-- ==================== RECENT APPLICATIONS ==================== --}}

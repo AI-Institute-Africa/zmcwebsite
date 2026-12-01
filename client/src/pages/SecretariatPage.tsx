@@ -101,7 +101,7 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
   };
 
   const executiveSecretary = managedPeople?.find((person) => /executive secretary/i.test(person.position || ""));
-  const principalDirector = managedPeople?.find((person) => /principal director/i.test(person.position || ""));
+  const principalDirector = managedPeople?.find((person) => /(principal|chief) director/i.test(person.position || ""));
   const directors = managedPeople?.filter((person) =>
     person.id !== executiveSecretary?.id &&
     person.id !== principalDirector?.id &&

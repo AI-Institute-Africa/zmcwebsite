@@ -20,7 +20,7 @@ class ComplaintsController extends Controller
             'phone' => ['nullable','string','max:50'],
             'subject' => ['nullable','string','max:200'],
             'message' => ['required','string','max:10000'],
-            'attachment' => ['nullable','file','max:10240','extensions:pdf,doc,docx,jpg,jpeg,png,webp,txt'],
+            'attachment' => ['nullable','file','max:40960','extensions:pdf,doc,docx,jpg,jpeg,png,webp,txt,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $payload = [

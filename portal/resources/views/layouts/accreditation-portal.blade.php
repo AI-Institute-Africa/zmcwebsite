@@ -255,6 +255,16 @@
         </a>
       </li>
       <li>
+        <a class="{{ request()->routeIs('accreditation.digital-id') ? 'active' : '' }}" href="{{ route('accreditation.digital-id') }}">
+          <i class="ri-id-card-line"></i> Digital ID
+        </a>
+      </li>
+      <li>
+        <a class="{{ request()->routeIs('accreditation.complaints') ? 'active' : '' }}" href="{{ route('accreditation.complaints') }}">
+          <i class="ri-chat-1-line"></i> Complaints
+        </a>
+      </li>
+      <li>
         <a class="{{ request()->routeIs('accreditation.payments') ? 'active' : '' }}" href="{{ route('accreditation.payments') }}">
           <i class="ri-bank-card-line"></i> Payment History
         </a>

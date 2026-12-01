@@ -342,10 +342,16 @@ class PortalIntakeAutomationService
         }
 
         $hasPastWorkLink = !empty($application->past_work_link)
-            || collect($formData)->keys()->contains(fn ($key) => str_starts_with($key, 'past_work_link_url_'));
-        $required[] = 'past_work';
-        if (!$hasPastWorkLink && !$hasDoc(['past_work', 'past_work_sample'])) {
-            $missing[] = 'past_work';
+            || collect($formData)->contains(fn ($value, $key) => str_starts_with((string) $key, 'past_work_link_url_') && trim((string) $value) !== '');
+
+        // Online work links / past work are optional for Radio and Television applicants.
+        $medium = strtolower((string) ($formData['medium_type'] ?? ''));
+        $pastWorkOptional = in_array($medium, ['radio', 'television', 'tv'], true);
+        if (!$pastWorkOptional) {
+            $required[] = 'past_work';
+            if (!$hasPastWorkLink && !$hasDoc(['past_work', 'past_work_sample'])) {
+                $missing[] = 'past_work';
+            }
         }
 
         return [

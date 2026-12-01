@@ -157,6 +157,18 @@ class ResearchTrainingController extends Controller
         \App\Support\AuditTrail::log('complaint_update', $complaint, [
             'status' => $data['status'], 'priority' => $data['priority'], 'assigned_to' => $assignedTo,
         ]);
+
+        // Notify the practitioner (matched by email) when the status changes.
+        if ($oldStatus !== $data['status'] && $complaint->email) {
+            $owner = \App\Models\User::whereRaw('LOWER(email) = ?', [strtolower($complaint->email)])->first();
+            if ($owner) {
+                try {
+                    $owner->notify(new \App\Notifications\ComplaintStatusNotification($complaint->fresh()));
+                } catch (\Throwable $e) {
+                    \Log::warning('Complaint status notification failed: ' . $e->getMessage());
+                }
+            }
+        }
         return back()->with('success', 'Complaint workflow updated.');
     }
 

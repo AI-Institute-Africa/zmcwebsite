@@ -77,7 +77,7 @@ class NewsController extends Controller
             'body' => ['required','string'],
             'is_published' => ['nullable','boolean'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable','file','max:10240','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable','file','max:40960','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['slug'] = News::makeSlug($data['title']);
@@ -103,7 +103,7 @@ class NewsController extends Controller
             'body' => ['required','string'],
             'is_published' => ['nullable','boolean'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable','file','max:10240','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable','file','max:40960','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         if ($news->title !== $data['title']) {

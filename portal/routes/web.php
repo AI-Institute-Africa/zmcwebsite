@@ -131,6 +131,13 @@ Route::middleware('guest')->group(function () {
     Route::get('/signup', [RegisterController::class, 'showRegistrationForm'])->name('register');
     Route::post('/signup', [RegisterController::class, 'store'])->name('auth.register.store');
 
+    // Applicant OTP (email / phone)
+    Route::get('/verify-otp/choose', [\App\Http\Controllers\Auth\ApplicantOtpController::class, 'choose'])->name('applicant.otp.choose');
+    Route::post('/verify-otp/send', [\App\Http\Controllers\Auth\ApplicantOtpController::class, 'send'])->middleware('throttle:5,5')->name('applicant.otp.send');
+    Route::get('/verify-otp', [\App\Http\Controllers\Auth\ApplicantOtpController::class, 'show'])->name('applicant.otp.show');
+    Route::post('/verify-otp', [\App\Http\Controllers\Auth\ApplicantOtpController::class, 'verify'])->middleware('throttle:10,1')->name('applicant.otp.verify');
+    Route::post('/verify-otp/resend', [\App\Http\Controllers\Auth\ApplicantOtpController::class, 'resend'])->middleware('throttle:3,5')->name('applicant.otp.resend');
+
     Route::get('/email/verify', [RegisterController::class, 'showVerificationNotice'])->name('verification.notice');
     Route::get('/email/verify/{token}', [RegisterController::class, 'verifyEmail'])->name('verification.verify')->middleware('throttle:6,1');
     Route::post('/email/resend', [RegisterController::class, 'resendVerification'])->name('verification.resend')->middleware('throttle:3,1');
@@ -306,6 +313,10 @@ Route::get('/api/v1/verify/accreditation/{number}', [\App\Http\Controllers\Api\W
 Route::get('/api/v1/verify/registration/{number}', [\App\Http\Controllers\Api\WebsiteApiController::class, 'verifyRegistration'])
     ->name('api.v1.verify.registration');
 
+// Public fee schedule
+Route::get('/api/v1/fees', [\App\Http\Controllers\Api\WebsiteApiController::class, 'fees'])->name('api.v1.fees');
+Route::options('/api/v1/fees', [\App\Http\Controllers\Api\WebsiteApiController::class, 'preflight']);
+
 // Public directory endpoints
 Route::get('/api/v1/accredited-practitioners', [\App\Http\Controllers\Api\WebsiteApiController::class, 'accreditedPractitioners'])
     ->name('api.v1.accredited-practitioners');
@@ -463,6 +474,8 @@ Route::prefix('portal/accreditation')
 
             Route::post('/reminders/{reminder}/acknowledge', [AccreditationPortalController::class, 'acknowledgeReminder'])->name('reminders.acknowledge');
 
+            Route::get('/digital-id', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'digitalId'])->name('digital-id');
+            Route::get('/complaints', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'complaints'])->name('complaints');
             Route::get('/payments', [AccreditationPortalController::class, 'payments'])->name('payments');
             Route::get('/notices', [AccreditationPortalController::class, 'notices'])->name('notices');
             Route::get('/howto', [AccreditationPortalController::class, 'howto'])->name('howto');
@@ -537,6 +550,7 @@ Route::prefix('portal/accreditation')
             // Staff Management (Linking Journalists)
             Route::get('/staff-members', [\App\Http\Controllers\MediaHouseStaffController::class, 'index'])->name('staff.index');
             Route::post('/staff-members/link', [\App\Http\Controllers\MediaHouseStaffController::class, 'link'])->name('staff.link');
+            Route::post('/staff-members/{staff}/left', [\App\Http\Controllers\MediaHouseStaffController::class, 'markLeft'])->name('staff.left');
             Route::delete('/staff-members/{staff}', [\App\Http\Controllers\MediaHouseStaffController::class, 'unlink'])->name('staff.unlink');
 
             // NEW RENEWAL FLOW (AP5) - Number-Only Lookup

@@ -82,6 +82,61 @@ class WebsiteApiController extends Controller
             ->header('Vary', 'Origin');
     }
 
+    // ─── 0. Public Fee Schedule ────────────────────────────────────────────────
+
+    /**
+     * GET /api/v1/fees
+     *
+     * Public, read-only fee schedule sourced from config/fees.php so the
+     * website always shows the amounts the portal actually charges (USD).
+     */
+    public function fees()
+    {
+        $f = config('fees');
+        $types = [
+            'MC' => 'Community Media',
+            'MA' => 'Advertising Agency as Media Service',
+            'MF' => 'Local Office for Foreign Media Service',
+            'MN' => 'National Media Service (Newspaper)',
+            'DG' => 'Internet Based Media Service',
+            'MP' => 'Production House as Media Service',
+            'MS' => 'Media Service (Multiple Categories)',
+            'MV' => 'Media Service in Film and Video Production',
+        ];
+
+        $mh = $f['media_house'];
+        $mediaHouseTypes = [];
+        foreach ($types as $code => $label) {
+            $mediaHouseTypes[] = [
+                'code'             => $code,
+                'label'            => $label,
+                'registration_fee' => $mh['registration_fee'][$code] ?? $mh['registration_fee']['default'],
+                'annual_levy'      => $mh['annual_levy'][$code] ?? $mh['annual_levy']['default'],
+            ];
+        }
+
+        return $this->corsJson([
+            'status' => 'success',
+            'data' => [
+                'currency' => 'USD',
+                'accreditation' => [
+                    'local_new'       => $f['accreditation']['new'],
+                    'local_renewal'   => $f['accreditation']['renewal'],
+                    'foreign_new'     => $f['accreditation']['foreign_new'],
+                    'foreign_renewal' => $f['accreditation']['foreign_renewal'],
+                ],
+                'media_house' => [
+                    'application_fee' => $mh['application_fee'],
+                    'renewal_fee'     => $mh['renewal_fee'],
+                    'replacement_fee' => $mh['replacement_fee'],
+                    'levy_rate_percent' => round($mh['levy_rate'] * 100, 3),
+                    'types'           => $mediaHouseTypes,
+                ],
+                'foia_appeal_fee' => $f['foia']['appeal_fee'],
+            ],
+        ]);
+    }
+
     // ─── 1. API Status ─────────────────────────────────────────────────────────
 
     /**
@@ -355,7 +410,6 @@ class WebsiteApiController extends Controller
                 'category'             => $r->category,
                 'designation'          => $r->designation,
                 'medium'               => $r->medium,
-                'nationality'          => $r->nationality,
                 'accreditation_year'   => $r->accreditation_year,
                 'issued_at'            => $r->issued_at?->toDateString(),
                 'expires_at'           => $r->expires_at?->toDateString(),
@@ -471,7 +525,7 @@ class WebsiteApiController extends Controller
             'phone'      => 'nullable|string|max:50',
             'subject'    => 'nullable|string|max:255',
             'message'    => 'required|string|min:10|max:5000',
-            'attachment' => 'nullable|file|extensions:pdf,doc,docx,jpg,jpeg,png|max:10240',
+            'attachment' => 'nullable|file|extensions:pdf,doc,docx,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm|max:40960',
         ]);
 
         $attachmentPath = null;

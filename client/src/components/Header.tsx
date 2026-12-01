@@ -160,7 +160,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
               data-testid="button-reports-documents-header"
             >
               <FolderOpen className="w-4 h-4" />
-              Reports & Documents
+              Resources
             </Link>
             <Link
               href="/complaints"
@@ -533,7 +533,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                   { label: t.nav.photos, path: "/photos" },
                   { label: t.nav.pressReleases, path: "/press-releases" },
                   { label: t.nav.magazine, path: "/magazine" },
-                  { label: "Research Papers", path: "/downloads" },
+                  { label: "Research & Papers", path: "/downloads" },
                   { label: t.nav.mediaHub, path: "/media-hub", highlight: true, testId: "nav-media-hub" },
                 ].map((item) => {
                   const isHighlight = (item as any).highlight;
@@ -847,7 +847,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                   { label: t.nav.photos, path: "/photos" },
                   { label: t.nav.pressReleases, path: "/press-releases" },
                   { label: t.nav.magazine, path: "/magazine" },
-                  { label: "Research Papers", path: "/downloads" },
+                  { label: "Research & Papers", path: "/downloads" },
                   { label: t.nav.mediaHub, path: "/media-hub", highlight: true, testId: "nav-media-hub" },
                 ].map((item) => {
                   const isHighlight = (item as any).highlight;

@@ -56,6 +56,18 @@
         </a>
       </li>
 
+      <li class="{{ request()->routeIs('accreditation.digital-id') ? 'active' : '' }}">
+        <a href="{{ route('accreditation.digital-id') }}">
+          <i class="ri-id-card-line"></i><span>Digital ID</span>
+        </a>
+      </li>
+
+      <li class="{{ request()->routeIs('accreditation.complaints') ? 'active' : '' }}">
+        <a href="{{ route('accreditation.complaints') }}">
+          <i class="ri-chat-1-line"></i><span>Complaints</span>
+        </a>
+      </li>
+
       <li class="{{ request()->routeIs('accreditation.payments') ? 'active' : '' }}">
         <a href="{{ route('accreditation.payments') }}">
           <i class="ri-bank-card-line"></i><span>Payment History</span>

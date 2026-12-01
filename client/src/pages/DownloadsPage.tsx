@@ -79,7 +79,7 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
       ],
     },
     {
-      title: "Research Papers",
+      title: "Research & Papers",
       icon: FileText,
       color: "var(--pink)",
       bg: "var(--pink-light)",
@@ -96,7 +96,7 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
       <PageHero
         title={t.pages.downloads.title}
         subtitle={t.pages.downloads.subtitle}
-        breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Reports & Documents" }]}
+        breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Resources" }]}
       />
 
       <div className="py-12 md:py-16 px-4 md:px-8">

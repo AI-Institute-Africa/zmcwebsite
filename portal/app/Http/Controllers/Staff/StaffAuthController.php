@@ -140,32 +140,32 @@ class StaffAuthController extends Controller
                 ->withErrors(['email' => 'Access denied. Not a staff account.']);
         }
 
-        // --- BYPASS OTP LOGIC ---
-        
-        $role = $staffRoles[0];
+        // Password verified: require a one-time code before granting access.
+        $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
+        $user->otp_code = $otp;
+        $user->otp_expires_at = now()->addMinutes(10);
+        $user->save();
 
-        // Super Admin is oversight-only: never impersonate another staff dashboard.
-        if (in_array('super_admin', $staffRoles, true)) {
-            $role = 'super_admin';
-            $request->session()->forget('staff_selected_role');
+        try {
+            Mail::raw(
+                "Your ZMC Staff Login OTP is: {$otp}\n\nThis code expires in 10 minutes. If you did not request this, please ignore.",
+                function ($message) use ($user) {
+                    $message->to($user->email)
+                        ->subject('ZMC Staff Login - OTP Verification');
+                }
+            );
+        } catch (\Throwable $e) {
+            \Log::warning('OTP email failed: ' . $e->getMessage());
         }
 
-        Auth::login($user);
+        $request->session()->put('otp_user_id', $user->id);
+        $request->session()->put('otp_staff_roles', $staffRoles);
+        $request->session()->put('using_temp_password', $usingTempPassword);
+        $request->session()->put('otp_attempts', 0);
 
-        $request->session()->put('active_staff_role', $role);
-
-        $authCookie = \App\Http\Middleware\TokenAuth::makeAuthCookie($user, $role);
-
-        \App\Support\AuditTrail::log('login_staff', $user, ['role' => $role]);
-        \App\Support\LoginHistory::record($user, $request, true);
-
-        if ($usingTempPassword || $user->password_change_required) {
-            return redirect()->route('staff.password.change')
-                ->with('info', 'Please change your password to continue. Your temporary password has expired or requires update.')
-                ->withCookie($authCookie);
-        }
-
-        return $this->redirectToRoleDashboard($role)->withCookie($authCookie);
+        return redirect()->route('staff.otp.show', [
+            '_otp_token' => $this->makeOtpToken($user, $staffRoles, $usingTempPassword),
+        ]);
     }
 
     private function makeOtpToken(User $user, array $staffRoles, bool $usingTempPassword): string
@@ -306,7 +306,17 @@ class StaffAuthController extends Controller
                 ->withErrors(['email' => 'OTP has expired. Please log in again.']);
         }
 
-        if ($user->otp_code !== $submittedOtp) {
+        if (!hash_equals((string) $user->otp_code, $submittedOtp)) {
+            $attempts = (int) $request->session()->get('otp_attempts', 0) + 1;
+            $request->session()->put('otp_attempts', $attempts);
+            if ($attempts >= 5) {
+                $user->otp_code = null;
+                $user->otp_expires_at = null;
+                $user->save();
+                $request->session()->forget(['otp_user_id', 'otp_staff_roles', 'otp_attempts']);
+                return redirect()->route('staff.login')
+                    ->withErrors(['email' => 'Too many invalid codes. Please log in again.']);
+            }
             return redirect()->route('staff.otp.show', ['_otp_token' => $otpToken])
                 ->withErrors(['otp' => 'Invalid OTP code. Please try again.']);
         }

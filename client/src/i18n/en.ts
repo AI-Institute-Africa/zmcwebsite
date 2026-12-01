@@ -87,9 +87,9 @@ const en = {
     ourServices: "Our Services",
     mediaAccreditation: "Media Accreditation",
     mediaRegistration: "Media Registration",
-    mediaComplaints: "Media Complaints",
+    mediaComplaints: "Media Complaint Handling",
     foiaAppeals: "FOIA Appeals",
-    trainingPrograms: "Training Programs",
+    trainingPrograms: "Capacity Building",
     officeHours: "Mon - Fri: 8:00 AM - 4:30 PM",
     copyright: "Zimbabwe Media Commission — To uphold and promote good practices and ethics in the media while discouraging malpractices by the media and the abuse of media freedom.",
   },
@@ -104,7 +104,7 @@ const en = {
 You can ask me about:
 - Accreditation (requirements, fees, process)
 - Registration (media houses)
-- Media Complaints
+- Media Complaint Handling
 - FOIA Appeals
 - Contact Information
 - Fees & Payment`,
@@ -180,13 +180,13 @@ Requirements: Cash flow projections, editorial charter, code of ethics, incorpor
 Fees range from USD $50 (community media) to $200 (broadcasting).
 
 Ask me about "registration requirements" or "registration fees" for more details.`,
-    complaints: `Media Complaints:
+    complaints: `Media Complaint Handling:
 ZMC receives complaints against media practitioners and media organizations that have breached media laws and ethics.
 
 How to file a complaint:
 1. Download the Complaint Form from the Downloads page
 2. Fill in the form with full details of your complaint
-3. Upload your completed form and supporting documents on the Media Complaints page
+3. Upload your completed form and supporting documents on the Media Complaint Handling page
 
 You can complain about:
 - Print media (newspapers, magazines)
@@ -234,7 +234,7 @@ Visit our Downloads page for the full fee schedule.`,
     downloads: `Available Downloads:
 - Accreditation Application Forms
 - Registration Application Forms
-- Media Complaint Form
+- Media Complaint Handling Form
 - FOIA Appeal Form
 - Annual Reports (2021-2023)
 - Service Charter
@@ -252,7 +252,7 @@ Visit the Media Training Hub at https://traininghub.zmc.org.zw to get started.`,
     fallback: `I can help you with information about:
 - Accreditation (requirements, fees, process)
 - Registration (media houses, fees)
-- Media Complaints (how to file)
+- Media Complaint Handling (how to file)
 - FOIA Appeals (how to appeal)
 - Downloads & Forms
 - Contact Information
@@ -304,9 +304,9 @@ Please ask a specific question or visit our Contact page for more help.`,
       nbNote: "NB: Fees are also payable in local currency at the prevailing official bank rate of the day of payment.",
     },
     complaints: {
-      title: "Media Complaints",
+      title: "Media Complaint Handling",
       subtitle: "Lodge a complaint against media breaches",
-      aboutTitle: "About Media Complaints",
+      aboutTitle: "About Media Complaint Handling",
       aboutText: "ZMC receives and investigates complaints against media practitioners and media houses that have breached media laws and ethics.",
       mediaTypes: "Complaint Categories",
       uploadTitle: "Submit Your Complaint",
@@ -325,7 +325,7 @@ Please ask a specific question or visit our Contact page for more help.`,
       uploadDocuments: "Upload Documents",
     },
     downloads: {
-      title: "Reports & Documents",
+      title: "Resources",
       subtitle: "Access reports, forms, policies, and important documents",
       accreditationForms: "Accreditation Forms",
       registrationForms: "Registration Forms",

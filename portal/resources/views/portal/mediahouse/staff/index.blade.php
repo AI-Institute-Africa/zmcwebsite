@@ -42,6 +42,7 @@
             <th><i class="ri-user-line me-1"></i> Name</th>
             <th><i class="ri-mail-line me-1"></i> Email</th>
             <th><i class="ri-briefcase-line me-1"></i> Role</th>
+            <th><i class="ri-id-card-line me-1"></i> Accreditation</th>
             <th><i class="ri-calendar-line me-1"></i> Date Linked</th>
             <th class="text-end">Action</th>
           </tr>
@@ -52,8 +53,22 @@
               <td class="fw-bold text-dark">{{ $member->journalist->name }}</td>
               <td>{{ $member->journalist->email }}</td>
               <td>{{ $member->role ?? '—' }}</td>
+              <td class="small">
+                @php $rec = $records[$member->journalist_user_id] ?? null; @endphp
+                @if($rec)
+                  <span class="badge text-bg-{{ $rec->status === 'active' ? 'success' : 'secondary' }}">{{ ucfirst($rec->status) }}</span>
+                  <div class="text-muted">{{ $rec->accreditation_number }}@if($rec->expires_at) &middot; exp {{ $rec->expires_at->format('M Y') }}@endif</div>
+                @else
+                  <span class="text-muted">Not accredited</span>
+                @endif
+              </td>
               <td class="small text-muted">{{ $member->created_at->format('d M Y H:i') }}</td>
-              <td class="text-end">
+              <td class="text-end text-nowrap">
+                <button type="button" class="btn btn-sm btn-outline-warning zmc-icon-btn" title="Report that this person has left"
+                        data-bs-toggle="modal" data-bs-target="#leftStaffModal"
+                        data-action="{{ route('mediahouse.staff.left', $member) }}" data-name="{{ $member->journalist->name }}">
+                  <i class="ri-logout-box-r-line"></i>
+                </button>
                 <form action="{{ route('mediahouse.staff.unlink', $member) }}" method="POST" onsubmit="return confirm('Are you sure you want to unlink this media practitioner?')">
                   @csrf
                   @method('DELETE')
@@ -65,7 +80,7 @@
             </tr>
           @empty
             <tr>
-              <td colspan="5" class="text-center py-5 text-muted">No linked staff found.</td>
+              <td colspan="6" class="text-center py-5 text-muted">No linked staff found.</td>
             </tr>
           @endforelse
         </tbody>
@@ -73,7 +88,75 @@
     </div>
   </div>
 
+  @if(isset($formerStaff) && $formerStaff->count())
+    <div class="zmc-card p-0 shadow-sm border-0 mt-4">
+      <div class="p-3 border-bottom"><h2 class="fw-bold m-0"><i class="ri-user-unfollow-line me-2"></i>Former Staff</h2></div>
+      <div class="table-responsive">
+        <table class="table align-middle mb-0 zmc-mini-table">
+          <thead><tr><th>Name</th><th>Left on</th><th>Reason</th><th>Reported</th></tr></thead>
+          <tbody>
+            @foreach($formerStaff as $f)
+              <tr>
+                <td class="fw-bold text-dark">{{ $f->journalist->name }}</td>
+                <td>{{ optional($f->left_on)->format('d M Y') ?? '—' }}</td>
+                <td>{{ ucfirst(str_replace('_', ' ', (string) $f->left_reason)) }}</td>
+                <td class="small text-muted">{{ optional($f->left_reported_at)->format('d M Y') }}</td>
+              </tr>
+            @endforeach
+          </tbody>
+        </table>
+      </div>
+    </div>
+  @endif
+
 </div>
+
+{{-- Staff Left Modal --}}
+<div class="modal fade zmc-modal-pop" id="leftStaffModal" tabindex="-1" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content">
+      <form id="leftStaffForm" method="POST" action="#">
+        @csrf
+        <div class="modal-header zmc-modal-header">
+          <div>
+            <div class="zmc-modal-title"><i class="ri-logout-box-r-line me-2"></i>Report staff departure</div>
+            <div class="zmc-modal-sub">ZMC and <strong id="leftStaffName">the practitioner</strong> will be notified.</div>
+          </div>
+          <button type="button" class="btn-close shadow-none" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body p-4">
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-muted" for="left_on">Last day with your organisation</label>
+            <input type="date" id="left_on" name="left_on" class="form-control zmc-input" max="{{ now()->toDateString() }}" required>
+          </div>
+          <div class="mb-3">
+            <label class="form-label fw-bold small text-muted" for="left_reason">Reason</label>
+            <select id="left_reason" name="left_reason" class="form-control zmc-input" required>
+              @foreach($leftReasons as $r)
+                <option value="{{ $r }}">{{ ucfirst(str_replace('_', ' ', $r)) }}</option>
+              @endforeach
+            </select>
+          </div>
+          <div class="mb-0">
+            <label class="form-label fw-bold small text-muted" for="left_note">Note (optional)</label>
+            <textarea id="left_note" name="left_note" class="form-control zmc-input" rows="2" maxlength="1000"></textarea>
+          </div>
+        </div>
+        <div class="modal-footer zmc-modal-footer">
+          <button type="button" class="btn btn-light fw-bold px-4" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-dark fw-bold px-4">Confirm departure</button>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<script>
+  document.getElementById('leftStaffModal')?.addEventListener('show.bs.modal', function (e) {
+    var b = e.relatedTarget; if (!b) return;
+    document.getElementById('leftStaffForm').action = b.getAttribute('data-action');
+    document.getElementById('leftStaffName').textContent = b.getAttribute('data-name');
+  });
+</script>
 
 {{-- Link Staff Modal --}}
 <div class="modal fade zmc-modal-pop" id="linkStaffModal" tabindex="-1" aria-hidden="true">
