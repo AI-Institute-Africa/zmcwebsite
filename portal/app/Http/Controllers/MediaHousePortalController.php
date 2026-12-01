@@ -440,6 +440,14 @@ class MediaHousePortalController extends Controller
             ], 422);
         }
 
+        // The declaration (which references the Data Protection and Cybersecurity policies) is mandatory to submit.
+        if (!in_array($formData['declaration_agreed'] ?? null, [true, 1, '1', 'true', 'on'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please confirm the declaration and accept the Data Protection and Cybersecurity policies before submitting.',
+            ], 422);
+        }
+
         // Identify existing draft to check for already uploaded documents
         $existingDraft = Application::where('applicant_user_id', $user->id)
             ->where('application_type', 'registration')
@@ -1444,6 +1452,8 @@ class MediaHousePortalController extends Controller
             'subsidiary_address' => 'nullable|string|max:500',
             'gross_annual_turnover' => 'required|numeric|min:0',
             'currency' => 'required|in:USD,ZWL,ZiG',
+            'signatory_name' => 'required|string|max:150',
+            'declaration_confirmed' => 'accepted',
             'documents' => 'sometimes|array',
             'documents.*' => 'file|max:40960|extensions:pdf,doc,docx,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm',
         ]);
@@ -1479,6 +1489,12 @@ class MediaHousePortalController extends Controller
             'levy_amount' => $levyAmount,
             'currency' => $validated['currency'],
             'payment_status' => 'pending',
+            // AP6 "signature and date": the authorised signatory and when they declared.
+            'form_data' => [
+                'signatory_name' => $validated['signatory_name'],
+                'declaration_confirmed_at' => now()->toIso8601String(),
+                'policies_accepted' => true,
+            ],
         ]);
 
         if ($request->hasFile('documents')) {

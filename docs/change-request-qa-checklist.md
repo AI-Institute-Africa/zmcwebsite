@@ -56,3 +56,10 @@ These changes were written without a runnable Laravel install (no `vendor/`), so
 ## Staff dashboards
 - [ ] Old applications still show Driver's Licence and link descriptions where present; new ones show neither empty column.
 - [ ] "Accreditation Letter (N)" labelled in documents.
+
+## AP1 registration and AP6 levy (compared with the official forms)
+- [ ] AP1 step 1 always shows "Titles published, frequency and circulation" (previously never shown) and requires an answer ("Not applicable" allowed).
+- [ ] AP1 step 2: shareholding structure and the four applicant-level interests (other media, Broadcasting Act, Postal & Telecoms Act, advertising agency) are required.
+- [ ] AP1 step 3: CEO address and a senior-manager address column are required; preview and staff views show them.
+- [ ] AP1/AP2/AP4 final submit is rejected without the declaration tick (server side).
+- [ ] AP6: labels match the paper form; levy rate shown comes from config; owner/representative name and declaration are required; the declaration is stored with the levy record.
