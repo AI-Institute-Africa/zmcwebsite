@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { Newspaper, Calendar, Loader2, ArrowLeft, ExternalLink, BellRing, ArrowRight } from "lucide-react";
+import { Newspaper, Calendar, Loader2, BellRing, ArrowRight } from "lucide-react";
 import { useLocation, useParams } from "wouter";
 import PageHero from "../components/PageHero";
+import BackLink from "../components/BackLink";
 import { portalApi, portalAssetUrl } from "../lib/api";
 
 interface PressReleasesPageProps {
@@ -64,14 +65,12 @@ function PressReleaseDetail({ id }: { id: string }) {
   return (
     <div className="py-12 md:py-16 px-4 md:px-8">
       <div className="max-w-[860px] mx-auto">
-        <button
+        <BackLink
+          label="Back to Releases"
           onClick={() => setLocation("/press-releases")}
-          className="inline-flex items-center gap-2 mb-6 text-sm font-semibold cursor-pointer bg-transparent border-none"
-          style={{ color: "var(--primary)" }}
-          data-testid="button-back-releases"
-        >
-          <ArrowLeft className="w-4 h-4" /> Back to Releases
-        </button>
+          testId="button-back-releases"
+          className="mb-6"
+        />
 
         {isLoading ? (
           <div className="flex flex-col items-center justify-center py-24 gap-4">

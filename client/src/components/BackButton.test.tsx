@@ -54,4 +54,15 @@ describe("BackButton", () => {
     await userEvent.click(screen.getByTestId("button-back"));
     expect(back).toHaveBeenCalledTimes(1);
   });
+
+  it("falls back to the home page when history.back() produces no navigation", async () => {
+    vi.spyOn(window.history, "back").mockImplementation(() => {});
+    vi.spyOn(window.history, "length", "get").mockReturnValue(3);
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const { navigate, history } = renderWithProviders(<BackButton />, { route: "/about" });
+    act(() => navigate("/contact"));
+    await userEvent.click(screen.getByTestId("button-back"));
+    await new Promise((r) => setTimeout(r, 400));
+    expect(history[history.length - 1]).toBe("/");
+  });
 });

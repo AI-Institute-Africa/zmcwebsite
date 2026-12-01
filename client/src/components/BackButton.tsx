@@ -32,6 +32,15 @@ export default function BackButton() {
 
   const goBack = () => {
     if (navigated.current && window.history.length > 1) {
+      // If history.back() has nowhere to go (e.g. already at the first entry) no popstate fires;
+      // fall back to home so the button never silently does nothing.
+      const onPop = () => window.clearTimeout(timer);
+      const timer = window.setTimeout(() => {
+        window.removeEventListener("popstate", onPop);
+        setLocation("/");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }, 300);
+      window.addEventListener("popstate", onPop, { once: true });
       window.history.back();
     } else {
       setLocation("/");
@@ -45,7 +54,7 @@ export default function BackButton() {
       onClick={goBack}
       aria-label="Go back"
       title="Go back"
-      className="fixed bottom-4 left-4 md:bottom-8 md:left-8 z-[900] inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold cursor-pointer transition-all hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 print:hidden"
+      className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] left-4 md:bottom-8 md:left-8 z-[900] inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-sm font-semibold cursor-pointer transition-all hover:-translate-y-0.5 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 print:hidden"
       style={{
         background: "#ffffff",
         color: "var(--primary-dark)",

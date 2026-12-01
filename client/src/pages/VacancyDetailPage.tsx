@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
-import { Building2, Calendar, Loader2, MapPin, FileText, GraduationCap, Mail, ChevronLeft, Briefcase, ListChecks } from "lucide-react";
+import { Building2, Calendar, Loader2, MapPin, FileText, GraduationCap, Mail, Briefcase, ListChecks } from "lucide-react";
 import PageHero from "../components/PageHero";
+import BackLink from "../components/BackLink";
 import { portalApi } from "../lib/api";
 
 interface VacancyDetailPageProps {
@@ -92,14 +93,7 @@ export default function VacancyDetailPage({ onNavigate }: VacancyDetailPageProps
 
       <div className="py-12 md:py-16 px-4 md:px-8">
         <div className="max-w-[900px] mx-auto">
-          <button
-            onClick={() => onNavigate("vacancies")}
-            className="flex items-center gap-2 text-sm font-medium mb-8 bg-transparent border-none cursor-pointer hover:opacity-80 p-0"
-            style={{ color: "var(--primary)" }}
-            data-testid="button-back-vacancies"
-          >
-            <ChevronLeft className="w-4 h-4" /> Back to all vacancies
-          </button>
+          <BackLink label="Back to all vacancies" onClick={() => onNavigate("vacancies")} testId="button-back-vacancies" />
 
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">
