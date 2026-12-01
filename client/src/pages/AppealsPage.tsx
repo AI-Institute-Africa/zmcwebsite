@@ -1,6 +1,5 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, ArrowLeft } from "lucide-react";
 import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, X } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
@@ -110,8 +109,6 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
   const handleDetailsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     // Already submitted (user stepped back from payment): don't create a duplicate appeal.
-    // If we've already created the appeal (e.g. user stepped back from payment),
-    // don't submit a duplicate — just return to the payment step.
     if (appeal) {
       setStep("payment");
       return;
@@ -525,7 +522,6 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                       </div>
                     </div>
                     <div className="flex gap-3 justify-end flex-wrap p-4 md:px-8 md:py-4 border-t flex-shrink-0" style={{ borderColor: "var(--neutral-200)", background: "var(--neutral-50)", borderRadius: "0 0 1rem 1rem" }}>
-                      <button type="button" onClick={() => setStep("details")} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none transition-all text-sm md:text-base cursor-pointer flex items-center gap-2" style={{ background: "var(--neutral-200)" }} data-testid="button-back-to-details"><ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back</button>
                       <BackLink label="Back" onClick={() => setStep("details")} testId="button-back-to-details" className="mr-auto" />
                       <button type="button" onClick={() => setStep("done")} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-400)" }} data-testid="button-close-appeal">Close</button>
                     </div>
