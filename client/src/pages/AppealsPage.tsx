@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload } from "lucide-react";
+import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, X } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
@@ -349,15 +349,30 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
               </div>
             ) : (
               <>
-                <div className="p-5 md:p-6 rounded-t-2xl md:rounded-t-3xl flex-shrink-0" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}>
-                  <h3 className="text-white m-0 text-lg md:text-xl">
-                    {step === "details" ? "Submit FOIA Appeal" : "Pay Appeal Fee"}
-                  </h3>
-                  <p className="text-white/80 text-xs md:text-sm m-0 mt-1">
-                    {step === "details"
-                      ? "Provide your details so we can process your appeal"
-                      : `Complete payment of US$${appeal?.fee?.toFixed(2) ?? "10.00"} to lodge your appeal`}
-                  </p>
+                <div className="p-5 md:p-6 rounded-t-2xl md:rounded-t-3xl flex-shrink-0 relative" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-white m-0 text-lg md:text-xl">
+                        {step === "details" ? "Submit FOIA Appeal" : "Pay Appeal Fee"}
+                      </h3>
+                      <p className="text-white/80 text-xs md:text-sm m-0 mt-1">
+                        {step === "details"
+                          ? "Provide your details so we can process your appeal"
+                          : `Complete payment of US$${appeal?.fee?.toFixed(2) ?? "10.00"} to lodge your appeal`}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={closeModal}
+                      aria-label="Close"
+                      title="Close"
+                      className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer border-none flex-shrink-0"
+                      style={{ background: "rgba(255,255,255,0.15)", color: "white" }}
+                      data-testid="button-close-appeal-modal"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
 
                 {step === "details" ? (
