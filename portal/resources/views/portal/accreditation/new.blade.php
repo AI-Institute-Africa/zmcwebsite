@@ -798,10 +798,12 @@
             </div>
           </div>
 
-          <div class="af-row single">
-            <div class="af-field">
-              <label class="af-lbl">Previous Media Card No. (if any)</label>
-              <input type="text" class="form-control" name="previous_media_card_no">
+          <div class="scope-local">
+            <div class="af-row single">
+              <div class="af-field">
+                <label class="af-lbl">Previous Media Card No. (if any)</label>
+                <input type="text" class="form-control" name="previous_media_card_no">
+              </div>
             </div>
           </div>
 
@@ -914,6 +916,21 @@
 
             <div class="af-row">
               <div class="af-field">
+                <label class="af-lbl">Telephone in Zimbabwe</label>
+                <input type="text" class="form-control" name="zim_phone">
+              </div>
+              <div class="af-field">
+                <label class="af-lbl">Fax / Email in Zimbabwe</label>
+                <input type="text" class="form-control" name="zim_fax_email">
+              </div>
+              <div class="af-field">
+                <label class="af-lbl">Cell in Zimbabwe</label>
+                <input type="text" class="form-control" name="zim_cell">
+              </div>
+            </div>
+
+            <div class="af-row">
+              <div class="af-field">
                 <label class="af-lbl required">Proposed date of arrival in Zimbabwe</label>
                 <input type="date" class="form-control" name="proposed_arrival_date" data-req="1" min="{{ date('Y-m-d') }}">
               </div>
@@ -955,6 +972,7 @@
             </div>
           </div>
 
+          <div class="scope-local">
           <div class="af-subhead"><i class="ri-graduation-cap-line"></i> Qualifications</div>
           <div class="af-row single">
             <div class="af-field">
@@ -969,6 +987,7 @@
               <div id="ap3ProfessionalRows"></div>
               <button type="button" class="af-btn af-btn-soft af-btn-sm mt-2" id="ap3AddProfessionalRow"><i class="ri-add-line"></i> Add qualification</button>
             </div>
+          </div>
           </div>
         </div>
 
@@ -1155,6 +1174,7 @@
             </div>
           </div>
 
+          <div class="scope-local">
           <div class="af-subhead"><i class="ri-scales-3-line"></i> Record</div>
           <div class="af-row">
             <div class="af-field">
@@ -1168,6 +1188,8 @@
               <label class="af-lbl required">Give details</label>
               <textarea class="form-control" rows="2" name="q_convicted_details" maxlength="1000"></textarea>
             </div>
+          </div>
+
           </div>
 
           <div class="af-subhead"><i class="ri-group-line"></i> References <span style="margin-left:auto; font-weight:700; letter-spacing:0; text-transform:none; color:var(--af-muted); font-size:11.5px;">3 required</span></div>
@@ -1375,6 +1397,17 @@
                   <a href="{{ rtrim(config('app.website_url'), '/') }}/cybersecurity" target="_blank" rel="noopener">Cybersecurity Policy</a>.</span>
               </label>
               <input type="hidden" name="declaration_date" value="{{ date('Y-m-d') }}">
+            </div>
+          </div>
+
+          <div class="employment-only">
+            <div class="af-row single">
+              <div class="af-field">
+                <label class="af-check" style="align-self:flex-start;">
+                  <input type="checkbox" name="editor_publisher_confirmed" value="1" required>
+                  <span>My Editor/Publisher has seen and endorses this application (the paper AP3 carries the Editor/Publisher's signature).</span>
+                </label>
+              </div>
             </div>
           </div>
         </div>
@@ -2347,6 +2380,9 @@
           <div class="col-6"><p><strong>First time in Zimbabwe:</strong> ${formData.first_time_in_zim || '-'}</p></div>
           <div class="col-6"><p><strong>Last here:</strong> ${formData.last_in_zim_when || '-'}</p></div>
           <div class="col-12"><p><strong>Address in Zimbabwe:</strong> ${formData.address_in_zimbabwe || '-'}</p></div>
+          <div class="col-4"><p><strong>Tel (Zim):</strong> ${formData.zim_phone || '-'}</p></div>
+          <div class="col-4"><p><strong>Fax/Email (Zim):</strong> ${formData.zim_fax_email || '-'}</p></div>
+          <div class="col-4"><p><strong>Cell (Zim):</strong> ${formData.zim_cell || '-'}</p></div>
         `;
       }
 
@@ -2465,6 +2501,7 @@
           <h6 class="fw-bold border-bottom pb-2 mb-3"><i class="ri-shield-check-line me-2"></i>Declaration</h6>
           <p>I declare that all the information given above, to the best of my knowledge is true and complete.</p>
           <p><strong>Date:</strong> ${formData.declaration_date || '-'}</p>
+          ${empType === 'employed' ? `<p><strong>Editor/Publisher endorsement:</strong> ${formData.editor_publisher_confirmed ? 'Confirmed' : 'Not confirmed'}</p>` : ''}
         </div>
 
         <div class="alert alert-warning mt-4">

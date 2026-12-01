@@ -144,6 +144,23 @@
             <div class="section-title"><i class="ri-briefcase-4-line me-2"></i>Ownership & Operations</div>
             <div class="form-row">
               <div class="form-field">
+                <label class="form-label required" for="ap2_media_type">Is the news agency electronic, print or both?</label>
+                <select class="form-control" id="ap2_media_type" name="agency_media_type" required>
+                  <option value="">Select</option>
+                  <option value="Electronic">Electronic</option>
+                  <option value="Print">Print</option>
+                  <option value="Both">Both</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label required" for="ap2_shareholding">Indicate shareholding structure (including the nationality of shareholders)</label>
+                <textarea class="form-control" id="ap2_shareholding" name="shareholding_structure" rows="3" required placeholder="Include shareholders who are not directors. Write 'Not applicable' if none."></textarea>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
                 <label class="form-label required">Name(s) of Owner(s)</label>
                 <textarea class="form-control" name="agency_owners" rows="2" required placeholder="List each owner, one per line"></textarea>
               </div>
@@ -202,6 +219,9 @@
                     <th>Nationality</th>
                     <th>ID / Passport No.</th>
                     <th>Physical Address</th>
+                    <th>Occupation</th>
+                    <th>Other Directorships (companies)</th>
+                    <th>Public / Political Party Office</th>
                     <th>Email</th>
                     <th>Phone Number</th>
                     <th>Gender</th>
@@ -214,6 +234,88 @@
             <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ap2AddDirector()">
               <i class="ri-add-line me-1"></i> Add Director
             </button>
+          </div>
+
+          <div class="section-card mt-3">
+            <div class="section-title"><i class="ri-user-star-line me-2"></i>Chief Executive Officer</div>
+            <div class="form-row">
+              <div class="form-field"><label class="form-label required">Name</label><input type="text" class="form-control" name="ceo_name" required></div>
+              <div class="form-field"><label class="form-label required">Surname</label><input type="text" class="form-control" name="ceo_surname" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label class="form-label required">Address</label><input type="text" class="form-control" name="ceo_address" required></div>
+              <div class="form-field"><label class="form-label required">Nationality</label><input type="text" class="form-control" name="ceo_nationality" required></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label class="form-label required">Qualifications</label><input type="text" class="form-control" name="ceo_qualifications" required></div>
+              <div class="form-field"><label class="form-label required">Experience</label><textarea class="form-control" name="ceo_experience" rows="2" required></textarea></div>
+            </div>
+          </div>
+
+          <div class="section-card mt-3">
+            <div class="section-title"><i class="ri-team-line me-2"></i>Senior Managers involved or to be involved in the news agency</div>
+            <div class="table-responsive">
+              <table class="table table-bordered align-middle">
+                <thead><tr><th>Name</th><th>Surname</th><th>Address</th><th>Nationality</th><th>Qualifications</th><th style="width:70px;">Action</th></tr></thead>
+                <tbody id="ap2SeniorManagerRows"></tbody>
+              </table>
+            </div>
+            <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ap2AddSeniorManager()"><i class="ri-add-line me-1"></i> Add Senior Manager</button>
+          </div>
+
+          <div class="section-card mt-3">
+            <div class="section-title"><i class="ri-links-line me-2"></i>Applicant's Other Interests</div>
+            <p class="small text-muted">Answer "Not applicable" where none.</p>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label required">Shareholding, if any, in any other news agency or mass media service</label>
+                <textarea class="form-control" name="applicant_other_media_shareholding" rows="2" required placeholder="Not applicable"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label required">Shareholding in, or ownership of, a person licensed under the Broadcasting Services Act [Chapter 12:06]</label>
+                <textarea class="form-control" name="applicant_broadcasting_shareholding" rows="2" required placeholder="Not applicable"></textarea>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label required">Shareholding in, or ownership of, a person licensed under the Postal and Telecommunications Act [Chapter 12:05]</label>
+                <textarea class="form-control" name="applicant_telecom_shareholding" rows="2" required placeholder="Not applicable"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label required">Shareholding in, or ownership of, any advertising agency</label>
+                <textarea class="form-control" name="applicant_advertising_shareholding" rows="2" required placeholder="Not applicable"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card mt-3">
+            <div class="section-title"><i class="ri-scales-3-line me-2"></i>Conduct of the Applicant and its Directors</div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label required">Has the applicant or any of its directors ever been convicted of any offence within or outside Zimbabwe?</label>
+                <select class="form-control" name="q_convicted" required><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+              </div>
+              <div class="form-field"><label class="form-label">If yes, provide details</label><textarea class="form-control" name="q_convicted_details" rows="2"></textarea></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label required">Has the applicant or any of its directors failed to satisfy within one year any judgment debt issued in Zimbabwe or elsewhere?</label>
+                <select class="form-control" name="q_judgment_debt" required><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select>
+              </div>
+              <div class="form-field"><label class="form-label">If yes, provide details</label><textarea class="form-control" name="q_judgment_debt_details" rows="2"></textarea></div>
+            </div>
+            <label class="form-label required">Has the applicant or any of its directors ever:</label>
+            <div class="form-row">
+              <div class="form-field"><label class="form-label">(a) been adjudged insolvent by a court, in Zimbabwe or elsewhere?</label><select class="form-control" name="q_insolvent_a" required><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+              <div class="form-field"><label class="form-label">(b) been served with an insolvency petition within the last 10 years in Zimbabwe or elsewhere?</label><select class="form-control" name="q_insolvent_b" required><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label class="form-label">(c) made any compromise with his/her creditors?</label><select class="form-control" name="q_insolvent_c" required><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+              <div class="form-field"><label class="form-label">(d) been declared insolvent?</label><select class="form-control" name="q_insolvent_d" required><option value="">Select</option><option value="yes">Yes</option><option value="no">No</option></select></div>
+            </div>
+            <div class="form-row">
+              <div class="form-field"><label class="form-label">If the answer to any of these questions is yes, provide details</label><textarea class="form-control" name="q_insolvent_details" rows="2"></textarea></div>
+            </div>
           </div>
         </div>
 
@@ -330,6 +432,9 @@
       <td><input type="text" class="form-control form-control-sm" name="directors[${ap2DirectorCount}][nationality]" required></td>
       <td><input type="text" class="form-control form-control-sm zmc-nid-input" name="directors[${ap2DirectorCount}][id_number]" required placeholder="XX-XXXXXXXXXXX"></td>
       <td><input type="text" class="form-control form-control-sm" name="directors[${ap2DirectorCount}][address]" required></td>
+      <td><input type="text" class="form-control form-control-sm" name="directors[${ap2DirectorCount}][occupation]" required></td>
+      <td><input type="text" class="form-control form-control-sm" name="directors[${ap2DirectorCount}][other_directorships]" required placeholder="None"></td>
+      <td><input type="text" class="form-control form-control-sm" name="directors[${ap2DirectorCount}][public_political_office]" required placeholder="None"></td>
       <td><input type="email" class="form-control form-control-sm" name="directors[${ap2DirectorCount}][email]" required></td>
       <td><input type="tel" class="form-control form-control-sm" name="directors[${ap2DirectorCount}][phone_number]" required></td>
       <td><select class="form-control form-control-sm" name="directors[${ap2DirectorCount}][gender]" required><option value="">Select</option><option value="Male">Male</option><option value="Female">Female</option><option value="Other">Other</option></select></td>
@@ -337,6 +442,41 @@
     `;
     document.getElementById('ap2DirectorsRows').appendChild(row);
     if (window.zmcAttachNIDValidation) zmcAttachNIDValidation('.zmc-nid-input:last-of-type');
+  }
+
+  let ap2SmCount = 0;
+  function ap2AddSeniorManager(m) {
+    ap2SmCount++;
+    const row = document.createElement('tr');
+    row.innerHTML = ['name', 'surname', 'address', 'nationality', 'qualifications'].map(f =>
+      `<td><input type="text" class="form-control form-control-sm" name="senior_managers[${ap2SmCount}][${f}]" required></td>`
+    ).join('') + `<td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()"><i class="ri-delete-bin-line"></i></button></td>`;
+    document.getElementById('ap2SeniorManagerRows').appendChild(row);
+    if (m) Object.keys(m).forEach(k => { const i = row.querySelector(`[name$="[${k}]"]`); if (i) i.value = m[k] || ''; });
+  }
+
+  // Questions the paper AP2 requires to be answered (use "Not applicable" where none).
+  function ap2MissingAnswers(d) {
+    const required = {
+      agency_media_type: 'whether the news agency is electronic, print or both', shareholding_structure: 'the shareholding structure',
+      ceo_name: 'the CEO name', ceo_surname: 'the CEO surname', ceo_address: 'the CEO address',
+      ceo_nationality: 'the CEO nationality', ceo_qualifications: 'the CEO qualifications', ceo_experience: 'the CEO experience',
+      applicant_other_media_shareholding: 'shareholding in other news agencies or mass media',
+      applicant_broadcasting_shareholding: 'interest in a Broadcasting Services Act licensee',
+      applicant_telecom_shareholding: 'interest in a Postal and Telecommunications Act licensee',
+      applicant_advertising_shareholding: 'interest in an advertising agency',
+      q_convicted: 'the conviction question', q_judgment_debt: 'the judgment debt question',
+      q_insolvent_a: 'insolvency question (a)', q_insolvent_b: 'insolvency question (b)',
+      q_insolvent_c: 'insolvency question (c)', q_insolvent_d: 'insolvency question (d)'
+    };
+    for (const k of Object.keys(required)) if (!String(d[k] || '').trim()) return 'Please complete ' + required[k] + '.';
+    if (d.q_convicted === 'yes' && !String(d.q_convicted_details || '').trim()) return 'Please give details of the conviction.';
+    if (d.q_judgment_debt === 'yes' && !String(d.q_judgment_debt_details || '').trim()) return 'Please give details of the judgment debt.';
+    if (['q_insolvent_a','q_insolvent_b','q_insolvent_c','q_insolvent_d'].some(k => d[k] === 'yes') && !String(d.q_insolvent_details || '').trim()) return 'Please give details of the insolvency answers.';
+    if (!d.senior_managers.length) return 'Please add at least one senior manager.';
+    if (d.senior_managers.some(m => ['name','surname','address','nationality','qualifications'].some(f => !String(m[f] || '').trim()))) return 'Please complete every senior manager row.';
+    if (d.directors.some(x => !String(x.occupation || '').trim() || !String(x.address || '').trim())) return 'Please give the address and occupation of every director.';
+    return null;
   }
 
   function ap2Navigate(dir) {
@@ -363,7 +503,7 @@
     const fd = {};
     const inputs = form.querySelectorAll('input:not([type=file]):not([type=checkbox]), select, textarea');
     inputs.forEach(el => {
-      if (el.name && !el.name.startsWith('directors')) fd[el.name] = el.value;
+      if (el.name && !el.name.startsWith('directors') && !el.name.startsWith('senior_managers')) fd[el.name] = el.value;
     });
 
     const chk = form.querySelector('[name="declaration_agreed"]');
@@ -371,19 +511,26 @@
     fd.registration_scope = 'local';
     fd.form_type = 'AP2';
 
-    const directors = [];
+    const rowFields = (tr, prefix) => {
+      const out = {};
+      tr.querySelectorAll('input, select').forEach(i => {
+        const m = i.name.match(new RegExp('^' + prefix + '\\[\\d+\\]\\[(\\w+)\\]$'));
+        if (m) out[m[1]] = i.value;
+      });
+      return out;
+    };
+
+    fd.directors = [];
     document.querySelectorAll('#ap2DirectorsRows tr').forEach(tr => {
-      const inputs = tr.querySelectorAll('input, select');
-      if (inputs.length >= 7) {
-        directors.push({
-          name: inputs[0].value, nationality: inputs[1].value,
-          id_number: inputs[2].value, address: inputs[3].value,
-          email: inputs[4].value, phone_number: inputs[5].value,
-          gender: inputs[6].value
-        });
-      }
+      const r = rowFields(tr, 'directors');
+      if (Object.keys(r).length) fd.directors.push(r);
     });
-    fd.directors = directors;
+
+    fd.senior_managers = [];
+    document.querySelectorAll('#ap2SeniorManagerRows tr').forEach(tr => {
+      const r = rowFields(tr, 'senior_managers');
+      if (Object.values(r).some(v => String(v).trim() !== '')) fd.senior_managers.push(r);
+    });
     return fd;
   }
 
@@ -426,6 +573,8 @@
     const data = ap2GetFormData();
     if (!data.declaration_agreed) { alert('Please agree to the declaration.'); return; }
     if (!data.directors || data.directors.length === 0) { alert('Please add at least one director.'); return; }
+    const ap2Missing = ap2MissingAnswers(data);
+    if (ap2Missing) { alert(ap2Missing); return; }
     const region = document.querySelector('select[name="collection_region"]')?.value || '';
     if (!region) { alert('Please select a collection office.'); return; }
 
@@ -455,13 +604,14 @@
 
   document.addEventListener('DOMContentLoaded', function() {
     ap2AddDirector();
+    ap2AddSeniorManager();
     zmcInitCountrySelector('ap2_owners_nationality_wrapper');
 
     @if($draft && $draft->form_data)
     const draftData = @json($draft->form_data);
     if (draftData) {
       Object.entries(draftData).forEach(([key, val]) => {
-        if (key === 'directors' || key === 'declaration_agreed') return;
+        if (key === 'directors' || key === 'declaration_agreed' || key === 'senior_managers') return;
         const el = document.querySelector(`[name="${key}"]`);
         if (el) el.value = val || '';
       });
@@ -476,6 +626,9 @@
             {name: `directors[${ap2DirectorCount}][nationality]`, val: d.nationality||'', cls: ''},
             {name: `directors[${ap2DirectorCount}][id_number]`, val: d.id_number||'', cls: 'zmc-nid-input', ph: 'XX-XXXXXXXXXXX'},
             {name: `directors[${ap2DirectorCount}][address]`, val: d.address||'', cls: ''},
+            {name: `directors[${ap2DirectorCount}][occupation]`, val: d.occupation||'', cls: ''},
+            {name: `directors[${ap2DirectorCount}][other_directorships]`, val: d.other_directorships||'', cls: '', ph: 'None'},
+            {name: `directors[${ap2DirectorCount}][public_political_office]`, val: d.public_political_office||'', cls: '', ph: 'None'},
             {name: `directors[${ap2DirectorCount}][email]`, val: d.email||'', cls: '', type: 'email'},
             {name: `directors[${ap2DirectorCount}][phone_number]`, val: d.phone_number||'', cls: '', type: 'tel'},
             {name: `directors[${ap2DirectorCount}][gender]`, val: d.gender||'', cls: '', type: 'select', options: ['', 'Male', 'Female', 'Other']}
@@ -514,6 +667,11 @@
           row.appendChild(actionTd);
           document.getElementById('ap2DirectorsRows').appendChild(row);
         });
+      }
+      if (Array.isArray(draftData.senior_managers) && draftData.senior_managers.length) {
+        document.getElementById('ap2SeniorManagerRows').innerHTML = '';
+        ap2SmCount = 0;
+        draftData.senior_managers.forEach(m => ap2AddSeniorManager(m));
       }
       zmcSyncCountrySelector('ap2_owners_nationality_wrapper');
       if (window.zmcAttachNIDValidation) {

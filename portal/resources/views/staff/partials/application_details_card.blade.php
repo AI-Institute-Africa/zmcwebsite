@@ -117,6 +117,13 @@
     'replacement_reason' => 'Reason for Replacement',
     'return_damaged' => 'Will Return Damaged Certificate?',
     'previous_media_card_no' => 'Previous Media Card No.',
+    'zim_phone' => 'Telephone in Zimbabwe',
+    'zim_fax_email' => 'Fax / Email in Zimbabwe',
+    'zim_cell' => 'Cell in Zimbabwe',
+    'editor_publisher_confirmed' => 'Editor/Publisher Endorsement',
+    'agency_media_type' => 'Electronic / Print / Both',
+    'rep_office_mailing_address' => 'Representative Office Mailing Address',
+    'rep_office_wholly_owned' => 'Representative Office Wholly Owned?',
     'ceo_address' => 'CEO Address',
     'shareholding_structure' => 'Shareholding Structure (incl. nationality)',
     'applicant_other_media_shareholding' => 'Shareholding in Other Mass Media / News Agency',
@@ -167,7 +174,7 @@
       'passport_no','passport_expiry','passport_issued_at',
     ],
     'Contact Details' => [
-      'address','residential_address','address_in_zimbabwe','zim_address','zim_local_address',
+      'address','residential_address','address_in_zimbabwe','zim_address','zim_local_address','zim_phone','zim_fax_email','zim_cell',
       'drivers_licence_no',
       'phone_country_code','phone','phone_number','cell_number','cell','fax',
       'email','email_address',
@@ -199,7 +206,7 @@
       'applicant_telecom_shareholding','applicant_advertising_shareholding',
     ],
     'Representative Office' => [
-      'rep_office_name','rep_office_email','rep_office_address','rep_office_activities','rep_office_wholly_owned',
+      'rep_office_name','rep_office_email','rep_office_address','rep_office_mailing_address','rep_office_activities','rep_office_wholly_owned',
     ],
     'CEO Details' => [
       'ceo_name','ceo_surname','ceo_address','ceo_nationality','ceo_qualifications','ceo_experience',
@@ -215,7 +222,7 @@
     'Declarations & Conduct' => [
       'q_convicted','q_convicted_details','q_judgment_debt','q_judgment_debt_details',
       'q_insolvent_a','q_insolvent_b','q_insolvent_c','q_insolvent_d','q_insolvent_details',
-      'declaration_agreed','declaration_confirmed','declaration_date','other_relevant_info',
+      'declaration_agreed','declaration_confirmed','editor_publisher_confirmed','declaration_date','other_relevant_info',
     ],
   ];
 

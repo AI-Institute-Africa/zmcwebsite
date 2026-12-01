@@ -63,3 +63,10 @@ These changes were written without a runnable Laravel install (no `vendor/`), so
 - [ ] AP1 step 3: CEO address and a senior-manager address column are required; preview and staff views show them.
 - [ ] AP1/AP2/AP4 final submit is rejected without the declaration tick (server side).
 - [ ] AP6: labels match the paper form; levy rate shown comes from config; owner/representative name and declaration are required; the declaration is stored with the levy record.
+
+## AP2, AP3 and AP4 (compared with the official forms)
+- [ ] AP2: electronic/print/both, shareholding structure, directors' occupation/other directorships/public office, CEO, senior managers, the four applicant interests and the conviction/judgment/insolvency questions are present; submit is blocked until answered; draft restore refills senior-manager and director rows.
+- [ ] AP2 intake check now expects certificate of incorporation, memorandum, CR14 and directors' IDs (not mission statement / codes).
+- [ ] AP4: the application can actually be submitted (the server used to demand document keys the form never sent). Required annexures match the form: parent letter, passport copies, proof of address, clearance letter, certificate of incorporation, directors' IDs, mission statement, codes, style book, journalists list.
+- [ ] AP4: representative-office mailing address, address for each journalist, wholly-owned yes/no and 10%+ shareholders, and other information.
+- [ ] AP3 local: place of birth, previous card no., qualifications and conviction question shown. AP3 foreign/temporary: those are hidden; Zimbabwe telephone/fax-email/cell shown; employed applicants must tick the Editor/Publisher endorsement.

@@ -842,12 +842,21 @@ class AccreditationPortalController extends Controller
         if (!is_array($formData)) $formData = [];
 
         // Fields added to align with the official AP3 paper form.
-        $q = $formData['q_convicted'] ?? null;
-        if (!in_array($q, ['yes', 'no'], true)) {
-            return response()->json(['success' => false, 'message' => 'Please answer whether you have ever been convicted of a crime.'], 422);
+        // The conviction question is on the local AP3 form only.
+        if ($request->input('journalist_scope') === 'local') {
+            $q = $formData['q_convicted'] ?? null;
+            if (!in_array($q, ['yes', 'no'], true)) {
+                return response()->json(['success' => false, 'message' => 'Please answer whether you have ever been convicted of a crime.'], 422);
+            }
+            if ($q === 'yes' && trim((string) ($formData['q_convicted_details'] ?? '')) === '') {
+                return response()->json(['success' => false, 'message' => 'Please give details of the conviction.'], 422);
+            }
         }
-        if ($q === 'yes' && trim((string) ($formData['q_convicted_details'] ?? '')) === '') {
-            return response()->json(['success' => false, 'message' => 'Please give details of the conviction.'], 422);
+
+        // The paper AP3 carries the Editor/Publisher's signature: employed applicants must confirm their endorsement.
+        if (($formData['employment_type'] ?? null) === 'employed'
+            && !in_array($formData['editor_publisher_confirmed'] ?? null, [true, 1, '1', 'true', 'on'], true)) {
+            return response()->json(['success' => false, 'message' => 'Please confirm that your Editor/Publisher endorses this application.'], 422);
         }
         if (trim((string) ($formData['birth_place'] ?? '')) === '') {
             return response()->json(['success' => false, 'message' => 'Please enter your place and country of birth.'], 422);

@@ -258,7 +258,7 @@ class MediaHousePortalController extends Controller
             }
 
             // Foreign Media Houses must also upload journalist list
-            if ($scope === 'foreign' && !$hasDoc('journalist_list')) {
+            if ($scope === 'foreign' && !($hasDoc('journalist_list') || $hasDoc('journalists_list'))) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Foreign Media Houses must upload the list of media practitioners employed in the representative office.',
@@ -269,10 +269,17 @@ class MediaHousePortalController extends Controller
         // Validate required documents for AP4
         if ($formType === 'AP4') {
             $requiredDocsAP4 = [
-                'rep_office_letter' => 'Letter of authorization from parent media house',
-                'parent_certificate' => 'Certificate of incorporation/registration of parent organization',
-                'rep_office_registration' => 'Business registration certificate (if registered locally)',
-                'journalist_list' => 'List of names and addresses of media practitioners',
+                'letter_from_parent_org' => 'Letter from the parent organisation',
+                'passport_copies' => 'Passport copies of the representative(s)',
+                'proof_of_zim_address' => 'Proof of Zimbabwe address',
+                'clearance_letter' => 'Clearance letter (permission to operate a representative office)',
+                'certificate_of_incorporation' => 'Certificate of incorporation (country of domicile)',
+                'directors_ids' => 'Certified copy of national identity for each director',
+                'mission_statement' => 'Mission statement',
+                'code_of_ethics' => 'In-house code of ethics',
+                'code_of_conduct' => 'In-house code of conduct for employees',
+                'style_book' => 'In-house style book',
+                'journalists_list' => 'List of names and addresses of journalists employed in the representative office',
             ];
 
             foreach ($requiredDocsAP4 as $docType => $docLabel) {
@@ -506,7 +513,7 @@ class MediaHousePortalController extends Controller
             }
 
             // Foreign Media Houses must also upload journalist list
-            if ($scope === 'foreign' && !$hasDoc('journalist_list')) {
+            if ($scope === 'foreign' && !($hasDoc('journalist_list') || $hasDoc('journalists_list'))) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Foreign Media Houses must upload the list of media practitioners employed in the representative office.',
@@ -517,10 +524,17 @@ class MediaHousePortalController extends Controller
         // Required documents for AP4 (Foreign Representative Office)
         if ($formType === 'AP4') {
             $requiredDocsAP4 = [
-                'rep_office_letter' => 'Letter of authorization from parent media house',
-                'parent_certificate' => 'Certificate of incorporation/registration of parent organization',
-                'rep_office_registration' => 'Business registration certificate (if registered locally)',
-                'journalist_list' => 'List of names and addresses of media practitioners',
+                'letter_from_parent_org' => 'Letter from the parent organisation',
+                'passport_copies' => 'Passport copies of the representative(s)',
+                'proof_of_zim_address' => 'Proof of Zimbabwe address',
+                'clearance_letter' => 'Clearance letter (permission to operate a representative office)',
+                'certificate_of_incorporation' => 'Certificate of incorporation (country of domicile)',
+                'directors_ids' => 'Certified copy of national identity for each director',
+                'mission_statement' => 'Mission statement',
+                'code_of_ethics' => 'In-house code of ethics',
+                'code_of_conduct' => 'In-house code of conduct for employees',
+                'style_book' => 'In-house style book',
+                'journalists_list' => 'List of names and addresses of journalists employed in the representative office',
             ];
 
             foreach ($requiredDocsAP4 as $docType => $docLabel) {
