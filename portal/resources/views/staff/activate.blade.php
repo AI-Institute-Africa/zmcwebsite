@@ -99,6 +99,7 @@
     </a>
 
     <div class="card">
+        <a href="{{ route('staff.login') }}" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;font-size:13px;font-weight:700;color:inherit;text-decoration:none;"><i class="ri-arrow-left-line" aria-hidden="true"></i> Back to staff login</a>
         <div class="icon-circle"><i class="ri-user-add-line"></i></div>
         <div class="header">
             <h1 class="title">Activate Your Account</h1>
