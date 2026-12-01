@@ -1,6 +1,7 @@
 import { useState, useEffect } from "react";
 import { Camera, ChevronLeft, ChevronRight, ZoomIn, Calendar, MapPin, Video, Play, Loader2, X } from "lucide-react";
 import PageHero from "../components/PageHero";
+import BackLink from "../components/BackLink";
 
 interface PhotosPageProps {
   onNavigate: (page: string) => void;
@@ -219,15 +220,12 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
           ) : activeAlbum ? (
             <>
               <div className="mb-8">
-                <button
+                <BackLink
+                  label="Back to Albums"
                   onClick={() => setSelectedAlbum(null)}
-                  className="flex items-center gap-2 text-sm font-medium mb-6 bg-transparent border-none cursor-pointer transition-colors hover:opacity-80 p-0"
-                  style={{ color: "var(--primary)" }}
-                  data-testid="button-back-to-albums"
-                >
-                  <ChevronLeft className="w-4 h-4" />
-                  Back to Albums
-                </button>
+                  testId="button-back-to-albums"
+                  className="mb-6"
+                />
                 <h2 className="text-xl md:text-2xl mb-2" style={{ color: "var(--primary-dark)" }} data-testid="text-album-title">
                   {activeAlbum.title}
                 </h2>

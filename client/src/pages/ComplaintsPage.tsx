@@ -1,6 +1,6 @@
 import { useState, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
-import { FilePen, CheckCircle, AlertTriangle, Newspaper, Radio, Tv, Globe, Loader2 } from "lucide-react";
+import { FilePen, CheckCircle, AlertTriangle, Newspaper, Radio, Tv, Globe, Loader2, X } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import { portalApi } from "../lib/api";
@@ -189,9 +189,24 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
               </div>
             ) : (
               <>
-                <div className="p-5 md:p-6 rounded-t-2xl md:rounded-t-3xl flex-shrink-0" style={{ background: "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)" }}>
-                  <h3 className="text-white m-0 text-lg md:text-xl">Upload Complaint Documents</h3>
-                  <p className="text-white/80 text-xs md:text-sm m-0 mt-1">Attach your supporting evidence and submit your complaint</p>
+                <div className="p-5 md:p-6 rounded-t-2xl md:rounded-t-3xl flex-shrink-0 relative" style={{ background: "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)" }}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-white m-0 text-lg md:text-xl">Upload Complaint Documents</h3>
+                      <p className="text-white/80 text-xs md:text-sm m-0 mt-1">Attach your supporting evidence and submit your complaint</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setShowComplaintModal(false)}
+                      aria-label="Close"
+                      title="Close"
+                      className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer border-none flex-shrink-0"
+                      style={{ background: "rgba(255,255,255,0.15)", color: "white" }}
+                      data-testid="button-close-complaint-modal"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
                 <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
                   <div className="p-5 md:p-8 overflow-y-auto flex-1">

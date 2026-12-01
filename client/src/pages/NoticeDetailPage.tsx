@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
-import { Calendar, Loader2, ArrowLeft, FileText, Mail, Phone, Zap, BellRing } from "lucide-react";
+import { Calendar, Loader2, FileText, Mail, Phone, Zap, BellRing } from "lucide-react";
 import PageHero from "../components/PageHero";
+import BackLink from "../components/BackLink";
 import { portalApi } from "../lib/api";
 
 interface NoticeDetailPageProps {
@@ -111,14 +112,11 @@ export default function NoticeDetailPage({ onNavigate, backTo }: NoticeDetailPag
 
       <div className="py-12 md:py-16 px-4 md:px-8">
         <div className="max-w-[900px] mx-auto">
-          <button
+          <BackLink
+            label={`Back to ${backTo?.label || "notices"}`}
             onClick={() => onNavigate(backTo?.page || "press-releases")}
-            className="flex items-center gap-2 text-sm font-medium mb-8 bg-transparent border-none cursor-pointer hover:opacity-80 p-0"
-            style={{ color: "var(--primary)" }}
-            data-testid="button-back-notices"
-          >
-            <ArrowLeft className="w-4 h-4" /> Back to {backTo?.label || "notices"}
-          </button>
+            testId="button-back-notices"
+          />
 
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">

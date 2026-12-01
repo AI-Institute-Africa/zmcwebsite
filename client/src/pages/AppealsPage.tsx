@@ -1,8 +1,10 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, ArrowLeft } from "lucide-react";
+import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, X } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
+import BackLink from "../components/BackLink";
 import { portalApi, CONTACT_EMAIL } from "../lib/api";
 
 interface AppealsPageProps {
@@ -108,6 +110,8 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
   const handleDetailsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     // Already submitted (user stepped back from payment): don't create a duplicate appeal.
+    // If we've already created the appeal (e.g. user stepped back from payment),
+    // don't submit a duplicate — just return to the payment step.
     if (appeal) {
       setStep("payment");
       return;
@@ -347,15 +351,30 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
               </div>
             ) : (
               <>
-                <div className="p-5 md:p-6 rounded-t-2xl md:rounded-t-3xl flex-shrink-0" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}>
-                  <h3 className="text-white m-0 text-lg md:text-xl">
-                    {step === "details" ? "Submit FOIA Appeal" : "Pay Appeal Fee"}
-                  </h3>
-                  <p className="text-white/80 text-xs md:text-sm m-0 mt-1">
-                    {step === "details"
-                      ? "Provide your details so we can process your appeal"
-                      : `Complete payment of US$${appeal?.fee?.toFixed(2) ?? "10.00"} to lodge your appeal`}
-                  </p>
+                <div className="p-5 md:p-6 rounded-t-2xl md:rounded-t-3xl flex-shrink-0 relative" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}>
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-white m-0 text-lg md:text-xl">
+                        {step === "details" ? "Submit FOIA Appeal" : "Pay Appeal Fee"}
+                      </h3>
+                      <p className="text-white/80 text-xs md:text-sm m-0 mt-1">
+                        {step === "details"
+                          ? "Provide your details so we can process your appeal"
+                          : `Complete payment of US$${appeal?.fee?.toFixed(2) ?? "10.00"} to lodge your appeal`}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={closeModal}
+                      aria-label="Close"
+                      title="Close"
+                      className="w-9 h-9 rounded-full flex items-center justify-center cursor-pointer border-none flex-shrink-0"
+                      style={{ background: "rgba(255,255,255,0.15)", color: "white" }}
+                      data-testid="button-close-appeal-modal"
+                    >
+                      <X className="w-4 h-4" aria-hidden="true" />
+                    </button>
+                  </div>
                 </div>
 
                 {step === "details" ? (
@@ -507,6 +526,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                     </div>
                     <div className="flex gap-3 justify-end flex-wrap p-4 md:px-8 md:py-4 border-t flex-shrink-0" style={{ borderColor: "var(--neutral-200)", background: "var(--neutral-50)", borderRadius: "0 0 1rem 1rem" }}>
                       <button type="button" onClick={() => setStep("details")} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none transition-all text-sm md:text-base cursor-pointer flex items-center gap-2" style={{ background: "var(--neutral-200)" }} data-testid="button-back-to-details"><ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back</button>
+                      <BackLink label="Back" onClick={() => setStep("details")} testId="button-back-to-details" className="mr-auto" />
                       <button type="button" onClick={() => setStep("done")} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-400)" }} data-testid="button-close-appeal">Close</button>
                     </div>
                   </div>
