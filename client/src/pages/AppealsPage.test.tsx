@@ -105,6 +105,23 @@ describe("AppealsPage", () => {
     expect(screen.getByTestId("button-pay-paynow")).toBeInTheDocument();
   });
 
+  it("lets the user step back from payment without creating a duplicate appeal", async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByTestId("button-lodge-appeal-top"));
+    await fillDetails(user);
+    submitDetails();
+    await screen.findByTestId("button-pay-paynow");
+
+    await user.click(screen.getByTestId("button-back-to-details"));
+    expect(await screen.findByTestId("text-appeal-locked")).toBeInTheDocument();
+    expect(screen.getByTestId("input-appeal-name")).toBeDisabled();
+
+    await user.click(screen.getByTestId("button-continue-payment"));
+    expect(await screen.findByTestId("button-pay-paynow")).toBeInTheDocument();
+    expect(submitAppeal).toHaveBeenCalledOnce();
+  });
+
   it("rejects appeal files larger than 10MB", async () => {
     const user = userEvent.setup();
     setup();

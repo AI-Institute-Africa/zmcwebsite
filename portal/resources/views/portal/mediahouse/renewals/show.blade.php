@@ -74,6 +74,24 @@
       </div>
     </div>
 
+    @if($renewal->declaration)
+      <div class="col-12">
+        <div class="card shadow-sm">
+          <div class="card-body">
+            <h2 class="fw-bold mb-3"><i class="ri-edit-2-line me-2"></i>Declaration</h2>
+            <div class="row g-3 small">
+              <div class="col-md-4"><div class="zmc-lbl">Contact person</div><div class="fw-semibold">{{ $renewal->declaration['contact_person'] ?? '—' }}</div></div>
+              <div class="col-md-4"><div class="zmc-lbl">Contact telephone</div><div class="fw-semibold">{{ $renewal->declaration['contact_phone'] ?? '—' }}</div></div>
+              <div class="col-md-4"><div class="zmc-lbl">Contact address</div><div class="fw-semibold">{{ $renewal->declaration['contact_address'] ?? '—' }}</div></div>
+              <div class="col-md-4"><div class="zmc-lbl">Signed by</div><div class="fw-semibold">{{ $renewal->declaration['signatory_name'] ?? '—' }}</div></div>
+              <div class="col-md-4"><div class="zmc-lbl">Editor/Publisher</div><div class="fw-semibold">{{ $renewal->declaration['editor_publisher_name'] ?? '—' }}{{ !empty($renewal->declaration['editor_publisher_confirmed']) ? ' (endorsed)' : '' }}</div></div>
+              <div class="col-md-4"><div class="zmc-lbl">Declared on</div><div class="fw-semibold">{{ !empty($renewal->declaration['declared_at']) ? \Illuminate\Support\Carbon::parse($renewal->declaration['declared_at'])->format('d M Y H:i') : '—' }}</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    @endif
+
     <!-- Payment Information -->
     <div class="col-md-6">
       <div class="card shadow-sm h-100">

@@ -1,0 +1,75 @@
+<?php
+
+namespace Tests\Feature;
+
+use Tests\TestCase;
+
+class PublicApiTest extends TestCase
+{
+    public function test_fee_schedule_comes_from_config(): void
+    {
+        $res = $this->getJson('/api/v1/fees')
+            ->assertOk()
+            ->assertJsonPath('status', 'success')
+            ->assertJsonPath('data.currency', 'USD')
+            ->assertJsonCount(8, 'data.media_house.types');
+
+        $this->assertEquals((float) config('fees.accreditation.new'), $res->json('data.accreditation.local_new'));
+        $this->assertEquals((float) config('fees.media_house.application_fee'), $res->json('data.media_house.application_fee'));
+    }
+
+    public function test_directory_exposes_only_name_profession_and_job_title(): void
+    {
+        $holder = $this->makeUser();
+        $this->makeRecord($holder, ['first_name' => 'Tendai', 'surname' => 'Moyo', 'accreditation_number' => 'ACC20260001', 'organisation' => 'Secret Employer Ltd']);
+
+        $res = $this->getJson('/api/v1/accredited-practitioners?search=Moyo')->assertOk();
+        $row = $res->json('data.0');
+
+        $this->assertEqualsCanonicalizing(['full_name', 'profession', 'job_title'], array_keys($row));
+        $this->assertSame('Journalist', $row['profession']);
+        $this->assertSame('Senior Reporter', $row['job_title']);
+        $this->assertStringNotContainsString('Secret Employer', $res->getContent());
+        $this->assertStringNotContainsString('ACC20260001', $res->getContent());
+    }
+
+    public function test_directory_search_no_longer_matches_accreditation_number_or_employer(): void
+    {
+        $holder = $this->makeUser();
+        $this->makeRecord($holder, ['accreditation_number' => 'ACC20269999', 'organisation' => 'Hidden Employer']);
+
+        $this->getJson('/api/v1/accredited-practitioners?search=ACC20269999')->assertOk()->assertJsonPath('meta.total', 0);
+        $this->getJson('/api/v1/accredited-practitioners?search=Hidden')->assertOk()->assertJsonPath('meta.total', 0);
+    }
+
+    public function test_directory_page_size_is_capped(): void
+    {
+        $this->getJson('/api/v1/accredited-practitioners?per_page=500')->assertOk()->assertJsonPath('meta.per_page', 50);
+    }
+
+    public function test_verify_endpoint_no_longer_leaks_nationality_or_employer(): void
+    {
+        $holder = $this->makeUser();
+        $this->makeRecord($holder, ['accreditation_number' => 'ACC20261234', 'nationality' => 'Zimbabwean', 'organisation' => 'Hidden Employer']);
+
+        $res = $this->getJson('/api/v1/verify/accreditation/ACC20261234')->assertOk()->assertJsonPath('valid', true);
+        $data = $res->json('data');
+
+        foreach (['nationality', 'organisation', 'medium', 'certificate_no', 'issued_at'] as $removed) {
+            $this->assertArrayNotHasKey($removed, $data);
+        }
+        foreach (['accreditation_number', 'full_name', 'status', 'expires_at', 'designation', 'category'] as $kept) {
+            $this->assertArrayHasKey($kept, $data);
+        }
+    }
+
+    public function test_complaint_needs_policy_acceptance(): void
+    {
+        $base = ['full_name' => 'Jane Doe', 'email' => 'jane@test.dev', 'subject' => 'Test', 'message' => 'A detailed complaint about a broadcast.'];
+
+        $this->postJson('/api/v1/complaints', $base)->assertStatus(422)->assertJsonValidationErrors('accept_policies');
+
+        $this->postJson('/api/v1/complaints', $base + ['accept_policies' => '1'])->assertSuccessful();
+        $this->assertDatabaseHas('complaints', ['email' => 'jane@test.dev']);
+    }
+}

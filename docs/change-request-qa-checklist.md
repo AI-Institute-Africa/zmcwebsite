@@ -83,3 +83,10 @@ These changes were written without a runnable Laravel install (no `vendor/`), so
 - [ ] Officer screens (details card and the modals on the officer, registrar, production and accounts dashboards) show a "Risk summary" banner only when the level is medium or high. Test with: an ID number already on another applicant's application, a file identical to another applicant's, an earlier rejected application, an employer-reported departure.
 - [ ] A submitted video/audio file produces an authenticity check row (queue worker running); metadata naming an AI or face-swap tool, or a file reused by another applicant, raises a flag. It does not analyse the picture or voice itself.
 - [ ] "My Accreditation" appears in the practitioner sidebar: shows details, days left, renewal state (draft / in progress), a link to review the pre-filled renewal draft, linked organisations and application history.
+
+## Live media-house AP5 (renewal / replacement) flow
+- [ ] Lookup by application reference, certificate/card number, or an issued registration number (previously every lookup crashed on a missing database column).
+- [ ] Choosing "replacement" is stored (it used to be dropped).
+- [ ] Confirm step shows name, type of applicant, head office, mailing address and contact person from the original registration.
+- [ ] Both paths (no changes / changes) require contact person, signatory, Editor/Publisher name + endorsement and the declaration with policy links; the declaration appears on the applicant's renewal page and the staff renewal view.
+- [ ] Run `php artisan migrate` (adds `renewal_applications.declaration`).

@@ -428,6 +428,10 @@ class PaynowController extends Controller
     {
         $user = Auth::user();
 
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Please sign in to make a payment.'], 401);
+        }
+
         // Handle missing or invalid application ID
         if (!$applicationId) {
             return response()->json(['success' => false, 'message' => 'Application ID is required.'], 400);

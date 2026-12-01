@@ -89,7 +89,6 @@ resources/views/portal/mediahouse/newregistration.blade.php
 resources/views/portal/mediahouse/notices.blade.php
 resources/views/portal/mediahouse/payments.blade.php
 resources/views/portal/mediahouse/profile.blade.php
-resources/views/portal/mediahouse/renewals.blade.php
 resources/views/portal/mediahouse/renewals/confirm.blade.php
 resources/views/portal/mediahouse/renewals/index.blade.php
 resources/views/portal/mediahouse/renewals/lookup.blade.php
