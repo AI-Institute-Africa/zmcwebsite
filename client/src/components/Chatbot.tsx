@@ -431,13 +431,13 @@ Office Hours: Mon–Fri, 8:00 AM – 4:30 PM`,
           data-testid="banner-media-hub"
         >
           <div
-            className="flex items-center gap-2 py-2 px-3 md:py-2.5 md:px-4 rounded-xl text-white text-xs md:text-sm font-bold shadow-lg"
+            className="flex items-center gap-2 py-3 px-6 md:py-4 md:px-8 rounded-xl text-white text-base md:text-lg font-bold shadow-lg"
             style={{
               background: "linear-gradient(135deg, #D4AF37 0%, #b8960f 100%)",
               boxShadow: "0 4px 16px rgba(212, 175, 55, 0.4)",
             }}
           >
-            <Sparkles className="w-3.5 h-3.5 md:w-4 md:h-4" />
+            <Sparkles className="w-4 h-4 md:w-5 md:h-5" />
             {t.nav.mediaHub}
           </div>
         </a>
