@@ -62,7 +62,7 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
       image: imgExecutiveSecretary,
     },
     principalDirector: {
-      title: "Principal Director",
+      title: "Chief Director",
       scope: "Supports the Secretary in strategic and operational matters",
       image: imgPrincipalDirector,
     },
