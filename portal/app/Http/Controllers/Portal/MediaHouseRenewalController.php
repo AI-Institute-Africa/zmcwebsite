@@ -139,18 +139,7 @@ class MediaHouseRenewalController extends Controller
         }
 
         // Lookup original registration application
-        $originalApp = Application::where('application_type', 'registration')
-            ->where(function($q) use ($number) {
-                $q->where('reference', $number)
-                  ->orWhere('registration_number', $number);
-            })
-            ->where('applicant_user_id', Auth::id())
-            ->whereIn('status', [
-                Application::ISSUED,
-                Application::PRINTED,
-                Application::REGISTRAR_APPROVED,
-            ])
-            ->first();
+        $originalApp = $this->findOriginalRegistration($number);
 
         // Update renewal with lookup result
         $renewal->update([
@@ -176,6 +165,123 @@ class MediaHouseRenewalController extends Controller
     }
 
     /**
+     * Find the signed-in media house's issued registration by the number it quotes: the application
+     * reference, an issued registration number (registration_numbers / registration_records) or the
+     * certificate/card number. (The old lookup queried applications.registration_number, a column no
+     * migration creates, so every lookup failed with a database error.)
+     */
+    private function findOriginalRegistration(string $number): ?Application
+    {
+        $applicationIds = collect();
+
+        if (\Illuminate\Support\Facades\Schema::hasTable('registration_numbers')) {
+            $applicationIds = $applicationIds->merge(
+                DB::table('registration_numbers')->where('registration_number', $number)->pluck('application_id')
+            );
+        }
+        if (\Illuminate\Support\Facades\Schema::hasTable('registration_records')) {
+            $applicationIds = $applicationIds->merge(
+                DB::table('registration_records')
+                    ->where(function ($q) use ($number) {
+                        $q->where('registration_no', $number)->orWhere('record_number', $number);
+                    })
+                    ->pluck('application_id')
+            );
+        }
+        $applicationIds = $applicationIds->filter()->unique()->values()->all();
+
+        $hasLegacyColumn = \Illuminate\Support\Facades\Schema::hasColumn('applications', 'registration_number');
+
+        return Application::where('application_type', 'registration')
+            ->where('applicant_user_id', Auth::id())
+            ->whereIn('status', [
+                Application::ISSUED,
+                Application::PRINTED,
+                Application::REGISTRAR_APPROVED,
+            ])
+            ->where(function ($q) use ($number, $applicationIds, $hasLegacyColumn) {
+                $q->where('reference', $number)
+                  ->orWhere('certificate_number', $number)
+                  ->orWhere('card_number', $number);
+                if ($hasLegacyColumn) {
+                    $q->orWhere('registration_number', $number);
+                }
+                if (!empty($applicationIds)) {
+                    $q->orWhereIn('id', $applicationIds);
+                }
+            })
+            ->first();
+    }
+
+    /** Rules for the AP5 contact person, signatory, Editor/Publisher and declaration. */
+    private function declarationRules(): array
+    {
+        return [
+            'contact_person' => ['required', 'string', 'max:150'],
+            'contact_phone' => ['required', 'string', 'max:50'],
+            'contact_address' => ['required', 'string', 'max:500'],
+            'signatory_name' => ['required', 'string', 'max:150'],
+            'editor_publisher_name' => ['required', 'string', 'max:150'],
+            'editor_publisher_confirmed' => ['accepted'],
+            'declaration_confirmed' => ['accepted'],
+        ];
+    }
+
+    private function declarationFrom(array $data): array
+    {
+        return [
+            'contact_person' => $data['contact_person'],
+            'contact_phone' => $data['contact_phone'],
+            'contact_address' => $data['contact_address'],
+            'signatory_name' => $data['signatory_name'],
+            'editor_publisher_name' => $data['editor_publisher_name'],
+            'editor_publisher_confirmed' => true,
+            'declared_at' => now()->toIso8601String(),
+            'policies_accepted' => true,
+        ];
+    }
+
+    /**
+     * The registered particulars the applicant is being asked to confirm (paper AP5: name, head office,
+     * mailing address, type of applicant, contact person), read from the original application.
+     *
+     * @return array{rows: array<int, array{0:string,1:string}>, defaults: array<string,string>}
+     */
+    private function particulars(Application $original): array
+    {
+        $f = (array) ($original->form_data ?? []);
+        $first = fn (array $keys) => collect($keys)->map(fn ($k) => trim((string) ($f[$k] ?? '')))->first(fn ($v) => $v !== '') ?? '';
+
+        $formType = $original->form_type ?: 'AP1';
+        $typeLabel = match ($formType) {
+            'AP2' => 'News agency',
+            'AP4' => 'Representative office of a foreign mass media service',
+            default => 'Mass media service',
+        };
+        $category = Application::massMediaCategories()[$original->media_house_category_code ?? ''] ?? null;
+
+        $contactName = trim($first(['contact_name']) . ' ' . $first(['contact_surname']));
+        $phone = trim($first(['contact_phone_country_code']) . ' ' . $first(['contact_phone']));
+
+        $rows = [
+            ['Name of applicant', $first(['organization_name', 'org_name', 'agency_name']) ?: ($original->applicant?->name ?? '—')],
+            ['Type of applicant', $typeLabel . ($category ? " ({$category})" : '')],
+            ['Head office address', $first(['head_office_address', 'org_head_office', 'agency_physical_address']) ?: '—'],
+            ['Mailing address', $first(['postal_address', 'org_mailing_address', 'agency_postal_address']) ?: '—'],
+            ['Contact person', $contactName ?: '—'],
+        ];
+
+        return [
+            'rows' => $rows,
+            'defaults' => [
+                'contact_person' => $contactName,
+                'contact_phone' => $phone,
+                'contact_address' => $first(['contact_address']),
+            ],
+        ];
+    }
+
+    /**
      * Step 3: Confirm changes
      */
     public function confirm(RenewalApplication $renewal)
@@ -192,14 +298,19 @@ class MediaHouseRenewalController extends Controller
         }
 
         $renewal->load('originalApplication.applicant');
+        $particulars = $this->particulars($renewal->originalApplication);
 
-        return view('portal.mediahouse.renewals.confirm', compact('renewal'));
+        return view('portal.mediahouse.renewals.confirm', [
+            'renewal' => $renewal,
+            'particulars' => $particulars['rows'],
+            'defaults' => $particulars['defaults'],
+        ]);
     }
 
     /**
      * Submit no changes confirmation
      */
-    public function confirmNoChanges(RenewalApplication $renewal)
+    public function confirmNoChanges(Request $request, RenewalApplication $renewal)
     {
         // Verify ownership
         if ($renewal->applicant_user_id !== Auth::id()) {
@@ -214,8 +325,11 @@ class MediaHouseRenewalController extends Controller
             ], 400);
         }
 
+        $declaration = $this->declarationFrom($request->validate($this->declarationRules()));
+
         $renewal->update([
             'has_changes' => false,
+            'declaration' => $declaration,
             'confirmation_type' => 'no_changes',
             'confirmed_at' => now(),
             'status' => 'renewal_confirmed_no_changes',
@@ -243,7 +357,7 @@ class MediaHouseRenewalController extends Controller
             return back()->with('error', 'Please complete the registration number lookup first.');
         }
 
-        $data = $request->validate([
+        $data = $request->validate($this->declarationRules() + [
             'changes' => ['required', 'array', 'min:1'],
             'changes.*.field_name' => ['required', 'string'],
             'changes.*.old_value' => ['required', 'string'],
@@ -274,6 +388,7 @@ class MediaHouseRenewalController extends Controller
             // Update renewal
             $renewal->update([
                 'has_changes' => true,
+                'declaration' => $this->declarationFrom($data),
                 'confirmation_type' => 'with_changes',
                 'confirmed_at' => now(),
                 'change_requests' => $data['changes'], // Store summary

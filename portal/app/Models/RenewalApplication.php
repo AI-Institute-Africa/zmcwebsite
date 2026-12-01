@@ -31,6 +31,8 @@ class RenewalApplication extends Model
     protected $fillable = [
         'applicant_user_id',
         'renewal_type',
+        'request_type',
+        'declaration',
         'original_application_id',
         'original_number',
         'lookup_status',
@@ -65,6 +67,7 @@ class RenewalApplication extends Model
         'confirmed_at' => 'datetime',
         'has_changes' => 'boolean',
         'change_requests' => 'array',
+        'declaration' => 'array',
         'payment_amount' => 'decimal:2',
         'payment_date' => 'date',
         'payment_metadata' => 'array',

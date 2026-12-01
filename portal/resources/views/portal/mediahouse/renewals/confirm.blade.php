@@ -51,14 +51,12 @@
                   <div class="zmc-lbl">Registration Number</div>
                   <div class="fw-semibold">{{ $renewal->original_number }}</div>
                 </div>
-                <div class="col-md-6">
-                  <div class="zmc-lbl">Type</div>
-                  <div class="fw-semibold">{{ ucfirst($renewal->originalApplication->application_type) }}</div>
-                </div>
-                <div class="col-md-6">
-                  <div class="zmc-lbl">Media House Name</div>
-                  <div class="fw-semibold">{{ $renewal->originalApplication->applicant->name }}</div>
-                </div>
+                @foreach($particulars as [$label, $value])
+                  <div class="col-md-6">
+                    <div class="zmc-lbl">{{ $label }}</div>
+                    <div class="fw-semibold">{{ $value }}</div>
+                  </div>
+                @endforeach
                 <div class="col-md-6">
                   <div class="zmc-lbl">Email Address</div>
                   <div class="fw-semibold">{{ $renewal->originalApplication->applicant->email }}</div>
@@ -76,18 +74,15 @@
 
         <div class="row g-3 mb-4">
           <div class="col-md-6">
-            <form method="POST" action="{{ route('mediahouse.renewals.confirm-no-changes', $renewal) }}">
-              @csrf
-              <button type="submit" class="w-100 btn btn-success" style="height:auto; padding:16px; text-align:left;">
-                <div class="d-flex align-items-start">
-                  <i class="ri-checkbox-circle-line me-3" style="font-size:24px;"></i>
-                  <div>
-                    <div class="fw-bold mb-1">No Changes</div>
-                    <div style="font-size:12px; opacity:0.9;">All information is correct as shown above</div>
-                  </div>
+            <button type="button" onclick="showNoChangesForm()" class="w-100 btn btn-success" style="height:auto; padding:16px; text-align:left;">
+              <div class="d-flex align-items-start">
+                <i class="ri-checkbox-circle-line me-3" style="font-size:24px;"></i>
+                <div>
+                  <div class="fw-bold mb-1">No Changes</div>
+                  <div style="font-size:12px; opacity:0.9;">All information is correct as shown above</div>
                 </div>
-              </button>
-            </form>
+              </div>
+            </button>
           </div>
           <div class="col-md-6">
             <button type="button" onclick="showChangesForm()" class="w-100 btn btn-warning" style="height:auto; padding:16px; text-align:left;">
@@ -101,6 +96,25 @@
             </button>
           </div>
         </div>
+      </div>
+
+      <!-- No-changes declaration (hidden until chosen) -->
+      <div class="step-content" id="noChangesFormContainer" style="display:none;">
+        <h3 class="step-title">Declaration</h3>
+        <div class="current-step-info mb-3">
+          <i class="ri-information-line me-2"></i>
+          Confirm the contact person and sign the declaration to continue to payment.
+        </div>
+
+        <form method="POST" action="{{ route('mediahouse.renewals.confirm-no-changes', $renewal) }}">
+          @csrf
+          <input type="hidden" name="renewal_path" value="none">
+          @include('portal.mediahouse.renewals._declaration', ['p' => 'nc'])
+          <div class="form-buttons">
+            <button type="button" onclick="hideNoChangesForm()" class="btn btn-secondary"><i class="ri-arrow-left-line"></i> Back</button>
+            <button type="submit" class="btn btn-primary">Confirm &amp; Continue <i class="ri-arrow-right-line"></i></button>
+          </div>
+        </form>
       </div>
 
       <!-- Changes Form (Hidden by default) -->
@@ -144,6 +158,9 @@
             <i class="ri-add-line me-1"></i>Add Another Change
           </button>
 
+          <input type="hidden" name="renewal_path" value="changes">
+          @include('portal.mediahouse.renewals._declaration', ['p' => 'ch'])
+
           <div class="form-buttons">
             <button type="button" onclick="hideChangesForm()" class="btn btn-secondary">
               <i class="ri-arrow-left-line"></i> Back
@@ -171,6 +188,23 @@ function hideChangesForm() {
   document.getElementById('changesFormContainer').style.display = 'none';
   document.getElementById('confirmSection').style.display = 'block';
 }
+
+function showNoChangesForm() {
+  document.getElementById('confirmSection').style.display = 'none';
+  document.getElementById('noChangesFormContainer').style.display = 'block';
+}
+
+function hideNoChangesForm() {
+  document.getElementById('noChangesFormContainer').style.display = 'none';
+  document.getElementById('confirmSection').style.display = 'block';
+}
+
+// After a validation error, reopen the path the applicant was on.
+@if($errors->any())
+  document.addEventListener('DOMContentLoaded', function () {
+    @if(old('renewal_path') === 'changes') showChangesForm(); @else showNoChangesForm(); @endif
+  });
+@endif
 
 function addChange() {
   const container = document.getElementById('changesContainer');

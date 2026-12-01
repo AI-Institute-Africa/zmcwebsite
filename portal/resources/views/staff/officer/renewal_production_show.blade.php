@@ -73,6 +73,22 @@
                 </div>
             </div>
 
+            @if($renewal->declaration)
+                <div class="card shadow-sm border-0 mb-4">
+                    <div class="card-body">
+                        <h3 class="fw-bold mb-3">AP5 declaration</h3>
+                        <div class="row g-3 small">
+                            <div class="col-6 col-md-4"><div class="text-muted">Contact person</div><div class="fw-semibold">{{ $renewal->declaration['contact_person'] ?? '—' }}</div></div>
+                            <div class="col-6 col-md-4"><div class="text-muted">Contact telephone</div><div class="fw-semibold">{{ $renewal->declaration['contact_phone'] ?? '—' }}</div></div>
+                            <div class="col-6 col-md-4"><div class="text-muted">Contact address</div><div class="fw-semibold">{{ $renewal->declaration['contact_address'] ?? '—' }}</div></div>
+                            <div class="col-6 col-md-4"><div class="text-muted">Signed by</div><div class="fw-semibold">{{ $renewal->declaration['signatory_name'] ?? '—' }}</div></div>
+                            <div class="col-6 col-md-4"><div class="text-muted">Editor/Publisher</div><div class="fw-semibold">{{ $renewal->declaration['editor_publisher_name'] ?? '—' }}{{ !empty($renewal->declaration['editor_publisher_confirmed']) ? ' (endorsed)' : '' }}</div></div>
+                            <div class="col-6 col-md-4"><div class="text-muted">Declared on</div><div class="fw-semibold">{{ !empty($renewal->declaration['declared_at']) ? \Illuminate\Support\Carbon::parse($renewal->declaration['declared_at'])->format('d M Y H:i') : '—' }}</div></div>
+                        </div>
+                    </div>
+                </div>
+            @endif
+
             @if($renewal->originalApplication)
                 <div class="card shadow-sm border-0 mb-4">
                     <div class="card-body">
