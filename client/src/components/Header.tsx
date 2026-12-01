@@ -445,16 +445,6 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                     </Link>
                   ))}
                 </div>
-
-                <Link
-                  href="/media-hub"
-                  onClick={() => { closeAllDropdowns(); }}
-                  className="block py-3.5 px-5 text-[0.9rem] border-b transition-all hover:pl-6 no-underline"
-                  style={{ color: "var(--neutral-700)", borderColor: "var(--neutral-100)" }}
-                  data-testid="nav-training"
-                >
-                  {t.nav.training}
-                </Link>
               </div>
             </li>
 
@@ -543,6 +533,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                   { label: t.nav.photos, path: "/photos" },
                   { label: t.nav.pressReleases, path: "/press-releases" },
                   { label: t.nav.magazine, path: "/magazine" },
+                  { label: "Research Papers", path: "/downloads" },
                   { label: t.nav.mediaHub, path: "/media-hub", highlight: true, testId: "nav-media-hub" },
                 ].map((item) => {
                   const isHighlight = (item as any).highlight;
@@ -793,16 +784,6 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                     </Link>
                   ))}
                 </div>
-
-                <Link
-                  href="/media-hub"
-                  onClick={() => handleMobileNavClick("/media-hub")}
-                  className="block py-2 px-8 text-sm no-underline"
-                  style={{ color: "var(--neutral-600)", background: "var(--neutral-50)" }}
-                  data-testid="nav-training"
-                >
-                  {t.nav.training}
-                </Link>
               </div>
             </div>
 
@@ -866,6 +847,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                   { label: t.nav.photos, path: "/photos" },
                   { label: t.nav.pressReleases, path: "/press-releases" },
                   { label: t.nav.magazine, path: "/magazine" },
+                  { label: "Research Papers", path: "/downloads" },
                   { label: t.nav.mediaHub, path: "/media-hub", highlight: true, testId: "nav-media-hub" },
                 ].map((item) => {
                   const isHighlight = (item as any).highlight;

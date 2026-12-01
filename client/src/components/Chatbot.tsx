@@ -47,7 +47,7 @@ interface Category {
 const CATEGORIES: Category[] = [
   { key: "accreditation", label: "Accreditation", icon: BadgeCheck, color: "#2E7D56", page: "accreditation" },
   { key: "registration", label: "Registration", icon: Building2, color: "#1B5E3F", page: "registration" },
-  { key: "complaints", label: "Media Complaints", icon: AlertTriangle, color: "#C62828", page: "complaints" },
+  { key: "complaints", label: "Media Complaints Handling", icon: AlertTriangle, color: "#C62828", page: "complaints" },
   { key: "appeals", label: "FOIA Appeals", icon: Scale, color: "#0277BD", page: "appeals" },
   { key: "training", label: "Training & Capacitation", icon: GraduationCap, color: "#D4AF37", page: "media-hub" },
 ];

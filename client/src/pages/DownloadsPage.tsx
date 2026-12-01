@@ -78,6 +78,13 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
         { name: "SI 10 of 2004 - AIPPA Amendment Regulations", format: "PDF", size: "1.9 MB", desc: "Amendment to the Registration, Accreditation and Levy Regulations", url: "/documents/si-10-of-2004.pdf" },
       ],
     },
+    {
+      title: "Research Papers",
+      icon: FileText,
+      color: "var(--pink)",
+      bg: "var(--pink-light)",
+      files: [],
+    },
   ];
 
   const handleDownload = (fileName: string) => {
