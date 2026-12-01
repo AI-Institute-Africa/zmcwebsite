@@ -8,7 +8,6 @@ import {
   ShieldCheck,
   ShieldX,
   UserRound,
-  Building2,
   Briefcase,
 } from "lucide-react";
 import { portalApi } from "../lib/api";
@@ -19,12 +18,9 @@ interface VerificationData {
   first_name?: string;
   surname?: string;
   full_name?: string;
-  organisation?: string;
   category?: string;
   designation?: string;
   employment_type?: string | null;
-  medium?: string;
-  nationality?: string;
   status?: string;
   issued_at?: string;
   expires_at?: string;
@@ -35,7 +31,6 @@ interface VerificationResult {
   status?: string;
   valid?: boolean;
   message?: string;
-  record_status?: string;
   data?: VerificationData;
 }
 
@@ -256,26 +251,10 @@ export default function VerifyAccreditation() {
                   {employmentLabel}
                 </span>
               )}
-              {data.medium && (
-                <span
-                  className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold"
-                  style={{ background: "var(--neutral-100)", color: "var(--neutral-600)" }}
-                >
-                  {data.medium}
-                </span>
-              )}
-              {data.nationality && (
-                <span
-                  className="inline-flex items-center px-3 py-1 rounded-full text-xs font-semibold"
-                  style={{ background: "var(--neutral-100)", color: "var(--neutral-600)" }}
-                >
-                  {data.nationality}
-                </span>
-              )}
             </div>
 
             <Field label="Designation" value={data.designation} icon={UserRound} />
-            {data.organisation && <Field label="Organisation" value={data.organisation} icon={Building2} />}
+            {data.category && <Field label="Profession" value={data.category} icon={Briefcase} />}
             <Field label="Valid Until" value={formatDate(data.expires_at)} icon={ShieldCheck} />
 
             <button

@@ -37,6 +37,8 @@ class User extends Authenticatable
         'activated_at',
         'email_verified_at',
         'phone_verified_at',
+        'policies_accepted_at',
+        'policies_version',
         'email_verification_token',
         'email_verification_sent_at',
     ];
@@ -52,6 +54,7 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'email_verification_sent_at' => 'datetime',
             'phone_verified_at' => 'datetime',
+            'policies_accepted_at' => 'datetime',
             'otp_expires_at' => 'datetime',
             'temp_password_expires_at' => 'datetime',
             'activated_at' => 'datetime',

@@ -149,12 +149,13 @@ class AccreditationPortalController extends Controller
         $digitalIdRecord = \App\Http\Controllers\Portal\IndividualDashboardController::currentRecord($user);
         $myComplaints = \App\Http\Controllers\Portal\IndividualDashboardController::complaintsFor($user);
         $recommendedEvents = \App\Http\Controllers\Portal\IndividualDashboardController::recommendedEvents($user);
+        $orgLinkRequests = \App\Http\Controllers\Portal\IndividualDashboardController::pendingOrgLinks($user);
 
         if ($digitalIdRecord && $digitalIdRecord->expires_at) {
             $stats['renewals_due'] = $digitalIdRecord->expires_at->lte(now()->addDays(60)) ? 1 : 0;
         }
 
-        return view('portal.accreditation.dashboard', compact('stats', 'recentApplications', 'actionRequired', 'drafts', 'notices', 'events', 'reminders', 'digitalIdRecord', 'myComplaints', 'recommendedEvents'));
+        return view('portal.accreditation.dashboard', compact('stats', 'recentApplications', 'actionRequired', 'drafts', 'notices', 'events', 'reminders', 'digitalIdRecord', 'myComplaints', 'recommendedEvents', 'orgLinkRequests'));
     }
 
     public function new()
@@ -774,6 +775,17 @@ class AccreditationPortalController extends Controller
         }
 
         (clone $baseQuery)->update(['status' => 'pending']);
+
+        // Advisory tamper / AI-generation check on submitted images; flagged items go to officers.
+        try {
+            ApplicationDocument::where('application_id', $application->id)
+                ->where('is_current', true)
+                ->whereIn('mime', ['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                ->pluck('id')
+                ->each(fn ($id) => \App\Jobs\IntakeAutomation\AnalyzeUploadAuthenticity::dispatch($id));
+        } catch (\Throwable $e) {
+            \Log::warning('Could not queue authenticity checks: ' . $e->getMessage());
+        }
     }
 
     private function safeUploadedFileMime($file): ?string
@@ -828,6 +840,27 @@ class AccreditationPortalController extends Controller
             $formData = is_array($decoded) ? $decoded : [];
         }
         if (!is_array($formData)) $formData = [];
+
+        // Fields added to align with the official AP3 paper form.
+        $q = $formData['q_convicted'] ?? null;
+        if (!in_array($q, ['yes', 'no'], true)) {
+            return response()->json(['success' => false, 'message' => 'Please answer whether you have ever been convicted of a crime.'], 422);
+        }
+        if ($q === 'yes' && trim((string) ($formData['q_convicted_details'] ?? '')) === '') {
+            return response()->json(['success' => false, 'message' => 'Please give details of the conviction.'], 422);
+        }
+        if (trim((string) ($formData['birth_place'] ?? '')) === '') {
+            return response()->json(['success' => false, 'message' => 'Please enter your place and country of birth.'], 422);
+        }
+        if ($request->input('journalist_scope') === 'foreign' && !in_array($formData['applicant_term'] ?? null, ['standard', 'temporary'], true)) {
+            return response()->json(['success' => false, 'message' => 'Please choose the type of accreditation sought (foreign or temporary).'], 422);
+        }
+
+        // The declaration (which references the Data Protection and Cybersecurity policies) is mandatory to submit.
+        $declared = $formData['declaration_confirmed'] ?? $request->input('declaration_confirmed');
+        if (!in_array($declared, [true, 1, '1', 'true', 'on'], true)) {
+            return response()->json(['success' => false, 'message' => 'Please confirm the declaration and accept the Data Protection and Cybersecurity policies before submitting.'], 422);
+        }
 
         // Identify existing draft EARLY to support file presence check
         $existingDraft = Application::where('applicant_user_id', $user->id)
@@ -1035,7 +1068,8 @@ class AccreditationPortalController extends Controller
             'passport_expiry' => $formData['passport_expiry'] ?? null,
             'passport_issued_at' => $formData['passport_issued_at'] ?? null,
             'nationality' => $formData['nationality'] ?? null,
-            'drivers_licence_no' => $formData['drivers_licence_no'] ?? null,
+            'previous_media_card_no' => $formData['previous_media_card_no'] ?? null,
+            'cell' => $formData['cell'] ?? null,
             'residential_address' => $formData['address'] ?? null,
             'phone' => ($formData['phone_country_code'] ?? '') . ($formData['phone'] ?? ''),
             'email' => $formData['email'] ?? null,
@@ -1415,6 +1449,7 @@ class AccreditationPortalController extends Controller
             'request_type' => 'required|in:renewal,replacement',
             'practitioner_type' => 'required_if:request_type,renewal|in:employed,freelancer',
             'current_step' => 'nullable|integer|min:1|max:4',
+            'declaration_confirmed' => 'accepted',
             'surname' => 'required|string|max:120',
             'first_name' => 'required|string|max:120',
             'gender' => 'required|in:male,female',
@@ -1425,6 +1460,15 @@ class AccreditationPortalController extends Controller
             'id_or_passport' => 'nullable|string|max:120',
             'accreditation_number' => 'required|string|max:120',
 
+            // Details asked for on the paper AP5 form
+            'changes_details' => 'nullable|string|max:1500',
+            'contact_person' => 'nullable|string|max:150',
+            'contact_phone' => 'nullable|string|max:40',
+            'contact_address' => 'nullable|string|max:250',
+            'head_office_address' => 'nullable|string|max:250',
+            'mailing_address' => 'nullable|string|max:250',
+            'previous_registration_no' => 'nullable|string|max:120',
+
             // docs required based on type
             'renewal_employer_letter'     => 'nullable|file|extensions:pdf,jpg,jpeg,png|max:5120',
             'replacement_affidavit'       => 'nullable|file|extensions:pdf,jpg,jpeg,png|max:5120',
@@ -1432,6 +1476,10 @@ class AccreditationPortalController extends Controller
             'replacement_police_report'   => 'nullable|file|extensions:pdf,jpg,jpeg,png|max:5120',
             'replacement_reason'          => 'nullable|in:lost,damaged,stolen',
         ]);
+
+        if ($request->input('has_changes') === 'yes' && trim((string) $request->input('changes_details')) === '') {
+            return response()->json(['success' => false, 'message' => 'Please describe the changes to your previous particulars.'], 422);
+        }
 
         // enforce doc rules
         if ($validated['request_type'] === 'renewal') {

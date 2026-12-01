@@ -66,6 +66,7 @@ describe("ComplaintsPage", () => {
     const file = new File(["hello"], "evidence.pdf", { type: "application/pdf" });
     await user.upload(screen.getByTestId("input-complaint-file-upload"), file);
 
+    await user.click(screen.getByTestId("input-complaint-policies"));
     await user.click(screen.getByTestId("button-submit-complaint"));
 
     await waitFor(() => expect(submitComplaint).toHaveBeenCalledOnce());
@@ -90,6 +91,7 @@ describe("ComplaintsPage", () => {
     await user.type(screen.getByTestId("input-complaint-name"), "Jane Doe");
     await user.type(screen.getByTestId("input-complaint-email"), "jane@example.com");
     await user.type(screen.getByTestId("input-complaint-description"), "A detailed complaint here.");
+    await user.click(screen.getByTestId("input-complaint-policies"));
     await user.click(screen.getByTestId("button-submit-complaint"));
 
     expect(await screen.findByTestId("text-submit-error")).toHaveTextContent("Network down");
@@ -103,6 +105,7 @@ describe("ComplaintsPage", () => {
     await user.type(screen.getByTestId("input-complaint-name"), "Jane Doe");
     await user.type(screen.getByTestId("input-complaint-email"), "jane@example.com");
     await user.type(screen.getByTestId("input-complaint-description"), "A detailed complaint here.");
+    await user.click(screen.getByTestId("input-complaint-policies"));
     await user.click(screen.getByTestId("button-submit-complaint"));
 
     expect(await screen.findByTestId("text-submit-error")).toHaveTextContent("Rejected");

@@ -24,6 +24,7 @@ These items depend on systems or decisions outside this repository. Each lists w
 - **Needed:** provider/model choice (cost, data residency), policy for false positives and human review.
 - **Approach:** extend `Services/FraudDetection*` and `Services/Validation/*`: image/video authenticity scoring on upload (queued job), duplicate-ID and duplicate-document hash checks (the form already does a client-side duplicate check), flag to officer queue rather than auto-reject.
 
-## Remaining Priority 2 portal work (not yet built)
-- Item 10/9: soft-copy Digital ID on the individual dashboard, Complaints category with notifications, event/workshop recommendations, renewal pre-fill.
-- Item 14: media-house "staff left / status change" notification flow (`MediaHouseStaffController`).
+## Status update
+Built since this spec was written: items 9, 10, 14 (including organisation payment and staff consent), 15, 16 (an advisory authenticity check: local rules plus optional AI image review, not a dedicated deepfake detector), and the AP3/AP5 alignment. See `docs/change-request-qa-checklist.md`.
+
+Still open: items 6, 8 and 11 (external systems or decisions). The authenticity check analyses images only (not video or audio), and the unused `RiskScoringEngine` is not wired into officer screens.

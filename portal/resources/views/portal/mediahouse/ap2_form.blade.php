@@ -18,6 +18,7 @@
   </div>
 
   <div class="form-container">
+    <a href="{{ route('mediahouse.portal') }}" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;font-size:13px;font-weight:700;text-decoration:none;color:inherit;"><i class="ri-arrow-left-line" aria-hidden="true"></i> Back to dashboard</a>
     <div class="form-header">
       <h1>AP2 — Application for Registration of a News Agency</h1>
       <p class="m-0">Complete this digital AP2 form. Ensure all details are accurate before submission.</p>
@@ -284,7 +285,7 @@
             <div class="form-check mb-3">
               <input class="form-check-input" type="checkbox" name="declaration_agreed" id="ap2_declaration" value="1">
               <label class="form-check-label fw-bold" for="ap2_declaration">
-                I confirm that the information provided is true and accurate.
+                I confirm that the information provided is true and accurate. I accept the <a href="{{ rtrim(config('app.website_url'), '/') }}/data-protection" target="_blank" rel="noopener">Data Protection Policy</a> and <a href="{{ rtrim(config('app.website_url'), '/') }}/cybersecurity" target="_blank" rel="noopener">Cybersecurity Policy</a>.
               </label>
             </div>
           </div>

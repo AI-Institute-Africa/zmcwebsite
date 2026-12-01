@@ -200,6 +200,31 @@ class PaynowController extends Controller
         return is_object($response) && method_exists($response, 'data') ? $response->data() : [];
     }
 
+    /** The media house paying on behalf of a practitioner (set when an organisation starts the renewal), if any. */
+    private function payingMediaHouseId(Application $application): ?int
+    {
+        $id = data_get($application->form_data, 'paid_by_media_house_user_id');
+
+        return $id ? (int) $id : null;
+    }
+
+    /** True if the user is the applicant, or the organisation that holds an active link to the applicant and started this payment. */
+    private function userMayPayFor(\App\Models\User $user, Application $application): bool
+    {
+        if ((int) $application->applicant_user_id === (int) $user->id) {
+            return true;
+        }
+
+        $orgId = $this->payingMediaHouseId($application);
+
+        return $orgId !== null
+            && $orgId === (int) $user->id
+            && \App\Models\MediaHouseStaff::where('media_house_user_id', $orgId)
+                ->where('journalist_user_id', $application->applicant_user_id)
+                ->where('status', 'active')
+                ->exists();
+    }
+
     private function recordApplicationPaymentInitiated(
         Application $application,
         string $merchantReference,
@@ -222,7 +247,8 @@ class PaynowController extends Controller
             ['reference' => $merchantReference],
             [
                 'application_id' => $application->id,
-                'payer_user_id' => $application->applicant_user_id,
+                'payer_user_id' => $this->payingMediaHouseId($application) ?? $application->applicant_user_id,
+                'media_house_id' => $this->payingMediaHouseId($application),
                 'method' => $method,
                 'payment_method' => $method,
                 'gateway' => 'paynow',
@@ -254,7 +280,8 @@ class PaynowController extends Controller
 
         $values = [
             'application_id' => $application->id,
-            'payer_user_id' => $application->applicant_user_id,
+            'payer_user_id' => $this->payingMediaHouseId($application) ?? $application->applicant_user_id,
+            'media_house_id' => $this->payingMediaHouseId($application),
             'method' => $payment?->method ?? 'paynow',
             'payment_method' => $payment?->payment_method ?? 'paynow',
             'gateway' => 'paynow',
@@ -435,7 +462,7 @@ class PaynowController extends Controller
             return response()->json(['success' => false, 'message' => 'Application not found.'], 404);
         }
 
-        if ($application->applicant_user_id !== $user->id) {
+        if (!$this->userMayPayFor($user, $application)) {
             Log::warning('Unauthorized payment attempt', [
                 'application_id' => $application->id,
                 'user_id' => $user->id,
@@ -932,10 +959,13 @@ class PaynowController extends Controller
                 ->with('error', 'Application not found. Please contact support if you completed payment.');
         }
 
-        // Determine portal route based on application type
+        // Determine portal route based on application type (organisations paying for staff return to their staff page)
         $portalRoute = $application->application_type === 'accreditation'
             ? 'accreditation.home'
             : 'mediahouse.portal';
+        if ($this->payingMediaHouseId($application) !== null && (int) Auth::id() === $this->payingMediaHouseId($application)) {
+            $portalRoute = 'mediahouse.staff.index';
+        }
 
         // If already paid, show success directly
         if ($application->payment_status === 'paid') {
@@ -1001,15 +1031,7 @@ class PaynowController extends Controller
     private function calculateFee(Application $application): float
     {
         if ($application->application_type === 'accreditation') {
-            $requestType = $application->request_type ?? 'new';
-            $scope = strtolower((string) ($application->journalist_scope ?? 'local'));
-            $feeKey = $scope === 'foreign' ? "foreign_{$requestType}" : $requestType;
-            $fee = config("fees.accreditation.{$feeKey}");
-            $fee ??= config("fees.accreditation.{$requestType}");
-            if ($fee === null) {
-                throw new \InvalidArgumentException('No fee is configured for this accreditation request type.');
-            }
-            return (float) $fee;
+            return app(\App\Services\AccreditationFeeService::class)->forApplication($application);
         }
 
         $requestType = $application->request_type ?? 'new';

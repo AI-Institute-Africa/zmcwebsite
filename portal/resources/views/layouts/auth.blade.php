@@ -39,6 +39,9 @@
         button, input { font: inherit; }
         a { color: inherit; }
         .auth-shell { position: relative; z-index: 1; width: min(100%, 360px); margin: auto; }
+        .auth-back { display: inline-flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 6px 12px 6px 9px; border: 1px solid rgba(255,255,255,.28); border-radius: 99px; background: rgba(255,255,255,.1); color: #fff; font-size: 12px; font-weight: 700; text-decoration: none; backdrop-filter: blur(4px); transition: background-color var(--dur-base) var(--ease-out), color var(--dur-base) var(--ease-out), transform var(--dur-base) var(--ease-out); }
+        .auth-back i { font-size: 16px; }
+        .auth-back:hover, .auth-back:focus-visible { background: var(--auth-accent); color: #222; outline: none; transform: translateX(-2px); }
         .auth-brand { display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0 auto 9px; text-align: center; text-decoration: none; }
         .auth-logo { width: 50px; height: 50px; display: grid; place-items: center; overflow: hidden; padding: 5px; border-radius: 50%; background: #fff; box-shadow: 0 8px 30px rgba(0,0,0,.3); }
         .auth-logo img { width: 100%; height: 100%; object-fit: contain; }
@@ -116,6 +119,9 @@
 </head>
 <body>
     <main class="auth-shell">
+        <a class="auth-back" href="@hasSection('back_url')@yield('back_url')@else{{ rtrim(config('app.website_url'), '/') }}@endif">
+            <i class="ri-arrow-left-line" aria-hidden="true"></i>@hasSection('back_label')@yield('back_label')@else Back to website @endif
+        </a>
         <a class="auth-brand" href="{{ url('/') }}" aria-label="Zimbabwe Media Commission home">
             <span class="auth-logo"><img src="{{ asset('zmc_logo_fresh_nobg.png') }}" alt="Zimbabwe Media Commission logo"></span>
             <span class="auth-brand-eyebrow">Digital Services Portal</span>
@@ -125,6 +131,7 @@
             @yield('content')
         </section>
         <footer class="auth-copyright">&copy; {{ date('Y') }} Zimbabwe Media Commission</footer>
+    @include('partials.legal-links')
     </main>
     @stack('scripts')
 </body>

@@ -283,6 +283,46 @@
             </div>
           </div>
 
+          <div id="ap5ChangesDetailsWrap" class="mb-4" style="display:none;">
+            <label class="form-label required" for="ap5_changes_details">Describe the changes to your previous particulars</label>
+            <textarea class="form-control" id="ap5_changes_details" name="changes_details" rows="3" maxlength="1500"></textarea>
+            <small class="text-muted">The Commission may require a fresh application if the changes are material.</small>
+          </div>
+
+          <div class="mb-4">
+            <h4 class="fw-bold" style="font-size:15px;">Contact details for queries (AP5)</h4>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label" for="ap5_contact_person">Contact person</label>
+                <input type="text" class="form-control" id="ap5_contact_person" name="contact_person" maxlength="150">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ap5_contact_phone">Contact telephone</label>
+                <input type="text" class="form-control" id="ap5_contact_phone" name="contact_phone" maxlength="40">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label" for="ap5_contact_address">Contact address</label>
+                <input type="text" class="form-control" id="ap5_contact_address" name="contact_address" maxlength="250">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ap5_head_office_address">Head-office address</label>
+                <input type="text" class="form-control" id="ap5_head_office_address" name="head_office_address" maxlength="250">
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label" for="ap5_mailing_address">Mailing address</label>
+                <input type="text" class="form-control" id="ap5_mailing_address" name="mailing_address" maxlength="250">
+              </div>
+              <div class="form-field">
+                <label class="form-label" for="ap5_previous_registration_no">Previous registration number (if any)</label>
+                <input type="text" class="form-control" id="ap5_previous_registration_no" name="previous_registration_no" maxlength="120">
+              </div>
+            </div>
+          </div>
+
           <div id="ap5DetailsGrid" class="mt-3">
             <div class="table-responsive">
               <table class="table table-bordered" id="ap5DetailsTable">
@@ -685,6 +725,17 @@
       if(editInput) editInput.value = val;
     });
   }
+
+  // Show the "describe the changes" box only when changes are declared.
+  function ap5ToggleChangesDetails(){
+    const yes = document.querySelector('input[name="has_changes"]:checked')?.value === 'yes';
+    const wrap = document.getElementById('ap5ChangesDetailsWrap');
+    const ta = document.getElementById('ap5_changes_details');
+    if (wrap) wrap.style.display = yes ? '' : 'none';
+    if (ta) ta.required = yes;
+  }
+  document.querySelectorAll('input[name="has_changes"]').forEach(r => r.addEventListener('change', ap5ToggleChangesDetails));
+  ap5ToggleChangesDetails();
 
   document.querySelectorAll('input[name="has_changes"]').forEach(r => {
     r.addEventListener('change', () => {

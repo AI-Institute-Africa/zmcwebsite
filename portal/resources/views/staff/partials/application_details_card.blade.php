@@ -116,6 +116,21 @@
     'declaration_confirmed' => 'Declaration Confirmed?',
     'replacement_reason' => 'Reason for Replacement',
     'return_damaged' => 'Will Return Damaged Certificate?',
+    'previous_media_card_no' => 'Previous Media Card No.',
+    'head_office_address' => 'Head-office Address',
+    'mailing_address' => 'Mailing Address',
+    'previous_registration_no' => 'Previous Registration No.',
+    'has_changes' => 'Changes to Previous Particulars?',
+    'cell' => 'Cell / Mobile',
+    'fax' => 'Fax',
+    'media_org_cell' => 'Organisation Cell',
+    'media_org_hq_address' => 'Headquarters Address',
+    'media_org_hq_phone' => 'Headquarters Telephone',
+    'media_org_hq_email' => 'Headquarters Email',
+    'editor_publisher_phone' => 'Editor/Publisher Telephone',
+    'editor_publisher_email' => 'Editor/Publisher Email',
+    'proposed_arrival_date' => 'Proposed Arrival in Zimbabwe',
+    'applicant_term' => 'Accreditation Sought',
     'q_convicted' => 'Has Convictions?',
     'q_convicted_details' => 'Conviction Details',
     'q_judgment_debt' => 'Failed Judgment Debt?',
@@ -133,7 +148,7 @@
   $sections = [
     'Personal Information' => [
       'title','surname','first_name','other_names','dob','date_of_birth','birth_place',
-      'marital_status','gender','sex','nationality','origin',
+      'marital_status','gender','sex','nationality','origin','previous_media_card_no',
     ],
     'Identification' => [
       'national_reg_no','national_id','id_number','id_passport_number',
@@ -142,19 +157,20 @@
     'Contact Details' => [
       'address','residential_address','address_in_zimbabwe','zim_address','zim_local_address',
       'drivers_licence_no',
-      'phone_country_code','phone','phone_number','cell_number',
+      'phone_country_code','phone','phone_number','cell_number','cell','fax',
       'email','email_address',
       'collection_region',
     ],
     'Employment & Professional' => [
       'employment_type','medium_type','medium_type_other','designation','designation_other',
-      'media_org','media_org_address','media_org_phone','media_org_email',
-      'editor_publisher_name','immediate_supervisor',
+      'media_org','media_org_address','media_org_phone','media_org_email','media_org_cell',
+      'media_org_hq_address','media_org_hq_phone','media_org_hq_email',
+      'editor_publisher_name','editor_publisher_phone','editor_publisher_email','immediate_supervisor',
       'string_for_orgs','string_for_details',
       'employer_name','assignment_brief',
     ],
     'Foreign Travel' => [
-      'journalist_based_country',
+      'journalist_based_country','applicant_term','proposed_arrival_date',
       'first_time_in_zim','last_in_zim_when',
       'arrived_on','arrival_date','arrival_mode',
       'departing_on','departure_date','port_of_entry','port_entry','special_assignment',
@@ -177,7 +193,8 @@
       'contact_address','contact_phone_country_code',
     ],
     'Renewal / Replacement' => [
-      'previous_reference','changes','changes_details','replacement_reason','return_damaged',
+      'previous_reference','previous_registration_no','has_changes','changes','changes_details','replacement_reason','return_damaged',
+      'head_office_address','mailing_address',
     ],
     'Declarations & Conduct' => [
       'q_convicted','q_convicted_details','q_judgment_debt','q_judgment_debt_details',
@@ -228,6 +245,9 @@
   $academicIdx = $collectIndexed($fd, ['highest_academic_year','highest_academic_institution','highest_academic_qualification']);
   $professionalIdx = $collectIndexed($fd, ['professional_year','professional_institution','professional_qualification']);
   $pastWorkIdx = $collectIndexed($fd, ['past_work_link_url','past_work_link_desc']);
+  // The description field was retired; keep the column only for older records that still have values.
+  $employerLeft = \App\Models\AccreditationRecord::employerLeftNotice($application->applicant_user_id ?? null);
+  $hasPastWorkDesc = collect($pastWorkIdx)->contains(fn ($i) => !empty($fd["past_work_link_desc_{$i}"]));
 
   $fmtVal = function ($value) {
       if (is_array($value)) {
@@ -287,6 +307,31 @@
   .application-review-card > .card-header { color: #1e293b !important; background: #f8fafc !important; }
   .application-review-card thead.bg-white th { color: #334155 !important; background: #fff !important; }
 </style>
+@php
+  $authFlags = \App\Models\DocumentAuthenticityCheck::where('application_id', $application->id ?? 0)
+      ->whereIn('risk', ['medium', 'high'])->get();
+@endphp
+@if($authFlags->count())
+  <div class="alert alert-danger mb-3">
+    <strong>Automatic authenticity check flagged {{ $authFlags->count() }} document(s) for review</strong> (advisory only; verify before deciding):
+    <ul class="mb-0 mt-1">
+      @foreach($authFlags as $f)
+        <li>
+          <strong>{{ str_replace('_', ' ', (string) $f->doc_type) }}</strong> — {{ $f->risk }} risk{{ $f->reviewed_at ? ' (reviewed)' : '' }}:
+          {{ implode('; ', array_column((array) $f->signals, 'label')) }}@if($f->ai_summary) — {{ $f->ai_summary }}@endif
+        </li>
+      @endforeach
+    </ul>
+  </div>
+@endif
+@if($employerLeft)
+  <div class="alert alert-warning mb-3">
+    <strong>Employer reports departure:</strong>
+    {{ $employerLeft['media_house'] ?? 'The organisation' }} reported that this practitioner left on
+    {{ $employerLeft['left_on'] ?? 'an unspecified date' }} ({{ str_replace('_', ' ', $employerLeft['reason'] ?? '') }}).
+    Verify employment details before approving.
+  </div>
+@endif
 <div class="card border-0 shadow-sm mb-4 application-review-card">
   <div class="card-header bg-white fw-bold d-flex justify-content-between align-items-center">
     <span><i class="ri-file-list-3-line me-1"></i> Full Application Data</span>
@@ -421,7 +466,7 @@
         <div class="table-responsive">
           <table class="table table-sm mb-0 align-middle">
             <thead class="bg-white">
-              <tr><th class="ps-3">#</th><th>URL</th><th>Description</th></tr>
+              <tr><th class="ps-3">#</th><th>URL</th>@if($hasPastWorkDesc)<th>Description</th>@endif</tr>
             </thead>
             <tbody class="small">
               @foreach($pastWorkIdx as $i)
@@ -435,7 +480,7 @@
                       —
                     @endif
                   </td>
-                  <td>{{ $fd["past_work_link_desc_{$i}"] ?? '—' }}</td>
+                  @if($hasPastWorkDesc)<td>{{ $fd["past_work_link_desc_{$i}"] ?? '—' }}</td>@endif
                 </tr>
               @endforeach
             </tbody>

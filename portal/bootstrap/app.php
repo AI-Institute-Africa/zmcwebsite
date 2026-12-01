@@ -82,6 +82,7 @@ return Application::configure(basePath: dirname(__DIR__))
             \App\Http\Middleware\GlobalPortalRateLimit::class,
             \App\Http\Middleware\TokenAuth::class,
             \App\Http\Middleware\AddRequestId::class,
+            \App\Http\Middleware\SecurityHeaders::class,
             \App\Http\Middleware\ZmcGatekeeper::class,
         ]);
 

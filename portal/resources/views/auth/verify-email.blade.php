@@ -177,6 +177,7 @@
     <div class="overlay"></div>
 
     <div class="card">
+        <a href="{{ route('login') }}" style="display:inline-block;margin-bottom:10px;font-size:13px;font-weight:700;color:inherit;text-decoration:none;">&larr; Back to sign in</a>
         <div class="logo-wrap">
             <img src="{{ asset('images/zmc_logo.png') }}" alt="ZMC" onerror="this.style.display='none'">
         </div>

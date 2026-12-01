@@ -489,6 +489,7 @@ class PublicContentController extends Controller
             'phone'      => 'nullable|string|max:50',
             'subject'    => 'nullable|string|max:255',
             'message'    => 'required|string|min:10',
+            'accept_policies' => 'accepted',
             'attachment' => 'nullable|file|extensions:pdf,doc,docx,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,avi,mov,webm|max:40960',
         ]);
 

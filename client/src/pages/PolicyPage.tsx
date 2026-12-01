@@ -33,7 +33,7 @@ const POLICIES: Record<PolicyPageProps["kind"], { title: string; subtitle: strin
       {
         heading: "3. How we use it",
         body: [
-          "To assess and decide applications, issue and verify accreditation and registration, process payments, handle complaints and appeals, communicate with you, and meet legal and audit obligations. We do not sell personal information.",
+          "To assess and decide applications, issue and verify accreditation and registration, process payments, handle complaints and appeals, communicate with you, and meet legal and audit obligations. We do not sell personal information. When you register, and when you submit an application, we record that you accepted this policy and the date you did so.",
         ],
       },
       {
@@ -63,7 +63,7 @@ const POLICIES: Record<PolicyPageProps["kind"], { title: string; subtitle: strin
       {
         heading: "8. Sharing",
         body: [
-          "We share information only with payment providers (e.g. Paynow) to process payments, with service providers who send notifications on our behalf, and with public bodies where the law requires it.",
+          "We share information only with payment providers (e.g. Paynow) to process payments, with service providers who send notifications on our behalf, with an automated image-analysis provider that checks uploaded photographs and documents for tampering or artificial generation (a ZMC officer reviews any flag and no application is rejected automatically), and with public bodies where the law requires it.",
         ],
       },
       {
@@ -91,7 +91,7 @@ const POLICIES: Record<PolicyPageProps["kind"], { title: string; subtitle: strin
       {
         heading: "3. Protecting submissions",
         body: [
-          "Forms are protected against cross-site request forgery. Uploaded files are checked for permitted type and size, and application details are escaped before being displayed to prevent script injection.",
+          "Forms are protected against cross-site request forgery. Uploaded files are checked for permitted type and size, and application details are escaped before being displayed to prevent script injection. Responses carry standard browser-hardening headers, and uploaded photographs and documents are automatically checked for signs of tampering or artificial generation; suspicious items are referred to an officer for review.",
         ],
       },
       {

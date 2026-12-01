@@ -177,6 +177,7 @@
     </a>
 
     <div class="card">
+        <a href="{{ rtrim(config('app.website_url'), '/') }}" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;font-size:13px;font-weight:700;color:inherit;text-decoration:none;"><i class="ri-arrow-left-line" aria-hidden="true"></i> Back to website</a>
         <div class="header">
             <div class="eyebrow">
                 <i class="ri-shield-user-line" aria-hidden="true"></i> Staff Access

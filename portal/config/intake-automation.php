@@ -20,6 +20,17 @@ return [
     ],
 
     /*
+     * Advisory authenticity check on uploaded images (tamper / AI-generation).
+     * Results are shown to officers; nothing is rejected automatically.
+     */
+    'authenticity' => [
+        'enabled' => env('AUTHENTICITY_CHECK_ENABLED', true),
+        // Paid vision review; needs ANTHROPIC_API_KEY. Local rules run regardless.
+        'ai_enabled' => env('AUTHENTICITY_AI_ENABLED', true),
+        'ai_doc_types' => ['passport_photo', 'id_scan', 'passport_biodata_page'],
+    ],
+
+    /*
      * Document-specific requirements
      */
     'documents' => [

@@ -16,18 +16,22 @@ class CleanExpiredDrafts extends Command
         $days = (int) $this->option('days');
         $cutoff = Carbon::now()->subDays($days);
 
-        $count = Application::where('is_draft', true)
+        // Auto-created renewal drafts are kept until the practitioner acts on them.
+        $expired = fn () => Application::where('is_draft', true)
             ->where('created_at', '<', $cutoff)
-            ->count();
+            ->where(function ($q) {
+                $q->whereNull('form_data->auto_renewal_draft')
+                  ->orWhere('form_data->auto_renewal_draft', false);
+            });
+
+        $count = $expired()->count();
 
         if ($count === 0) {
             $this->info('No expired drafts found.');
             return 0;
         }
 
-        Application::where('is_draft', true)
-            ->where('created_at', '<', $cutoff)
-            ->delete();
+        $expired()->delete();
 
         $this->info("Deleted {$count} expired draft(s) older than {$days} days.");
 

@@ -607,6 +607,12 @@
       }
 
       let html = '';
+      if (app.authenticity_flags && app.authenticity_flags.length) {
+        html += `<div class="alert alert-danger small mb-3"><strong>Automatic authenticity check flagged ${app.authenticity_flags.length} document(s) for review</strong> (advisory only):<ul class="mb-0 mt-1">${app.authenticity_flags.map(f => `<li><strong>${zmcEsc(f.doc_type)}</strong> — ${zmcEsc(f.risk)} risk${f.reviewed ? ' (reviewed)' : ''}: ${f.signals.map(zmcEsc).join('; ')}${f.ai_summary ? ' — ' + zmcEsc(f.ai_summary) : ''}</li>`).join('')}</ul></div>`;
+      }
+      if (app.employer_left) {
+        html += `<div class="alert alert-warning small mb-3"><strong>Employer reports departure:</strong> ${zmcEsc(app.employer_left.media_house || 'The organisation')} reported that this practitioner left on ${zmcEsc(app.employer_left.left_on || 'an unspecified date')} (${zmcEsc(String(app.employer_left.reason || '').replace(/_/g, ' '))}). Verify employment details before approving.</div>`;
+      }
 
 
 
@@ -874,10 +880,12 @@
       ]);
 
       const pastWorkIdx = collectIndexed(['past_work_link_url','past_work_link_desc']);
-      sectionsHtml += buildIndexedTable('Past Work Links', pastWorkIdx, [
-        {label:'URL', key:'past_work_link_url_{i}'},
-        {label:'Description', key:'past_work_link_desc_{i}'},
-      ]);
+      // Description was retired from the form; only show that column for older records that still have it.
+      const pastWorkCols = [{label:'URL', key:'past_work_link_url_{i}'}];
+      if (pastWorkIdx.some(i => isFilled(flatFd['past_work_link_desc_' + i]))) {
+        pastWorkCols.push({label:'Description', key:'past_work_link_desc_{i}'});
+      }
+      sectionsHtml += buildIndexedTable('Past Work Links', pastWorkIdx, pastWorkCols);
 
       const refereeIdx = collectIndexed(['referee_name','referee_address','referee_phone']);
       sectionsHtml += buildIndexedTable('Referees', refereeIdx, [

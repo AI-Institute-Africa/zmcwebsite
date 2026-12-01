@@ -319,6 +319,7 @@ Route::options('/api/v1/fees', [\App\Http\Controllers\Api\WebsiteApiController::
 
 // Public directory endpoints
 Route::get('/api/v1/accredited-practitioners', [\App\Http\Controllers\Api\WebsiteApiController::class, 'accreditedPractitioners'])
+    ->middleware('throttle:60,1')
     ->name('api.v1.accredited-practitioners');
 Route::get('/api/v1/registered-mediahouses', [\App\Http\Controllers\Api\WebsiteApiController::class, 'registeredMediahouses'])
     ->name('api.v1.registered-mediahouses');
@@ -476,6 +477,7 @@ Route::prefix('portal/accreditation')
 
             Route::get('/digital-id', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'digitalId'])->name('digital-id');
             Route::get('/complaints', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'complaints'])->name('complaints');
+            Route::post('/org-links/{staff}/respond', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'respondOrgLink'])->name('org-links.respond');
             Route::get('/payments', [AccreditationPortalController::class, 'payments'])->name('payments');
             Route::get('/notices', [AccreditationPortalController::class, 'notices'])->name('notices');
             Route::get('/howto', [AccreditationPortalController::class, 'howto'])->name('howto');
@@ -551,6 +553,9 @@ Route::prefix('portal/accreditation')
             Route::get('/staff-members', [\App\Http\Controllers\MediaHouseStaffController::class, 'index'])->name('staff.index');
             Route::post('/staff-members/link', [\App\Http\Controllers\MediaHouseStaffController::class, 'link'])->name('staff.link');
             Route::post('/staff-members/{staff}/left', [\App\Http\Controllers\MediaHouseStaffController::class, 'markLeft'])->name('staff.left');
+            Route::get('/staff-members/{staff}/digital-id', [\App\Http\Controllers\MediaHouseStaffController::class, 'digitalId'])->name('staff.digital-id');
+            Route::post('/staff-members/{staff}/renew', [\App\Http\Controllers\MediaHouseStaffController::class, 'startRenewal'])->name('staff.renewals.start');
+            Route::get('/staff-renewals/{application}/pay', [\App\Http\Controllers\MediaHouseStaffController::class, 'payRenewal'])->name('staff.renewals.pay');
             Route::delete('/staff-members/{staff}', [\App\Http\Controllers\MediaHouseStaffController::class, 'unlink'])->name('staff.unlink');
 
             // NEW RENEWAL FLOW (AP5) - Number-Only Lookup

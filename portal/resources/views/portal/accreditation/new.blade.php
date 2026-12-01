@@ -678,6 +678,7 @@
 
   {{-- ============================ FORM SHELL ============================ --}}
   <div class="af-shell">
+    <a href="{{ route('accreditation.portal') }}" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;font-size:13px;font-weight:700;text-decoration:none;color:inherit;"><i class="ri-arrow-left-line" aria-hidden="true"></i> Back to dashboard</a>
 
     {{-- Hero --}}
     <div class="af-hero">
@@ -786,10 +787,21 @@
             </div>
           </div>
 
-          <div class="af-row single">
+          <div class="af-row">
             <div class="af-field">
               <label class="af-lbl required">Date of Birth</label>
-              <input type="date" class="form-control" name="dob" required>
+              <input type="date" class="form-control" name="dob" max="{{ date('Y-m-d') }}" required>
+            </div>
+            <div class="af-field">
+              <label class="af-lbl required">Place and Country of Birth</label>
+              <input type="text" class="form-control" name="birth_place" placeholder="e.g. Harare, Zimbabwe" required>
+            </div>
+          </div>
+
+          <div class="af-row single">
+            <div class="af-field">
+              <label class="af-lbl">Previous Media Card No. (if any)</label>
+              <input type="text" class="form-control" name="previous_media_card_no">
             </div>
           </div>
 
@@ -899,6 +911,21 @@
                 <input type="text" class="form-control" name="address_in_zimbabwe" data-req="1">
               </div>
             </div>
+
+            <div class="af-row">
+              <div class="af-field">
+                <label class="af-lbl required">Proposed date of arrival in Zimbabwe</label>
+                <input type="date" class="form-control" name="proposed_arrival_date" data-req="1" min="{{ date('Y-m-d') }}">
+              </div>
+              <div class="af-field">
+                <label class="af-lbl required">Type of accreditation sought</label>
+                <div class="af-checks">
+                  <label class="af-check"><input type="radio" name="applicant_term" value="standard" data-req="1"><span>Foreign (standard)</span></label>
+                  <label class="af-check"><input type="radio" name="applicant_term" value="temporary" data-req="1"><span>Temporary (short assignment)</span></label>
+                </div>
+                <div class="form-hint"><i class="ri-time-line"></i> Processing: foreign 21 working days; temporary 7 working days.</div>
+              </div>
+            </div>
           </div>
 
           <div class="af-row">
@@ -914,6 +941,33 @@
             <div class="af-field">
               <label class="af-lbl required">Email</label>
               <input type="email" class="form-control" name="email" value="{{ old('email', ($draft?->form_data['email'] ?? Auth::user()->email ?? '')) }}" readonly style="background:#F1F5F9; cursor:not-allowed;" required>
+            </div>
+          </div>
+
+          <div class="af-row">
+            <div class="af-field">
+              <label class="af-lbl">Cell / Mobile (if different)</label>
+              <input type="text" class="form-control" name="cell" placeholder="e.g. 0771 234 567">
+            </div>
+            <div class="af-field">
+              <label class="af-lbl">Fax</label>
+              <input type="text" class="form-control" name="fax">
+            </div>
+          </div>
+
+          <div class="af-subhead"><i class="ri-graduation-cap-line"></i> Qualifications</div>
+          <div class="af-row single">
+            <div class="af-field">
+              <label class="af-lbl">Highest Academic Qualifications</label>
+              <div id="ap3AcademicRows"></div>
+              <button type="button" class="af-btn af-btn-soft af-btn-sm mt-2" id="ap3AddAcademicRow"><i class="ri-add-line"></i> Add qualification</button>
+            </div>
+          </div>
+          <div class="af-row single">
+            <div class="af-field">
+              <label class="af-lbl">Professional Qualifications</label>
+              <div id="ap3ProfessionalRows"></div>
+              <button type="button" class="af-btn af-btn-soft af-btn-sm mt-2" id="ap3AddProfessionalRow"><i class="ri-add-line"></i> Add qualification</button>
             </div>
           </div>
         </div>
@@ -968,12 +1022,12 @@
               <select class="form-control" name="designation" required>
                 <option value="">Select</option>
                 <option value="Producer/Editor">Producer/Editor</option>
-                <option value="Reporter">Reporter</option>
                 <option value="Correspondent">Correspondent</option>
                 <option value="Photographer">Photographer</option>
                 <option value="Freelance">Freelance</option>
                 <option value="Camera person">Camera person</option>
                 <option value="News Photo">News Photo</option>
+                <option value="Reporter">Reporter</option>
                 <option value="Others">Others (Specify)</option>
               </select>
               <div class="af-field" id="ap3OtherDesignationWrap" style="display:none; margin-top:10px;">
@@ -1008,12 +1062,45 @@
 
             <div class="af-row">
               <div class="af-field">
+                <label class="af-lbl">Cell</label>
+                <input type="text" class="form-control" name="media_org_cell">
+              </div>
+              <div class="af-field">
+                <label class="af-lbl">Physical Address of Headquarters</label>
+                <input type="text" class="form-control" name="media_org_hq_address">
+              </div>
+            </div>
+
+            <div class="af-row">
+              <div class="af-field">
+                <label class="af-lbl">Headquarters Telephone</label>
+                <input type="text" class="form-control" name="media_org_hq_phone">
+              </div>
+              <div class="af-field">
+                <label class="af-lbl">Headquarters Email</label>
+                <input type="email" class="form-control" name="media_org_hq_email">
+              </div>
+            </div>
+
+            <div class="af-row">
+              <div class="af-field">
                 <label class="af-lbl">Name of Editor/Publisher</label>
                 <input type="text" class="form-control" name="editor_publisher_name">
               </div>
               <div class="af-field">
                 <label class="af-lbl">Immediate Supervisor you report to</label>
                 <input type="text" class="form-control" name="immediate_supervisor">
+              </div>
+            </div>
+
+            <div class="af-row">
+              <div class="af-field">
+                <label class="af-lbl">Editor/Publisher Telephone</label>
+                <input type="text" class="form-control" name="editor_publisher_phone">
+              </div>
+              <div class="af-field">
+                <label class="af-lbl">Editor/Publisher Email</label>
+                <input type="email" class="form-control" name="editor_publisher_email">
               </div>
             </div>
 
@@ -1065,6 +1152,21 @@
                 <label class="af-lbl required">Special assignment to be covered in Zimbabwe</label>
                 <textarea class="form-control" rows="2" name="special_assignment" data-req="1"></textarea>
               </div>
+            </div>
+          </div>
+
+          <div class="af-subhead"><i class="ri-scales-3-line"></i> Record</div>
+          <div class="af-row">
+            <div class="af-field">
+              <label class="af-lbl required">Have you ever been convicted of a crime?</label>
+              <div class="af-checks">
+                <label class="af-check"><input type="radio" name="q_convicted" value="no" required><span>No</span></label>
+                <label class="af-check"><input type="radio" name="q_convicted" value="yes" required><span>Yes</span></label>
+              </div>
+            </div>
+            <div class="af-field" id="ap3ConvictionDetailsWrap" style="display:none;">
+              <label class="af-lbl required">Give details</label>
+              <textarea class="form-control" rows="2" name="q_convicted_details" maxlength="1000"></textarea>
             </div>
           </div>
 
@@ -1268,7 +1370,9 @@
             <div class="af-field">
               <label class="af-check" style="align-self:flex-start;">
                 <input type="checkbox" id="ap3DeclarationConfirm" name="declaration_confirmed" value="1" required>
-                <span>I confirm that I have read and agree to this declaration.</span>
+                <span>I confirm that I have read and agree to this declaration, and I accept the
+                  <a href="{{ rtrim(config('app.website_url'), '/') }}/data-protection" target="_blank" rel="noopener">Data Protection Policy</a> and
+                  <a href="{{ rtrim(config('app.website_url'), '/') }}/cybersecurity" target="_blank" rel="noopener">Cybersecurity Policy</a>.</span>
               </label>
               <input type="hidden" name="declaration_date" value="{{ date('Y-m-d') }}">
             </div>
@@ -1727,10 +1831,40 @@
       return '';
     }
 
+    // Inline, accessible validation message (replaces blocking alert() dialogs).
+    function ap3FieldLabel(el){
+      const lbl = el?.closest('.af-field')?.querySelector('.af-lbl');
+      return (lbl ? lbl.textContent : (el?.name || 'this field')).replace(/\s+/g, ' ').trim();
+    }
+    function ap3Notify(msg, el){
+      const step = document.querySelector('.af-step-content.active') || document.getElementById('ap3Form');
+      let box = document.getElementById('ap3StepError');
+      if (!box) {
+        box = document.createElement('div');
+        box.id = 'ap3StepError';
+        box.className = 'alert alert-danger';
+        box.setAttribute('role', 'alert');
+        box.tabIndex = -1;
+      }
+      box.textContent = msg;
+      step.insertBefore(box, step.firstChild);
+      if (el) {
+        el.setAttribute('aria-invalid', 'true');
+        el.addEventListener('input', () => el.removeAttribute('aria-invalid'), { once: true });
+        el.focus?.();
+        el.scrollIntoView?.({ behavior: 'smooth', block: 'center' });
+      } else {
+        box.focus();
+        box.scrollIntoView?.({ behavior: 'smooth', block: 'start' });
+      }
+    }
+    function ap3ClearNotify(){ document.getElementById('ap3StepError')?.remove(); }
+
     function ap3ValidateStep(step){
+      ap3ClearNotify();
       const scope = document.getElementById('ap3_scope').value;
       if(step === 1){
-        if(!scope){ alert('Please select an applicant type (Local or Foreign Media Practitioner)'); return false; }
+        if(!scope){ ap3Notify('Please select an applicant type (Local or Foreign Media Practitioner)'); return false; }
       }
 
       const currentContent = ap3StepContents[step-1];
@@ -1742,17 +1876,16 @@
         if(field.type === 'radio'){
           const group = currentContent.querySelectorAll(`input[name="${field.name}"]`);
           const anyChecked = Array.from(group).some(r => visible(r) && r.checked);
-          if(!anyChecked){ alert('Please select an option.'); return false; }
+          if(!anyChecked){ ap3Notify('Please choose an option for: ' + ap3FieldLabel(field) + '.', field); return false; }
         } else if (field.type !== 'file') {
           if(!String(field.value || '').trim()){
-            alert('Please complete all required fields.');
-            field.focus?.();
+            ap3Notify('Please complete: ' + ap3FieldLabel(field) + '.', field);
             return false;
           }
           if (field.type === 'email') {
             const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
             if (!emailRegex.test(field.value)) {
-              alert('Please enter a valid email address.');
+              ap3Notify('Please enter a valid email address.');
               field.focus?.();
               return false;
             }
@@ -1760,7 +1893,7 @@
           if (field.name.includes('phone') && !field.name.includes('country_code')) {
             const phoneStr = field.value.replace(/\D/g, '');
             if (phoneStr.length < 6) {
-               alert('Please enter a valid phone number with at least 6 digits.');
+               ap3Notify('Please enter a valid phone number with at least 6 digits.');
                field.focus?.();
                return false;
             }
@@ -1776,24 +1909,24 @@
           const a = document.querySelector(`[name="referee_address_${i}"]`);
           const p = document.querySelector(`[name="referee_phone_${i}"]`);
           if (!n?.value?.trim() || !a?.value?.trim() || !p?.value?.trim()){
-            alert('Please complete all 3 references (Name, Address, Phone).');
+            ap3Notify('Please complete all 3 references (Name, Address, Phone).');
             return false;
           }
           const nm = n.value.trim().toLowerCase();
           const ph = p.value.trim().replace(/\D/g, '');
           
           if (ph.length < 6) {
-            alert('Please enter a valid phone number for reference ' + i + '.');
+            ap3Notify('Please enter a valid phone number for reference ' + i + '.');
             p.focus();
             return false;
           }
           if (refNames.has(nm)) {
-            alert('Reference names must be distinct. You cannot provide the same person twice.');
+            ap3Notify('Reference names must be distinct. You cannot provide the same person twice.');
             n.focus();
             return false;
           }
           if (refPhones.has(ph)) {
-            alert('Reference phone numbers must be distinct. You cannot provide the same contact details twice.');
+            ap3Notify('Reference phone numbers must be distinct. You cannot provide the same contact details twice.');
             p.focus();
             return false;
           }
@@ -1809,7 +1942,7 @@
           if (url) {
             const urlPattern = /^https?:\/\/.+/i;
             if (!urlPattern.test(url)) {
-              alert('Invalid URL format. All web links must start with http:// or https://\n\nExample: https://example.com/article');
+              ap3Notify('Invalid URL format. All web links must start with http:// or https://\n\nExample: https://example.com/article');
               urlInput.focus();
               return false;
             }
@@ -1817,12 +1950,12 @@
             try {
               const urlObj = new URL(url);
               if (!urlObj.hostname || urlObj.hostname.length < 3) {
-                alert('Invalid URL. Please provide a complete URL with a valid domain.\n\nExample: https://example.com/article');
+                ap3Notify('Invalid URL. Please provide a complete URL with a valid domain.\n\nExample: https://example.com/article');
                 urlInput.focus();
                 return false;
               }
             } catch (e) {
-              alert('Invalid URL format. Please provide a valid web link.\n\nExample: https://example.com/article');
+              ap3Notify('Invalid URL format. Please provide a valid web link.\n\nExample: https://example.com/article');
               urlInput.focus();
               return false;
             }
@@ -1832,7 +1965,7 @@
 
       if (step === 5) {
         const msg = validateFilesForStep5();
-        if (msg) { alert(msg); return false; }
+        if (msg) { ap3Notify(msg); return false; }
 
         // Duplicate file check across all visible file inputs
         const fileHashes = new Set();
@@ -1843,7 +1976,7 @@
             for (const file of input.files) {
               const hash = file.name + '|' + file.size + '|' + file.type;
               if (fileHashes.has(hash)) {
-                alert('Duplicate document detected: "' + file.name + '". Please do not upload the same document in multiple fields.');
+                ap3Notify('Duplicate document detected: "' + file.name + '". Please do not upload the same document in multiple fields.');
                 return false;
               }
               fileHashes.add(hash);
@@ -1856,14 +1989,26 @@
         const mt = document.querySelector('select[name="medium_type"]')?.value;
         const des = document.querySelector('select[name="designation"]')?.value;
         if (mt === 'Others' && !document.querySelector('input[name="medium_type_other"]')?.value?.trim()){
-          alert('Please specify the medium type (Others).'); return false;
+          ap3Notify('Please specify the medium type (Others).'); return false;
         }
         if (des === 'Others' && !document.querySelector('input[name="designation_other"]')?.value?.trim()){
-          alert('Please specify the designation (Others).'); return false;
+          ap3Notify('Please specify the designation (Others).'); return false;
         }
       }
 
       return true;
+    }
+
+    function rowHtmlQualification(prefix){
+      return function(idx){
+        return `
+        <div class="d-flex gap-2 mb-2 ap3-row af-dyn-row" data-row="${idx}" style="margin-bottom:10px;">
+          <input class="form-control" name="${prefix}_year_${idx}" placeholder="Year" maxlength="4" inputmode="numeric" style="flex:.6;" aria-label="Year">
+          <input class="form-control" name="${prefix}_institution_${idx}" placeholder="Institution" style="flex:1.4;" aria-label="Institution">
+          <input class="form-control" name="${prefix}_qualification_${idx}" placeholder="Qualification" style="flex:1.4;" aria-label="Qualification">
+          <button type="button" class="af-row-remove ap3RemoveRow" title="Remove"><i class="ri-close-line"></i></button>
+        </div>`;
+      };
     }
 
     function rowHtmlPastWorkLink(idx){
@@ -2152,6 +2297,8 @@
       // Escape every applicant-entered value before it is placed in the preview HTML.
       Object.keys(formData).forEach(k => { if (typeof formData[k] === 'string') formData[k] = esc(formData[k]); });
       const pastLinks = extractRows('past_work_link_', formData, ['url']);
+      const academicRows = extractRows('highest_academic_', formData, ['year','institution','qualification']);
+      const professionalRows = extractRows('professional_', formData, ['year','institution','qualification']);
       const files = getUploadedFiles();
 
       const filesHtml = files.length ? `
@@ -2195,13 +2342,15 @@
           <div class="col-6"><p><strong>Passport No:</strong> ${formData.passport_no || '-'}</p></div>
           <div class="col-6"><p><strong>Date of Expiry:</strong> ${formData.passport_expiry || '-'}</p></div>
           <div class="col-6"><p><strong>Issued at:</strong> ${formData.passport_issued_at || '-'}</p></div>
+          <div class="col-6"><p><strong>Accreditation type:</strong> ${formData.applicant_term === 'temporary' ? 'Temporary' : (formData.applicant_term === 'standard' ? 'Foreign (standard)' : '-')}</p></div>
+          <div class="col-6"><p><strong>Proposed arrival:</strong> ${formData.proposed_arrival_date || '-'}</p></div>
           <div class="col-6"><p><strong>First time in Zimbabwe:</strong> ${formData.first_time_in_zim || '-'}</p></div>
           <div class="col-6"><p><strong>Last here:</strong> ${formData.last_in_zim_when || '-'}</p></div>
           <div class="col-12"><p><strong>Address in Zimbabwe:</strong> ${formData.address_in_zimbabwe || '-'}</p></div>
         `;
       }
 
-      const employmentExtraForeign = (formData.journalist_scope === 'foreign' && empType === 'employed') ? `
+      const employmentExtraForeign = (formData.journalist_scope === 'foreign') ? `
         <div class="col-6"><p><strong>Country based:</strong> ${formData.journalist_based_country || '-'}</p></div>
         <div class="col-6"><p><strong>Arrived on:</strong> ${formData.arrived_on || '-'}</p></div>
         <div class="col-6"><p><strong>By Air/Road:</strong> ${formData.arrival_mode || '-'}</p></div>
@@ -2228,10 +2377,24 @@
             <div class="col-6"><p><strong>Marital Status:</strong> ${formData.marital_status || '-'}</p></div>
             <div class="col-6"><p><strong>Sex:</strong> ${formData.gender || '-'}</p></div>
             <div class="col-6"><p><strong>Nationality:</strong> ${formData.nationality || '-'}</p></div>
+            <div class="col-6"><p><strong>Place and Country of Birth:</strong> ${formData.birth_place || '-'}</p></div>
+            <div class="col-6"><p><strong>Previous Media Card No:</strong> ${formData.previous_media_card_no || '-'}</p></div>
             ${personalExtra}
             <div class="col-12"><p><strong>Residential Address:</strong> ${formData.address || '-'}</p></div>
             <div class="col-6"><p><strong>Phone:</strong> ${(formData.phone_country_code || '') + ' ' + (formData.phone || '-')}</p></div>
             <div class="col-6"><p><strong>Email:</strong> ${formData.email || '-'}</p></div>
+            <div class="col-6"><p><strong>Cell:</strong> ${formData.cell || '-'}</p></div>
+            <div class="col-6"><p><strong>Fax:</strong> ${formData.fax || '-'}</p></div>
+          </div>
+        </div>
+
+        <div class="review-section mt-4">
+          <h6 class="fw-bold border-bottom pb-2 mb-3"><i class="ri-graduation-cap-line me-2"></i>Qualifications</h6>
+          <div><strong>Academic:</strong>
+            ${academicRows.length ? `<ul class="mb-1">${academicRows.map(r=>`<li>${r.qualification || '-'} — ${r.institution || '-'} (${r.year || '-'})</li>`).join('')}</ul>` : `<span class="text-muted">None provided.</span>`}
+          </div>
+          <div class="mt-2"><strong>Professional:</strong>
+            ${professionalRows.length ? `<ul class="mb-0">${professionalRows.map(r=>`<li>${r.qualification || '-'} — ${r.institution || '-'} (${r.year || '-'})</li>`).join('')}</ul>` : `<span class="text-muted">None provided.</span>`}
           </div>
         </div>
 
@@ -2248,7 +2411,13 @@
               <div class="col-6"><p><strong>Physical Address:</strong> ${formData.media_org_address || '-'}</p></div>
               <div class="col-6"><p><strong>Phone:</strong> ${formData.media_org_phone || '-'}</p></div>
               <div class="col-6"><p><strong>Email:</strong> ${formData.media_org_email || '-'}</p></div>
+              <div class="col-6"><p><strong>Org. Cell:</strong> ${formData.media_org_cell || '-'}</p></div>
+              <div class="col-6"><p><strong>Headquarters:</strong> ${formData.media_org_hq_address || '-'}</p></div>
+              <div class="col-6"><p><strong>HQ Telephone:</strong> ${formData.media_org_hq_phone || '-'}</p></div>
+              <div class="col-6"><p><strong>HQ Email:</strong> ${formData.media_org_hq_email || '-'}</p></div>
               <div class="col-6"><p><strong>Editor/Publisher:</strong> ${formData.editor_publisher_name || '-'}</p></div>
+              <div class="col-6"><p><strong>Editor/Publisher Tel:</strong> ${formData.editor_publisher_phone || '-'}</p></div>
+              <div class="col-6"><p><strong>Editor/Publisher Email:</strong> ${formData.editor_publisher_email || '-'}</p></div>
               <div class="col-6"><p><strong>Immediate Supervisor:</strong> ${formData.immediate_supervisor || '-'}</p></div>
               <div class="col-6"><p><strong>String for Orgs:</strong> ${formData.string_for_orgs || '-'}</p></div>
               <div class="col-6"><p><strong>Details:</strong> ${formData.string_for_details || '-'}</p></div>
@@ -2257,6 +2426,12 @@
               <div class="col-12"><div class="alert alert-light border mb-0">Freelancer selected — organisation fields were not required.</div></div>
             `}
           </div>
+        </div>
+
+        <div class="review-section mt-4">
+          <h6 class="fw-bold border-bottom pb-2 mb-3"><i class="ri-scales-3-line me-2"></i>Record</h6>
+          <p class="mb-1"><strong>Convicted of a crime:</strong> ${formData.q_convicted === 'yes' ? 'Yes' : (formData.q_convicted === 'no' ? 'No' : '-')}</p>
+          ${formData.q_convicted === 'yes' ? `<p class="mb-0"><strong>Details:</strong> ${formData.q_convicted_details || '-'}</p>` : ''}
         </div>
 
         <div class="review-section mt-4">
@@ -2781,10 +2956,26 @@
     });
 
     const today = new Date().toISOString().split('T')[0];
-    document.querySelectorAll('#new-application-page input[type="date"]').forEach(i => { if(!i.value) i.value = today; });
+    // Only the payment date defaults to today; dates such as date of birth must be entered by the applicant.
+    document.querySelectorAll('#new-application-page input[name="payment_date"]').forEach(i => { if(!i.value) i.value = today; });
 
     const pastWorkRep = initRepeater('ap3PastWorkLinksRows','ap3AddPastWorkLinkRow', rowHtmlPastWorkLink);
     if (pastWorkRep) pastWorkRep.addRow();
+    const academicRep = initRepeater('ap3AcademicRows','ap3AddAcademicRow', rowHtmlQualification('highest_academic'));
+    if (academicRep) academicRep.addRow();
+    const professionalRep = initRepeater('ap3ProfessionalRows','ap3AddProfessionalRow', rowHtmlQualification('professional'));
+    if (professionalRep) professionalRep.addRow();
+
+    // Show conviction details only when the answer is "yes".
+    function applyConvictionVisibility(){
+      const yes = document.querySelector('input[name="q_convicted"]:checked')?.value === 'yes';
+      const wrap = document.getElementById('ap3ConvictionDetailsWrap');
+      const ta = document.querySelector('textarea[name="q_convicted_details"]');
+      if (wrap) wrap.style.display = yes ? '' : 'none';
+      if (ta) ta.required = yes;
+    }
+    document.querySelectorAll('input[name="q_convicted"]').forEach(r => r.addEventListener('change', applyConvictionVisibility));
+    applyConvictionVisibility();
 
     applyScopeVisibility(document.getElementById('ap3_scope').value || 'local');
 
@@ -2866,6 +3057,13 @@
           if (scopeCard) scopeCard.click();
         @endif
 
+        // Rebuild repeatable rows so every saved row has somewhere to be restored.
+        const maxIdx = (re) => Object.keys(draftData).reduce((m, k) => { const x = k.match(re); return x ? Math.max(m, parseInt(x[1], 10)) : m; }, 0);
+        const growRows = (rep, re) => { if (!rep) return; const need = maxIdx(re); for (let n = 1; n < need; n++) rep.addRow(); };
+        growRows(pastWorkRep, /^past_work_link_url_(\d+)$/);
+        growRows(academicRep, /^highest_academic_(?:year|institution|qualification)_(\d+)$/);
+        growRows(professionalRep, /^professional_(?:year|institution|qualification)_(\d+)$/);
+
         Object.keys(draftData).forEach(key => {
           const field = document.querySelector(`[name="${key}"]`);
           if (!field) return;
@@ -2879,6 +3077,7 @@
 
         applyEmploymentVisibility();
         applyOthersVisibility();
+        applyConvictionVisibility();
       }
 
       const existingDocs = @json($draft->documents ?? []);

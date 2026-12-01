@@ -259,9 +259,9 @@ return [
             'support_ticket_categories' => ['General'],
             'manuals_guides' => '',
             'faqs' => '',
-            'privacy_policy' => '',
+            'privacy_policy' => rtrim((string) env('WEBSITE_URL', env('APP_URL', '')), '/') . '/data-protection',
             'terms_conditions' => '',
-            'legal_disclaimers' => '',
+            'legal_disclaimers' => rtrim((string) env('WEBSITE_URL', env('APP_URL', '')), '/') . '/cybersecurity',
             'cookie_policy' => '',
         ],
 

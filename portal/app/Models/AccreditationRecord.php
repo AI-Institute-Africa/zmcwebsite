@@ -68,6 +68,27 @@ class AccreditationRecord extends Model
         return $this->belongsTo(Application::class);
     }
 
+    /**
+     * If a media house has reported this practitioner as having left, return the
+     * notice (for officer warnings); otherwise null.
+     */
+    public static function employerLeftNotice(?int $userId): ?array
+    {
+        if (!$userId) {
+            return null;
+        }
+
+        $record = static::where('holder_user_id', $userId)->latest('id')->first();
+        $notice = $record ? ($record->meta['employer_left'] ?? null) : null;
+        if (!is_array($notice) || empty($notice)) {
+            return null;
+        }
+
+        $notice['media_house'] = User::find($notice['media_house_user_id'] ?? 0)?->name;
+
+        return $notice;
+    }
+
     public function getFullNameAttribute(): string
     {
         $parts = array_filter([

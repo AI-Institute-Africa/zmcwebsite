@@ -28,6 +28,7 @@
 </head>
 <body>
 <main class="card">
+    <a class="back" href="{{ route('login') }}" style="margin:0 0 12px;text-align:left">&larr; Back to sign in</a>
     <h1>Enter verification code</h1>
     <p>We sent a 6-digit code {{ $channel === 'phone' ? 'by SMS/WhatsApp to' : 'to' }}<br><strong>{{ $destination }}</strong>.<br>It expires in 10 minutes.</p>
 

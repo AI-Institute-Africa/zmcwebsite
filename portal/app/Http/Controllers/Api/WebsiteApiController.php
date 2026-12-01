@@ -196,7 +196,6 @@ class WebsiteApiController extends Controller
                     'status'  => 'invalid',
                     'valid'   => false,
                     'message' => 'This accreditation number exists but is no longer active.',
-                    'record_status' => $any->status,
                 ], 200);
             }
 
@@ -236,15 +235,11 @@ class WebsiteApiController extends Controller
                     'message' => 'Accreditation record is valid and active.',
                     'data'    => [
                         'accreditation_number' => $edits['accreditation_id'] ?? $number,
-                        'certificate_no'       => $edits['accreditation_id'] ?? $number,
                         'full_name'            => $fullName,
-                        'organisation'         => $organisation,
                         'category'             => $application->accreditation_category_code ?? ($form['accreditation_category_code'] ?? '—'),
                         'designation'          => $form['designation'] ?? ($edits['designation'] ?? 'Media Practitioner'),
                         'status'               => $status,
-                        'issued_at'            => $issuedDate?->toDateString(),
                         'expires_at'           => $expiryDate?->toDateString(),
-                        'accreditation_year'   => $issuedDate?->year,
                     ],
                 ]);
             }
@@ -262,17 +257,11 @@ class WebsiteApiController extends Controller
             'message' => 'Accreditation record is valid and active.',
             'data'    => [
                 'accreditation_number' => $record->accreditation_number,
-                'certificate_no'       => $record->certificate_no,
                 'full_name'            => $record->full_name,
-                'organisation'         => $record->organisation,
                 'category'             => $record->category,
                 'designation'          => $record->designation,
-                'medium'               => $record->medium,
-                'nationality'          => $record->nationality,
                 'status'               => $record->status,
-                'issued_at'            => $record->issued_at?->toDateString(),
                 'expires_at'           => $record->expires_at?->toDateString(),
-                'accreditation_year'   => $record->accreditation_year,
             ],
         ]);
     }
@@ -367,11 +356,10 @@ class WebsiteApiController extends Controller
      */
     public function accreditedPractitioners(Request $request)
     {
-        $perPage = min((int) $request->input('per_page', 20), 100);
+        // Public directory: Name, Profession and Job Title only (no contact, employer or identifier data).
+        $perPage = max(1, min((int) $request->input('per_page', 20), 50));
         $search  = trim((string) $request->input('search', ''));
-        $year    = $request->input('year');
         $category = $request->input('category');
-        $medium  = $request->input('medium');
 
         $query = AccreditationRecord::where('status', 'active')
             ->orderBy('surname')
@@ -382,8 +370,8 @@ class WebsiteApiController extends Controller
                 $q->where('first_name', 'like', "%{$search}%")
                   ->orWhere('surname', 'like', "%{$search}%")
                   ->orWhere('other_names', 'like', "%{$search}%")
-                  ->orWhere('organisation', 'like', "%{$search}%")
-                  ->orWhere('accreditation_number', 'like', "%{$search}%");
+                  ->orWhere('designation', 'like', "%{$search}%")
+                  ->orWhere('category', 'like', "%{$search}%");
             });
         }
 
@@ -391,28 +379,14 @@ class WebsiteApiController extends Controller
             $query->where('category', $category);
         }
 
-        if ($medium) {
-            $query->where('medium', $medium);
-        }
-
-        if ($year) {
-            $query->where('accreditation_year', (int) $year);
-        }
-
         $records = $query->paginate($perPage);
 
         return $this->corsJson([
             'status' => 'success',
             'data'   => $records->map(fn ($r) => [
-                'accreditation_number' => $r->accreditation_number,
-                'full_name'            => $r->full_name,
-                'organisation'         => $r->organisation,
-                'category'             => $r->category,
-                'designation'          => $r->designation,
-                'medium'               => $r->medium,
-                'accreditation_year'   => $r->accreditation_year,
-                'issued_at'            => $r->issued_at?->toDateString(),
-                'expires_at'           => $r->expires_at?->toDateString(),
+                'full_name'  => $r->full_name,
+                'profession' => $r->category,
+                'job_title'  => $r->designation,
             ])->values(),
             'meta' => [
                 'current_page'  => $records->currentPage(),
