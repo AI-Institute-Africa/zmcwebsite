@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload } from "lucide-react";
+import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, ArrowLeft } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import { portalApi, CONTACT_EMAIL } from "../lib/api";
@@ -107,6 +107,11 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
 
   const handleDetailsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // Already submitted (user stepped back from payment): don't create a duplicate appeal.
+    if (appeal) {
+      setStep("payment");
+      return;
+    }
     if (fileError) return;
     if (!form.fullName.trim() || !form.email.trim() || !form.entity.trim()) {
       setFormError("Please complete all required fields.");
@@ -356,6 +361,12 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                 {step === "details" ? (
                   <form onSubmit={handleDetailsSubmit} className="flex flex-col flex-1 min-h-0">
                     <div className="p-5 md:p-8 overflow-y-auto flex-1">
+                      {appeal && (
+                        <div className="mb-4 p-3 rounded-xl text-sm" style={{ background: "var(--primary-lighter)", color: "var(--neutral-700)" }} data-testid="text-appeal-locked">
+                          Your appeal has already been submitted, so these details can't be changed here.
+                        </div>
+                      )}
+                      <fieldset disabled={!!appeal} className="border-none p-0 m-0 min-w-0">
                       <div className="mb-4">
                         <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Your Full Name *</label>
                         <input type="text" required value={form.fullName} onChange={update("fullName")} placeholder="Enter your full name" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-name" />
@@ -376,10 +387,11 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                       </div>
                       <div className="mb-4">
                         <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Supporting Documents *</label>
-                        <input type="file" required accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={handleFileChange} className="w-full py-2.5 px-4 rounded-xl text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:cursor-pointer" style={inputStyle} data-testid="input-appeal-file-upload" />
+                        <input type="file" required={!appeal} accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={handleFileChange} className="w-full py-2.5 px-4 rounded-xl text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:cursor-pointer" style={inputStyle} data-testid="input-appeal-file-upload" />
                         <p className="text-xs mt-1" style={{ color: "var(--neutral-500)" }}>Attach the completed FOIA Appeal Form or other supporting documents. Accepted: PDF, DOC, DOCX, JPG, PNG (max 10MB). You may also email documents to {CONTACT_EMAIL}.</p>
                         {fileError && <p className="text-xs mt-1" style={{ color: "#dc2626" }} data-testid="text-file-error-appeal">{fileError}</p>}
                       </div>
+                      </fieldset>
                       {formError && (
                         <div className="flex items-center gap-2 text-sm p-3 rounded-xl" style={{ background: "#fef2f2", color: "#b91c1c" }}>
                           <AlertCircle className="w-4 h-4 flex-shrink-0" /> {formError}
@@ -390,7 +402,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                       <button type="button" onClick={closeModal} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-200)" }} data-testid="button-cancel-appeal">Cancel</button>
                       <button type="submit" disabled={isSubmitting} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer flex items-center gap-2 disabled:opacity-60" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }} data-testid="button-continue-payment">
                         {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                        {isSubmitting ? "Submitting..." : "Continue to Payment"}
+                        {isSubmitting ? "Submitting..." : appeal ? "Back to Payment" : "Continue to Payment"}
                       </button>
                     </div>
                   </form>
@@ -494,6 +506,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                       </div>
                     </div>
                     <div className="flex gap-3 justify-end flex-wrap p-4 md:px-8 md:py-4 border-t flex-shrink-0" style={{ borderColor: "var(--neutral-200)", background: "var(--neutral-50)", borderRadius: "0 0 1rem 1rem" }}>
+                      <button type="button" onClick={() => setStep("details")} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none transition-all text-sm md:text-base cursor-pointer flex items-center gap-2" style={{ background: "var(--neutral-200)" }} data-testid="button-back-to-details"><ArrowLeft className="w-4 h-4" aria-hidden="true" /> Back</button>
                       <button type="button" onClick={() => setStep("done")} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-400)" }} data-testid="button-close-appeal">Close</button>
                     </div>
                   </div>
