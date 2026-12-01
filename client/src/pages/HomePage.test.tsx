@@ -6,6 +6,7 @@ import { renderWithProviders } from "../test/render";
 vi.mock("../lib/api", () => ({
   portalApi: {
     getNews: vi.fn().mockResolvedValue({ data: [] }),
+    getFees: vi.fn(),
     getHomeStats: vi.fn().mockResolvedValue({
       data: { accredited_journalists: 1234, registered_media_houses: 56, complaints_resolved: 789 },
     }),
@@ -20,12 +21,30 @@ vi.mock("../lib/api", () => ({
 
 import { portalApi } from "../lib/api";
 
+const feesResponse = {
+  data: {
+    currency: "USD",
+    accreditation: { local_new: 20, local_renewal: 20, foreign_new: 20, foreign_renewal: 20 },
+    media_house: {
+      application_fee: 30,
+      renewal_fee: 100,
+      replacement_fee: 50,
+      levy_rate_percent: 0.5,
+      types: [{ code: "MC", label: "Community Media", registration_fee: 100, annual_levy: 50 }],
+    },
+    foia_appeal_fee: 10,
+  },
+};
+
+
 const getNews = portalApi.getNews as unknown as ReturnType<typeof vi.fn>;
+const getFees = portalApi.getFees as unknown as ReturnType<typeof vi.fn>;
 const getHomeStats = portalApi.getHomeStats as unknown as ReturnType<typeof vi.fn>;
 
 describe("HomePage", () => {
   beforeEach(() => {
     getNews.mockReset().mockResolvedValue({ data: [] });
+    getFees.mockReset().mockResolvedValue(feesResponse);
     getHomeStats.mockReset().mockResolvedValue({
       data: { accredited_journalists: 1234, registered_media_houses: 56, complaints_resolved: 789 },
     });
@@ -43,6 +62,13 @@ describe("HomePage", () => {
     expect(await screen.findByText("Homepage Feature Story")).toBeInTheDocument();
     expect(screen.getByTestId("slide-click-0")).toBeInTheDocument();
     expect(screen.getByTestId("service-card-accreditation")).toBeInTheDocument();
+  });
+
+  it("shows the public fee schedule", async () => {
+    renderWithProviders(<HomePage onNavigate={vi.fn()} />);
+    expect(await screen.findByTestId("fee-schedule")).toBeInTheDocument();
+    expect(screen.getByText("Local practitioner – new application")).toBeInTheDocument();
+    expect(screen.getByText("Community Media")).toBeInTheDocument();
   });
 
   it("loads the latest news feed on mount", async () => {

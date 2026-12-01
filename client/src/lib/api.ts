@@ -118,6 +118,10 @@ export const portalApi = {
     const res = await fetch(`${BASE_URL}/registered-mediahouses?${query}`);
     return handleResponse(res);
   },
+  getFees: async () => {
+    const res = await fetch(`${BASE_URL}/fees`);
+    return handleResponse(res);
+  },
   getHomeStats: async () => {
     const res = await fetch(`${BASE_URL}/public-stats`);
     return handleResponse(res);

@@ -114,7 +114,7 @@ class ContentController extends Controller
             'target_portal' => ['required','in:journalist,mediahouse,both'],
             'is_published' => ['nullable','boolean'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable','file','max:10240','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable','file','max:40960','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['is_published'] = (bool)($data['is_published'] ?? true);
@@ -140,7 +140,7 @@ class ContentController extends Controller
             'target_portal' => ['required','in:journalist,mediahouse,both'],
             'is_published' => ['nullable','boolean'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable','file','max:10240','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable','file','max:40960','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['is_published'] = (bool)($data['is_published'] ?? false);
@@ -182,7 +182,7 @@ class ContentController extends Controller
             'target_portal' => ['required','in:journalist,mediahouse,both'],
             'is_published' => ['nullable','boolean'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable','file','max:10240','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable','file','max:40960','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['is_published'] = (bool)($data['is_published'] ?? true);
@@ -214,7 +214,7 @@ class ContentController extends Controller
             'target_portal' => ['required','in:journalist,mediahouse,both'],
             'is_published' => ['nullable','boolean'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable','file','max:10240','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable','file','max:40960','extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['is_published'] = (bool)($data['is_published'] ?? false);
@@ -255,7 +255,7 @@ class ContentController extends Controller
             'closing_at' => ['nullable', 'date'],
             'is_published' => ['nullable', 'boolean'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['is_published'] = (bool)($data['is_published'] ?? true);
@@ -279,7 +279,7 @@ class ContentController extends Controller
             'closing_at' => ['nullable', 'date'],
             'is_published' => ['nullable', 'boolean'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['is_published'] = (bool)($data['is_published'] ?? false);
@@ -320,7 +320,7 @@ class ContentController extends Controller
             'description' => ['required', 'string'],
             'closing_at' => ['nullable', 'date'],
             'is_published' => ['nullable', 'boolean'],
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['is_published'] = (bool)($data['is_published'] ?? true);
@@ -347,7 +347,7 @@ class ContentController extends Controller
             'description' => ['required', 'string'],
             'closing_at' => ['nullable', 'date'],
             'is_published' => ['nullable', 'boolean'],
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['is_published'] = (bool)($data['is_published'] ?? false);

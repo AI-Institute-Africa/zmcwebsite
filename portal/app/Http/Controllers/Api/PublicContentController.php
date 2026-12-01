@@ -267,7 +267,7 @@ class PublicContentController extends Controller
             'subject'       => 'nullable|string|max:255',
             'message'       => 'required|string|min:10',
             'category_id'   => ['nullable', 'integer', Rule::exists('appeal_categories', 'id')->where('is_active', true)],
-            'attachment'    => 'nullable|file|extensions:pdf,doc,docx,jpg,jpeg,png|max:10240',
+            'attachment'    => 'nullable|file|extensions:pdf,doc,docx,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm|max:40960',
         ]);
 
         $idempotencyHeader = trim((string) $request->header('Idempotency-Key', ''));
@@ -489,7 +489,7 @@ class PublicContentController extends Controller
             'phone'      => 'nullable|string|max:50',
             'subject'    => 'nullable|string|max:255',
             'message'    => 'required|string|min:10',
-            'attachment' => 'nullable|file|extensions:pdf,doc,docx,jpg,jpeg,png,mp3,mp4,avi,mov,wav,webm|max:20480',
+            'attachment' => 'nullable|file|extensions:pdf,doc,docx,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,avi,mov,webm|max:40960',
         ]);
 
         $attachmentPath = null;

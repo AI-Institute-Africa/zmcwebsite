@@ -955,7 +955,6 @@
                 <option value="Television">Television</option>
                 <option value="Radio">Radio</option>
                 <option value="Magazine">Magazine</option>
-                <option value="Reporter">Reporter</option>
                 <option value="Engineer/Technician">Engineer/Technician</option>
                 <option value="Others">Others (Specify)</option>
               </select>
@@ -969,6 +968,7 @@
               <select class="form-control" name="designation" required>
                 <option value="">Select</option>
                 <option value="Producer/Editor">Producer/Editor</option>
+                <option value="Reporter">Reporter</option>
                 <option value="Correspondent">Correspondent</option>
                 <option value="Photographer">Photographer</option>
                 <option value="Freelance">Freelance</option>
@@ -1116,21 +1116,35 @@
               <div class="upload-area af-upload">
                 <div class="af-upload-icon"><i class="ri-folder-upload-line"></i></div>
                 <h5>Upload Past Work</h5>
-                <p>PDF / JPG / PNG / DOCX &mdash; Max 10MB</p>
-                <input type="file" name="past_work_samples[]" id="past_work" accept=".pdf,.jpg,.jpeg,.png,.docx" style="display:none;">
-                <label for="past_work" class="af-btn af-btn-ink af-btn-sm">Choose File</label>
+                <p>Documents, images, audio or video &mdash; Max {{ (int) (config('portal.uploads.max_media_kb') / 1024) }}MB</p>
+                <input type="file" name="past_work_samples[]" id="past_work" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp,.mp3,.wav,.m4a,.aac,.ogg,.mp4,.mov,.webm,.avi,.mkv" multiple style="display:none;">
+                <label for="past_work" class="af-btn af-btn-ink af-btn-sm">Choose Files</label>
               </div>
               <div id="pastWorkFilesList" class="uploaded-files-list mt-2"></div>
             </div>
           </div>
 
-          <div class="af-subhead"><i class="ri-links-line"></i> Online Work Links</div>
+          <div class="af-subhead"><i class="ri-links-line"></i> Online Work Links <span id="ap3LinksOptionalTag" class="form-hint" style="display:none;">(optional for Radio / TV)</span></div>
           <div class="af-row single">
             <div class="af-field">
               <div id="ap3PastWorkLinksRows"></div>
               <button type="button" class="af-btn af-btn-soft af-btn-sm mt-2" id="ap3AddPastWorkLinkRow">
                 <i class="ri-add-line"></i> Add Web Link
               </button>
+            </div>
+          </div>
+
+          <div class="af-subhead"><i class="ri-mail-line"></i> Letters of Accreditation</div>
+          <div class="af-row single">
+            <div class="af-field">
+              <div class="upload-area af-upload">
+                <div class="af-upload-icon"><i class="ri-file-paper-2-line"></i></div>
+                <h5>Upload Letters of Accreditation</h5>
+                <p>PDF / DOC / DOCX / JPG / PNG &mdash; Max {{ (int) (config('portal.uploads.max_kb') / 1024) }}MB each</p>
+                <input type="file" name="accreditation_letters[]" id="accreditation_letters" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" multiple style="display:none;">
+                <label for="accreditation_letters" class="af-btn af-btn-ink af-btn-sm">Choose Files</label>
+              </div>
+              <div id="accreditationLettersList" class="uploaded-files-list mt-2"></div>
             </div>
           </div>
         </div>
@@ -1855,8 +1869,7 @@
     function rowHtmlPastWorkLink(idx){
       return `
         <div class="d-flex gap-2 mb-2 ap3-row af-dyn-row" data-row="${idx}" style="margin-bottom:10px;">
-          <input class="form-control past-work-url" name="past_work_link_url_${idx}" placeholder="URL (e.g. https://example.com/article)" style="flex: 2;">
-          <input class="form-control" name="past_work_link_desc_${idx}" placeholder="Description" style="flex: 2;">
+          <input class="form-control past-work-url" name="past_work_link_url_${idx}" placeholder="URL (e.g. https://example.com/article)" style="flex: 1;">
           <button type="button" class="af-row-remove ap3RemoveRow" title="Remove"><i class="ri-close-line"></i></button>
         </div>
       `;
@@ -2078,6 +2091,10 @@
       const desOther = document.querySelector('input[name="designation_other"]');
       if (mtOther) mtOther.required = (mt === 'Others');
       if (desOther) desOther.required = (des === 'Others');
+
+      // Online work links are optional for Radio / Television applicants.
+      const linksTag = document.getElementById('ap3LinksOptionalTag');
+      if (linksTag) linksTag.style.display = (mt === 'Radio' || mt === 'Television') ? '' : 'none';
     }
 
     // ===== Review =====
@@ -2085,14 +2102,13 @@
       const files = [];
       const fileInputs = document.querySelectorAll('#ap3Form input[type="file"]');
       fileInputs.forEach(input => {
-        if (input.files && input.files[0]) {
-          const file = input.files[0];
+        Array.from(input.files || []).forEach(file => {
           files.push({
-            name: input.name,
-            fileName: file.name,
+            name: input.name.replace('[]', ''),
+            fileName: String(file.name).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),
             size: (file.size / 1024).toFixed(1) + ' KB'
           });
-        }
+        });
       });
       return files;
     }
@@ -2132,7 +2148,10 @@
         });
       }
 
-      const pastLinks = extractRows('past_work_link_', formData, ['url','desc']);
+      const esc = (v) => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+      // Escape every applicant-entered value before it is placed in the preview HTML.
+      Object.keys(formData).forEach(k => { if (typeof formData[k] === 'string') formData[k] = esc(formData[k]); });
+      const pastLinks = extractRows('past_work_link_', formData, ['url']);
       const files = getUploadedFiles();
 
       const filesHtml = files.length ? `
@@ -2210,7 +2229,6 @@
             <div class="col-6"><p><strong>Sex:</strong> ${formData.gender || '-'}</p></div>
             <div class="col-6"><p><strong>Nationality:</strong> ${formData.nationality || '-'}</p></div>
             ${personalExtra}
-            <div class="col-6"><p><strong>Driver’s Licence No:</strong> ${formData.drivers_licence_no || '-'}</p></div>
             <div class="col-12"><p><strong>Residential Address:</strong> ${formData.address || '-'}</p></div>
             <div class="col-6"><p><strong>Phone:</strong> ${(formData.phone_country_code || '') + ' ' + (formData.phone || '-')}</p></div>
             <div class="col-6"><p><strong>Email:</strong> ${formData.email || '-'}</p></div>
@@ -2258,7 +2276,7 @@
         <div class="review-section mt-4">
           <h6 class="fw-bold border-bottom pb-2 mb-3"><i class="ri-folder-open-line me-2"></i>Past Work Samples</h6>
           <div class="mt-2"><strong>Web Links:</strong>
-            ${pastLinks.length ? `<ul class="mb-0">${pastLinks.map(r=>`<li><a href="${r.url}" target="_blank">${r.desc || r.url}</a></li>`).join('')}</ul>` : `<div class="text-muted">No web links provided.</div>`}
+            ${pastLinks.length ? `<ul class="mb-0">${pastLinks.map(r=>`<li><a href="${r.url}" target="_blank" rel="noopener noreferrer">${r.url}</a></li>`).join('')}</ul>` : `<div class="text-muted">No web links provided.</div>`}
           </div>
         </div>
 

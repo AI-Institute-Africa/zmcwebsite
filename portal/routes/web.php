@@ -131,6 +131,13 @@ Route::middleware('guest')->group(function () {
     Route::get('/signup', [RegisterController::class, 'showRegistrationForm'])->name('register');
     Route::post('/signup', [RegisterController::class, 'store'])->name('auth.register.store');
 
+    // Applicant OTP (email / phone)
+    Route::get('/verify-otp/choose', [\App\Http\Controllers\Auth\ApplicantOtpController::class, 'choose'])->name('applicant.otp.choose');
+    Route::post('/verify-otp/send', [\App\Http\Controllers\Auth\ApplicantOtpController::class, 'send'])->middleware('throttle:5,5')->name('applicant.otp.send');
+    Route::get('/verify-otp', [\App\Http\Controllers\Auth\ApplicantOtpController::class, 'show'])->name('applicant.otp.show');
+    Route::post('/verify-otp', [\App\Http\Controllers\Auth\ApplicantOtpController::class, 'verify'])->middleware('throttle:10,1')->name('applicant.otp.verify');
+    Route::post('/verify-otp/resend', [\App\Http\Controllers\Auth\ApplicantOtpController::class, 'resend'])->middleware('throttle:3,5')->name('applicant.otp.resend');
+
     Route::get('/email/verify', [RegisterController::class, 'showVerificationNotice'])->name('verification.notice');
     Route::get('/email/verify/{token}', [RegisterController::class, 'verifyEmail'])->name('verification.verify')->middleware('throttle:6,1');
     Route::post('/email/resend', [RegisterController::class, 'resendVerification'])->name('verification.resend')->middleware('throttle:3,1');
@@ -305,6 +312,10 @@ Route::get('/api/v1/verify/accreditation/{number}', [\App\Http\Controllers\Api\W
     ->name('api.v1.verify.accreditation');
 Route::get('/api/v1/verify/registration/{number}', [\App\Http\Controllers\Api\WebsiteApiController::class, 'verifyRegistration'])
     ->name('api.v1.verify.registration');
+
+// Public fee schedule
+Route::get('/api/v1/fees', [\App\Http\Controllers\Api\WebsiteApiController::class, 'fees'])->name('api.v1.fees');
+Route::options('/api/v1/fees', [\App\Http\Controllers\Api\WebsiteApiController::class, 'preflight']);
 
 // Public directory endpoints
 Route::get('/api/v1/accredited-practitioners', [\App\Http\Controllers\Api\WebsiteApiController::class, 'accreditedPractitioners'])

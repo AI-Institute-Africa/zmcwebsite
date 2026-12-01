@@ -37,6 +37,7 @@ class RegisterController extends Controller
             'password' => ['required', 'confirmed', 'min:8'],
             'phone_country_code' => ['required','string','max:10'],
             'phone_number'       => ['required','string','max:30'],
+            'accept_policies'    => ['accepted'],
         ];
 
         if ($portal === 'mass_media') {

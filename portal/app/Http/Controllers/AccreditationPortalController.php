@@ -675,11 +675,12 @@ class AccreditationPortalController extends Controller
             }
         }
 
-        if ($request->hasFile('past_work_samples')) {
-            $samples = $request->file('past_work_samples');
+        foreach (['past_work_samples' => 'past_work_sample_', 'accreditation_letters' => 'accreditation_letter_'] as $sampleField => $sampleDocPrefix) {
+          if ($request->hasFile($sampleField)) {
+            $samples = $request->file($sampleField);
             if (is_array($samples)) {
                 foreach ($samples as $idx => $file) {
-                    $docType = 'past_work_sample_' . ($idx + 1);
+                    $docType = $sampleDocPrefix . ($idx + 1);
                     $sha256 = null;
                     if ($storeBinary || $isResubmission) {
                         try { $sha256 = hash_file('sha256', $file->getRealPath()); } catch (\Throwable $e) {}
@@ -687,7 +688,7 @@ class AccreditationPortalController extends Controller
 
                     if ($isDraft) {
                         $tmpPath = $file->store('temp/drafts/' . $application->id, 'public');
-                        $filesToProcess['past_work_samples'][] = [
+                        $filesToProcess[$sampleField][] = [
                             'tmp_path'       => $tmpPath,
                             'original_name'  => $file->getClientOriginalName(),
                             'mime'           => $this->safeUploadedFileMime($file),
@@ -723,6 +724,7 @@ class AccreditationPortalController extends Controller
                     }
                 }
             }
+          }
         }
 
         if ($isDraft && !empty($filesToProcess)) {
@@ -780,6 +782,12 @@ class AccreditationPortalController extends Controller
         $this->ensureWindowOpen('accreditation');
         $user = Auth::user();
 
+        $up = config('portal.uploads');
+        $maxKb = $up['max_kb'];
+        $maxMediaKb = $up['max_media_kb'];
+        $docImg = implode(',', array_merge($up['document_ext'], $up['image_ext']));
+        $anyExt = implode(',', array_merge($up['document_ext'], $up['image_ext'], $up['audio_ext'], $up['video_ext']));
+
         // Base request validation for files + top fields
         $validated = $request->validate([
             'journalist_scope'   => 'required|in:local,foreign',
@@ -787,15 +795,21 @@ class AccreditationPortalController extends Controller
             'form_data'          => 'nullable',
 
             // Uploads
-            'passport_photo'        => 'nullable|file|extensions:jpg,jpeg,png|max:5120',
-            'id_scan'               => 'nullable|file|extensions:pdf,jpg,jpeg,png|max:5120',
-            'employment_letter'     => 'nullable|file|extensions:pdf,jpg,jpeg,png|max:5120',
-            'reference_letter'      => 'nullable|file|extensions:pdf,jpg,jpeg,png|max:5120',
+            'passport_photo'        => 'nullable|file|extensions:jpg,jpeg,png|max:' . $maxKb,
+            'id_scan'               => 'nullable|file|extensions:' . $docImg . '|max:' . $maxKb,
+            'employment_letter'     => 'nullable|file|extensions:' . $docImg . '|max:' . $maxKb,
+            'reference_letter'      => 'nullable|file|extensions:' . $docImg . '|max:' . $maxKb,
             'educational_certificate' => 'nullable|array|max:5',
-            'educational_certificate.*' => 'file|extensions:pdf,jpg,jpeg,png|max:5120',
+            'educational_certificate.*' => 'file|extensions:' . $docImg . '|max:' . $maxKb,
 
-            'passport_biodata_page' => 'nullable|file|extensions:pdf,jpg,jpeg,png|max:5120',
-            'clearance_letter'      => 'nullable|file|extensions:pdf,jpg,jpeg,png|max:5120',
+            'passport_biodata_page' => 'nullable|file|extensions:' . $docImg . '|max:' . $maxKb,
+            'clearance_letter'      => 'nullable|file|extensions:' . $docImg . '|max:' . $maxKb,
+
+            // Past work evidence: documents, images, audio and video
+            'past_work_samples'     => 'nullable|array|max:10',
+            'past_work_samples.*'   => 'file|extensions:' . $anyExt . '|max:' . $maxMediaKb,
+            'accreditation_letters'   => 'nullable|array|max:5',
+            'accreditation_letters.*' => 'file|extensions:' . $docImg . '|max:' . $maxKb,
         ]);
 
         // Decode form_data safely

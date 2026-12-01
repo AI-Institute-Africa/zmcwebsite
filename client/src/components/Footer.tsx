@@ -178,6 +178,17 @@ export default function Footer({ onNavigate }: FooterProps) {
           color: "var(--neutral-500)",
         }}
       >
+        <nav aria-label="Legal" className="flex flex-wrap justify-center gap-x-6 gap-y-2 mb-4">
+          {[
+            { label: "Fees & Charges", path: "/fees" },
+            { label: "Data Protection Policy", path: "/data-protection" },
+            { label: "Cybersecurity Policy", path: "/cybersecurity" },
+          ].map((l) => (
+            <Link key={l.path} href={l.path} className="underline" style={{ color: "var(--neutral-400)" }}>
+              {l.label}
+            </Link>
+          ))}
+        </nav>
         <p className="m-0">
           © {new Date().getFullYear()} {t.footer.copyright}
         </p>

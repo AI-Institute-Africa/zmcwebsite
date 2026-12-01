@@ -148,7 +148,7 @@ class PrOfficerController extends Controller
         $rules = [
             'title' => ['required', 'string', 'max:200'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ];
         $request->validate($rules);
 
@@ -201,7 +201,7 @@ class PrOfficerController extends Controller
         $rules = [
             'title' => ['required', 'string', 'max:200'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ];
         $request->validate($rules);
 
@@ -277,7 +277,7 @@ class PrOfficerController extends Controller
             'target_portal' => ['required', 'in:journalist,mediahouse,both'],
             'is_published' => ['nullable', 'boolean'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['description'] = NewsBodySanitizer::clean($data['description'] ?? null);
@@ -323,7 +323,7 @@ class PrOfficerController extends Controller
             'target_portal' => ['required', 'in:journalist,mediahouse,both'],
             'is_published' => ['nullable', 'boolean'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['description'] = NewsBodySanitizer::clean($data['description'] ?? null);
@@ -468,7 +468,7 @@ class PrOfficerController extends Controller
             'image' => $this->imageUploadRules(5120),
             'images' => ['nullable', 'array', 'max:10'],
             'images.*' => array_merge(['image'], $this->imageUploadRules(5120, ['jpg', 'jpeg', 'png', 'webp', 'gif'], 'file')),
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['category'] = $this->normalizeNewsCategory($data['category']);
@@ -514,7 +514,7 @@ class PrOfficerController extends Controller
             'images.*' => array_merge(['image'], $this->imageUploadRules(5120, ['jpg', 'jpeg', 'png', 'webp', 'gif'], 'file')),
             'remove_image_paths' => ['nullable', 'array'],
             'remove_image_paths.*' => ['string', 'max:500'],
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         $data['category'] = $this->normalizeNewsCategory($data['category']);
@@ -614,7 +614,7 @@ class PrOfficerController extends Controller
             'closing_at' => ['required', 'date'],
             'bidding_documents_link' => ['required', 'url', 'max:2048'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         unset($data['image'], $data['attachment']);
@@ -699,7 +699,7 @@ class PrOfficerController extends Controller
             'closing_at' => ['required', 'date'],
             'bidding_documents_link' => ['required', 'url', 'max:2048'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ]);
 
         unset($data['image'], $data['attachment']);
@@ -794,7 +794,7 @@ class PrOfficerController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'submission_email' => ['required', 'email', 'max:255'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ];
         $request->validate($rules);
 
@@ -863,7 +863,7 @@ class PrOfficerController extends Controller
             'title' => ['required', 'string', 'max:200'],
             'submission_email' => ['required', 'email', 'max:255'],
             'image' => $this->imageUploadRules(5120),
-            'attachment' => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp'],
+            'attachment' => ['nullable', 'file', 'max:40960', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm'],
         ];
         $request->validate($rules);
 
