@@ -68,6 +68,7 @@
 </head>
 <body>
 <div class="wrap">
+    <a href="{{ route('staff.login') }}" style="display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 12px 6px 9px;border:1px solid rgba(255,255,255,.28);border-radius:99px;background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:700;text-decoration:none;backdrop-filter:blur(4px);"><i class="ri-arrow-left-line" aria-hidden="true"></i> Back to staff login</a>
     <a href="{{ url('/') }}" class="brand">
         <div class="logo-circle"><img src="{{ asset('zmc_logo_fresh_nobg.png') }}" alt="ZMC Logo"></div>
     </a>
@@ -122,9 +123,6 @@
             </form>
         </div>
 
-        <a href="{{ route('staff.login') }}" class="back-link">
-            <i class="ri-arrow-left-line"></i> Back to Login
-        </a>
     </div>
 </div>
 

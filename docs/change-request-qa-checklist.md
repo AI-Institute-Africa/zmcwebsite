@@ -56,3 +56,30 @@ These changes were written without a runnable Laravel install (no `vendor/`), so
 ## Staff dashboards
 - [ ] Old applications still show Driver's Licence and link descriptions where present; new ones show neither empty column.
 - [ ] "Accreditation Letter (N)" labelled in documents.
+
+## AP1 registration and AP6 levy (compared with the official forms)
+- [ ] AP1 step 1 always shows "Titles published, frequency and circulation" (previously never shown) and requires an answer ("Not applicable" allowed).
+- [ ] AP1 step 2: shareholding structure and the four applicant-level interests (other media, Broadcasting Act, Postal & Telecoms Act, advertising agency) are required.
+- [ ] AP1 step 3: CEO address and a senior-manager address column are required; preview and staff views show them.
+- [ ] AP1/AP2/AP4 final submit is rejected without the declaration tick (server side).
+- [ ] AP6: labels match the paper form; levy rate shown comes from config; owner/representative name and declaration are required; the declaration is stored with the levy record.
+
+## AP2, AP3 and AP4 (compared with the official forms)
+- [ ] AP2: electronic/print/both, shareholding structure, directors' occupation/other directorships/public office, CEO, senior managers, the four applicant interests and the conviction/judgment/insolvency questions are present; submit is blocked until answered; draft restore refills senior-manager and director rows.
+- [ ] AP2 intake check now expects certificate of incorporation, memorandum, CR14 and directors' IDs (not mission statement / codes).
+- [ ] AP4: the application can actually be submitted (the server used to demand document keys the form never sent). Required annexures match the form: parent letter, passport copies, proof of address, clearance letter, certificate of incorporation, directors' IDs, mission statement, codes, style book, journalists list.
+- [ ] AP4: representative-office mailing address, address for each journalist, wholly-owned yes/no and 10%+ shareholders, and other information.
+- [ ] AP3 local: place of birth, previous card no., qualifications and conviction question shown. AP3 foreign/temporary: those are hidden; Zimbabwe telephone/fax-email/cell shown; employed applicants must tick the Editor/Publisher endorsement.
+
+## AP5 renewal (compared with the official form)
+- [ ] Media house AP5: "Type of applicant" and the Editor/Publisher name + endorsement are required; details of changes required when "Yes" (server side too); review summary shows them.
+- [ ] Practitioner AP5: contact person, telephone, address and mailing address are required and pre-filled from the accreditation record; the employer letter stands in for the Editor/Publisher signature.
+
+## AP6 second pass
+- [ ] AP6 asks for the date the financial year ended (paper item 5 "Ending"); future dates rejected; the date and the signatory show on the review screen and under the entity on the Accounts pending-levies list.
+- [ ] AP6 category list includes the paper's examples (News Agency, Magazine / Periodical, Newspaper) alongside the registration categories.
+
+## Loose ends: risk summary, audio/video checks, My Accreditation
+- [ ] Officer screens (details card and the modals on the officer, registrar, production and accounts dashboards) show a "Risk summary" banner only when the level is medium or high. Test with: an ID number already on another applicant's application, a file identical to another applicant's, an earlier rejected application, an employer-reported departure.
+- [ ] A submitted video/audio file produces an authenticity check row (queue worker running); metadata naming an AI or face-swap tool, or a file reused by another applicant, raises a flag. It does not analyse the picture or voice itself.
+- [ ] "My Accreditation" appears in the practitioner sidebar: shows details, days left, renewal state (draft / in progress), a link to review the pre-filled renewal draft, linked organisations and application history.

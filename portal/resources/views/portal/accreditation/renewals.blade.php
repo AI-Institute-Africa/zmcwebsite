@@ -293,18 +293,18 @@
             <h4 class="fw-bold" style="font-size:15px;">Contact details for queries (AP5)</h4>
             <div class="form-row">
               <div class="form-field">
-                <label class="form-label" for="ap5_contact_person">Contact person</label>
-                <input type="text" class="form-control" id="ap5_contact_person" name="contact_person" maxlength="150">
+                <label class="form-label required" for="ap5_contact_person">Contact person</label>
+                <input type="text" class="form-control" id="ap5_contact_person" name="contact_person" maxlength="150" required>
               </div>
               <div class="form-field">
-                <label class="form-label" for="ap5_contact_phone">Contact telephone</label>
-                <input type="text" class="form-control" id="ap5_contact_phone" name="contact_phone" maxlength="40">
+                <label class="form-label required" for="ap5_contact_phone">Contact telephone</label>
+                <input type="text" class="form-control" id="ap5_contact_phone" name="contact_phone" maxlength="40" required>
               </div>
             </div>
             <div class="form-row">
               <div class="form-field">
-                <label class="form-label" for="ap5_contact_address">Contact address</label>
-                <input type="text" class="form-control" id="ap5_contact_address" name="contact_address" maxlength="250">
+                <label class="form-label required" for="ap5_contact_address">Contact address</label>
+                <input type="text" class="form-control" id="ap5_contact_address" name="contact_address" maxlength="250" required>
               </div>
               <div class="form-field">
                 <label class="form-label" for="ap5_head_office_address">Head-office address</label>
@@ -313,8 +313,8 @@
             </div>
             <div class="form-row">
               <div class="form-field">
-                <label class="form-label" for="ap5_mailing_address">Mailing address</label>
-                <input type="text" class="form-control" id="ap5_mailing_address" name="mailing_address" maxlength="250">
+                <label class="form-label required" for="ap5_mailing_address">Mailing address</label>
+                <input type="text" class="form-control" id="ap5_mailing_address" name="mailing_address" maxlength="250" required>
               </div>
               <div class="form-field">
                 <label class="form-label" for="ap5_previous_registration_no">Previous registration number (if any)</label>

@@ -251,16 +251,23 @@ class PortalIntakeAutomationService
         if ($application->application_type === 'registration') {
             $required = match ($application->form_type ?? 'AP1') {
                 'AP4' => [
-                    'rep_office_letter',
-                    'parent_certificate',
-                    'rep_office_registration',
-                    'journalist_list',
-                ],
-                'AP2' => [
+                    'letter_from_parent_org',
+                    'passport_copies',
+                    'proof_of_zim_address',
+                    'clearance_letter',
                     'certificate_of_incorporation',
+                    'directors_ids',
                     'mission_statement',
                     'code_of_ethics',
                     'code_of_conduct',
+                    'style_book',
+                    'journalists_list',
+                ],
+                'AP2' => [
+                    'certificate_of_incorporation',
+                    'memorandum_of_association',
+                    'cr14_form',
+                    'directors_ids',
                 ],
                 default => [
                     'directors_ids',

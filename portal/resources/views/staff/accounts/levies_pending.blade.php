@@ -156,6 +156,9 @@
                 @if($levy->user)
                   <div class="small text-muted">{{ $levy->user->name }}</div>
                 @endif
+                @if(data_get($levy->form_data, 'signatory_name'))
+                  <div class="small text-muted">Signed by {{ data_get($levy->form_data, 'signatory_name') }}@if(data_get($levy->form_data, 'financial_year_end')) &middot; year ended {{ data_get($levy->form_data, 'financial_year_end') }}@endif</div>
+                @endif
               </td>
               <td>
                 <span class="badge bg-primary-subtle text-primary">{{ $levy->financial_year }}</span>

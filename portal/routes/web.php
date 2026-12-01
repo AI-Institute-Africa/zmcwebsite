@@ -475,6 +475,7 @@ Route::prefix('portal/accreditation')
 
             Route::post('/reminders/{reminder}/acknowledge', [AccreditationPortalController::class, 'acknowledgeReminder'])->name('reminders.acknowledge');
 
+            Route::get('/my-accreditation', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'myAccreditation'])->name('my-accreditation');
             Route::get('/digital-id', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'digitalId'])->name('digital-id');
             Route::get('/complaints', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'complaints'])->name('complaints');
             Route::post('/org-links/{staff}/respond', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'respondOrgLink'])->name('org-links.respond');

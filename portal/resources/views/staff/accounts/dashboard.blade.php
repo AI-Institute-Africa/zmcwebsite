@@ -669,6 +669,9 @@
       }
 
       let html = '';
+      if (app.risk_summary && app.risk_summary.level !== 'low' && app.risk_summary.signals.length) {
+        html += `<div class="alert alert-${app.risk_summary.level === 'high' ? 'danger' : 'warning'} small mb-3"><strong>Risk summary: ${zmcEsc(app.risk_summary.level.toUpperCase())} (${zmcEsc(app.risk_summary.score)}/100)</strong> — advisory only:<ul class="mb-0 mt-1">${app.risk_summary.signals.map(s => `<li>${zmcEsc(s.label)}</li>`).join('')}</ul></div>`;
+      }
       if (app.authenticity_flags && app.authenticity_flags.length) {
         html += `<div class="alert alert-danger small mb-3"><strong>Automatic authenticity check flagged ${app.authenticity_flags.length} document(s) for review</strong> (advisory only):<ul class="mb-0 mt-1">${app.authenticity_flags.map(f => `<li><strong>${zmcEsc(f.doc_type)}</strong> — ${zmcEsc(f.risk)} risk${f.reviewed ? ' (reviewed)' : ''}: ${f.signals.map(zmcEsc).join('; ')}${f.ai_summary ? ' — ' + zmcEsc(f.ai_summary) : ''}</li>`).join('')}</ul></div>`;
       }

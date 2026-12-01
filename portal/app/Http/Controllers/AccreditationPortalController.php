@@ -780,7 +780,11 @@ class AccreditationPortalController extends Controller
         try {
             ApplicationDocument::where('application_id', $application->id)
                 ->where('is_current', true)
-                ->whereIn('mime', ['image/jpeg', 'image/png', 'image/webp', 'image/gif'])
+                ->whereIn('mime', [
+                    'image/jpeg', 'image/png', 'image/webp', 'image/gif',
+                    'video/mp4', 'video/quicktime', 'video/webm', 'video/x-msvideo', 'video/x-matroska',
+                    'audio/mpeg', 'audio/wav', 'audio/x-wav', 'audio/mp4', 'audio/x-m4a', 'audio/aac', 'audio/ogg',
+                ])
                 ->pluck('id')
                 ->each(fn ($id) => \App\Jobs\IntakeAutomation\AnalyzeUploadAuthenticity::dispatch($id));
         } catch (\Throwable $e) {
@@ -842,12 +846,21 @@ class AccreditationPortalController extends Controller
         if (!is_array($formData)) $formData = [];
 
         // Fields added to align with the official AP3 paper form.
-        $q = $formData['q_convicted'] ?? null;
-        if (!in_array($q, ['yes', 'no'], true)) {
-            return response()->json(['success' => false, 'message' => 'Please answer whether you have ever been convicted of a crime.'], 422);
+        // The conviction question is on the local AP3 form only.
+        if ($request->input('journalist_scope') === 'local') {
+            $q = $formData['q_convicted'] ?? null;
+            if (!in_array($q, ['yes', 'no'], true)) {
+                return response()->json(['success' => false, 'message' => 'Please answer whether you have ever been convicted of a crime.'], 422);
+            }
+            if ($q === 'yes' && trim((string) ($formData['q_convicted_details'] ?? '')) === '') {
+                return response()->json(['success' => false, 'message' => 'Please give details of the conviction.'], 422);
+            }
         }
-        if ($q === 'yes' && trim((string) ($formData['q_convicted_details'] ?? '')) === '') {
-            return response()->json(['success' => false, 'message' => 'Please give details of the conviction.'], 422);
+
+        // The paper AP3 carries the Editor/Publisher's signature: employed applicants must confirm their endorsement.
+        if (($formData['employment_type'] ?? null) === 'employed'
+            && !in_array($formData['editor_publisher_confirmed'] ?? null, [true, 1, '1', 'true', 'on'], true)) {
+            return response()->json(['success' => false, 'message' => 'Please confirm that your Editor/Publisher endorses this application.'], 422);
         }
         if (trim((string) ($formData['birth_place'] ?? '')) === '') {
             return response()->json(['success' => false, 'message' => 'Please enter your place and country of birth.'], 422);
@@ -1281,6 +1294,10 @@ class AccreditationPortalController extends Controller
             'national_id' => $r->id_number,
             'accreditation_number' => $r->accreditation_number,
             'gender' => $r->sex ? strtolower($r->sex) : null,
+            'contact_person' => $r->full_name,
+            'contact_phone' => $r->cell ?: ($r->phone ?: $r->telephone),
+            'contact_address' => $r->physical_address,
+            'mailing_address' => $r->physical_address,
         ], fn ($v) => $v !== null && $v !== '');
     }
 
@@ -1462,11 +1479,11 @@ class AccreditationPortalController extends Controller
 
             // Details asked for on the paper AP5 form
             'changes_details' => 'nullable|string|max:1500',
-            'contact_person' => 'nullable|string|max:150',
-            'contact_phone' => 'nullable|string|max:40',
-            'contact_address' => 'nullable|string|max:250',
+            'contact_person' => 'required|string|max:150',
+            'contact_phone' => 'required|string|max:40',
+            'contact_address' => 'required|string|max:250',
             'head_office_address' => 'nullable|string|max:250',
-            'mailing_address' => 'nullable|string|max:250',
+            'mailing_address' => 'required|string|max:250',
             'previous_registration_no' => 'nullable|string|max:120',
 
             // docs required based on type

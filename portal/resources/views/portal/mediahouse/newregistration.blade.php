@@ -83,7 +83,7 @@
           <h2 class="step-title">Contact Person Details</h2>
           <div class="current-step-info">
             <i class="ri-information-line me-2"></i>
-            Provide the Contact Person details and Organization details.
+            Provide the Contact Person details and Organization details. As on the official AP1 form, do not leave any question blank: where it does not apply, answer "Not applicable" or "Not known".
           </div>
 
           {{-- CONTACT PERSON --}}
@@ -294,9 +294,10 @@
               </div>
             </div>
 
-            {{-- Radio extra fields --}}
-            <div id="radioFields" class="section-subcard" style="display:none;">
-              <div class="subcard-title"><i class="ri-radio-line me-2"></i>Radio Details</div>
+            {{-- Titles published (AP1 question 3) - asked of every applicant --}}
+            <div id="radioFields" class="section-subcard">
+              <div class="subcard-title"><i class="ri-newspaper-line me-2"></i>Titles Published, Frequency and Circulation</div>
+              <p class="text-muted small mb-2">State titles published, their frequency, circulation figures and whether general news or specialised information. Answer "Not applicable" if you publish no titles.</p>
 
               <div class="form-row">
                 <div class="form-field">
@@ -401,6 +402,40 @@
           <button type="button" class="btn btn-outline-secondary btn-sm" id="addDirectorRowBtn">
             <i class="ri-add-line me-1"></i> Add Director
           </button>
+
+          <div class="section-card mt-4">
+            <div class="section-title"><i class="ri-pie-chart-line me-2"></i>Shareholding Structure</div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label required" for="shareholding_structure">Indicate shareholding structure (including the nationality of shareholders)</label>
+                <textarea class="form-control" id="shareholding_structure" name="shareholding_structure" rows="3" required placeholder="Include shareholders who are not directors. Write 'Not applicable' if none."></textarea>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-card mt-3">
+            <div class="section-title"><i class="ri-links-line me-2"></i>Applicant's Other Interests</div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label required" for="applicant_other_media_shareholding">Shareholding, if any, in any other mass media service or news agency</label>
+                <textarea class="form-control" id="applicant_other_media_shareholding" name="applicant_other_media_shareholding" rows="2" required placeholder="Not applicable"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label required" for="applicant_broadcasting_shareholding">Shareholding in, or ownership of, a person licensed under the Broadcasting Services Act [Chapter 12:06]</label>
+                <textarea class="form-control" id="applicant_broadcasting_shareholding" name="applicant_broadcasting_shareholding" rows="2" required placeholder="Not applicable"></textarea>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label required" for="applicant_telecom_shareholding">Shareholding in, or ownership of, a person licensed under the Postal and Telecommunications Act [Chapter 12:05]</label>
+                <textarea class="form-control" id="applicant_telecom_shareholding" name="applicant_telecom_shareholding" rows="2" required placeholder="Not applicable"></textarea>
+              </div>
+              <div class="form-field">
+                <label class="form-label required" for="applicant_advertising_shareholding">Shareholding in, or ownership of, any advertising agency</label>
+                <textarea class="form-control" id="applicant_advertising_shareholding" name="applicant_advertising_shareholding" rows="2" required placeholder="Not applicable"></textarea>
+              </div>
+            </div>
+          </div>
         </div>
 
         {{-- STEP 3 --}}
@@ -438,6 +473,13 @@
 
             <div class="form-row">
               <div class="form-field">
+                <label class="form-label required">Address</label>
+                <input type="text" class="form-control" name="ceo_address" required>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-field">
                 <label class="form-label required">Experience</label>
                 <textarea class="form-control" name="ceo_experience" rows="3" required></textarea>
               </div>
@@ -453,6 +495,7 @@
                   <tr>
                     <th style="min-width:160px;">Name</th>
                     <th style="min-width:160px;">Surname</th>
+                    <th style="min-width:220px;">Address</th>
                     <th style="min-width:160px;">Nationality</th>
                     <th style="min-width:240px;">Qualifications</th>
                     <th style="width:70px;">Action</th>
@@ -853,15 +896,15 @@
       'radio_titles_published','radio_frequency','radio_circulation_figures','radio_general_news','radio_specialized_info'
     ];
 
-    if (radioWrap) radioWrap.style.display = (activity === 'Radio') ? '' : 'none';
+    // Titles / circulation are asked of every applicant (AP1 question 3).
+    if (radioWrap) radioWrap.style.display = '';
     if (otherWrap) otherWrap.style.display = (activity === 'Other') ? '' : 'none';
 
     // Required toggles for radio
     radioRequiredIds.forEach(id => {
       const el = document.getElementById(id);
       if (!el) return;
-      if (activity === 'Radio') el.setAttribute('required','required');
-      else el.removeAttribute('required');
+      el.setAttribute('required','required');
     });
 
     // Required toggle for other
@@ -986,6 +1029,7 @@
       <tr data-row="${i}">
         <td><input class="form-control" name="senior_managers[name][]" required></td>
         <td><input class="form-control" name="senior_managers[surname][]" required></td>
+        <td><input class="form-control" name="senior_managers[address][]" required></td>
         <td><input class="form-control" name="senior_managers[nationality][]" required></td>
         <td><input class="form-control" name="senior_managers[qualifications][]" required></td>
         <td class="text-center">
@@ -1182,6 +1226,7 @@
       const row = {
         name: tr.querySelector('[name="senior_managers[name][]"]')?.value || '',
         surname: tr.querySelector('[name="senior_managers[surname][]"]')?.value || '',
+        address: tr.querySelector('[name="senior_managers[address][]"]')?.value || '',
         nationality: tr.querySelector('[name="senior_managers[nationality][]"]')?.value || '',
         qualifications: tr.querySelector('[name="senior_managers[qualifications][]"]')?.value || '',
       };
@@ -1298,13 +1343,14 @@
     const smHtml = (fd.senior_managers || []).length ? `
       <div class="table-responsive">
         <table class="table table-sm table-bordered align-middle">
-          <thead><tr><th>#</th><th>Name</th><th>Surname</th><th>Nationality</th><th>Qualifications</th></tr></thead>
+          <thead><tr><th>#</th><th>Name</th><th>Surname</th><th>Address</th><th>Nationality</th><th>Qualifications</th></tr></thead>
           <tbody>
             ${(fd.senior_managers || []).map((m,i)=>`
               <tr>
                 <td>${i+1}</td>
                 <td>${escapeHtml(m.name||'-')}</td>
                 <td>${escapeHtml(m.surname||'-')}</td>
+                <td>${escapeHtml(m.address||'-')}</td>
                 <td>${escapeHtml(m.nationality||'-')}</td>
                 <td>${escapeHtml(m.qualifications||'-')}</td>
               </tr>
@@ -1314,9 +1360,9 @@
       </div>
     ` : `<div class="alert alert-light border mb-0">No senior manager rows provided.</div>`;
 
-    const radioBlock = (fd.mass_media_activity === 'Radio') ? `
+    const radioBlock = true ? `
       <div class="mt-2">
-        <div><strong>Radio Titles Published:</strong> ${escapeHtml(fd.radio_titles_published||'-')}</div>
+        <div><strong>Titles Published:</strong> ${escapeHtml(fd.radio_titles_published||'-')}</div>
         <div><strong>Frequency:</strong> ${escapeHtml(fd.radio_frequency||'-')}</div>
         <div><strong>Circulation Figures:</strong> ${escapeHtml(fd.radio_circulation_figures||'-')}</div>
         <div><strong>General News:</strong> ${escapeHtml(fd.radio_general_news||'-')}</div>
@@ -1393,7 +1439,19 @@
           <div class="col-6"><p><strong>Surname:</strong> ${escapeHtml(fd.ceo_surname||'-')}</p></div>
           <div class="col-6"><p><strong>Nationality:</strong> ${escapeHtml(fd.ceo_nationality||'-')}</p></div>
           <div class="col-6"><p><strong>Qualifications:</strong> ${escapeHtml(fd.ceo_qualifications||'-')}</p></div>
+          <div class="col-12"><p><strong>Address:</strong> ${escapeHtml(fd.ceo_address||'-')}</p></div>
           <div class="col-12"><p><strong>Experience:</strong> ${escapeHtml(fd.ceo_experience||'-')}</p></div>
+        </div>
+      </div>
+
+      <div class="review-section mt-4">
+        <h6 class="fw-bold border-bottom pb-2 mb-3"><i class="ri-pie-chart-line me-2"></i>Shareholding and Other Interests</h6>
+        <div class="row">
+          <div class="col-12"><p><strong>Shareholding structure:</strong> ${escapeHtml(fd.shareholding_structure||'-')}</p></div>
+          <div class="col-12"><p><strong>Other mass media / news agency:</strong> ${escapeHtml(fd.applicant_other_media_shareholding||'-')}</p></div>
+          <div class="col-12"><p><strong>Broadcasting Services Act licensee:</strong> ${escapeHtml(fd.applicant_broadcasting_shareholding||'-')}</p></div>
+          <div class="col-12"><p><strong>Postal and Telecommunications Act licensee:</strong> ${escapeHtml(fd.applicant_telecom_shareholding||'-')}</p></div>
+          <div class="col-12"><p><strong>Advertising agency:</strong> ${escapeHtml(fd.applicant_advertising_shareholding||'-')}</p></div>
         </div>
       </div>
 
@@ -1720,6 +1778,7 @@
             if (!tr) return;
             tr.querySelector('[name="senior_managers[name][]"]').value = m.name || '';
             tr.querySelector('[name="senior_managers[surname][]"]').value = m.surname || '';
+            tr.querySelector('[name="senior_managers[address][]"]').value = m.address || '';
             tr.querySelector('[name="senior_managers[nationality][]"]').value = m.nationality || '';
             tr.querySelector('[name="senior_managers[qualifications][]"]').value = m.qualifications || '';
           });

@@ -199,9 +199,35 @@
             </div>
             <div class="form-row">
               <div class="form-field">
+                <label class="form-label required">Mailing Address of the Representative Office</label>
+                <textarea class="form-control" name="rep_office_mailing_address" rows="2" required></textarea>
+              </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
                 <label class="form-label required">Nature of Activities in Zimbabwe</label>
                 <textarea class="form-control" name="rep_office_activities" rows="3" required></textarea>
               </div>
+            </div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label required" for="ap4_wholly_owned">Will the representative office be wholly owned by the applicant?</label>
+                <select class="form-control" id="ap4_wholly_owned" name="rep_office_wholly_owned" required onchange="ap4ToggleShareholders()">
+                  <option value="">Select</option>
+                  <option value="yes">Yes</option>
+                  <option value="no">No</option>
+                </select>
+              </div>
+            </div>
+            <div id="ap4ShareholdersWrap" style="display:none;">
+              <p class="small text-muted mb-2">List every member or shareholder of the representative office holding 10% or more of the share capital or of the voting rights.</p>
+              <div class="table-responsive">
+                <table class="table table-bordered align-middle">
+                  <thead><tr><th>Name of member / shareholder</th><th style="width:160px;">Share / voting %</th><th style="width:70px;">Action</th></tr></thead>
+                  <tbody id="ap4ShareholderRows"></tbody>
+                </table>
+              </div>
+              <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ap4AddShareholder()"><i class="ri-add-line me-1"></i> Add member / shareholder</button>
             </div>
           </div>
 
@@ -213,6 +239,7 @@
                   <tr>
                     <th>Full Name</th>
                     <th>Nationality</th>
+                    <th>Address</th>
                     <th>Position</th>
                     <th>Passport / ID No.</th>
                     <th>Work Permit No.</th>
@@ -225,6 +252,16 @@
             <button type="button" class="btn btn-outline-secondary btn-sm" onclick="ap4AddStaff()">
               <i class="ri-add-line me-1"></i> Add Staff Member
             </button>
+          </div>
+
+          <div class="section-card mt-3">
+            <div class="section-title"><i class="ri-information-line me-2"></i>Other Information</div>
+            <div class="form-row">
+              <div class="form-field">
+                <label class="form-label" for="ap4_other_info">Provide any other information in connection with this application that may assist the Commission in fully evaluating its merits</label>
+                <textarea class="form-control" id="ap4_other_info" name="other_relevant_info" rows="3" placeholder="Not applicable"></textarea>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -379,12 +416,34 @@
     document.getElementById('ap4OwnersRows').appendChild(row);
   }
 
+  let ap4ShareholderCount = 0;
+  function ap4AddShareholder(name, percent) {
+    ap4ShareholderCount++;
+    const row = document.createElement('tr');
+    row.innerHTML = `
+      <td><input type="text" class="form-control form-control-sm" name="rep_shareholders[${ap4ShareholderCount}][name]" required></td>
+      <td><input type="number" class="form-control form-control-sm" name="rep_shareholders[${ap4ShareholderCount}][percent]" min="10" max="100" step="0.01" required></td>
+      <td><button type="button" class="btn btn-sm btn-outline-danger" onclick="this.closest('tr').remove()"><i class="ri-delete-bin-line"></i></button></td>
+    `;
+    document.getElementById('ap4ShareholderRows').appendChild(row);
+    if (name !== undefined) row.querySelector('input[name$="[name]"]').value = name || '';
+    if (percent !== undefined) row.querySelector('input[name$="[percent]"]').value = percent || '';
+  }
+
+  function ap4ToggleShareholders() {
+    const no = document.getElementById('ap4_wholly_owned')?.value === 'no';
+    const wrap = document.getElementById('ap4ShareholdersWrap');
+    if (wrap) wrap.style.display = no ? '' : 'none';
+    if (no && !document.querySelector('#ap4ShareholderRows tr')) ap4AddShareholder();
+  }
+
   function ap4AddStaff() {
     ap4StaffCount++;
     const row = document.createElement('tr');
     row.innerHTML = `
       <td><input type="text" class="form-control form-control-sm" name="staff[${ap4StaffCount}][name]" required></td>
       <td><input type="text" class="form-control form-control-sm" name="staff[${ap4StaffCount}][nationality]" required></td>
+      <td><input type="text" class="form-control form-control-sm" name="staff[${ap4StaffCount}][address]" required></td>
       <td><input type="text" class="form-control form-control-sm" name="staff[${ap4StaffCount}][position]" required></td>
       <td><input type="text" class="form-control form-control-sm" name="staff[${ap4StaffCount}][passport_id]" required></td>
       <td><input type="text" class="form-control form-control-sm" name="staff[${ap4StaffCount}][work_permit]"></td>
@@ -417,7 +476,7 @@
     const fd = {};
     const inputs = form.querySelectorAll('input:not([type=file]):not([type=checkbox]), select, textarea');
     inputs.forEach(el => {
-      if (el.name && !el.name.startsWith('staff')) {
+      if (el.name && !el.name.startsWith('staff') && !el.name.startsWith('rep_shareholders')) {
         if (el.type === 'radio') {
           if (el.checked) fd[el.name] = el.value;
         } else {
@@ -442,18 +501,32 @@
     });
     fd.org_owners = owners;
 
+    const rowFields = (tr, prefix) => {
+      const out = {};
+      tr.querySelectorAll('input').forEach(i => {
+        const m = i.name.match(new RegExp('^' + prefix + '\\[\\d+\\]\\[(\\w+)\\]$'));
+        if (m) out[m[1]] = i.value;
+      });
+      return out;
+    };
+
     const staff = [];
     document.querySelectorAll('#ap4StaffRows tr').forEach(tr => {
-      const cells = tr.querySelectorAll('input');
-      if (cells.length >= 4) {
-        staff.push({
-          name: cells[0].value, nationality: cells[1].value,
-          position: cells[2].value, passport_id: cells[3].value,
-          work_permit: cells[4]?.value || ''
-        });
-      }
+      const r = rowFields(tr, 'staff');
+      if (Object.keys(r).length) staff.push({
+        name: r.name || '', nationality: r.nationality || '', address: r.address || '',
+        position: r.position || '', passport_id: r.passport_id || '', work_permit: r.work_permit || ''
+      });
     });
     fd.staff_members = staff;
+
+    fd.rep_office_shareholders = [];
+    if (fd.rep_office_wholly_owned === 'no') {
+      document.querySelectorAll('#ap4ShareholderRows tr').forEach(tr => {
+        const r = rowFields(tr, 'rep_shareholders');
+        if ((r.name || '').trim() !== '') fd.rep_office_shareholders.push({ name: r.name, percent: r.percent || '' });
+      });
+    }
     return fd;
   }
 
@@ -496,6 +569,10 @@
     const data = ap4GetFormData();
     if (!data.declaration_agreed) { alert('Please agree to the declaration.'); return; }
     if (!data.staff_members || data.staff_members.length === 0) { alert('Please add at least one staff member.'); return; }
+    if (data.staff_members.some(s => !String(s.address).trim())) { alert('Please give the address of every journalist/staff member listed.'); return; }
+    if (!String(data.rep_office_mailing_address || '').trim()) { alert('Please enter the mailing address of the representative office.'); return; }
+    if (!data.rep_office_wholly_owned) { alert('Please say whether the representative office is wholly owned by the applicant.'); return; }
+    if (data.rep_office_wholly_owned === 'no' && data.rep_office_shareholders.length === 0) { alert('Please list the members or shareholders holding 10% or more.'); return; }
     const region = document.querySelector('select[name="collection_region"]')?.value || '';
     if (!region) { alert('Please select a collection office.'); return; }
 
@@ -533,7 +610,7 @@
     const draftData = @json($draft->form_data);
     if (draftData) {
       Object.entries(draftData).forEach(([key, val]) => {
-        if (key === 'staff_members' || key === 'declaration_agreed' || key === 'org_owners') return;
+        if (key === 'staff_members' || key === 'declaration_agreed' || key === 'org_owners' || key === 'rep_office_shareholders') return;
         const el = document.querySelector(`[name="${key}"]`);
         if (el) {
           if (el.type === 'radio') {
@@ -558,6 +635,12 @@
           document.getElementById('ap4OwnersRows').appendChild(row);
         });
       }
+      if (Array.isArray(draftData.rep_office_shareholders) && draftData.rep_office_shareholders.length) {
+        document.getElementById('ap4ShareholderRows').innerHTML = '';
+        ap4ShareholderCount = 0;
+        draftData.rep_office_shareholders.forEach(sh => ap4AddShareholder(sh.name, sh.percent));
+      }
+      ap4ToggleShareholders();
       if (Array.isArray(draftData.staff_members)) {
         document.getElementById('ap4StaffRows').innerHTML = '';
         ap4StaffCount = 0;
@@ -567,6 +650,7 @@
           const fields = [
             {name: `staff[${ap4StaffCount}][name]`, val: s.name||'', req: true},
             {name: `staff[${ap4StaffCount}][nationality]`, val: s.nationality||'', req: true},
+            {name: `staff[${ap4StaffCount}][address]`, val: s.address||'', req: true},
             {name: `staff[${ap4StaffCount}][position]`, val: s.position||'', req: true},
             {name: `staff[${ap4StaffCount}][passport_id]`, val: s.passport_id||'', req: true},
             {name: `staff[${ap4StaffCount}][work_permit]`, val: s.work_permit||'', req: false}

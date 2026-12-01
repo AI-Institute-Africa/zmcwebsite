@@ -68,27 +68,27 @@
         <div class="section-title"><i class="ri-building-2-line me-2"></i>Entity Details</div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label required">Name of Media Entity</label>
+            <label class="form-label required">Name of Mass Media Owner (proprietor, company, body corporate or trust)</label>
             <input type="text" class="form-control" name="entity_name" required>
           </div>
         </div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label">Postal Address</label>
+            <label class="form-label">Postal Address (P.O. Box or address where post is normally delivered)</label>
             <textarea class="form-control" name="postal_address" rows="2"></textarea>
           </div>
           <div class="form-field">
-            <label class="form-label">Business Address</label>
+            <label class="form-label">Business Address (building, street, town or suburb)</label>
             <textarea class="form-control" name="business_address" rows="2"></textarea>
           </div>
         </div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label">Telephone</label>
+            <label class="form-label">Telephone Number(s)</label>
             <input type="text" class="form-control" name="telephone">
           </div>
           <div class="form-field">
-            <label class="form-label">Mass Media Category</label>
+            <label class="form-label">Category of Mass Media Service</label>
             <select class="form-control" name="media_category">
               <option value="">Select</option>
               <option>Community Media</option>
@@ -98,6 +98,9 @@
               <option>Production House as Media Service</option>
               <option>Media Service Fitting Multiple Categories</option>
               <option>Media Service in Film and Video Production</option>
+              <option>News Agency</option>
+              <option>Magazine / Periodical</option>
+              <option>Newspaper</option>
             </select>
           </div>
         </div>
@@ -107,11 +110,11 @@
         <div class="section-title"><i class="ri-building-4-line me-2"></i>Subsidiary / Branch (if applicable)</div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label">Name of Subsidiary</label>
+            <label class="form-label">Name of Subsidiary, Employer or Branch (where relevant)</label>
             <input type="text" class="form-control" name="subsidiary_name">
           </div>
           <div class="form-field">
-            <label class="form-label">Address of Subsidiary</label>
+            <label class="form-label">Address of Subsidiary, Employer or Branch</label>
             <textarea class="form-control" name="subsidiary_address" rows="2"></textarea>
           </div>
         </div>
@@ -121,7 +124,7 @@
         <div class="section-title"><i class="ri-money-dollar-circle-line me-2"></i>Financial Declaration</div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label required">Financial Year</label>
+            <label class="form-label required">Financial Year Ending (year of the audited accounts)</label>
             <select class="form-control" name="financial_year" required>
               <option value="">Select</option>
               @for($y = now()->year; $y >= now()->year - 5; $y--)
@@ -140,7 +143,13 @@
         </div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label required">Gross Annual Turnover</label>
+            <label class="form-label required" for="ap6YearEnd">Financial year ended (date the audited year ended)</label>
+            <input type="date" class="form-control" id="ap6YearEnd" name="financial_year_end" max="{{ now()->toDateString() }}" required>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label required">Total Gross Annual Turnover (audited, in terms of Section 10)</label>
             <div class="input-group">
               <span class="input-group-text" id="ap6CurrencySymbol">$</span>
               <input type="number" class="form-control" name="gross_annual_turnover" id="ap6Turnover" step="0.01" min="0" required oninput="ap6CalcLevy()">
@@ -151,8 +160,8 @@
         <div class="mt-3 p-3 border rounded-3" style="background:#f0fdf4;">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <div class="text-muted" style="font-size:12px;">Levy Rate</div>
-              <div class="fw-bold" style="font-size:16px;">0.5% of Gross Annual Turnover</div>
+              <div class="text-muted" style="font-size:12px;">Payment due to the Media and Information Fund</div>
+              <div class="fw-bold" style="font-size:16px;">{{ rtrim(rtrim(number_format((float) config('fees.media_house.levy_rate') * 100, 3), '0'), '.') }}% of Gross Annual Turnover</div>
             </div>
             <div class="text-end">
               <div class="text-muted" style="font-size:12px;">Levy Amount Payable</div>
@@ -196,6 +205,25 @@
             <div class="text-muted mt-1" style="font-size:10px;" id="ap6PaynowHint">Enter turnover above to enable</div>
           </div>
         </div>
+      </div>
+
+      <div class="section-card mt-3" style="padding:20px;">
+        <div class="section-title"><i class="ri-edit-2-line me-2"></i>Declaration and Signature</div>
+        <p class="small text-muted">I declare that the information given above, to the best of my knowledge, is true and complete, and that the turnover stated is the audited gross annual turnover.</p>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label required" for="ap6SignatoryName">Name of owner or authorised representative</label>
+            <input type="text" class="form-control" id="ap6SignatoryName" name="signatory_name" maxlength="150" required>
+          </div>
+          <div class="form-field">
+            <label class="form-label" for="ap6DeclDate">Date</label>
+            <input type="text" class="form-control" id="ap6DeclDate" value="{{ now()->format('d M Y') }}" readonly>
+          </div>
+        </div>
+        <label class="d-flex gap-2 align-items-start mt-2" style="font-size:13px;">
+          <input type="checkbox" name="declaration_confirmed" value="1" id="ap6Declaration" required class="mt-1">
+          <span>I confirm this declaration and sign it as owner or authorised representative. I accept the <a href="{{ rtrim(config('app.website_url'), '/') }}/data-protection" target="_blank" rel="noopener">Data Protection Policy</a> and <a href="{{ rtrim(config('app.website_url'), '/') }}/cybersecurity" target="_blank" rel="noopener">Cybersecurity Policy</a>.</span>
+        </label>
       </div>
 
       <div class="d-flex justify-content-between mt-4">
@@ -257,6 +285,8 @@
           </div>
           <table class="table table-sm table-borderless mb-0" style="font-size:13px;">
             <tr><td class="text-muted" style="width:40%;">Financial Year</td><td class="fw-semibold" id="rv_financial_year">—</td></tr>
+            <tr><td class="text-muted">Financial Year Ended</td><td id="rv_year_end">—</td></tr>
+            <tr><td class="text-muted">Signed by</td><td id="rv_signatory">—</td></tr>
             <tr><td class="text-muted">Currency</td><td id="rv_currency">—</td></tr>
             <tr><td class="text-muted">Gross Annual Turnover</td><td class="fw-semibold" id="rv_turnover">—</td></tr>
           </table>
@@ -390,6 +420,9 @@
     if (!entityName) { alert('Please enter the entity name.'); return; }
     if (!financialYear) { alert('Please select the financial year.'); return; }
     if (!turnover || parseFloat(turnover) <= 0) { alert('Please enter the gross annual turnover.'); return; }
+    if (!form.querySelector('[name="financial_year_end"]').value) { alert('Please enter the date your financial year ended.'); return; }
+    if (!form.querySelector('[name="signatory_name"]').value.trim()) { alert('Please enter the name of the owner or authorised representative.'); return; }
+    if (!form.querySelector('[name="declaration_confirmed"]').checked) { alert('Please confirm the declaration.'); return; }
 
     const audited = form.querySelector('[name="documents[audited_financials]"]');
     if (!audited || !audited.files.length) { alert('Please upload your Audited Financial Statements.'); return; }
@@ -408,6 +441,8 @@
     document.getElementById('rv_subsidiary_address').textContent = form.querySelector('[name="subsidiary_address"]').value.trim() || '—';
 
     document.getElementById('rv_financial_year').textContent = financialYear;
+    document.getElementById('rv_year_end').textContent = form.querySelector('[name="financial_year_end"]').value || '—';
+    document.getElementById('rv_signatory').textContent = form.querySelector('[name="signatory_name"]').value.trim() || '—';
     document.getElementById('rv_currency').textContent = curr;
     document.getElementById('rv_turnover').textContent = symbol + parseFloat(turnover).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
     document.getElementById('rv_levy_amount').textContent = symbol + levy.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -434,6 +469,7 @@
     if (!entityName) { alert('Please enter the entity name.'); return; }
     if (!financialYear) { alert('Please select the financial year.'); return; }
     if (!turnover || parseFloat(turnover) <= 0) { alert('Please enter the gross annual turnover.'); return; }
+    if (!form.querySelector('[name="financial_year_end"]').value) { alert('Please enter the date your financial year ended.'); return; }
 
     const btn = document.getElementById('ap6SubmitBtn');
     try {

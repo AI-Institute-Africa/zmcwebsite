@@ -89,6 +89,7 @@ class ApplicationDetailsController extends Controller
 
         // Employer-reported departure (set by the media house portal) so officers can verify.
         $app['employer_left'] = \App\Models\AccreditationRecord::employerLeftNotice($application->applicant_user_id);
+        $app['risk_summary'] = app(\App\Services\ApplicationRiskSummary::class)->summarize($application);
         $app['authenticity_flags'] = \App\Models\DocumentAuthenticityCheck::where('application_id', $application->id)
             ->whereIn('risk', ['medium', 'high'])
             ->get(['doc_type', 'risk', 'score', 'signals', 'ai_summary', 'reviewed_at'])

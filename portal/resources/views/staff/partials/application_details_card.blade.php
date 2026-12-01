@@ -117,6 +117,26 @@
     'replacement_reason' => 'Reason for Replacement',
     'return_damaged' => 'Will Return Damaged Certificate?',
     'previous_media_card_no' => 'Previous Media Card No.',
+    'zim_phone' => 'Telephone in Zimbabwe',
+    'zim_fax_email' => 'Fax / Email in Zimbabwe',
+    'zim_cell' => 'Cell in Zimbabwe',
+    'editor_publisher_confirmed' => 'Editor/Publisher Endorsement',
+    'agency_media_type' => 'Electronic / Print / Both',
+    'rep_office_mailing_address' => 'Representative Office Mailing Address',
+    'rep_office_wholly_owned' => 'Representative Office Wholly Owned?',
+    'ceo_address' => 'CEO Address',
+    'shareholding_structure' => 'Shareholding Structure (incl. nationality)',
+    'applicant_other_media_shareholding' => 'Shareholding in Other Mass Media / News Agency',
+    'applicant_broadcasting_shareholding' => 'Interest in Broadcasting Services Act Licensee',
+    'applicant_telecom_shareholding' => 'Interest in Postal & Telecommunications Act Licensee',
+    'applicant_advertising_shareholding' => 'Interest in Advertising Agency',
+    'radio_titles_published' => 'Titles Published',
+    'radio_frequency' => 'Frequency',
+    'radio_circulation_figures' => 'Circulation Figures',
+    'radio_general_news' => 'General News',
+    'radio_specialized_info' => 'Specialised Information',
+    'radio_specialized_details' => 'Specialised Information Details',
+    'applicant_type' => 'Type of Applicant',
     'head_office_address' => 'Head-office Address',
     'mailing_address' => 'Mailing Address',
     'previous_registration_no' => 'Previous Registration No.',
@@ -155,7 +175,7 @@
       'passport_no','passport_expiry','passport_issued_at',
     ],
     'Contact Details' => [
-      'address','residential_address','address_in_zimbabwe','zim_address','zim_local_address',
+      'address','residential_address','address_in_zimbabwe','zim_address','zim_local_address','zim_phone','zim_fax_email','zim_cell',
       'drivers_licence_no',
       'phone_country_code','phone','phone_number','cell_number','cell','fax',
       'email','email_address',
@@ -181,25 +201,29 @@
       'org_head_office','org_mailing_address',
       'category','media_type','operating_model','mass_media_category','mass_media_activity',
       'entity_name','mass_media_activities',
+      'radio_titles_published','radio_frequency','radio_circulation_figures','radio_general_news',
+      'radio_specialized_info','radio_specialized_details',
+      'shareholding_structure','applicant_other_media_shareholding','applicant_broadcasting_shareholding',
+      'applicant_telecom_shareholding','applicant_advertising_shareholding',
     ],
     'Representative Office' => [
-      'rep_office_name','rep_office_email','rep_office_address','rep_office_activities','rep_office_wholly_owned',
+      'rep_office_name','rep_office_email','rep_office_address','rep_office_mailing_address','rep_office_activities','rep_office_wholly_owned',
     ],
     'CEO Details' => [
-      'ceo_name','ceo_surname','ceo_nationality','ceo_qualifications','ceo_experience',
+      'ceo_name','ceo_surname','ceo_address','ceo_nationality','ceo_qualifications','ceo_experience',
     ],
     'Contact Person' => [
       'contact_person','contact_name','contact_surname','contact_email','contact_phone',
       'contact_address','contact_phone_country_code',
     ],
     'Renewal / Replacement' => [
-      'previous_reference','previous_registration_no','has_changes','changes','changes_details','replacement_reason','return_damaged',
+      'previous_reference','previous_registration_no','applicant_type','has_changes','changes','changes_details','replacement_reason','return_damaged',
       'head_office_address','mailing_address',
     ],
     'Declarations & Conduct' => [
       'q_convicted','q_convicted_details','q_judgment_debt','q_judgment_debt_details',
       'q_insolvent_a','q_insolvent_b','q_insolvent_c','q_insolvent_d','q_insolvent_details',
-      'declaration_agreed','declaration_confirmed','declaration_date','other_relevant_info',
+      'declaration_agreed','declaration_confirmed','editor_publisher_confirmed','declaration_date','other_relevant_info',
     ],
   ];
 
@@ -307,6 +331,19 @@
   .application-review-card > .card-header { color: #1e293b !important; background: #f8fafc !important; }
   .application-review-card thead.bg-white th { color: #334155 !important; background: #fff !important; }
 </style>
+@php
+  $riskSummary = app(\App\Services\ApplicationRiskSummary::class)->summarize($application);
+@endphp
+@if($riskSummary && $riskSummary['level'] !== 'low' && count($riskSummary['signals']))
+  <div class="alert alert-{{ $riskSummary['level'] === 'high' ? 'danger' : 'warning' }} mb-3">
+    <strong>Risk summary: {{ strtoupper($riskSummary['level']) }} ({{ $riskSummary['score'] }}/100)</strong> — advisory only:
+    <ul class="mb-0 mt-1">
+      @foreach($riskSummary['signals'] as $sig)
+        <li>{{ $sig['label'] }}</li>
+      @endforeach
+    </ul>
+  </div>
+@endif
 @php
   $authFlags = \App\Models\DocumentAuthenticityCheck::where('application_id', $application->id ?? 0)
       ->whereIn('risk', ['medium', 'high'])->get();

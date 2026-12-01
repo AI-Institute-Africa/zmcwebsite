@@ -258,7 +258,7 @@ class MediaHousePortalController extends Controller
             }
 
             // Foreign Media Houses must also upload journalist list
-            if ($scope === 'foreign' && !$hasDoc('journalist_list')) {
+            if ($scope === 'foreign' && !($hasDoc('journalist_list') || $hasDoc('journalists_list'))) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Foreign Media Houses must upload the list of media practitioners employed in the representative office.',
@@ -269,10 +269,17 @@ class MediaHousePortalController extends Controller
         // Validate required documents for AP4
         if ($formType === 'AP4') {
             $requiredDocsAP4 = [
-                'rep_office_letter' => 'Letter of authorization from parent media house',
-                'parent_certificate' => 'Certificate of incorporation/registration of parent organization',
-                'rep_office_registration' => 'Business registration certificate (if registered locally)',
-                'journalist_list' => 'List of names and addresses of media practitioners',
+                'letter_from_parent_org' => 'Letter from the parent organisation',
+                'passport_copies' => 'Passport copies of the representative(s)',
+                'proof_of_zim_address' => 'Proof of Zimbabwe address',
+                'clearance_letter' => 'Clearance letter (permission to operate a representative office)',
+                'certificate_of_incorporation' => 'Certificate of incorporation (country of domicile)',
+                'directors_ids' => 'Certified copy of national identity for each director',
+                'mission_statement' => 'Mission statement',
+                'code_of_ethics' => 'In-house code of ethics',
+                'code_of_conduct' => 'In-house code of conduct for employees',
+                'style_book' => 'In-house style book',
+                'journalists_list' => 'List of names and addresses of journalists employed in the representative office',
             ];
 
             foreach ($requiredDocsAP4 as $docType => $docLabel) {
@@ -440,6 +447,14 @@ class MediaHousePortalController extends Controller
             ], 422);
         }
 
+        // The declaration (which references the Data Protection and Cybersecurity policies) is mandatory to submit.
+        if (!in_array($formData['declaration_agreed'] ?? null, [true, 1, '1', 'true', 'on'], true)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Please confirm the declaration and accept the Data Protection and Cybersecurity policies before submitting.',
+            ], 422);
+        }
+
         // Identify existing draft to check for already uploaded documents
         $existingDraft = Application::where('applicant_user_id', $user->id)
             ->where('application_type', 'registration')
@@ -498,7 +513,7 @@ class MediaHousePortalController extends Controller
             }
 
             // Foreign Media Houses must also upload journalist list
-            if ($scope === 'foreign' && !$hasDoc('journalist_list')) {
+            if ($scope === 'foreign' && !($hasDoc('journalist_list') || $hasDoc('journalists_list'))) {
                 return response()->json([
                     'success' => false,
                     'message' => 'Foreign Media Houses must upload the list of media practitioners employed in the representative office.',
@@ -509,10 +524,17 @@ class MediaHousePortalController extends Controller
         // Required documents for AP4 (Foreign Representative Office)
         if ($formType === 'AP4') {
             $requiredDocsAP4 = [
-                'rep_office_letter' => 'Letter of authorization from parent media house',
-                'parent_certificate' => 'Certificate of incorporation/registration of parent organization',
-                'rep_office_registration' => 'Business registration certificate (if registered locally)',
-                'journalist_list' => 'List of names and addresses of media practitioners',
+                'letter_from_parent_org' => 'Letter from the parent organisation',
+                'passport_copies' => 'Passport copies of the representative(s)',
+                'proof_of_zim_address' => 'Proof of Zimbabwe address',
+                'clearance_letter' => 'Clearance letter (permission to operate a representative office)',
+                'certificate_of_incorporation' => 'Certificate of incorporation (country of domicile)',
+                'directors_ids' => 'Certified copy of national identity for each director',
+                'mission_statement' => 'Mission statement',
+                'code_of_ethics' => 'In-house code of ethics',
+                'code_of_conduct' => 'In-house code of conduct for employees',
+                'style_book' => 'In-house style book',
+                'journalists_list' => 'List of names and addresses of journalists employed in the representative office',
             ];
 
             foreach ($requiredDocsAP4 as $docType => $docLabel) {
@@ -707,8 +729,11 @@ class MediaHousePortalController extends Controller
             'previous_reference' => 'required|string|max:120',
             'head_office' => 'required|string|max:500',
             'postal_address' => 'required|string|max:500',
+            'applicant_type' => 'required|in:mass_media_service,news_agency,foreign_rep_office',
             'changes' => 'required|in:no,yes',
-            'changes_details' => 'nullable|string|max:' . config('portal.limits.long_text_max_length'),
+            'changes_details' => 'required_if:changes,yes|nullable|string|max:' . config('portal.limits.long_text_max_length'),
+            'editor_publisher_name' => 'required|string|max:150',
+            'editor_publisher_confirmed' => 'accepted',
             'collection_region' => 'required|in:harare,bulawayo',
 
             'replacement_reason' => 'required_if:request_type,replacement|in:lost,damaged,stolen',
@@ -1444,6 +1469,9 @@ class MediaHousePortalController extends Controller
             'subsidiary_address' => 'nullable|string|max:500',
             'gross_annual_turnover' => 'required|numeric|min:0',
             'currency' => 'required|in:USD,ZWL,ZiG',
+            'financial_year_end' => 'required|date|before_or_equal:today',
+            'signatory_name' => 'required|string|max:150',
+            'declaration_confirmed' => 'accepted',
             'documents' => 'sometimes|array',
             'documents.*' => 'file|max:40960|extensions:pdf,doc,docx,jpg,jpeg,png,webp,mp3,wav,m4a,mp4,mov,webm',
         ]);
@@ -1479,6 +1507,13 @@ class MediaHousePortalController extends Controller
             'levy_amount' => $levyAmount,
             'currency' => $validated['currency'],
             'payment_status' => 'pending',
+            // AP6 "signature and date": the authorised signatory and when they declared.
+            'form_data' => [
+                'signatory_name' => $validated['signatory_name'],
+                'financial_year_end' => $validated['financial_year_end'],
+                'declaration_confirmed_at' => now()->toIso8601String(),
+                'policies_accepted' => true,
+            ],
         ]);
 
         if ($request->hasFile('documents')) {
