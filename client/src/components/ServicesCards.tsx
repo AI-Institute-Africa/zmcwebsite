@@ -61,7 +61,7 @@ const PORTAL_URL = PORTAL_LOGIN_URL;
               >
                 <service.icon className="w-6 h-6 group-hover:text-white" />
               </div>
-              <h3 className="text-[1.1rem] mb-3" style={{ color: "var(--neutral-800)" }}>
+              <h3 className="text-[1.1rem] mb-3 whitespace-normal break-words [overflow-wrap:break-word]" style={{ color: "var(--neutral-800)" }}>
                 {service.title}
               </h3>
               <p className="text-[0.88rem] mb-5 leading-relaxed" style={{ color: "var(--neutral-500)" }}>
