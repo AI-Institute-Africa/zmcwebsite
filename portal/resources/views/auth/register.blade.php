@@ -1,6 +1,8 @@
 @extends('layouts.auth')
 
 @section('title', 'Create Account')
+@section('back_url', route('login'))
+@section('back_label', 'Back to sign in')
 
 @section('content')
 @php
