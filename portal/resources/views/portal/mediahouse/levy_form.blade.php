@@ -98,6 +98,9 @@
               <option>Production House as Media Service</option>
               <option>Media Service Fitting Multiple Categories</option>
               <option>Media Service in Film and Video Production</option>
+              <option>News Agency</option>
+              <option>Magazine / Periodical</option>
+              <option>Newspaper</option>
             </select>
           </div>
         </div>
@@ -136,6 +139,12 @@
               <option value="ZiG">ZiG (Zimbabwe Gold)</option>
               <option value="ZWL">ZWL (Zimbabwe Dollar)</option>
             </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label required" for="ap6YearEnd">Financial year ended (date the audited year ended)</label>
+            <input type="date" class="form-control" id="ap6YearEnd" name="financial_year_end" max="{{ now()->toDateString() }}" required>
           </div>
         </div>
         <div class="form-row">
@@ -276,6 +285,8 @@
           </div>
           <table class="table table-sm table-borderless mb-0" style="font-size:13px;">
             <tr><td class="text-muted" style="width:40%;">Financial Year</td><td class="fw-semibold" id="rv_financial_year">—</td></tr>
+            <tr><td class="text-muted">Financial Year Ended</td><td id="rv_year_end">—</td></tr>
+            <tr><td class="text-muted">Signed by</td><td id="rv_signatory">—</td></tr>
             <tr><td class="text-muted">Currency</td><td id="rv_currency">—</td></tr>
             <tr><td class="text-muted">Gross Annual Turnover</td><td class="fw-semibold" id="rv_turnover">—</td></tr>
           </table>
@@ -409,6 +420,7 @@
     if (!entityName) { alert('Please enter the entity name.'); return; }
     if (!financialYear) { alert('Please select the financial year.'); return; }
     if (!turnover || parseFloat(turnover) <= 0) { alert('Please enter the gross annual turnover.'); return; }
+    if (!form.querySelector('[name="financial_year_end"]').value) { alert('Please enter the date your financial year ended.'); return; }
     if (!form.querySelector('[name="signatory_name"]').value.trim()) { alert('Please enter the name of the owner or authorised representative.'); return; }
     if (!form.querySelector('[name="declaration_confirmed"]').checked) { alert('Please confirm the declaration.'); return; }
 
@@ -429,6 +441,8 @@
     document.getElementById('rv_subsidiary_address').textContent = form.querySelector('[name="subsidiary_address"]').value.trim() || '—';
 
     document.getElementById('rv_financial_year').textContent = financialYear;
+    document.getElementById('rv_year_end').textContent = form.querySelector('[name="financial_year_end"]').value || '—';
+    document.getElementById('rv_signatory').textContent = form.querySelector('[name="signatory_name"]').value.trim() || '—';
     document.getElementById('rv_currency').textContent = curr;
     document.getElementById('rv_turnover').textContent = symbol + parseFloat(turnover).toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
     document.getElementById('rv_levy_amount').textContent = symbol + levy.toLocaleString('en-US', {minimumFractionDigits:2, maximumFractionDigits:2});
@@ -455,6 +469,7 @@
     if (!entityName) { alert('Please enter the entity name.'); return; }
     if (!financialYear) { alert('Please select the financial year.'); return; }
     if (!turnover || parseFloat(turnover) <= 0) { alert('Please enter the gross annual turnover.'); return; }
+    if (!form.querySelector('[name="financial_year_end"]').value) { alert('Please enter the date your financial year ended.'); return; }
 
     const btn = document.getElementById('ap6SubmitBtn');
     try {

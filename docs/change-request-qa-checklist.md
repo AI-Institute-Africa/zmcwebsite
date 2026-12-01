@@ -74,3 +74,7 @@ These changes were written without a runnable Laravel install (no `vendor/`), so
 ## AP5 renewal (compared with the official form)
 - [ ] Media house AP5: "Type of applicant" and the Editor/Publisher name + endorsement are required; details of changes required when "Yes" (server side too); review summary shows them.
 - [ ] Practitioner AP5: contact person, telephone, address and mailing address are required and pre-filled from the accreditation record; the employer letter stands in for the Editor/Publisher signature.
+
+## AP6 second pass
+- [ ] AP6 asks for the date the financial year ended (paper item 5 "Ending"); future dates rejected; the date and the signatory show on the review screen and under the entity on the Accounts pending-levies list.
+- [ ] AP6 category list includes the paper's examples (News Agency, Magazine / Periodical, Newspaper) alongside the registration categories.

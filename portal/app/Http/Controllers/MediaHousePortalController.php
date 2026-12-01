@@ -1469,6 +1469,7 @@ class MediaHousePortalController extends Controller
             'subsidiary_address' => 'nullable|string|max:500',
             'gross_annual_turnover' => 'required|numeric|min:0',
             'currency' => 'required|in:USD,ZWL,ZiG',
+            'financial_year_end' => 'required|date|before_or_equal:today',
             'signatory_name' => 'required|string|max:150',
             'declaration_confirmed' => 'accepted',
             'documents' => 'sometimes|array',
@@ -1509,6 +1510,7 @@ class MediaHousePortalController extends Controller
             // AP6 "signature and date": the authorised signatory and when they declared.
             'form_data' => [
                 'signatory_name' => $validated['signatory_name'],
+                'financial_year_end' => $validated['financial_year_end'],
                 'declaration_confirmed_at' => now()->toIso8601String(),
                 'policies_accepted' => true,
             ],
