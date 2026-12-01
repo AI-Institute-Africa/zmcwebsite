@@ -68,22 +68,28 @@ class AnalyzeUploadAuthenticity implements ShouldQueue
         }
 
         // Route flagged documents to the officer follow-up queue (once per document).
+        // officer_followups.type is an enum (expiry, renewal, verification, compliance): "verification" fits.
         if ($check->isFlagged() && !$check->reviewed_at) {
-            $exists = OfficerFollowUp::where('type', 'authenticity')
-                ->where('entity_type', ApplicationDocument::class)
-                ->where('entity_id', $doc->id)
-                ->exists();
+            try {
+                $exists = OfficerFollowUp::where('type', 'verification')
+                    ->where('entity_type', ApplicationDocument::class)
+                    ->where('entity_id', $doc->id)
+                    ->exists();
 
-            if (!$exists) {
-                OfficerFollowUp::create([
-                    'type' => 'authenticity',
-                    'status' => 'open',
-                    'title' => ucfirst($check->risk) . '-risk document flagged: ' . str_replace('_', ' ', (string) $doc->doc_type),
-                    'notes' => implode('; ', array_column($result['signals'], 'label')),
-                    'entity_type' => ApplicationDocument::class,
-                    'entity_id' => $doc->id,
-                    'due_date' => now()->addDays(3)->toDateString(),
-                ]);
+                if (!$exists) {
+                    OfficerFollowUp::create([
+                        'type' => 'verification',
+                        'status' => 'open',
+                        'title' => ucfirst($check->risk) . '-risk document flagged: ' . str_replace('_', ' ', (string) $doc->doc_type),
+                        'notes' => implode('; ', array_column($result['signals'], 'label')),
+                        'entity_type' => ApplicationDocument::class,
+                        'entity_id' => $doc->id,
+                        'due_date' => now()->addDays(3)->toDateString(),
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                // The flag itself is already saved; a follow-up problem must not fail the job.
+                Log::warning('Authenticity follow-up could not be created', ['document_id' => $doc->id, 'error' => $e->getMessage()]);
             }
         }
     }
