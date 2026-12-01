@@ -1,7 +1,8 @@
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
-import { Calendar, MapPin, Clock, Loader2, ArrowLeft, Users, Mail, Phone, ExternalLink, Ticket } from "lucide-react";
+import { Calendar, MapPin, Clock, Loader2, Users, Mail, Phone, ExternalLink, Ticket } from "lucide-react";
 import PageHero from "../components/PageHero";
+import BackLink from "../components/BackLink";
 import { portalApi } from "../lib/api";
 
 interface EventDetailPageProps {
@@ -106,14 +107,7 @@ export default function EventDetailPage({ onNavigate }: EventDetailPageProps) {
 
       <div className="py-12 md:py-16 px-4 md:px-8">
         <div className="max-w-[900px] mx-auto">
-          <button
-            onClick={() => onNavigate("events")}
-            className="flex items-center gap-2 text-sm font-medium mb-8 bg-transparent border-none cursor-pointer hover:opacity-80 p-0"
-            style={{ color: "var(--primary)" }}
-            data-testid="button-back-events"
-          >
-            <ArrowLeft className="w-4 h-4" /> Back to all events
-          </button>
+          <BackLink label="Back to all events" onClick={() => onNavigate("events")} testId="button-back-events" />
 
           {loading ? (
             <div className="flex flex-col items-center justify-center py-20 gap-4">

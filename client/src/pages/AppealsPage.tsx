@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
+import BackLink from "../components/BackLink";
 import { portalApi, CONTACT_EMAIL } from "../lib/api";
 
 interface AppealsPageProps {
@@ -107,6 +108,12 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
 
   const handleDetailsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    // If we've already created the appeal (e.g. user stepped back from payment),
+    // don't submit a duplicate — just return to the payment step.
+    if (appeal) {
+      setStep("payment");
+      return;
+    }
     if (fileError) return;
     if (!form.fullName.trim() || !form.email.trim() || !form.entity.trim()) {
       setFormError("Please complete all required fields.");
@@ -494,6 +501,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                       </div>
                     </div>
                     <div className="flex gap-3 justify-end flex-wrap p-4 md:px-8 md:py-4 border-t flex-shrink-0" style={{ borderColor: "var(--neutral-200)", background: "var(--neutral-50)", borderRadius: "0 0 1rem 1rem" }}>
+                      <BackLink label="Back" onClick={() => setStep("details")} testId="button-back-to-details" className="mr-auto" />
                       <button type="button" onClick={() => setStep("done")} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-400)" }} data-testid="button-close-appeal">Close</button>
                     </div>
                   </div>
