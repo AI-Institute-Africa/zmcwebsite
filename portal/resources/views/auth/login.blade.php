@@ -1,6 +1,8 @@
 @extends('layouts.auth')
 
 @section('title', 'Sign In')
+@section('back_url', route('public.home'))
+@section('back_label', 'Back to portal selection')
 
 @section('content')
 @php

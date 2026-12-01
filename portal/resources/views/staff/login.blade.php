@@ -172,12 +172,12 @@
 
 <body class="landing-page">
 <div class="wrap">
+    <a href="{{ url('/') }}" style="display:inline-flex;align-items:center;gap:6px;margin:0 0 12px;padding:6px 12px 6px 9px;border:1px solid rgba(255,255,255,.28);border-radius:99px;background:rgba(255,255,255,.1);color:#fff;font-size:12px;font-weight:700;text-decoration:none;backdrop-filter:blur(4px);"><i class="ri-arrow-left-line" aria-hidden="true"></i> Back to home</a>
     <a href="{{ url('/') }}" class="brand">
         <div class="logo-circle"><img src="{{ asset('zmc_logo_fresh_nobg.png') }}" alt="ZMC Logo"></div>
     </a>
 
     <div class="card">
-        <a href="{{ rtrim(config('app.website_url'), '/') }}" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;font-size:13px;font-weight:700;color:inherit;text-decoration:none;"><i class="ri-arrow-left-line" aria-hidden="true"></i> Back to website</a>
         <div class="header">
             <div class="eyebrow">
                 <i class="ri-shield-user-line" aria-hidden="true"></i> Staff Access
