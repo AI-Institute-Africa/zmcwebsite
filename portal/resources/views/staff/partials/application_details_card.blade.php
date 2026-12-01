@@ -136,6 +136,7 @@
     'radio_general_news' => 'General News',
     'radio_specialized_info' => 'Specialised Information',
     'radio_specialized_details' => 'Specialised Information Details',
+    'applicant_type' => 'Type of Applicant',
     'head_office_address' => 'Head-office Address',
     'mailing_address' => 'Mailing Address',
     'previous_registration_no' => 'Previous Registration No.',
@@ -216,7 +217,7 @@
       'contact_address','contact_phone_country_code',
     ],
     'Renewal / Replacement' => [
-      'previous_reference','previous_registration_no','has_changes','changes','changes_details','replacement_reason','return_damaged',
+      'previous_reference','previous_registration_no','applicant_type','has_changes','changes','changes_details','replacement_reason','return_damaged',
       'head_office_address','mailing_address',
     ],
     'Declarations & Conduct' => [

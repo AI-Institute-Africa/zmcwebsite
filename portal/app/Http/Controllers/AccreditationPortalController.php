@@ -1290,6 +1290,10 @@ class AccreditationPortalController extends Controller
             'national_id' => $r->id_number,
             'accreditation_number' => $r->accreditation_number,
             'gender' => $r->sex ? strtolower($r->sex) : null,
+            'contact_person' => $r->full_name,
+            'contact_phone' => $r->cell ?: ($r->phone ?: $r->telephone),
+            'contact_address' => $r->physical_address,
+            'mailing_address' => $r->physical_address,
         ], fn ($v) => $v !== null && $v !== '');
     }
 
@@ -1471,11 +1475,11 @@ class AccreditationPortalController extends Controller
 
             // Details asked for on the paper AP5 form
             'changes_details' => 'nullable|string|max:1500',
-            'contact_person' => 'nullable|string|max:150',
-            'contact_phone' => 'nullable|string|max:40',
-            'contact_address' => 'nullable|string|max:250',
+            'contact_person' => 'required|string|max:150',
+            'contact_phone' => 'required|string|max:40',
+            'contact_address' => 'required|string|max:250',
             'head_office_address' => 'nullable|string|max:250',
-            'mailing_address' => 'nullable|string|max:250',
+            'mailing_address' => 'required|string|max:250',
             'previous_registration_no' => 'nullable|string|max:120',
 
             // docs required based on type

@@ -729,8 +729,11 @@ class MediaHousePortalController extends Controller
             'previous_reference' => 'required|string|max:120',
             'head_office' => 'required|string|max:500',
             'postal_address' => 'required|string|max:500',
+            'applicant_type' => 'required|in:mass_media_service,news_agency,foreign_rep_office',
             'changes' => 'required|in:no,yes',
-            'changes_details' => 'nullable|string|max:' . config('portal.limits.long_text_max_length'),
+            'changes_details' => 'required_if:changes,yes|nullable|string|max:' . config('portal.limits.long_text_max_length'),
+            'editor_publisher_name' => 'required|string|max:150',
+            'editor_publisher_confirmed' => 'accepted',
             'collection_region' => 'required|in:harare,bulawayo',
 
             'replacement_reason' => 'required_if:request_type,replacement|in:lost,damaged,stolen',

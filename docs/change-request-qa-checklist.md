@@ -70,3 +70,7 @@ These changes were written without a runnable Laravel install (no `vendor/`), so
 - [ ] AP4: the application can actually be submitted (the server used to demand document keys the form never sent). Required annexures match the form: parent letter, passport copies, proof of address, clearance letter, certificate of incorporation, directors' IDs, mission statement, codes, style book, journalists list.
 - [ ] AP4: representative-office mailing address, address for each journalist, wholly-owned yes/no and 10%+ shareholders, and other information.
 - [ ] AP3 local: place of birth, previous card no., qualifications and conviction question shown. AP3 foreign/temporary: those are hidden; Zimbabwe telephone/fax-email/cell shown; employed applicants must tick the Editor/Publisher endorsement.
+
+## AP5 renewal (compared with the official form)
+- [ ] Media house AP5: "Type of applicant" and the Editor/Publisher name + endorsement are required; details of changes required when "Yes" (server side too); review summary shows them.
+- [ ] Practitioner AP5: contact person, telephone, address and mailing address are required and pre-filled from the accreditation record; the employer letter stands in for the Editor/Publisher signature.

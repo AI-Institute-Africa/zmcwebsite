@@ -207,6 +207,18 @@
 
         <div class="form-row">
           <div class="form-field">
+            <label class="form-label required" for="ap5ApplicantType">Type of applicant</label>
+            <select class="form-control" id="ap5ApplicantType" name="applicant_type" required>
+              <option value="">Select</option>
+              <option value="mass_media_service">Mass media service (AP1)</option>
+              <option value="news_agency">News agency (AP2)</option>
+              <option value="foreign_rep_office">Representative office of a foreign mass media service (AP4)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
             <label class="form-label required">Any changes to particulars since last registration?</label>
             <select class="form-control" id="ap5Changes" name="changes" required>
               <option value="no">No</option>
@@ -371,6 +383,17 @@
               I agree to the declaration and terms. I accept the <a href="{{ rtrim(config('app.website_url'), '/') }}/data-protection" target="_blank" rel="noopener">Data Protection Policy</a> and <a href="{{ rtrim(config('app.website_url'), '/') }}/cybersecurity" target="_blank" rel="noopener">Cybersecurity Policy</a>.
             </label>
           </div>
+        </div>
+
+        <div class="form-row">
+          <div class="form-field">
+            <label class="form-label required" for="ap5EditorName">Name of Editor/Publisher</label>
+            <input type="text" class="form-control" id="ap5EditorName" name="editor_publisher_name" maxlength="150" required>
+          </div>
+        </div>
+        <div class="form-check mb-3">
+          <input class="form-check-input" type="checkbox" id="ap5EditorConfirm" name="editor_publisher_confirmed" value="1" required>
+          <label class="form-check-label" for="ap5EditorConfirm">The Editor/Publisher has seen and endorses this application (the paper AP5 carries the Editor/Publisher's signature).</label>
         </div>
 
         <div class="alert alert-info mb-0">
@@ -672,6 +695,9 @@
     fd.append('changes', document.getElementById('ap5Changes').value);
     fd.append('changes_details', document.getElementById('ap5ChangesDetails')?.value || '');
     fd.append('collection_region', document.getElementById('ap5Office').value);
+    fd.append('applicant_type', document.getElementById('ap5ApplicantType')?.value || '');
+    fd.append('editor_publisher_name', document.getElementById('ap5EditorName')?.value || '');
+    fd.append('editor_publisher_confirmed', document.getElementById('ap5EditorConfirm')?.checked ? '1' : '');
 
     // replacement reason
     if(type === 'replacement'){
@@ -771,6 +797,9 @@
       ['Application Type', type],
       ['Entity Name', document.getElementById('ap5EntityName')?.value || '-'],
       ['Previous Reference', document.getElementById('ap5PrevRef')?.value || '-'],
+      ['Type of Applicant', document.getElementById('ap5ApplicantType')?.selectedOptions?.[0]?.text || '-'],
+      ['Changes to particulars', document.getElementById('ap5Changes')?.value === 'yes' ? ('Yes: ' + (document.getElementById('ap5ChangesDetails')?.value || '-')) : 'No'],
+      ['Editor/Publisher', (document.getElementById('ap5EditorName')?.value || '-') + (document.getElementById('ap5EditorConfirm')?.checked ? ' (endorsed)' : '')],
       ['Collection Office', document.getElementById('ap5Office')?.value || '-'],
       ['Contact Name', document.getElementById('ap5ContactName')?.value || '-'],
       ['Contact Phone', document.getElementById('ap5ContactPhone')?.value || '-'],
@@ -828,6 +857,9 @@
     fd.append('changes', document.getElementById('ap5Changes')?.value || '');
     fd.append('changes_details', document.getElementById('ap5ChangesDetails')?.value || '');
     fd.append('collection_region', document.getElementById('ap5Office')?.value || 'harare');
+    fd.append('applicant_type', document.getElementById('ap5ApplicantType')?.value || '');
+    fd.append('editor_publisher_name', document.getElementById('ap5EditorName')?.value || '');
+    fd.append('editor_publisher_confirmed', document.getElementById('ap5EditorConfirm')?.checked ? '1' : '');
 
     if(type === 'replacement'){
       const reason = document.querySelector('input[name="replacement_reason"]:checked')?.value || '';
