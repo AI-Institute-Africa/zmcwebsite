@@ -90,3 +90,15 @@ These changes were written without a runnable Laravel install (no `vendor/`), so
 - [ ] Confirm step shows name, type of applicant, head office, mailing address and contact person from the original registration.
 - [ ] Both paths (no changes / changes) require contact person, signatory, Editor/Publisher name + endorsement and the declaration with policy links; the declaration appears on the applicant's renewal page and the staff renewal view.
 - [ ] Run `php artisan migrate` (adds `renewal_applications.declaration`).
+
+## Review before submit and AP1/AP6 hardcopy alignment
+- [ ] Every form shows a review screen before anything is sent: AP1, AP2, AP3, AP4, AP5 (practitioner and media house, both "no changes" and "changes" paths), AP6, public Complaints and FOIA Appeals. "Edit" returns to the form with entries intact; only "Confirm" submits.
+- [ ] AP2, AP4 and media-house AP5 use the shared `portal/partials/form_review_modal.blade.php` (`zmcShowFormReview`). Check each section, table row (directors, senior managers, staff, shareholders) and attached file name appears.
+- [ ] AP1 step 1 shows the paper instructions block (annexures, "Not applicable / Not known", typewritten, Executive Secretary address); step 6 asks for the signatory name and shows the date; both appear on the review.
+- [ ] AP6 labels carry the paper item numbers 1-9; postal address, business address, telephone and category are required (client and server); Form AP 6 regulation reference shown.
+- [ ] Not verified against paper: AP2-AP5 (no hardcopies supplied).
+- [ ] AP2 and AP4: paper instruction block (shared `portal/partials/form_instructions.blade.php`) on step 1; declaration asks for the signatory name and date (client-side required; stored as `declaration_signatory`).
+- [ ] AP3: instruction block with processing times; local form has Driver's Licence No., Training and Awards; all show on the review.
+- [ ] AP5 (media house): instruction block above the "any changes?" choice.
+- [ ] FOIA appeal follows the Fourth Schedule (S.I. 229 of 2021): name, surname, address, telephone, fax, e-mail; entity, officer designation and address, date of decision; grounds and relief; declaration; copy of the decision attached. All sent in the appeal message.
+- [ ] Open: the regulations set the appeal fee at ZWL$5 000; the page shows whatever fee the portal returns (default 10). Confirm the intended fee with ZMC.

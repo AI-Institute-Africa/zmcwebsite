@@ -39,7 +39,8 @@ class FormsAndStaffViewsTest extends TestCase
         $this->actingAs($org)->get('/media-house/registration/new/ap2')->assertOk()
             ->assertSee('Chief Executive Officer', false)->assertSee('ap2_media_type', false)->assertSee('q_insolvent_d', false);
         $this->actingAs($org)->get('/media-house/registration/new/ap4')->assertOk()
-            ->assertSee('rep_office_mailing_address', false)->assertSee('ap4_wholly_owned', false);
+            ->assertSee('rep_office_mailing_address', false)->assertSee('ap4_wholly_owned', false)
+            ->assertSee('zmcFormReviewModal', false)->assertSee('Instructions on how to complete this form', false)->assertSee('declaration_signatory', false);
         $this->actingAs($org)->get('/media-house/registration/levy/new')->assertOk()
             ->assertSee('Financial year ended', false)->assertSee('News Agency', false)->assertSee('Declaration and Signature', false);
         $this->actingAs($org)->get('/media-house/registration/levy')->assertOk();
@@ -137,7 +138,7 @@ class FormsAndStaffViewsTest extends TestCase
     private function levyPayload(array $over = []): array
     {
         return array_merge([
-            'entity_name' => 'Daily News Ltd', 'financial_year' => (string) now()->subYear()->year, 'financial_year_end' => now()->subMonths(2)->toDateString(),
+            'entity_name' => 'Daily News Ltd', 'postal_address' => 'P.O. Box 1, Harare', 'business_address' => '1 Main St, Harare', 'telephone' => '0242000000', 'media_category' => 'Newspaper', 'financial_year' => (string) now()->subYear()->year, 'financial_year_end' => now()->subMonths(2)->toDateString(),
             'currency' => 'USD', 'gross_annual_turnover' => '100000', 'signatory_name' => 'A. Owner', 'declaration_confirmed' => '1',
             'documents' => ['audited_financials' => UploadedFile::fake()->create('fs.pdf', 100, 'application/pdf')],
         ], $over);

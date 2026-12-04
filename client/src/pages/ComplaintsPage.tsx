@@ -16,6 +16,7 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState("");
   const [fileError, setFileError] = useState("");
+  const [review, setReview] = useState<{ name: string; email: string; description: string; evidenceLink: string; files: string[] } | null>(null);
 
   const nameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -25,8 +26,22 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
 
   const MAX_FILE_SIZE = 10 * 1024 * 1024;
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  // Step 1: the form's submit opens the review screen (the form stays mounted but hidden so nothing is lost on "Edit").
+  const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (fileError) return;
+    setSubmitError("");
+    setReview({
+      name: nameRef.current?.value || "",
+      email: emailRef.current?.value || "",
+      description: descriptionRef.current?.value || "",
+      evidenceLink: evidenceLinkRef.current?.value || "",
+      files: Array.from(fileInputRef.current?.files || []).map((f) => f.name),
+    });
+  };
+
+  // Step 2: confirmed from the review screen.
+  const confirmSubmit = async () => {
     if (fileError) return;
     setIsSubmitting(true);
     setSubmitError("");
@@ -56,6 +71,7 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
         throw new Error(res.message || "Failed to submit your complaint. Please try again.");
       }
       setFormSubmitted(true);
+      setReview(null);
       setTimeout(() => {
         setShowComplaintModal(false);
         setFormSubmitted(false);
@@ -72,6 +88,7 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
       document.body.style.overflow = "hidden";
       document.documentElement.style.overflow = "hidden";
     } else {
+      setReview(null);
       document.body.style.overflow = "";
       document.documentElement.style.overflow = "";
     }
@@ -208,7 +225,34 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
                     </button>
                   </div>
                 </div>
-                <form onSubmit={handleSubmit} className="flex flex-col flex-1 min-h-0">
+                {review && (
+                  <div className="flex flex-col flex-1 min-h-0" data-testid="complaint-review">
+                    <div className="p-5 md:p-8 overflow-y-auto flex-1">
+                      <h3 className="font-bold mb-3" style={{ color: "var(--neutral-800)" }}>Review your complaint</h3>
+                      <dl className="text-sm space-y-3">
+                        <div><dt className="font-semibold">Full name</dt><dd data-testid="review-name">{review.name}</dd></div>
+                        <div><dt className="font-semibold">Email address</dt><dd data-testid="review-email">{review.email}</dd></div>
+                        <div><dt className="font-semibold">Description</dt><dd className="whitespace-pre-wrap" data-testid="review-description">{review.description}</dd></div>
+                        <div><dt className="font-semibold">Supporting documents</dt><dd data-testid="review-files">{review.files.length ? review.files.join(", ") : "None attached"}</dd></div>
+                        <div><dt className="font-semibold">Evidence link</dt><dd data-testid="review-evidence-link">{review.evidenceLink || "None"}</dd></div>
+                        <div><dt className="font-semibold">Policies</dt><dd>Data Protection and Cybersecurity policies accepted</dd></div>
+                      </dl>
+                      {submitError && (
+                        <div className="mt-4 p-3 rounded-xl text-sm" style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c" }} data-testid="text-submit-error">
+                          {submitError}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex gap-3 justify-end flex-wrap p-4 md:px-8 md:py-4 border-t flex-shrink-0" style={{ borderColor: "var(--neutral-200)", background: "var(--neutral-50)", borderRadius: "0 0 1rem 1rem" }}>
+                      <button type="button" onClick={() => setReview(null)} disabled={isSubmitting} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-200)" }} data-testid="button-edit-complaint">Edit</button>
+                      <button type="button" onClick={confirmSubmit} disabled={isSubmitting} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2" style={{ background: "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)" }} data-testid="button-confirm-complaint">
+                        {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
+                        {isSubmitting ? "Submitting..." : "Confirm & Submit"}
+                      </button>
+                    </div>
+                  </div>
+                )}
+                <form onSubmit={handleSubmit} className={`flex flex-col flex-1 min-h-0${review ? " hidden" : ""}`}>
                   <div className="p-5 md:p-8 overflow-y-auto flex-1">
                     <div className="mb-4">
                       <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Your Full Name *</label>
@@ -282,17 +326,11 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
                         <a href="/cybersecurity" target="_blank" rel="noopener noreferrer" className="underline">Cybersecurity Policy</a>.
                       </span>
                     </label>
-                    {submitError && (
-                      <div className="p-3 rounded-xl text-sm" style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c" }} data-testid="text-submit-error">
-                        {submitError}
-                      </div>
-                    )}
                   </div>
                   <div className="flex gap-3 justify-end flex-wrap p-4 md:px-8 md:py-4 border-t flex-shrink-0" style={{ borderColor: "var(--neutral-200)", background: "var(--neutral-50)", borderRadius: "0 0 1rem 1rem" }}>
                     <button type="button" onClick={() => setShowComplaintModal(false)} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-200)" }} data-testid="button-cancel-complaint">Cancel</button>
-                    <button type="submit" disabled={isSubmitting} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer disabled:opacity-60 disabled:cursor-not-allowed flex items-center gap-2" style={{ background: "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)" }} data-testid="button-submit-complaint">
-                      {isSubmitting && <Loader2 className="w-4 h-4 animate-spin" />}
-                      {isSubmitting ? "Submitting..." : "Submit Complaint"}
+                    <button type="submit" className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer flex items-center gap-2" style={{ background: "linear-gradient(135deg, #dc2626 0%, #b91c1c 100%)" }} data-testid="button-submit-complaint">
+                      Review &amp; Submit
                     </button>
                   </div>
                 </form>

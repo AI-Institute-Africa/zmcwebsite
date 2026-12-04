@@ -41,6 +41,7 @@
       </div>
 
       <div class="step-content active" id="confirmSection">
+        @include('portal.partials.form_instructions', ['form' => 'AP5'])
         <h2 class="step-title">Current Registration Information</h2>
         
         @if($renewal->originalApplication)
@@ -106,7 +107,7 @@
           Confirm the contact person and sign the declaration to continue to payment.
         </div>
 
-        <form method="POST" action="{{ route('mediahouse.renewals.confirm-no-changes', $renewal) }}">
+        <form id="ap5NoChangesForm" method="POST" action="{{ route('mediahouse.renewals.confirm-no-changes', $renewal) }}">
           @csrf
           <input type="hidden" name="renewal_path" value="none">
           @include('portal.mediahouse.renewals._declaration', ['p' => 'nc'])
@@ -125,7 +126,7 @@
           List all fields that need to be updated with supporting documents if required.
         </div>
 
-        <form method="POST" action="{{ route('mediahouse.renewals.submit-changes', $renewal) }}" enctype="multipart/form-data">
+        <form id="ap5ChangesForm" method="POST" action="{{ route('mediahouse.renewals.submit-changes', $renewal) }}" enctype="multipart/form-data">
           @csrf
           
           <div id="changesContainer">
@@ -175,8 +176,24 @@
   </div>
 </div>
 
+@include('portal.partials.form_review_modal')
+
 @push('scripts')
 <script>
+// Review before submit: intercept both AP5 paths, show a summary, submit only on confirm.
+['ap5NoChangesForm', 'ap5ChangesForm'].forEach(function (id) {
+  const f = document.getElementById(id);
+  if (!f) return;
+  f.addEventListener('submit', function (e) {
+    if (f.dataset.reviewed === '1') return;
+    e.preventDefault();
+    zmcShowFormReview(id, {
+      title: 'Review Your AP5 Renewal',
+      onConfirm: function () { f.dataset.reviewed = '1'; HTMLFormElement.prototype.submit.call(f); }
+    });
+  });
+});
+
 let changeIndex = 1;
 
 function showChangesForm() {

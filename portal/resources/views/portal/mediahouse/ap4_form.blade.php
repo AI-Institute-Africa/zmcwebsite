@@ -46,6 +46,7 @@
             <i class="ri-information-line me-2"></i>
             Provide the contact person details and collection office preference.
           </div>
+          @include('portal.partials.form_instructions', ['form' => 'AP4'])
 
           <div class="section-card">
             <div class="section-title"><i class="ri-user-3-line me-2"></i>Contact Person</div>
@@ -366,6 +367,16 @@
             <div class="declaration-text p-3 border rounded bg-light mb-3" style="font-size:13px;">
               <p class="mb-0">I declare that all the information given above, to the best of my knowledge is true and complete.</p>
             </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-8">
+                <label class="form-label required" for="ap4_signatory">Signature of Applicant (full name of the person signing)</label>
+                <input type="text" class="form-control" id="ap4_signatory" name="declaration_signatory" maxlength="150">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="ap4_decl_date">Date</label>
+                <input type="text" class="form-control" id="ap4_decl_date" value="{{ now()->format('d M Y') }}" readonly>
+              </div>
+            </div>
             <div class="form-check mb-3">
               <input class="form-check-input" type="checkbox" name="declaration_agreed" id="ap4_declaration" value="1">
               <label class="form-check-label fw-bold" for="ap4_declaration">
@@ -396,6 +407,8 @@
     </div>
   </div>
 </div>
+
+@include('portal.partials.form_review_modal')
 
 @push('scripts')
 <script>
@@ -567,6 +580,7 @@
 
   async function ap4Submit() {
     const data = ap4GetFormData();
+    if (!String(data.declaration_signatory || '').trim()) { alert('Please enter the name of the person signing the declaration.'); return; }
     if (!data.declaration_agreed) { alert('Please agree to the declaration.'); return; }
     if (!data.staff_members || data.staff_members.length === 0) { alert('Please add at least one staff member.'); return; }
     if (data.staff_members.some(s => !String(s.address).trim())) { alert('Please give the address of every journalist/staff member listed.'); return; }
@@ -576,6 +590,12 @@
     const region = document.querySelector('select[name="collection_region"]')?.value || '';
     if (!region) { alert('Please select a collection office.'); return; }
 
+    zmcShowFormReview('ap4Form', { title: 'Review Your AP4 Application', onConfirm: ap4ConfirmedSubmit });
+  }
+
+  async function ap4ConfirmedSubmit() {
+    const data = ap4GetFormData();
+    const region = document.querySelector('select[name="collection_region"]')?.value || '';
     const btn = document.getElementById('ap4SubmitBtn');
     try {
       btn.disabled = true;

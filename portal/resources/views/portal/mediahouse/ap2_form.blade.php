@@ -45,6 +45,7 @@
             <i class="ri-information-line me-2"></i>
             Provide the contact person details and collection office preference.
           </div>
+          @include('portal.partials.form_instructions', ['form' => 'AP2'])
 
           <div class="section-card">
             <div class="section-title"><i class="ri-user-3-line me-2"></i>Contact Person</div>
@@ -384,6 +385,16 @@
               <p>I/We, the undersigned, do hereby declare that the particulars given in this application are true and correct. I/We understand that any false or misleading information may render this application null and void and may result in prosecution under the relevant laws of Zimbabwe.</p>
               <p>I/We further declare that the news agency described herein will operate in compliance with all applicable laws, regulations, and the standards set by the Zimbabwe Media Commission.</p>
             </div>
+            <div class="row g-2 mb-3">
+              <div class="col-md-8">
+                <label class="form-label required" for="ap2_signatory">Signature of Applicant (full name of the person signing)</label>
+                <input type="text" class="form-control" id="ap2_signatory" name="declaration_signatory" maxlength="150">
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="ap2_decl_date">Date</label>
+                <input type="text" class="form-control" id="ap2_decl_date" value="{{ now()->format('d M Y') }}" readonly>
+              </div>
+            </div>
             <div class="form-check mb-3">
               <input class="form-check-input" type="checkbox" name="declaration_agreed" id="ap2_declaration" value="1">
               <label class="form-check-label fw-bold" for="ap2_declaration">
@@ -416,6 +427,7 @@
 </div>
 
 @include('portal.partials.nid_validator')
+@include('portal.partials.form_review_modal')
 
 @push('scripts')
 <script>
@@ -571,6 +583,7 @@
 
   async function ap2Submit() {
     const data = ap2GetFormData();
+    if (!String(data.declaration_signatory || '').trim()) { alert('Please enter the name of the person signing the declaration.'); return; }
     if (!data.declaration_agreed) { alert('Please agree to the declaration.'); return; }
     if (!data.directors || data.directors.length === 0) { alert('Please add at least one director.'); return; }
     const ap2Missing = ap2MissingAnswers(data);
@@ -578,6 +591,12 @@
     const region = document.querySelector('select[name="collection_region"]')?.value || '';
     if (!region) { alert('Please select a collection office.'); return; }
 
+    zmcShowFormReview('ap2Form', { title: 'Review Your AP2 Application', onConfirm: ap2ConfirmedSubmit });
+  }
+
+  async function ap2ConfirmedSubmit() {
+    const data = ap2GetFormData();
+    const region = document.querySelector('select[name="collection_region"]')?.value || '';
     const btn = document.getElementById('ap2SubmitBtn');
     try {
       btn.disabled = true;

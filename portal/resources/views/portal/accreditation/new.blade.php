@@ -725,6 +725,13 @@
         <div class="step-content af-step-content active" id="ap3-step-1">
           <h2 class="af-step-title">Select Applicant Type</h2>
           <div class="af-info">
+            <i class="ri-list-check-2"></i>
+            <div>
+              <strong>Instructions (Form AP 3):</strong> attach annexures wherever necessary and a certified copy of a national identity card. Do not leave any question blank: use "Not applicable" (N/A) where appropriate. The completed original with annexures goes to The Executive Secretary, Zimbabwe Media Commission, {{ config('organization.registered_address') }}. Processing takes up to 14 working days for local media, 21 for foreign media and 7 for temporary applicants.
+            </div>
+          </div>
+
+          <div class="af-info">
             <i class="ri-information-line"></i>
             <div>Select whether you are a Local or Foreign media practitioner. Different requirements apply.</div>
           </div>
@@ -799,10 +806,14 @@
           </div>
 
           <div class="scope-local">
-            <div class="af-row single">
+            <div class="af-row">
               <div class="af-field">
                 <label class="af-lbl">Previous Media Card No. (if any)</label>
                 <input type="text" class="form-control" name="previous_media_card_no">
+              </div>
+              <div class="af-field">
+                <label class="af-lbl">Driver's Licence No. (if any)</label>
+                <input type="text" class="form-control" name="drivers_licence_no" placeholder="Not applicable">
               </div>
             </div>
           </div>
@@ -986,6 +997,16 @@
               <label class="af-lbl">Professional Qualifications</label>
               <div id="ap3ProfessionalRows"></div>
               <button type="button" class="af-btn af-btn-soft af-btn-sm mt-2" id="ap3AddProfessionalRow"><i class="ri-add-line"></i> Add qualification</button>
+            </div>
+          </div>
+          <div class="af-row">
+            <div class="af-field">
+              <label class="af-lbl">Training (year and details)</label>
+              <textarea class="form-control" name="training_details" rows="2" placeholder="Not applicable"></textarea>
+            </div>
+            <div class="af-field">
+              <label class="af-lbl">Awards (year and details)</label>
+              <textarea class="form-control" name="awards_details" rows="2" placeholder="Not applicable"></textarea>
             </div>
           </div>
           </div>
@@ -2415,6 +2436,7 @@
             <div class="col-6"><p><strong>Nationality:</strong> ${formData.nationality || '-'}</p></div>
             <div class="col-6"><p><strong>Place and Country of Birth:</strong> ${formData.birth_place || '-'}</p></div>
             <div class="col-6"><p><strong>Previous Media Card No:</strong> ${formData.previous_media_card_no || '-'}</p></div>
+            <div class="col-6"><p><strong>Driver's Licence No:</strong> ${formData.drivers_licence_no || '-'}</p></div>
             ${personalExtra}
             <div class="col-12"><p><strong>Residential Address:</strong> ${formData.address || '-'}</p></div>
             <div class="col-6"><p><strong>Phone:</strong> ${(formData.phone_country_code || '') + ' ' + (formData.phone || '-')}</p></div>
@@ -2429,6 +2451,8 @@
           <div><strong>Academic:</strong>
             ${academicRows.length ? `<ul class="mb-1">${academicRows.map(r=>`<li>${r.qualification || '-'} — ${r.institution || '-'} (${r.year || '-'})</li>`).join('')}</ul>` : `<span class="text-muted">None provided.</span>`}
           </div>
+          <div class="mt-2"><strong>Training:</strong> ${formData.training_details || '-'}</div>
+          <div class="mt-2"><strong>Awards:</strong> ${formData.awards_details || '-'}</div>
           <div class="mt-2"><strong>Professional:</strong>
             ${professionalRows.length ? `<ul class="mb-0">${professionalRows.map(r=>`<li>${r.qualification || '-'} — ${r.institution || '-'} (${r.year || '-'})</li>`).join('')}</ul>` : `<span class="text-muted">None provided.</span>`}
           </div>

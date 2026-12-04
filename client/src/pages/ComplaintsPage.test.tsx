@@ -68,6 +68,7 @@ describe("ComplaintsPage", () => {
 
     await user.click(screen.getByTestId("input-complaint-policies"));
     await user.click(screen.getByTestId("button-submit-complaint"));
+    await user.click(await screen.findByTestId("button-confirm-complaint"));
 
     await waitFor(() => expect(submitComplaint).toHaveBeenCalledOnce());
     const formData = submitComplaint.mock.calls[0][0] as FormData;
@@ -93,6 +94,7 @@ describe("ComplaintsPage", () => {
     await user.type(screen.getByTestId("input-complaint-description"), "A detailed complaint here.");
     await user.click(screen.getByTestId("input-complaint-policies"));
     await user.click(screen.getByTestId("button-submit-complaint"));
+    await user.click(await screen.findByTestId("button-confirm-complaint"));
 
     expect(await screen.findByTestId("text-submit-error")).toHaveTextContent("Network down");
   });
@@ -107,7 +109,28 @@ describe("ComplaintsPage", () => {
     await user.type(screen.getByTestId("input-complaint-description"), "A detailed complaint here.");
     await user.click(screen.getByTestId("input-complaint-policies"));
     await user.click(screen.getByTestId("button-submit-complaint"));
+    await user.click(await screen.findByTestId("button-confirm-complaint"));
 
     expect(await screen.findByTestId("text-submit-error")).toHaveTextContent("Rejected");
+  });
+
+  it("shows a review screen before submitting and lets the user go back to edit", async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByTestId("button-lodge-complaint-top"));
+    await user.type(screen.getByTestId("input-complaint-name"), "Jane Doe");
+    await user.type(screen.getByTestId("input-complaint-email"), "jane@example.com");
+    await user.type(screen.getByTestId("input-complaint-description"), "A detailed complaint here.");
+    await user.click(screen.getByTestId("input-complaint-policies"));
+    await user.click(screen.getByTestId("button-submit-complaint"));
+
+    expect(await screen.findByTestId("complaint-review")).toBeInTheDocument();
+    expect(screen.getByTestId("review-name")).toHaveTextContent("Jane Doe");
+    expect(screen.getByTestId("review-email")).toHaveTextContent("jane@example.com");
+    expect(submitComplaint).not.toHaveBeenCalled();
+
+    await user.click(screen.getByTestId("button-edit-complaint"));
+    expect(screen.queryByTestId("complaint-review")).not.toBeInTheDocument();
+    expect(screen.getByTestId("input-complaint-name")).toHaveValue("Jane Doe");
   });
 });

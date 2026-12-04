@@ -23,17 +23,32 @@ function setup() {
   return renderWithProviders(<AppealsPage onNavigate={vi.fn()} />);
 }
 
-async function fillDetails(user: ReturnType<typeof userEvent.setup>) {
+async function fillDetails(user: ReturnType<typeof userEvent.setup>, withFile = true) {
   await user.type(screen.getByTestId("input-appeal-name"), "John Doe");
+  await user.type(screen.getByTestId("input-appeal-surname"), "Smith");
+  await user.type(screen.getByTestId("input-appeal-address"), "1 Main St, Harare");
   await user.type(screen.getByTestId("input-appeal-email"), "john@example.com");
   await user.type(screen.getByTestId("input-appeal-entity"), "Ministry of Info");
+  await user.type(screen.getByTestId("input-appeal-officer"), "Information Officer, Harare");
+  fireEvent.change(screen.getByTestId("input-appeal-decision-date"), { target: { value: "2026-01-15" } });
+  await user.type(screen.getByTestId("input-appeal-grounds"), "Access was refused without reasons.");
+  await user.click(screen.getByTestId("input-appeal-declaration"));
+  if (!withFile) return;
   const file = new File(["doc"], "appeal.pdf", { type: "application/pdf" });
   await user.upload(screen.getByTestId("input-appeal-file-upload"), file);
 }
 
-function submitDetails() {
+// Submits the details form only (validation failures stay on the form).
+function submitDetailsOnly() {
   const button = screen.getByTestId("button-continue-payment");
   fireEvent.submit(button.closest("form") as HTMLFormElement);
+}
+
+// Submits the details form, then confirms on the review screen.
+async function submitDetails() {
+  const button = screen.getByTestId("button-continue-payment");
+  fireEvent.submit(button.closest("form") as HTMLFormElement);
+  fireEvent.click(await screen.findByTestId("button-confirm-appeal"));
 }
 
 describe("AppealsPage", () => {
@@ -71,7 +86,7 @@ describe("AppealsPage", () => {
     const user = userEvent.setup();
     setup();
     await user.click(screen.getByTestId("button-lodge-appeal-top"));
-    submitDetails();
+    submitDetailsOnly();
     expect(await screen.findByText("Please complete all required fields.")).toBeInTheDocument();
     expect(submitAppeal).not.toHaveBeenCalled();
   });
@@ -80,10 +95,8 @@ describe("AppealsPage", () => {
     const user = userEvent.setup();
     setup();
     await user.click(screen.getByTestId("button-lodge-appeal-top"));
-    await user.type(screen.getByTestId("input-appeal-name"), "John Doe");
-    await user.type(screen.getByTestId("input-appeal-email"), "john@example.com");
-    await user.type(screen.getByTestId("input-appeal-entity"), "Ministry of Info");
-    submitDetails();
+    await fillDetails(user, false);
+    submitDetailsOnly();
     expect(await screen.findByText("Please attach at least one supporting document.")).toBeInTheDocument();
   });
 
@@ -92,11 +105,11 @@ describe("AppealsPage", () => {
     setup();
     await user.click(screen.getByTestId("button-lodge-appeal-top"));
     await fillDetails(user);
-    submitDetails();
+    await submitDetails();
 
     await waitFor(() => expect(submitAppeal).toHaveBeenCalledOnce());
     const payload = submitAppeal.mock.calls[0][0] as FormData;
-    expect(payload.get("full_name")).toBe("John Doe");
+    expect(payload.get("full_name")).toBe("John Doe Smith");
     expect(payload.get("email")).toBe("john@example.com");
     expect(String(payload.get("subject"))).toContain("FOIA Appeal - Ministry of Info");
     expect(payload.get("attachment")).toBeInstanceOf(File);
@@ -110,7 +123,7 @@ describe("AppealsPage", () => {
     setup();
     await user.click(screen.getByTestId("button-lodge-appeal-top"));
     await fillDetails(user);
-    submitDetails();
+    await submitDetails();
     await screen.findByTestId("button-pay-paynow");
 
     await user.click(screen.getByTestId("button-back-to-details"));
@@ -142,7 +155,7 @@ describe("AppealsPage", () => {
       setup();
       await user.click(screen.getByTestId("button-lodge-appeal-top"));
       await fillDetails(user);
-      submitDetails();
+      await submitDetails();
       await screen.findByTestId("button-pay-paynow");
 
       await user.click(screen.getByTestId("button-pay-paynow"));
@@ -159,7 +172,7 @@ describe("AppealsPage", () => {
     setup();
     await user.click(screen.getByTestId("button-lodge-appeal-top"));
     await fillDetails(user);
-    submitDetails();
+    await submitDetails();
     await screen.findByTestId("button-pay-paynow");
 
     await user.click(screen.getByTestId("button-pay-paynow"));
@@ -172,7 +185,7 @@ describe("AppealsPage", () => {
     setup();
     await user.click(screen.getByTestId("button-lodge-appeal-top"));
     await fillDetails(user);
-    submitDetails();
+    await submitDetails();
     await screen.findByTestId("button-upload-proof");
 
     const proof = new File(["proof"], "proof.pdf", { type: "application/pdf" });
@@ -196,7 +209,7 @@ describe("AppealsPage", () => {
     setup();
     await user.click(screen.getByTestId("button-lodge-appeal-top"));
     await fillDetails(user);
-    submitDetails();
+    await submitDetails();
     await screen.findByTestId("button-upload-proof");
 
     expect(screen.getByTestId("button-upload-proof")).toBeDisabled();
@@ -204,5 +217,20 @@ describe("AppealsPage", () => {
     expect(screen.getByText("Appeal Submitted!")).toBeInTheDocument();
     expect(screen.getByText(/FOIA appeal has been received/i)).toBeInTheDocument();
     expect(screen.queryByText(/proof of payment has been received/i)).not.toBeInTheDocument();
+  });
+
+  it("shows a review screen before creating the appeal, and Edit returns to the form", async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByTestId("button-lodge-appeal-top"));
+    await fillDetails(user);
+    submitDetailsOnly();
+    expect(await screen.findByTestId("appeal-review")).toBeInTheDocument();
+    expect(screen.getByTestId("review-appeal-entity")).toHaveTextContent("Ministry of Info");
+    expect(screen.getByTestId("review-appeal-file")).toHaveTextContent("appeal.pdf");
+    expect(submitAppeal).not.toHaveBeenCalled();
+
+    await user.click(screen.getByTestId("button-edit-appeal"));
+    expect(screen.getByTestId("input-appeal-name")).toHaveValue("John Doe");
   });
 });

@@ -86,6 +86,17 @@
             Provide the Contact Person details and Organization details. As on the official AP1 form, do not leave any question blank: where it does not apply, answer "Not applicable" or "Not known".
           </div>
 
+          <div class="alert alert-info mt-3" id="ap1Instructions">
+            <div class="fw-bold mb-1"><i class="ri-list-check-2 me-1"></i>Instructions on how to complete this form (Form AP 1, Second Schedule, Section 2)</div>
+            <ul class="mb-2 ps-3" style="font-size:13px;">
+              <li>Attach annexures wherever necessary.</li>
+              <li>Attach a certified copy of a national identity card for each director listed, the mission statement, the in-house code of ethics, the in-house code of conduct for employees (if different from the code of ethics) and the in-house style book.</li>
+              <li>Do not leave any question blank or unanswered: where necessary answer "Not applicable" or "Not known".</li>
+              <li>All responses in this form and all annexures must be typewritten.</li>
+            </ul>
+            <div style="font-size:12px;">The completed application and annexures are submitted to: The Executive Secretary, Zimbabwe Media Commission, {{ config('organization.registered_address') }}. Enquiries about this form go to the Chairman at the same address.</div>
+          </div>
+
           {{-- CONTACT PERSON --}}
           <div class="section-card">
             <div class="section-title"><i class="ri-user-3-line me-2"></i>Contact Person Details</div>
@@ -732,6 +743,17 @@
           <div class="alert alert-warning mt-3">
             <h4 class="mb-2"><i class="ri-file-text-line me-2"></i>DECLARATION</h4>
             <p class="mb-2">I declare that all the information given above, to the best of my knowledge is true and complete.</p>
+
+            <div class="row g-2 mb-2">
+              <div class="col-md-8">
+                <label class="form-label required" for="ap1SignatoryName">Signature of Applicant (full name of the person signing)</label>
+                <input type="text" class="form-control" id="ap1SignatoryName" name="declaration_signatory" maxlength="150" required>
+              </div>
+              <div class="col-md-4">
+                <label class="form-label" for="ap1DeclDate">Date</label>
+                <input type="text" class="form-control" id="ap1DeclDate" value="{{ now()->format('d M Y') }}" readonly>
+              </div>
+            </div>
 
             <div class="form-check mt-2">
               <input class="form-check-input" type="checkbox" id="ap1Agree" name="declaration_agreed" required>
@@ -1488,6 +1510,8 @@
 
       <div class="review-section mt-4">
         <h6 class="fw-bold border-bottom pb-2 mb-3"><i class="ri-checkbox-circle-line me-2"></i>Declaration</h6>
+        <p><strong>Signature of Applicant:</strong> ${escapeHtml(fd.declaration_signatory || '-')}</p>
+        <p><strong>Date:</strong> {{ now()->format('d M Y') }}</p>
         <p><strong>Agreed:</strong> ${fd.declaration_agreed ? 'Yes' : 'No'}</p>
       </div>
 

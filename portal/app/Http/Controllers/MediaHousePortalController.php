@@ -1240,11 +1240,11 @@ class MediaHousePortalController extends Controller
 
         $validated = $request->validate([
             'entity_name' => 'required|string|max:255',
-            'postal_address' => 'nullable|string|max:500',
-            'business_address' => 'nullable|string|max:500',
-            'telephone' => 'nullable|string|max:50',
+            'postal_address' => 'required|string|max:500',
+            'business_address' => 'required|string|max:500',
+            'telephone' => 'required|string|max:50',
             'financial_year' => 'required|string|max:20',
-            'media_category' => 'nullable|string|max:255',
+            'media_category' => 'required|string|max:255',
             'subsidiary_name' => 'nullable|string|max:255',
             'subsidiary_address' => 'nullable|string|max:500',
             'gross_annual_turnover' => 'required|numeric|min:0',

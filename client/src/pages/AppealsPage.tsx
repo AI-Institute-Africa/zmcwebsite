@@ -30,12 +30,21 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
 
   const [appeal, setAppeal] = useState<{ id: string; fee: number; reference?: string } | null>(null);
   const [file, setFile] = useState<File | null>(null);
-  const [form, setForm] = useState({
+  const [reviewing, setReviewing] = useState(false);
+  const emptyForm = {
     fullName: "",
+    surname: "",
+    address: "",
     email: "",
     phone: "",
+    fax: "",
     entity: "",
-  });
+    officer: "",
+    decisionDate: "",
+    grounds: "",
+    declared: false,
+  };
+  const [form, setForm] = useState(emptyForm);
 
   const [paymentBanner, setPaymentBanner] = useState<"paid" | "cancelled" | "unknown" | null>(null);
 
@@ -73,7 +82,8 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
     setPaymentError("");
     setFileError("");
     setFile(null);
-    setForm({ fullName: "", email: "", phone: "", entity: "" });
+    setReviewing(false);
+    setForm(emptyForm);
     setProofFile(null);
     setProofRef("");
     setProofError("");
@@ -105,6 +115,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
 
   const update = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
+  const todayIso = new Date().toISOString().slice(0, 10);
 
   const handleDetailsSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -114,8 +125,19 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
       return;
     }
     if (fileError) return;
-    if (!form.fullName.trim() || !form.email.trim() || !form.entity.trim()) {
+    if (
+      !form.fullName.trim() || !form.surname.trim() || !form.address.trim() || !form.email.trim() ||
+      !form.entity.trim() || !form.officer.trim() || !form.decisionDate || !form.grounds.trim()
+    ) {
       setFormError("Please complete all required fields.");
+      return;
+    }
+    if (form.decisionDate > todayIso) {
+      setFormError("The date of the decision appealed against cannot be in the future.");
+      return;
+    }
+    if (!form.declared) {
+      setFormError("Please tick the declaration to confirm the appeal is true to the best of your information and belief.");
       return;
     }
     if (!file) {
@@ -123,13 +145,37 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
       return;
     }
     setFormError("");
+    setReviewing(true); // show the review screen; the appeal is created only on "Confirm & Continue"
+  };
+
+  const confirmAppeal = async () => {
+    if (!file) return;
+    setFormError("");
     setIsSubmitting(true);
     try {
       const entity = form.entity.trim();
-      const message = `FOIA appeal submitted through the ZMC website. Public entity: ${entity}.`;
+      const applicantName = `${form.fullName.trim()} ${form.surname.trim()}`;
+      // Content follows the Fourth Schedule appeal form (FOIA General Regulations, S.I. 229 of 2021).
+      const message = [
+        "FOIA appeal (Fourth Schedule) submitted through the ZMC website.",
+        "1. APPLICANT'S DETAILS",
+        `Name: ${form.fullName.trim()}`,
+        `Surname: ${form.surname.trim()}`,
+        `Address: ${form.address.trim()}`,
+        `Telephone: ${form.phone.trim() || "N/A"}`,
+        `Fax: ${form.fax.trim() || "N/A"}`,
+        `E-mail: ${form.email.trim()}`,
+        "2. RESPONDENT'S DETAILS",
+        `Name of entity where the request was made: ${entity}`,
+        `Designation and address of officer passing the decision appealed against: ${form.officer.trim()}`,
+        `Date of decision appealed against: ${form.decisionDate}`,
+        "3. GROUNDS OF APPEAL AND RELIEF SOUGHT",
+        form.grounds.trim(),
+        `Declaration: I, ${applicantName}, the Applicant, declare that what is stated above is true to the best of my information and belief. Date: ${todayIso}.`,
+      ].join("\n");
 
       const payload = new FormData();
-      payload.append("full_name", form.fullName.trim());
+      payload.append("full_name", applicantName);
       payload.append("email", form.email.trim());
       payload.append("phone", form.phone.trim());
       payload.append("subject", `FOIA Appeal - ${entity}`.slice(0, 255));
@@ -142,6 +188,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
       const reference = data?.reference ? String(data.reference) : undefined;
       const fee = Number(data?.amount ?? data?.fee ?? data?.appeal_fee) || 10;
       setAppeal({ id: String(id), fee, reference });
+      setReviewing(false);
       setStep("payment");
     } catch (err: any) {
       setFormError(err.message || "Failed to submit your appeal. Please try again.");
@@ -374,7 +421,37 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                   </div>
                 </div>
 
-                {step === "details" ? (
+                {step === "details" && reviewing ? (
+                  <div className="flex flex-col flex-1 min-h-0" data-testid="appeal-review">
+                    <div className="p-5 md:p-8 overflow-y-auto flex-1">
+                      <h3 className="font-bold mb-3" style={{ color: "var(--neutral-800)" }}>Review your appeal</h3>
+                      <dl className="text-sm space-y-3">
+                        <div><dt className="font-semibold">Name and surname</dt><dd data-testid="review-appeal-name">{form.fullName} {form.surname}</dd></div>
+                        <div><dt className="font-semibold">Address</dt><dd data-testid="review-appeal-address">{form.address}</dd></div>
+                        <div><dt className="font-semibold">Email address</dt><dd data-testid="review-appeal-email">{form.email}</dd></div>
+                        <div><dt className="font-semibold">Telephone / Fax</dt><dd data-testid="review-appeal-phone">{form.phone || "-"} / {form.fax || "-"}</dd></div>
+                        <div><dt className="font-semibold">Public entity / authority</dt><dd data-testid="review-appeal-entity">{form.entity}</dd></div>
+                        <div><dt className="font-semibold">Officer who made the decision</dt><dd data-testid="review-appeal-officer">{form.officer}</dd></div>
+                        <div><dt className="font-semibold">Date of decision</dt><dd data-testid="review-appeal-decision-date">{form.decisionDate}</dd></div>
+                        <div><dt className="font-semibold">Grounds of appeal and relief sought</dt><dd className="whitespace-pre-wrap" data-testid="review-appeal-grounds">{form.grounds}</dd></div>
+                        <div><dt className="font-semibold">Declaration</dt><dd>Confirmed true to the best of the applicant's information and belief</dd></div>
+                        <div><dt className="font-semibold">Copy of decision</dt><dd data-testid="review-appeal-file">{file?.name ?? "-"}</dd></div>
+                      </dl>
+                      {formError && (
+                        <div className="mt-4 flex items-center gap-2 text-sm p-3 rounded-xl" style={{ background: "#fef2f2", color: "#b91c1c" }}>
+                          <AlertCircle className="w-4 h-4 flex-shrink-0" /> {formError}
+                        </div>
+                      )}
+                    </div>
+                    <div className="flex gap-3 justify-end flex-wrap p-4 md:px-8 md:py-4 border-t flex-shrink-0" style={{ borderColor: "var(--neutral-200)", background: "var(--neutral-50)", borderRadius: "0 0 1rem 1rem" }}>
+                      <button type="button" onClick={() => setReviewing(false)} disabled={isSubmitting} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-200)" }} data-testid="button-edit-appeal">Edit</button>
+                      <button type="button" onClick={confirmAppeal} disabled={isSubmitting} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer flex items-center gap-2 disabled:opacity-60" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }} data-testid="button-confirm-appeal">
+                        {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
+                        {isSubmitting ? "Submitting..." : "Confirm & Continue to Payment"}
+                      </button>
+                    </div>
+                  </div>
+                ) : step === "details" ? (
                   <form onSubmit={handleDetailsSubmit} className="flex flex-col flex-1 min-h-0">
                     <div className="p-5 md:p-8 overflow-y-auto flex-1">
                       {appeal && (
@@ -383,9 +460,20 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                         </div>
                       )}
                       <fieldset disabled={!!appeal} className="border-none p-0 m-0 min-w-0">
+                      <h4 className="font-bold text-sm mb-3" style={{ color: "var(--neutral-800)" }}>1. Applicant's details</h4>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                        <div>
+                          <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Name *</label>
+                          <input type="text" required value={form.fullName} onChange={update("fullName")} placeholder="First name(s)" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-name" />
+                        </div>
+                        <div>
+                          <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Surname *</label>
+                          <input type="text" required value={form.surname} onChange={update("surname")} placeholder="Surname" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-surname" />
+                        </div>
+                      </div>
                       <div className="mb-4">
-                        <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Your Full Name *</label>
-                        <input type="text" required value={form.fullName} onChange={update("fullName")} placeholder="Enter your full name" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-name" />
+                        <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Address *</label>
+                        <input type="text" required value={form.address} onChange={update("address")} placeholder="Postal or physical address" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-address" />
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
                         <div>
@@ -396,17 +484,39 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                           <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Phone Number</label>
                           <input type="tel" value={form.phone} onChange={update("phone")} placeholder="+263..." className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-phone" />
                         </div>
+                        <div>
+                          <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Fax</label>
+                          <input type="tel" value={form.fax} onChange={update("fax")} placeholder="Fax number" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-fax" />
+                        </div>
                       </div>
+                      <h4 className="font-bold text-sm mb-3 mt-2" style={{ color: "var(--neutral-800)" }}>2. Respondent's details</h4>
                       <div className="mb-4">
-                        <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Public Entity / Authority *</label>
+                        <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Name of entity where the request for access to information was made *</label>
                         <input type="text" required value={form.entity} onChange={update("entity")} placeholder="Name of the public entity you are appealing against" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-entity" />
                       </div>
                       <div className="mb-4">
-                        <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Supporting Documents *</label>
+                        <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Designation and address of the officer passing the decision appealed against *</label>
+                        <input type="text" required value={form.officer} onChange={update("officer")} placeholder="e.g. Information Officer, Ministry of ..., address" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-officer" />
+                      </div>
+                      <div className="mb-4">
+                        <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Date of decision appealed against *</label>
+                        <input type="date" required max={todayIso} value={form.decisionDate} onChange={update("decisionDate")} className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-decision-date" />
+                      </div>
+                      <h4 className="font-bold text-sm mb-3 mt-2" style={{ color: "var(--neutral-800)" }}>3. Grounds of appeal and relief sought</h4>
+                      <div className="mb-4">
+                        <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Grounds of appeal and relief sought, if any (provide details) *</label>
+                        <textarea required rows={4} value={form.grounds} onChange={update("grounds")} placeholder="State why you are appealing and what you want the Commission to order" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-grounds" />
+                      </div>
+                      <div className="mb-4">
+                        <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Copy of the decision appealed against (and any supporting documents) *</label>
                         <input type="file" required={!appeal} accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={handleFileChange} className="w-full py-2.5 px-4 rounded-xl text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:cursor-pointer" style={inputStyle} data-testid="input-appeal-file-upload" />
                         <p className="text-xs mt-1" style={{ color: "var(--neutral-500)" }}>Attach the completed FOIA Appeal Form or other supporting documents. Accepted: PDF, DOC, DOCX, JPG, PNG (max 10MB). You may also email documents to {CONTACT_EMAIL}.</p>
                         {fileError && <p className="text-xs mt-1" style={{ color: "#dc2626" }} data-testid="text-file-error-appeal">{fileError}</p>}
                       </div>
+                      <label className="flex items-start gap-2 text-sm mb-2" style={{ color: "var(--neutral-700)" }}>
+                        <input type="checkbox" checked={form.declared} onChange={(e) => setForm((f) => ({ ...f, declared: e.target.checked }))} className="mt-1" data-testid="input-appeal-declaration" />
+                        <span>I, the Applicant, declare that what is stated above is true to the best of my information and belief.</span>
+                      </label>
                       </fieldset>
                       {formError && (
                         <div className="flex items-center gap-2 text-sm p-3 rounded-xl" style={{ background: "#fef2f2", color: "#b91c1c" }}>
@@ -417,8 +527,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                     <div className="flex gap-3 justify-end flex-wrap p-4 md:px-8 md:py-4 border-t flex-shrink-0" style={{ borderColor: "var(--neutral-200)", background: "var(--neutral-50)", borderRadius: "0 0 1rem 1rem" }}>
                       <button type="button" onClick={closeModal} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-200)" }} data-testid="button-cancel-appeal">Cancel</button>
                       <button type="submit" disabled={isSubmitting} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer flex items-center gap-2 disabled:opacity-60" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }} data-testid="button-continue-payment">
-                        {isSubmitting ? <Loader2 className="w-4 h-4 animate-spin" /> : null}
-                        {isSubmitting ? "Submitting..." : appeal ? "Back to Payment" : "Continue to Payment"}
+                        {appeal ? "Back to Payment" : "Review & Continue"}
                       </button>
                     </div>
                   </form>

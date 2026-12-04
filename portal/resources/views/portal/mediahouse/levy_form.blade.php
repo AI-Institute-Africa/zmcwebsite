@@ -56,7 +56,8 @@
 
   <div class="form-container">
     <div class="form-header" style="padding:24px 28px;">
-      <h1 style="font-size:17px;">AP6 — Declaration of Gross Annual Turnover &amp; Levy Calculation</h1>
+      <h1 style="font-size:17px;">Form AP 6 — Declaration of Gross Annual Turnover &amp; Levy Calculation</h1>
+      <p class="m-0 mb-1" style="font-size:12px; opacity:.85;">Access to Information and Protection of Privacy (Registration, Accreditation and Levy) (Amendment) Regulations 2004 (No. 1), Second Schedule (Section 2). Please write or type clearly.</p>
       <p class="m-0" style="font-size:13px; line-height:1.6;">
         Every registered media house shall pay an annual levy equal to <strong>0.5%</strong> of its gross annual turnover. Complete this form to declare your turnover and calculate the levy payable.
       </p>
@@ -68,28 +69,28 @@
         <div class="section-title"><i class="ri-building-2-line me-2"></i>Entity Details</div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label required">Name of Mass Media Owner (proprietor, company, body corporate or trust)</label>
+            <label class="form-label required">1. Name of Mass Media Owner (proprietor, company, body corporate or trust by whom the business or organisation is owned or controlled)</label>
             <input type="text" class="form-control" name="entity_name" required>
           </div>
         </div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label">Postal Address (P.O. Box or address where post is normally delivered)</label>
-            <textarea class="form-control" name="postal_address" rows="2"></textarea>
+            <label class="form-label required">2. Postal Address (P.O. Box or address to which post is normally delivered)</label>
+            <textarea class="form-control" name="postal_address" rows="2" required></textarea>
           </div>
           <div class="form-field">
-            <label class="form-label">Business Address (building, street, town or suburb)</label>
-            <textarea class="form-control" name="business_address" rows="2"></textarea>
+            <label class="form-label required">3. Business Address (building, name and number of street, town or suburb or other descriptive business address)</label>
+            <textarea class="form-control" name="business_address" rows="2" required></textarea>
           </div>
         </div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label">Telephone Number(s)</label>
-            <input type="text" class="form-control" name="telephone">
+            <label class="form-label required">4. Telephone Number(s) of the business submitting the levy form</label>
+            <input type="text" class="form-control" name="telephone" required>
           </div>
           <div class="form-field">
-            <label class="form-label">Category of Mass Media Service</label>
-            <select class="form-control" name="media_category">
+            <label class="form-label required">6. Category of Mass Media Service (e.g. video department, magazine, advertising, newspaper, news agency)</label>
+            <select class="form-control" name="media_category" required>
               <option value="">Select</option>
               <option>Community Media</option>
               <option>Advertising Agency as Media Service</option>
@@ -110,11 +111,11 @@
         <div class="section-title"><i class="ri-building-4-line me-2"></i>Subsidiary / Branch (if applicable)</div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label">Name of Subsidiary, Employer or Branch (where relevant)</label>
+            <label class="form-label">6. Name of Subsidiary, Employer or Branch (where relevant)</label>
             <input type="text" class="form-control" name="subsidiary_name">
           </div>
           <div class="form-field">
-            <label class="form-label">Address of Subsidiary, Employer or Branch</label>
+            <label class="form-label">6. Address of Subsidiary, Employer or Branch (where relevant)</label>
             <textarea class="form-control" name="subsidiary_address" rows="2"></textarea>
           </div>
         </div>
@@ -124,7 +125,7 @@
         <div class="section-title"><i class="ri-money-dollar-circle-line me-2"></i>Financial Declaration</div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label required">Financial Year Ending (year of the audited accounts)</label>
+            <label class="form-label required">5. Financial Year (with audited accounts) - Ending</label>
             <select class="form-control" name="financial_year" required>
               <option value="">Select</option>
               @for($y = now()->year; $y >= now()->year - 5; $y--)
@@ -143,13 +144,13 @@
         </div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label required" for="ap6YearEnd">Financial year ended (date the audited year ended)</label>
+            <label class="form-label required" for="ap6YearEnd">5. Financial year ended (date the audited year ended)</label>
             <input type="date" class="form-control" id="ap6YearEnd" name="financial_year_end" max="{{ now()->toDateString() }}" required>
           </div>
         </div>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label required">Total Gross Annual Turnover (audited, in terms of Section 10)</label>
+            <label class="form-label required">7. Total Gross Annual Turnover (audited in terms of Section 10)</label>
             <div class="input-group">
               <span class="input-group-text" id="ap6CurrencySymbol">$</span>
               <input type="number" class="form-control" name="gross_annual_turnover" id="ap6Turnover" step="0.01" min="0" required oninput="ap6CalcLevy()">
@@ -160,7 +161,7 @@
         <div class="mt-3 p-3 border rounded-3" style="background:#f0fdf4;">
           <div class="d-flex justify-content-between align-items-center">
             <div>
-              <div class="text-muted" style="font-size:12px;">Payment due to the Media and Information Fund</div>
+              <div class="text-muted" style="font-size:12px;">8. Payment due to the Media and Information Fund</div>
               <div class="fw-bold" style="font-size:16px;">{{ rtrim(rtrim(number_format((float) config('fees.media_house.levy_rate') * 100, 3), '0'), '.') }}% of Gross Annual Turnover</div>
             </div>
             <div class="text-end">
@@ -212,11 +213,11 @@
         <p class="small text-muted">I declare that the information given above, to the best of my knowledge, is true and complete, and that the turnover stated is the audited gross annual turnover.</p>
         <div class="form-row">
           <div class="form-field">
-            <label class="form-label required" for="ap6SignatoryName">Name of owner or authorised representative</label>
+            <label class="form-label required" for="ap6SignatoryName">9. Signature - name of owner or authorised representative</label>
             <input type="text" class="form-control" id="ap6SignatoryName" name="signatory_name" maxlength="150" required>
           </div>
           <div class="form-field">
-            <label class="form-label" for="ap6DeclDate">Date</label>
+            <label class="form-label" for="ap6DeclDate">9. Date</label>
             <input type="text" class="form-control" id="ap6DeclDate" value="{{ now()->format('d M Y') }}" readonly>
           </div>
         </div>
@@ -421,6 +422,10 @@
     if (!financialYear) { alert('Please select the financial year.'); return; }
     if (!turnover || parseFloat(turnover) <= 0) { alert('Please enter the gross annual turnover.'); return; }
     if (!form.querySelector('[name="financial_year_end"]').value) { alert('Please enter the date your financial year ended.'); return; }
+    if (!form.querySelector('[name="postal_address"]').value.trim()) { alert('Please enter the postal address (item 2).'); return; }
+    if (!form.querySelector('[name="business_address"]').value.trim()) { alert('Please enter the business address (item 3).'); return; }
+    if (!form.querySelector('[name="telephone"]').value.trim()) { alert('Please enter the telephone number(s) (item 4).'); return; }
+    if (!form.querySelector('[name="media_category"]').value) { alert('Please select the category of mass media service (item 6).'); return; }
     if (!form.querySelector('[name="signatory_name"]').value.trim()) { alert('Please enter the name of the owner or authorised representative.'); return; }
     if (!form.querySelector('[name="declaration_confirmed"]').checked) { alert('Please confirm the declaration.'); return; }
 
