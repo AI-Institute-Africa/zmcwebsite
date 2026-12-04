@@ -8,3 +8,4 @@ vite.config.ts.*
 data/
 __pycache__/
 *.pyc
+zmc.md
