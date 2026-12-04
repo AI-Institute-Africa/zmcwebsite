@@ -1,3 +1,4 @@
+app/Http/Controllers/MediaHousePortalController.php
 app/Http/Controllers/Staff/ApplicationDetailsController.php
 app/Providers/AppServiceProvider.php
 app/Support/ApplicationStatus.php
@@ -60,6 +61,8 @@ resources/views/layouts/auth.blade.php
 resources/views/layouts/favicon.blade.php
 resources/views/layouts/mediahouse-portal.blade.php
 resources/views/layouts/portal.blade.php
+resources/views/layouts/sidebar.blade.php
+resources/views/layouts/sidebar_staff.blade.php
 resources/views/layouts/staff.blade.php
 resources/views/layouts/topbar.blade.php
 resources/views/messages/index.blade.php
@@ -100,6 +103,8 @@ resources/views/portal/mediahouse/settings.blade.php
 resources/views/portal/mediahouse/staff/index.blade.php
 resources/views/portal/notices-events/index.blade.php
 resources/views/portal/partials/custom_form_fields.blade.php
+resources/views/portal/partials/form_instructions.blade.php
+resources/views/portal/partials/form_review_modal.blade.php
 resources/views/portal/partials/payment_modal.blade.php
 resources/views/portal/payment-pending.blade.php
 resources/views/portal/payment-success.blade.php
@@ -234,6 +239,7 @@ resources/views/staff/it/dashboard/qr-security.blade.php
 resources/views/staff/it/dashboard/records.blade.php
 resources/views/staff/it/dashboard/reports.blade.php
 resources/views/staff/it/dashboard/roles.blade.php
+resources/views/staff/it/dashboard/security.blade.php
 resources/views/staff/it/dashboard/system.blade.php
 resources/views/staff/it/dashboard/temp-roles.blade.php
 resources/views/staff/it/dashboard/templates.blade.php
@@ -318,6 +324,3 @@ resources/views/staff/superadmin/applications/show.blade.php
 resources/views/staff/superadmin/dashboard.blade.php
 resources/views/website/event-show.blade.php
 resources/views/website/notice-show.blade.php
-resources/views/staff/it/dashboard/security.blade.php
-resources/views/layouts/sidebar.blade.php
-resources/views/layouts/sidebar_staff.blade.php
