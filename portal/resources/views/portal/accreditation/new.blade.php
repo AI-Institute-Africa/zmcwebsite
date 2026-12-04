@@ -806,14 +806,10 @@
           </div>
 
           <div class="scope-local">
-            <div class="af-row">
+            <div class="af-row single">
               <div class="af-field">
                 <label class="af-lbl">Previous Media Card No. (if any)</label>
                 <input type="text" class="form-control" name="previous_media_card_no">
-              </div>
-              <div class="af-field">
-                <label class="af-lbl">Driver's Licence No. (if any)</label>
-                <input type="text" class="form-control" name="drivers_licence_no" placeholder="Not applicable">
               </div>
             </div>
           </div>
@@ -2436,7 +2432,6 @@
             <div class="col-6"><p><strong>Nationality:</strong> ${formData.nationality || '-'}</p></div>
             <div class="col-6"><p><strong>Place and Country of Birth:</strong> ${formData.birth_place || '-'}</p></div>
             <div class="col-6"><p><strong>Previous Media Card No:</strong> ${formData.previous_media_card_no || '-'}</p></div>
-            <div class="col-6"><p><strong>Driver's Licence No:</strong> ${formData.drivers_licence_no || '-'}</p></div>
             ${personalExtra}
             <div class="col-12"><p><strong>Residential Address:</strong> ${formData.address || '-'}</p></div>
             <div class="col-6"><p><strong>Phone:</strong> ${(formData.phone_country_code || '') + ' ' + (formData.phone || '-')}</p></div>

@@ -35,19 +35,41 @@
     }
 
     function labelFor(el, form) {
+      if (el.type === 'radio') {
+        // The question is the group's heading label, not the option's own label.
+        for (let n = el.parentElement; n && n !== form; n = n.parentElement) {
+          const l = Array.from(n.children).find(c => c.matches && c.matches('label.form-label, .form-label, .af-lbl'));
+          if (l) return l.textContent;
+        }
+        return el.name || '';
+      }
       if (el.id) {
         const l = form.querySelector('label[for="' + (window.CSS && CSS.escape ? CSS.escape(el.id) : el.id) + '"]');
         if (l) return l.textContent;
       }
-      const wrap = el.closest('.form-field, .mb-3, .col-12, .col-md-6, .col-md-4, .col-md-3');
-      const l = wrap && wrap.querySelector('.form-label, label');
+      if (/(country_code|dial)/i.test(el.name || '')) return 'Dial code';
+      const wrap = el.closest('.form-field, .af-field, .mb-3, .col-12, .col-md-6, .col-md-4, .col-md-3');
+      const l = wrap && wrap.querySelector('.form-label, .af-lbl, label');
       return l ? l.textContent : (el.getAttribute('placeholder') || el.name || '');
+    }
+
+    // Hidden by conditional logic (not merely on another wizard step).
+    function isConditionallyHidden(el, form) {
+      for (let n = el; n && n !== form; n = n.parentElement) {
+        if (n.hidden || (n.classList && n.classList.contains('d-none'))) return true;
+        const st = (n.getAttribute && n.getAttribute('style')) || '';
+        if (/display\s*:\s*none/i.test(st)) return true;
+      }
+      return false;
     }
 
     function clean(t) { return String(t || '').replace(/\s+/g, ' ').replace(/\*+$/, '').trim(); }
 
     function valueOf(el) {
-      if (el.tagName === 'SELECT') return el.selectedIndex >= 0 ? el.options[el.selectedIndex].text.trim() : '';
+      if (el.tagName === 'SELECT') {
+        if (el.selectedIndex < 0 || String(el.value || '') === '') return ''; // placeholder option = nothing chosen
+        return el.options[el.selectedIndex].text.trim();
+      }
       return String(el.value || '').trim();
     }
 
@@ -77,7 +99,7 @@
       });
       const seenRadio = new Set();
       root.querySelectorAll('input, select, textarea').forEach(el => {
-        if (done.has(el) || el.type === 'hidden' || el.type === 'button' || el.type === 'submit' || el.disabled) return;
+        if (done.has(el) || isConditionallyHidden(el, form) || el.type === 'hidden' || el.type === 'button' || el.type === 'submit' || el.disabled) return;
         if (el.name === '_token') return;
         let val;
         if (el.type === 'file') {
@@ -101,6 +123,7 @@
           '</div><div class="col-sm-7" style="white-space:pre-wrap;">' + esc(val) + '</div></div>';
       });
       root.querySelectorAll('table').forEach(t => {
+        if (isConditionallyHidden(t, form)) return;
         const cap = t.closest('.form-field, .table-responsive, div');
         const title = cap && cap.querySelector('.form-label, h4, h5, h6');
         rows += (title ? '<div class="fw-semibold mt-2 mb-1" style="font-size:13px;">' + esc(clean(title.textContent)) + '</div>' : '') + tableHtml(t);
@@ -114,9 +137,10 @@
       if (!form) { if (opts.onConfirm) opts.onConfirm(); return; }
       const body = document.getElementById('zmcFormReviewBody');
       let html = '';
-      const sections = form.querySelectorAll('.section-card');
+      let sections = form.querySelectorAll('.section-card');
+      if (!sections.length) sections = form.querySelectorAll('.card'); // e.g. AP5 confirm forms
       sections.forEach(card => {
-        const t = card.querySelector('.section-title');
+        const t = card.querySelector('.section-title, h3, h4, h5');
         const inner = blockHtml(card, form);
         if (!inner) return;
         html += '<div class="border rounded p-3 mb-3"><div class="fw-bold mb-2">' + (t ? esc(clean(t.textContent)) : '') + '</div>' + inner + '</div>';

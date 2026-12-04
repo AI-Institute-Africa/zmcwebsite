@@ -98,7 +98,7 @@ These changes were written without a runnable Laravel install (no `vendor/`), so
 - [ ] AP6 labels carry the paper item numbers 1-9; postal address, business address, telephone and category are required (client and server); Form AP 6 regulation reference shown.
 - [ ] Not verified against paper: AP2-AP5 (no hardcopies supplied).
 - [ ] AP2 and AP4: paper instruction block (shared `portal/partials/form_instructions.blade.php`) on step 1; declaration asks for the signatory name and date (client-side required; stored as `declaration_signatory`).
-- [ ] AP3: instruction block with processing times; local form has Driver's Licence No., Training and Awards; all show on the review.
+- [ ] AP3: instruction block with processing times; local form has Training and Awards (Driver's Licence stays removed by earlier change request); both show on the review.
 - [ ] AP5 (media house): instruction block above the "any changes?" choice.
 - [ ] FOIA appeal follows the Fourth Schedule (S.I. 229 of 2021): name, surname, address, telephone, fax, e-mail; entity, officer designation and address, date of decision; grounds and relief; declaration; copy of the decision attached. All sent in the appeal message.
 - [ ] Open: the regulations set the appeal fee at ZWL$5 000; the page shows whatever fee the portal returns (default 10). Confirm the intended fee with ZMC.
