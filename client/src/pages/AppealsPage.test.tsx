@@ -24,14 +24,14 @@ function setup() {
 }
 
 async function fillDetails(user: ReturnType<typeof userEvent.setup>, withFile = true) {
-  await user.type(screen.getByTestId("input-appeal-name"), "John Doe");
-  await user.type(screen.getByTestId("input-appeal-surname"), "Smith");
-  await user.type(screen.getByTestId("input-appeal-address"), "1 Main St, Harare");
-  await user.type(screen.getByTestId("input-appeal-email"), "john@example.com");
-  await user.type(screen.getByTestId("input-appeal-entity"), "Ministry of Info");
-  await user.type(screen.getByTestId("input-appeal-officer"), "Information Officer, Harare");
+  fireEvent.change(screen.getByTestId("input-appeal-name"), { target: { value: "John Doe" } });
+  fireEvent.change(screen.getByTestId("input-appeal-surname"), { target: { value: "Smith" } });
+  fireEvent.change(screen.getByTestId("input-appeal-address"), { target: { value: "1 Main St, Harare" } });
+  fireEvent.change(screen.getByTestId("input-appeal-email"), { target: { value: "john@example.com" } });
+  fireEvent.change(screen.getByTestId("input-appeal-entity"), { target: { value: "Ministry of Info" } });
+  fireEvent.change(screen.getByTestId("input-appeal-officer"), { target: { value: "Information Officer, Harare" } });
   fireEvent.change(screen.getByTestId("input-appeal-decision-date"), { target: { value: "2026-01-15" } });
-  await user.type(screen.getByTestId("input-appeal-grounds"), "Access was refused without reasons.");
+  fireEvent.change(screen.getByTestId("input-appeal-grounds"), { target: { value: "Access was refused without reasons." } });
   await user.click(screen.getByTestId("input-appeal-declaration"));
   if (!withFile) return;
   const file = new File(["doc"], "appeal.pdf", { type: "application/pdf" });
