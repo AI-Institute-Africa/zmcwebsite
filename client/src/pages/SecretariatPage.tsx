@@ -1,19 +1,10 @@
 import { useEffect, useState } from "react";
-import { GraduationCap, User, X, ZoomIn } from "lucide-react";
+import { GraduationCap } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
-import { portalApi, portalPublicUrl } from "../lib/api";
+import zmcLogo from "@assets/zmc_logo-removebg-preview_1771225841865.png";
+import { portalApi } from "../lib/api";
 
-import imgResearchTraining from "@assets/Manager_Research,_Training_and_Development_1771232078116.jpg";
-import imgProcurement from "@assets/Manager_Procurement_1771232078118.jpg";
-import imgHR from "@assets/Manager_Human_Resources_1771232078120.jpg";
-import imgAudit from "@assets/Manager_Audit_1771232078121.jpg";
-import imgDirectorMDG from "@assets/Director_Media_Development_and_Governance_(Acting_Executive_Se_1771232078121.jpg";
-import imgActingChiefAccountant from "@assets/Acting_Chief_Accountant_1771232078122.jpg";
-import imgRegistrar from "@assets/Registrar_1771233019279.jpg";
-import imgExecutiveSecretary from "@assets/Executive_Secretary_1775034529169.jpg";
-import imgPrincipalDirector from "@assets/Principal_Director_1_1775034529168.jpg";
-import imgAdminManager from "@assets/Administration_Manager_1775034529169.jpg";
 
 interface SecretariatPageProps {
   onNavigate: (page: string) => void;
@@ -31,7 +22,6 @@ interface WebsitePerson {
 
 export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
   const { t } = useLanguage();
-  const [zoomedImage, setZoomedImage] = useState<{ src: string; title: string } | null>(null);
   const [managedPeople, setManagedPeople] = useState<WebsitePerson[] | null>(null);
 
   useEffect(() => {
@@ -52,25 +42,21 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
     department?: string;
     role?: string;
     scope?: string;
-    image?: string;
   }
 
   const secretariatTeam = {
     head: {
       title: "Executive Secretary",
       scope: "Chief Executive Officer of the Commission, leading the Secretariat",
-      image: imgExecutiveSecretary,
     },
     principalDirector: {
       title: "Chief Director",
       scope: "Supports the Secretary in strategic and operational matters",
-      image: imgPrincipalDirector,
     },
     managers: [
       {
         title: "Director",
         department: "Media Development and Governance",
-        image: imgDirectorMDG,
       },
       {
         title: "Director",
@@ -86,16 +72,16 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
       },
     ] as TeamMember[],
     staff: [
-      { title: "Manager", department: "Procurement", image: imgProcurement },
-      { title: "Manager", department: "Research, Training and Development", image: imgResearchTraining },
-      { title: "Manager", department: "Human Resources", image: imgHR },
+      { title: "Manager", department: "Procurement" },
+      { title: "Manager", department: "Research, Training and Development" },
+      { title: "Manager", department: "Human Resources" },
       { title: "Manager", department: "Legal Services" },
-      { title: "Manager", department: "Audit", image: imgAudit },
-      { title: "Registrar", department: "Registration & Accreditation", image: imgRegistrar },
-      { title: "Acting Chief Accountant", department: "Finance", image: imgActingChiefAccountant },
+      { title: "Manager", department: "Audit" },
+      { title: "Registrar", department: "Registration & Accreditation" },
+      { title: "Acting Chief Accountant", department: "Finance" },
       { title: "Manager", department: "Public Information Compliance" },
       { title: "Manager", department: "IT" },
-      { title: "Manager", department: "Admin", image: imgAdminManager },
+      { title: "Manager", department: "Admin" },
       { title: "Manager", department: "Communications and PR" },
     ] as TeamMember[],
   };
@@ -117,16 +103,14 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
   const personSubtitle = (person: WebsitePerson) =>
     [person.position, person.department].filter(Boolean).join(" • ");
 
-  const PersonCard = ({ title, subtitle, scope, size = "md", highlight = false, image }: {
+  const PersonCard = ({ title, subtitle, scope, size = "md", highlight = false }: {
     title: string;
     subtitle?: string;
     scope?: string;
     size?: "lg" | "md" | "sm";
     highlight?: boolean;
-    image?: string;
   }) => {
     const avatarSize = size === "lg" ? "w-32 h-32 md:w-40 md:h-40" : size === "md" ? "w-24 h-24 md:w-28 md:h-28" : "w-20 h-20 md:w-24 md:h-24";
-    const iconSize = size === "lg" ? "w-12 h-12 md:w-14 md:h-14" : size === "md" ? "w-8 h-8 md:w-10 md:h-10" : "w-6 h-6 md:w-7 md:h-7";
 
     return (
       <div
@@ -137,30 +121,10 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
         }}
       >
         <div
-          className={`${avatarSize} rounded-full mx-auto mb-3 flex items-center justify-center overflow-hidden relative group cursor-pointer`}
-          style={{
-            background: image
-              ? "transparent"
-              : highlight
-                ? "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)"
-                : "var(--neutral-100)",
-          }}
-          onClick={() => image && setZoomedImage({ src: image, title: `${title}${subtitle ? ' - ' + subtitle : ''}` })}
+          className={`${avatarSize} rounded-full mx-auto mb-3 flex items-center justify-center overflow-hidden`}
+          style={{ background: "var(--neutral-100)" }}
         >
-          {image ? (
-            <>
-              <img
-                src={image}
-                alt={title}
-                className="w-full h-full object-cover object-top"
-              />
-              <div className="absolute inset-0 bg-black/0 group-hover:bg-black/30 transition-all flex items-center justify-center">
-                <ZoomIn className="w-6 h-6 text-white opacity-0 group-hover:opacity-100 transition-all" />
-              </div>
-            </>
-          ) : (
-            <User className={`${iconSize} ${highlight ? "text-white" : ""}`} style={highlight ? {} : { color: "var(--neutral-400)" }} />
-          )}
+          <img src={zmcLogo} alt="Zimbabwe Media Commission logo" className="w-full h-full object-contain p-2" />
         </div>
         <h4
           className={`mb-1 ${size === "lg" ? "text-lg md:text-xl" : size === "md" ? "text-base md:text-lg" : "text-sm md:text-base"}`}
@@ -211,7 +175,6 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
                   title={executiveSecretary.name}
                   subtitle={personSubtitle(executiveSecretary)}
                   scope={executiveSecretary.biography || undefined}
-                  image={portalPublicUrl(executiveSecretary.image_url) || undefined}
                   size="lg"
                   highlight
                 />
@@ -219,7 +182,6 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
                 <PersonCard
                   title={secretariatTeam.head.title}
                   scope={secretariatTeam.head.scope}
-                  image={secretariatTeam.head.image}
                   size="lg"
                   highlight
                 />
@@ -244,7 +206,6 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
                   title={principalDirector.name}
                   subtitle={personSubtitle(principalDirector)}
                   scope={principalDirector.biography || undefined}
-                  image={portalPublicUrl(principalDirector.image_url) || undefined}
                   size="md"
                   highlight
                 />
@@ -252,7 +213,6 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
                 <PersonCard
                   title={secretariatTeam.principalDirector.title}
                   scope={secretariatTeam.principalDirector.scope}
-                  image={secretariatTeam.principalDirector.image}
                   size="md"
                   highlight
                 />
@@ -275,17 +235,18 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
               Directors
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 max-w-[1100px] mx-auto">
-              {secretariatTeam.managers.map((person, index) => (
-                <PersonCard
-                  key={`default-director-${index}`}
-                  title={person.title}
-                  subtitle={person.department}
-                  scope={person.scope}
-                  image={person.image}
-                  size="md"
-                />
-              ))}
-              {(directors ?? []).map((person) => <PersonCard key={person.id} title={person.name} subtitle={personSubtitle(person)} scope={person.biography || undefined} image={portalPublicUrl(person.image_url) || undefined} size="md" />)}
+              {/* Portal-managed profiles replace the built-in defaults (never both, or people appear twice). */}
+              {directors?.length
+                ? directors.map((person) => <PersonCard key={person.id} title={person.name} subtitle={personSubtitle(person)} scope={person.biography || undefined} size="md" />)
+                : secretariatTeam.managers.map((person, index) => (
+                    <PersonCard
+                      key={`default-director-${index}`}
+                      title={person.title}
+                      subtitle={person.department}
+                      scope={person.scope}
+                      size="md"
+                    />
+                  ))}
             </div>
             </div>
           )}
@@ -304,17 +265,17 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
               Managers & Senior Staff
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {secretariatTeam.staff.map((person, index) => (
-                <PersonCard
-                  key={`default-staff-${index}`}
-                  title={person.title}
-                  subtitle={person.department}
-                  scope={person.scope}
-                  image={person.image}
-                  size="sm"
-                />
-              ))}
-              {(staff ?? []).map((person) => <PersonCard key={person.id} title={person.name} subtitle={personSubtitle(person)} scope={person.biography || undefined} image={portalPublicUrl(person.image_url) || undefined} size="sm" />)}
+              {staff?.length
+                ? staff.map((person) => <PersonCard key={person.id} title={person.name} subtitle={personSubtitle(person)} scope={person.biography || undefined} size="sm" />)
+                : secretariatTeam.staff.map((person, index) => (
+                    <PersonCard
+                      key={`default-staff-${index}`}
+                      title={person.title}
+                      subtitle={person.department}
+                      scope={person.scope}
+                      size="sm"
+                    />
+                  ))}
             </div>
             </div>
           )}
@@ -350,33 +311,6 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
           </div>
         </div>
       </div>
-
-      {/* Image Zoom Modal */}
-      {zoomedImage && (
-        <div
-          className="fixed inset-0 z-[2000] flex items-center justify-center p-4"
-          style={{ background: "rgba(0,0,0,0.8)" }}
-          onClick={() => setZoomedImage(null)}
-        >
-          <button
-            onClick={() => setZoomedImage(null)}
-            className="absolute top-4 right-4 w-10 h-10 rounded-full flex items-center justify-center border-none cursor-pointer text-white z-10"
-            style={{ background: "rgba(255,255,255,0.2)" }}
-            data-testid="button-close-zoom"
-          >
-            <X className="w-6 h-6" />
-          </button>
-          <div className="max-w-[500px] w-full" onClick={(e) => e.stopPropagation()}>
-            <img
-              src={zoomedImage.src}
-              alt={zoomedImage.title}
-              className="w-full h-auto rounded-2xl"
-              style={{ maxHeight: "80vh", objectFit: "contain" }}
-            />
-            <p className="text-white text-center mt-4 text-lg font-semibold">{zoomedImage.title}</p>
-          </div>
-        </div>
-      )}
     </div>
   );
 }
