@@ -33,7 +33,9 @@ return [
         'local' => [
             'driver' => 'local',
             'root' => storage_path('app/private'),
-            'serve' => true,
+            // Off: its signed-URL route claims /storage/{path}, which is where
+            // PrivateStorageController serves private applicant uploads.
+            'serve' => false,
             'throw' => false,
             'report' => false,
         ],
