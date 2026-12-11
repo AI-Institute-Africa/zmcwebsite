@@ -16,6 +16,13 @@
     .notice-meta { font-size: 13px; opacity: 0.8; }
     .notice-body { padding: 36px; font-size: 15px; line-height: 1.8; white-space: pre-wrap; }
     .notice-image { width: 100%; max-height: 400px; object-fit: cover; }
+    .notice-body, .notice-hero h1 { overflow-wrap: anywhere; }
+    @media (max-width: 576px) {
+      .notice-hero { padding: 24px 18px; }
+      .notice-hero h1 { font-size: 20px; }
+      .notice-body { padding: 20px 18px; }
+      .zmc-header img { height: 40px; }
+    }
   </style>
   @include('layouts.favicon')
 </head>

@@ -189,14 +189,16 @@
     real.forEach(function (tr) {
       Array.prototype.forEach.call(tr.children, function (td, i) { if (labels[i] && !td.hasAttribute('data-label')) td.setAttribute('data-label', labels[i]); });
     });
+    // Scroll wrapper: bare tables (no .table-responsive in markup) always get one, so wide
+    // tables scroll inside themselves on phones instead of being clipped by the page-level
+    // overflow-x guard. Tall tables additionally cap height with a sticky header.
+    var wrap = table.closest('.table-responsive, .zmc-table-scroll, .zmc-table-scroll-x');
+    if (!wrap && table.parentNode) {
+      wrap = document.createElement('div');
+      wrap.className = 'zmc-table-scroll-x' + (real.length > 12 ? ' zmc-table-scroll' : '');
+      table.parentNode.insertBefore(wrap, table); wrap.appendChild(table);
+    } else if (wrap && real.length > 12) wrap.classList.add('zmc-table-scroll');
     if (real.length < 3) return;
-
-    // sticky header: constrain tall tables inside their scroll wrapper
-    var wrap = table.closest('.table-responsive');
-    if (real.length > 12) {
-      if (wrap) wrap.classList.add('zmc-table-scroll');
-      else { wrap = document.createElement('div'); wrap.className = 'zmc-table-scroll'; table.parentNode.insertBefore(wrap, table); wrap.appendChild(table); }
-    }
 
     // sorting (this page only)
     ths.forEach(function (th, idx) {
@@ -497,6 +499,102 @@
     });
 
   }
+
+  /* ------------------------------------------- file uploads: type + size */
+  // Mirror the server rules in the browser so a wrong-type or oversized file is
+  // rejected at selection / step-navigation time, with a plain-language reason,
+  // instead of failing only at final submit. Limits come from data-max-kb when
+  // present, else the form's data-max-kb, else the server defaults: 10 MB for
+  // accreditation/payment-proof files, 40 MB for media-house documents.
+  function fileProblem(input, file) {
+    file = file || (input.files && input.files[0]);
+    if (!file) return '';
+    var name = file.name || 'file';
+    var ext = (name.split('.').pop() || '').toLowerCase();
+    var accept = (input.getAttribute('accept') || '').toLowerCase();
+    if (accept) {
+      var tokens = accept.split(',').map(function (s) { return s.trim(); }).filter(Boolean);
+      var ok = tokens.some(function (t) {
+        if (t.charAt(0) === '.') return t.slice(1) === ext;
+        if (/\/\*$/.test(t)) return (file.type || '').indexOf(t.slice(0, -1)) === 0;
+        return t === (file.type || '').toLowerCase();
+      });
+      if (!ok) return '"' + name + '" is not an accepted file type. Please upload one of: ' + tokens.join(', ') + '.';
+    }
+    var maxKb = parseInt(input.dataset.maxKb || (input.form && input.form.dataset.maxKb) || '', 10);
+    if (!maxKb) {
+      var fid = (input.form && input.form.id) || '';
+      maxKb = (/ap3|accredit/i.test(fid) || /proof|waiver/i.test(input.name || '')) ? 10240 : 40960;
+    }
+    if (file.size > maxKb * 1024) {
+      return '"' + name + '" is ' + (file.size / 1048576).toFixed(1) + ' MB — above the ' +
+        Math.round(maxKb / 1024) + ' MB maximum for this file. Please choose a smaller file.';
+    }
+    return '';
+  }
+  window.zmcFileProblem = fileProblem;
+
+  function showFileError(input, msg) {
+    var form = input.form || document;
+    var err = $('.zmc-fielderr[data-for="' + (input.id || input.name) + '"]', form.parentNode || document);
+    if (!err) {
+      err = document.createElement('div');
+      err.className = 'invalid-feedback d-block zmc-fielderr';
+      err.setAttribute('data-for', input.id || input.name);
+      err.id = 'zmcmsg' + Math.random().toString(36).slice(2, 7);
+      err.setAttribute('role', 'alert');
+      (input.closest('.input-group') || input).insertAdjacentElement('afterend', err);
+    }
+    err.textContent = msg;
+    input.classList.add('is-invalid');
+    input.setAttribute('aria-invalid', 'true');
+    input.setAttribute('aria-describedby', err.id);
+    toast(msg, 'danger');
+  }
+  function clearFileError(input) {
+    var form = input.form || document;
+    var err = $('.zmc-fielderr[data-for="' + (input.id || input.name) + '"]', form.parentNode || document);
+    if (err) err.remove();
+    input.classList.remove('is-invalid');
+    input.removeAttribute('aria-invalid');
+    input.removeAttribute('aria-describedby');
+  }
+  window.zmcClearFileError = clearFileError;
+
+  // Validate every chosen file in a scope (form or step). Returns true when all
+  // files are acceptable; otherwise flags the offending inputs and focuses the first.
+  window.zmcValidateUploads = function (scope) {
+    var first = null;
+    $$('input[type="file"]', scope || document).forEach(function (input) {
+      if (input.disabled || !input.files || !input.files.length) return;
+      var badHere = false;
+      for (var i = 0; i < input.files.length; i++) {
+        var msg = fileProblem(input, input.files[i]);
+        if (msg) { showFileError(input, msg); badHere = true; if (!first) first = input; break; }
+      }
+      if (!badHere) clearFileError(input);
+    });
+    if (first) { first.focus && first.focus(); first.scrollIntoView && first.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+    return !first;
+  };
+
+  // Reject a bad file as soon as it is chosen (capture phase, before page handlers
+  // render previews for it). The server still enforces the same rules.
+  document.addEventListener('change', function (e) {
+    var input = e.target;
+    if (!input || input.type !== 'file' || !input.files || !input.files.length) return;
+    for (var i = 0; i < input.files.length; i++) {
+      var msg = fileProblem(input, input.files[i]);
+      if (msg) {
+        e.preventDefault();
+        e.stopPropagation();
+        showFileError(input, msg);
+        try { input.value = ''; } catch (err) { /* noop */ }
+        return;
+      }
+    }
+    clearFileError(input);
+  }, true);
 
   function forms() {
     var steps = $$('.step-content');

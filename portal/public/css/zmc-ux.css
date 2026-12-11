@@ -78,6 +78,7 @@ a.zmc-queue__stat:hover { transform: translateY(-2px); box-shadow: 0 10px 22px r
 .zmc-tabletools__count { font-size: 12.5px; color: var(--zmc-ux-muted); }
 .zmc-tabletools__spacer { flex: 1; }
 .zmc-table-scroll { max-height: 70vh; overflow: auto; }
+.zmc-table-scroll-x { overflow-x: auto; max-width: 100%; -webkit-overflow-scrolling: touch; }
 .zmc-table-scroll thead th { position: sticky; top: 0; z-index: 2; box-shadow: 0 1px 0 var(--zmc-ux-border); }
 .zmc-sortable { cursor: pointer; user-select: none; white-space: nowrap; }
 .zmc-sortable::after { content: "\2195"; margin-left: 6px; font-size: 11px; opacity: .35; }
@@ -203,7 +204,12 @@ label.zmc-required::after { content: " *"; color: #dc2626; font-weight: 700; }
    zmc-ux.js adds around bare tables) instead of pushing the page sideways. The table itself must
    stay display:table — display:block broke column alignment. */
 @media (max-width: 768px) {
-  .table-responsive, .zmc-table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table-responsive, .zmc-table-scroll, .zmc-table-scroll-x { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  /* No-JS / not-enhanced fallback (data-zmc-plain, modals): a bare wide table scrolls itself.
+     Tables already inside a scroll wrapper keep normal table layout (rule below, same
+     specificity, declared later). Stacked-card tables have their own phone layout. */
+  .content table:not(.zmc-stack) { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .content .zmc-table-scroll table, .content .zmc-table-scroll-x table, .content .table-responsive table { display: table; overflow-x: visible; }
 }
 
 /* The visually-hidden label added to empty table headers is absolutely positioned: its header must be its containing block,

@@ -20,6 +20,12 @@ layout CSS in headless Chrome and measures it. It cannot test controllers, permi
 7. Regenerate the dark-mode CSS after view changes: `python scan_colors.py && python gen_dark.py` (writes `public/css/zmc-dark.css`
    and the inline block in `layouts/portal.blade.php`).
 
+## Mobile overflow check (zero-install)
+
+`node mobile_check.cjs [width] [--only=login,dashboard]` — builds fragments if needed, serves them itself, drives system
+Chrome over CDP at a phone viewport (default 390px), and exits 1 listing every view whose page scrolls sideways.
+Tables scrolling inside `.table-responsive` / `.zmc-table-scroll-x` do not count. No `npm install` needed.
+
 ## What it checks
 Text contrast (AA, large-text aware) in light and dark, axe-core violations, modals on top / Esc / scroll lock, table sort / filter /
 CSV, delete-confirm dialogs, dropdown stability, inline validation, horizontal overflow, performance of the UX scripts,

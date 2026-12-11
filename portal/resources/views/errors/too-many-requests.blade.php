@@ -9,6 +9,7 @@
         main { width: min(100%, 440px); padding: 32px; border: 1px solid #e3e8ef; border-radius: 16px; background: #fff; box-shadow: 0 12px 36px #17203312; text-align: center; }
         h1 { margin: 0 0 10px; font-size: 24px; }
         p { margin: 0; color: #667085; }
+        @media (max-width:480px){body{padding:12px}main{padding:24px}h1{font-size:20px}}
     </style>
   @include('layouts.favicon')
 </head>

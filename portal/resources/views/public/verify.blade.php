@@ -55,6 +55,14 @@
             height: 60px;
             margin-bottom: 1rem;
         }
+        @media (max-width: 480px) {
+            body { padding: 12px; }
+            .verify-card { width: 100%; padding: 1.25rem; }
+            .info-item { flex-wrap: wrap; gap: 2px 12px; }
+            .info-value { text-align: right; overflow-wrap: anywhere; }
+            .logo-section img { height: 48px; }
+            .logo-section h1 { font-size: 1.5rem; }
+        }
     </style>
   @include('layouts.favicon')
 </head>

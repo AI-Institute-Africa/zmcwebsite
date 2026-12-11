@@ -16,6 +16,13 @@
     .event-detail { display: flex; align-items: center; gap: 8px; font-size: 14px; margin-bottom: 6px; opacity: 0.9; }
     .event-body { padding: 36px; font-size: 15px; line-height: 1.8; white-space: pre-wrap; }
     .event-image { width: 100%; max-height: 400px; object-fit: cover; }
+    .event-body, .event-hero h1 { overflow-wrap: anywhere; }
+    @media (max-width: 576px) {
+      .event-hero { padding: 24px 18px; }
+      .event-hero h1 { font-size: 20px; }
+      .event-body { padding: 20px 18px; }
+      .zmc-header img { height: 40px; }
+    }
   </style>
   @include('layouts.favicon')
 </head>

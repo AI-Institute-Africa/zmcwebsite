@@ -13,7 +13,7 @@
             <div><strong>Document ID:</strong> #{{ $document->id }}</div>
             <div><strong>Application:</strong> #{{ $document->application_id }}</div>
             <div><strong>Type:</strong> {{ str_replace('_',' ', (string)($document->doc_type ?? '—')) }}</div>
-            <div><strong>Stored path:</strong> <code>{{ $document->file_path ?: '—' }}</code></div>
+            <div style="overflow-wrap:anywhere;"><strong>Stored path:</strong> <code style="overflow-wrap:anywhere; word-break:break-all;">{{ $document->file_path ?: '—' }}</code></div>
         </div>
         <p class="small text-muted">
             Please ask the applicant to re-upload this document, or contact the IT administrator if you believe the file should be present.

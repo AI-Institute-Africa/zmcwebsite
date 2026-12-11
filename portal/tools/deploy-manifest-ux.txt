@@ -40,7 +40,6 @@ resources/views/emails/levy_payment_reminder.blade.php
 resources/views/emails/levy_payment_verified.blade.php
 resources/views/emails/registrar_notification.blade.php
 resources/views/errors/document_missing.blade.php
-resources/views/layouts/accreditation-portal.blade.php
 resources/views/layouts/topbar.blade.php
 resources/views/messages/index.blade.php
 resources/views/messages/thread.blade.php
@@ -83,7 +82,6 @@ resources/views/portal/partials/custom_form_fields.blade.php
 resources/views/portal/partials/payment_modal.blade.php
 resources/views/portal/payment-pending.blade.php
 resources/views/portal/payment-success.blade.php
-resources/views/portal/registration_form.blade.php
 resources/views/portal/renewals/confirm.blade.php
 resources/views/portal/renewals/index.blade.php
 resources/views/portal/renewals/lookup.blade.php

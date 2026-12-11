@@ -55,11 +55,9 @@ resources/views/errors/document_missing.blade.php
 resources/views/errors/ip-blocked.blade.php
 resources/views/errors/too-many-requests.blade.php
 resources/views/home.blade.php
-resources/views/layouts/accreditation-portal.blade.php
 resources/views/layouts/app.blade.php
 resources/views/layouts/auth.blade.php
 resources/views/layouts/favicon.blade.php
-resources/views/layouts/mediahouse-portal.blade.php
 resources/views/layouts/portal.blade.php
 resources/views/layouts/sidebar.blade.php
 resources/views/layouts/sidebar_staff.blade.php
@@ -108,7 +106,6 @@ resources/views/portal/partials/form_review_modal.blade.php
 resources/views/portal/partials/payment_modal.blade.php
 resources/views/portal/payment-pending.blade.php
 resources/views/portal/payment-success.blade.php
-resources/views/portal/registration_form.blade.php
 resources/views/portal/renewals/confirm.blade.php
 resources/views/portal/renewals/index.blade.php
 resources/views/portal/renewals/lookup.blade.php
