@@ -418,6 +418,18 @@ Route::middleware('auth')->group(function () {
         }
 
         $user = $request->user();
+
+        // Staff never belong in the applicant portals. /home is the default landing spot
+        // (guest middleware, login redirects), so send staff to the staff entry, which
+        // forwards them to their role's dashboard.
+        if ($user && method_exists($user, 'hasAnyRole') && $user->hasAnyRole([
+            'super_admin', 'accreditation_officer', 'registration_compliance_officer', 'registrar',
+            'accounts_payments', 'production', 'it_admin', 'auditor', 'director', 'oversight',
+            'pr_officer', 'public_info_compliance', 'complaints_officer', 'research_training',
+        ])) {
+            return redirect()->route('staff.entry');
+        }
+
         if ($user && method_exists($user, 'hasRole') && $user->hasRole('media_house')) {
             return redirect()->route('mediahouse.portal');
         }
