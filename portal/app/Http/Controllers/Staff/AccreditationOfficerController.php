@@ -1602,19 +1602,7 @@ class AccreditationOfficerController extends Controller
 
         if ($requestType === 'new' && $appType === 'accreditation') {
             $prefix = "ZMC-AP3-{$year}-";
-            $reference = DB::transaction(function () use ($prefix) {
-                $lastRef = Application::where('reference', 'like', $prefix . '%')
-                    ->where('reference', 'not like', 'DRAFT%')
-                    ->lockForUpdate()
-                    ->orderByRaw('LENGTH(reference) DESC')
-                    ->orderByDesc('reference')
-                    ->value('reference');
-                $nextNum = 1;
-                if ($lastRef && preg_match('/(\d+)$/', (string) $lastRef, $m)) {
-                    $nextNum = ((int) $m[1]) + 1;
-                }
-                return $prefix . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
-            });
+            $reference = \App\Support\ReferenceSequence::next($prefix);
 
             $applicantName = trim($data['first_name'] . ' ' . $data['surname']);
 
@@ -1696,19 +1684,7 @@ class AccreditationOfficerController extends Controller
 
         } elseif ($requestType === 'new' && $appType === 'registration') {
             $prefix = "ZMC-AP1-{$year}-";
-            $reference = DB::transaction(function () use ($prefix) {
-                $lastRef = Application::where('reference', 'like', $prefix . '%')
-                    ->where('reference', 'not like', 'DRAFT%')
-                    ->lockForUpdate()
-                    ->orderByRaw('LENGTH(reference) DESC')
-                    ->orderByDesc('reference')
-                    ->value('reference');
-                $nextNum = 1;
-                if ($lastRef && preg_match('/(\d+)$/', (string) $lastRef, $m)) {
-                    $nextNum = ((int) $m[1]) + 1;
-                }
-                return $prefix . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
-            });
+            $reference = \App\Support\ReferenceSequence::next($prefix);
 
             $user = \App\Models\User::where('email', $data['mh_email'])->first();
             if (!$user) {
@@ -1787,19 +1763,7 @@ class AccreditationOfficerController extends Controller
             }
 
             $refPrefix = $appType === 'registration' ? "ZMC-AP1-{$year}-" : "ZMC-AP3-{$year}-";
-            $reference = DB::transaction(function () use ($refPrefix) {
-                $lastRef = Application::where('reference', 'like', $refPrefix . '%')
-                    ->where('reference', 'not like', 'DRAFT%')
-                    ->lockForUpdate()
-                    ->orderByRaw('LENGTH(reference) DESC')
-                    ->orderByDesc('reference')
-                    ->value('reference');
-                $nextNum = 1;
-                if ($lastRef && preg_match('/(\d+)$/', (string) $lastRef, $m)) {
-                    $nextNum = ((int) $m[1]) + 1;
-                }
-                return $refPrefix . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
-            });
+            $reference = \App\Support\ReferenceSequence::next($refPrefix);
 
             $formData = [
                 'first_name' => $data['renewal_first_name'] ?? '',

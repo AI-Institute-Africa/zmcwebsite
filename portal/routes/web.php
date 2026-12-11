@@ -4,6 +4,13 @@ use Illuminate\Support\Facades\Route;
 
 // System health (used by IT Admin Dashboard uptime indicator)
 Route::get('/health', \App\Http\Controllers\HealthController::class)->name('system.health');
+
+// Private applicant uploads under /storage/... (documents, payment proofs, appeal and
+// complaint attachments, intake photos, drafts). The web server routes these paths
+// here instead of serving the file; only staff or the file's owner may open them.
+Route::get('/storage/{path}', [\App\Http\Controllers\PrivateStorageController::class, 'show'])
+    ->where('path', \App\Http\Controllers\PrivateStorageController::routePattern())
+    ->name('storage.private');
 use Illuminate\Http\Request;
 
 use App\Http\Controllers\HomeController;

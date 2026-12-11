@@ -39,16 +39,6 @@ class LevyRecord extends Model
 
     public static function generateReference(): string
     {
-        $year = date('Y');
-        $last = static::where('reference', 'like', "AP6-{$year}-%")
-            ->orderByDesc('id')
-            ->value('reference');
-
-        $seq = 1;
-        if ($last && preg_match('/AP6-\d{4}-(\d+)$/', $last, $m)) {
-            $seq = ((int) $m[1]) + 1;
-        }
-
-        return sprintf('AP6-%s-%04d', $year, $seq);
+        return \App\Support\ReferenceSequence::next('AP6-' . date('Y') . '-', (new static)->getTable());
     }
 }

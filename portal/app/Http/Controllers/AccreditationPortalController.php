@@ -1093,21 +1093,7 @@ class AccreditationPortalController extends Controller
         $year = now()->format('Y');
         $prefix = "ZMC-AP3-{$year}-";
 
-        $reference = DB::transaction(function () use ($prefix) {
-            $lastRef = Application::where('reference', 'like', $prefix . '%')
-                ->where('reference', 'not like', 'DRAFT%')
-                ->lockForUpdate()
-                ->orderByRaw('LENGTH(reference) DESC')
-                ->orderByDesc('reference')
-                ->value('reference');
-
-            $nextNum = 1;
-            if ($lastRef && preg_match('/(\d+)$/', (string) $lastRef, $m)) {
-                $nextNum = ((int) $m[1]) + 1;
-            }
-
-            return $prefix . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
-        });
+        $reference = \App\Support\ReferenceSequence::next($prefix);
 
         $collectionRegion = $request->input('collection_region') ?: ($formData['collection_region'] ?? 'harare');
 

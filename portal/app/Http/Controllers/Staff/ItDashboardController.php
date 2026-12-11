@@ -1104,12 +1104,7 @@ class ItDashboardController extends Controller
 
         if ($requestType === 'new' && $appType === 'accreditation') {
             $prefix = "ZMC-AP3-{$year}-";
-            $lastRef = Application::where('reference', 'like', $prefix . '%')
-                ->where('reference', 'not like', 'DRAFT%')
-                ->orderByRaw("reference DESC")
-                ->value('reference');
-            $nextNum = $lastRef ? ((int) substr($lastRef, -4)) + 1 : 1;
-            $reference = $prefix . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
+            $reference = \App\Support\ReferenceSequence::next($prefix);
 
             $applicantName = trim($data['first_name'] . ' ' . $data['surname']);
 
@@ -1190,12 +1185,7 @@ class ItDashboardController extends Controller
 
         } elseif ($requestType === 'new' && $appType === 'registration') {
             $prefix = "ZMC-AP1-{$year}-";
-            $lastRef = Application::where('reference', 'like', $prefix . '%')
-                ->where('reference', 'not like', 'DRAFT%')
-                ->orderByRaw("reference DESC")
-                ->value('reference');
-            $nextNum = $lastRef ? ((int) substr($lastRef, -4)) + 1 : 1;
-            $reference = $prefix . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
+            $reference = \App\Support\ReferenceSequence::next($prefix);
 
             $user = \App\Models\User::where('email', $data['mh_email'])->first();
             if (!$user) {
@@ -1274,12 +1264,7 @@ class ItDashboardController extends Controller
             }
 
             $refPrefix = $appType === 'registration' ? "ZMC-AP1-{$year}-" : "ZMC-AP3-{$year}-";
-            $lastRef = Application::where('reference', 'like', $refPrefix . '%')
-                ->where('reference', 'not like', 'DRAFT%')
-                ->orderByRaw("reference DESC")
-                ->value('reference');
-            $nextNum = $lastRef ? ((int) substr($lastRef, -4)) + 1 : 1;
-            $reference = $refPrefix . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
+            $reference = \App\Support\ReferenceSequence::next($refPrefix);
 
             $formData = [
                 'first_name' => $data['renewal_first_name'] ?? '',

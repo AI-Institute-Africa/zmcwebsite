@@ -571,19 +571,7 @@ class MediaHousePortalController extends Controller
             $year = now()->format('Y');
             $prefix = "ZMC-{$formTypePrefix}-{$year}-";
             
-            // Find the highest existing reference number for this form type and year
-            $lastRef = Application::where('reference', 'like', $prefix . '%')
-                ->where('reference', 'not like', 'DRAFT%')
-                ->orderByDesc('reference')
-                ->value('reference');
-            
-            $nextNum = 1;
-            if ($lastRef) {
-                $lastNum = (int) substr($lastRef, -4);
-                $nextNum = $lastNum + 1;
-            }
-            
-            $reference = $prefix . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
+            $reference = \App\Support\ReferenceSequence::next($prefix);
         }
 
         $appData = [
