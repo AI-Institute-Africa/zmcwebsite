@@ -54,7 +54,7 @@ class PaymentProofMirror
                 'owner_id'      => Auth::id() ?: ($application->applicant_user_id ?: $application->user_id ?? null),
             ]);
 
-            $doc->storeBinaryDeferredFromPath($relativePath, 'public');
+            $doc->storeBinaryDeferredFromPath($relativePath, 'local');
 
             return $doc;
         } catch (\Throwable $e) {

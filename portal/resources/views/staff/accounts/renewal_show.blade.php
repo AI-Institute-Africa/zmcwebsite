@@ -73,7 +73,7 @@
 
                 @if($renewal->payment_proof_path)
                     <div class="mt-4">
-                        <a href="{{ Storage::url($renewal->payment_proof_path) }}" 
+                        <a href="{{ route('staff.accounts.renewals.proof', $renewal) }}" 
                            target="_blank"
                            class="inline-flex items-center px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700">
                             <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">

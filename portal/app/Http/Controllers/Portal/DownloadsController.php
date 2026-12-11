@@ -32,10 +32,33 @@ class DownloadsController extends Controller
         $user = Auth::user();
         abort_unless($doc->application && $doc->application->applicant_user_id === $user->id, 403);
 
-        if (!$doc->file_path || !Storage::disk('public')->exists($doc->file_path)) {
-            abort(404);
+        $downloadName = $doc->original_name ?: basename($doc->file_path ?? 'document');
+        $relPath = ltrim((string) $doc->file_path, '/');
+
+        foreach (['local', 'public'] as $disk) {
+            try {
+                if ($relPath !== '' && Storage::disk($disk)->exists($relPath)) {
+                    return Storage::disk($disk)->download($relPath, $downloadName);
+                }
+            } catch (\Throwable $e) {
+                // disk not configured - ignore
+            }
         }
 
-        return Storage::disk('public')->download($doc->file_path, $doc->original_name ?: basename($doc->file_path));
+        // Legacy DB-byte fallback (used by some document records).
+        if (\Schema::hasColumn($doc->getTable(), 'file_data')) {
+            $data = $doc->getAttribute('file_data');
+            if (is_resource($data)) {
+                $data = stream_get_contents($data);
+            }
+            if (is_string($data) && $data !== '') {
+                return response($data, 200, [
+                    'Content-Type' => $doc->mime ?: 'application/octet-stream',
+                    'Content-Disposition' => 'attachment; filename="' . addslashes($downloadName) . '"',
+                ]);
+            }
+        }
+
+        abort(404);
     }
 }

@@ -48,12 +48,11 @@ class PaymentWorkflowService
             // Create payment submission record
             $paymentSubmission = PaymentSubmission::create([
                 'application_id' => $application->id,
-                'payment_method' => 'paynow_reference',
+                'method' => 'PAYNOW',
                 'payment_stage' => $paymentStage,
-                'paynow_reference' => $paynowReference,
-                'submitted_by' => Auth::id(),
+                'reference' => $paynowReference,
                 'submitted_at' => now(),
-                'status' => 'pending',
+                'status' => 'submitted',
             ]);
             
             // Update application
@@ -117,13 +116,12 @@ class PaymentWorkflowService
             // Create payment submission record
             $paymentSubmission = PaymentSubmission::create([
                 'application_id' => $application->id,
-                'payment_method' => 'proof_upload',
+                'method' => 'PROOF_UPLOAD',
                 'payment_stage' => $paymentStage,
-                'proof_file_path' => $proofPath,
-                'submitted_by' => Auth::id(),
+                'proof_path' => $proofPath,
                 'submitted_at' => now(),
-                'status' => 'pending',
-                'proof_data' => $proofData,
+                'status' => 'submitted',
+                'proof_metadata' => $proofData,
             ]);
             
             // Update application
@@ -182,13 +180,12 @@ class PaymentWorkflowService
             // Create payment submission record
             $paymentSubmission = PaymentSubmission::create([
                 'application_id' => $application->id,
-                'payment_method' => 'waiver',
+                'method' => 'WAIVER',
                 'payment_stage' => 'single',
-                'proof_file_path' => $waiverPath,
-                'submitted_by' => Auth::id(),
+                'waiver_path' => $waiverPath,
                 'submitted_at' => now(),
-                'status' => 'pending',
-                'proof_data' => $waiverData,
+                'status' => 'submitted',
+                'waiver_metadata' => $waiverData,
             ]);
             
             // Update application

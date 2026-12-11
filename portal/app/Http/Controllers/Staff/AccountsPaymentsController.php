@@ -1699,6 +1699,15 @@ class AccountsPaymentsController extends Controller
                     'locked_by' => null,
                     'assigned_officer_id' => null,
                 ])->save();
+            } else {
+                // Upfront-paid applications return to the accreditation officer
+                // queue after payment confirmation. Clear the Accounts lock and
+                // assignment so the file is not hidden from officers.
+                $application->forceFill([
+                    'locked_at' => null,
+                    'locked_by' => null,
+                    'assigned_officer_id' => null,
+                ])->save();
             }
 
             ActivityLogger::log('accounts_confirm_paid', $application, $from, $application->status, [
@@ -1881,6 +1890,28 @@ class AccountsPaymentsController extends Controller
         $renewal->load(['applicant', 'originalApplication', 'changeRequests']);
 
         return view('staff.accounts.renewal_show', compact('renewal'));
+    }
+
+    /**
+     * Securely serve a renewal payment proof to authorized staff.
+     */
+    public function showRenewalProof(\App\Models\RenewalApplication $renewal)
+    {
+        $relPath = ltrim((string) $renewal->payment_proof_path, '/');
+        abort_unless($relPath !== '', 404);
+
+        $downloadName = basename($relPath);
+        foreach (['local', 'public'] as $disk) {
+            try {
+                if (\Illuminate\Support\Facades\Storage::disk($disk)->exists($relPath)) {
+                    return \Illuminate\Support\Facades\Storage::disk($disk)->response($relPath, $downloadName);
+                }
+            } catch (\Throwable $e) {
+                // ignore
+            }
+        }
+
+        abort(404);
     }
 
     /**

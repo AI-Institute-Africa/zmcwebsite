@@ -14,13 +14,16 @@ class Controller extends BaseController
 
     protected function storePublicFile(UploadedFile $file, string $directory, string $filename): string
     {
-        $path = $file->storeAs($directory, $filename, 'public');
+        // Store sensitive applicant/staff uploads on the private local disk.
+        // The public disk is web-served via /storage, which would expose IDs,
+        // passports, employment letters and payment proofs to anyone with the URL.
+        $path = $file->storeAs($directory, $filename, 'local');
 
         // Never persist a document row when the uploaded file was not actually
         // written. This prevents applications from advancing with metadata
         // pointing to a missing file, which later appears as a false document
         // or security failure during intake review.
-        if (!$path || !\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+        if (!$path || !\Illuminate\Support\Facades\Storage::disk('local')->exists($path)) {
             throw new \RuntimeException('The uploaded file could not be saved. Please try uploading it again.');
         }
 

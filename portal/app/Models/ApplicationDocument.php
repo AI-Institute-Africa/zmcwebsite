@@ -72,7 +72,7 @@ class ApplicationDocument extends Model
      * The file is read from the saved disk path (after `$file->store(...)`),
      * not held in memory across the request, which keeps peak memory low.
      */
-    public function storeBinaryDeferredFromPath(string $relativePath, string $disk = 'public'): void
+    public function storeBinaryDeferredFromPath(string $relativePath, string $disk = 'local'): void
     {
         if ($this->id === null) {
             throw new \LogicException('Model must be saved before deferring binary backup.');
@@ -86,8 +86,13 @@ class ApplicationDocument extends Model
             // because $file->store() ran synchronously before defer() returned.
             $bytes = null;
             try {
-                if (\Illuminate\Support\Facades\Storage::disk($disk)->exists($relativePath)) {
-                    $bytes = \Illuminate\Support\Facades\Storage::disk($disk)->get($relativePath);
+                $readDisk = $disk;
+                if (!\Illuminate\Support\Facades\Storage::disk($readDisk)->exists($relativePath)) {
+                    // Backward compat: older uploads were stored on the public disk.
+                    $readDisk = $readDisk === 'local' ? 'public' : 'local';
+                }
+                if (\Illuminate\Support\Facades\Storage::disk($readDisk)->exists($relativePath)) {
+                    $bytes = \Illuminate\Support\Facades\Storage::disk($readDisk)->get($relativePath);
                 }
             } catch (\Throwable $e) {
                 \Log::warning('Deferred bytea backup: storage read failed', [
@@ -237,10 +242,7 @@ class ApplicationDocument extends Model
         } catch (\Throwable $e) {
         }
 
-        if ($this->file_path) {
-            return asset('storage/'.$this->file_path);
-        }
-
+        // Never fall back to a direct /storage URL: sensitive uploads are stored privately.
         return '#';
     }
 }

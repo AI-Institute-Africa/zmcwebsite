@@ -504,7 +504,7 @@
       </li>
 
       <li class="{{ request()->routeIs('admin.complaints.*') ? 'active' : '' }}">
-        <a href="{{ route('admin.complaints.index') }}">
+        <a href="{{ Route::has('admin.complaints.index') ? route('admin.complaints.index') : '#' }}">
           <i class="ri-chat-1-line"></i> <span>{{ __("Complaints") }}</span>
         </a>
       </li>

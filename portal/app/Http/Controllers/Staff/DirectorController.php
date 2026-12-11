@@ -106,8 +106,6 @@ class DirectorController extends Controller
      */
     public function dashboard(Request $request)
     {
-        // Executive users share one consolidated overview dashboard.
-        return redirect()->route('executive.dashboard');
 
         $activeTab = $request->get('tab', 'perf');
         $year = $request->get('year', now()->year);

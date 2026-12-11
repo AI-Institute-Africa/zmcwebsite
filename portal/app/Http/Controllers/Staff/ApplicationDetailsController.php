@@ -218,7 +218,7 @@ class ApplicationDetailsController extends Controller
             });
         };
 
-        $proofUrlFor = function (?string $path) use ($normalizePath, $documentByPath): ?string {
+        $proofUrlFor = function (?string $path, string $kind = 'proof') use ($normalizePath, $documentByPath, $application): ?string {
             $rel = $normalizePath($path);
             if ($rel === null) return null;
             // Pass-through absolute URLs.
@@ -233,9 +233,13 @@ class ApplicationDetailsController extends Controller
                 try { return $doc->url; } catch (\Throwable $e) { /* fall through */ }
             }
 
-            // Legacy fallback: direct /storage/... asset URL. Works only when
-            // the local disk on the serving container still has the file.
-            return asset('storage/' . $rel);
+            // Serve raw application paths through an authenticated staff route
+            // (files are stored on the private disk, not public /storage).
+            try {
+                return route('staff.applications.file', ['application' => $application->id, 'kind' => $kind]);
+            } catch (\Throwable $e) {
+                return null;
+            }
         };
 
         // Legacy fallback: some flows store the proof as an ApplicationDocument
@@ -258,11 +262,11 @@ class ApplicationDetailsController extends Controller
 
         $primaryProofPath = $application->payment_proof_path
             ?: ($legacyProofDoc?->file_path);
-        $primaryProofUrl  = $proofUrlFor($primaryProofPath);
+        $primaryProofUrl  = $proofUrlFor($primaryProofPath, 'proof');
 
         $primaryWaiverPath = $application->waiver_path
             ?: ($legacyWaiverDoc?->file_path);
-        $primaryWaiverUrl  = $proofUrlFor($primaryWaiverPath);
+        $primaryWaiverUrl  = $proofUrlFor($primaryWaiverPath, 'waiver');
 
         $submissions = $application->paymentSubmissions->map(function ($s) use ($proofUrlFor) {
             return [
@@ -278,9 +282,9 @@ class ApplicationDetailsController extends Controller
                 'verifier_name'  => $s->verifier?->name,
                 'rejection_reason' => $s->rejection_reason,
                 'proof_path'     => $s->proof_path,
-                'proof_url'      => $proofUrlFor($s->proof_path),
+                'proof_url'      => $proofUrlFor($s->proof_path, 'proof'),
                 'waiver_path'    => $s->waiver_path,
-                'waiver_url'     => $proofUrlFor($s->waiver_path),
+                'waiver_url'     => $proofUrlFor($s->waiver_path, 'waiver'),
             ];
         })->values();
 

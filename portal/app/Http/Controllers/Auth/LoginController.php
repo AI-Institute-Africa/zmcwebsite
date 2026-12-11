@@ -106,9 +106,12 @@ class LoginController extends Controller
             return redirect()->route('login')->withErrors(['email' => 'Account is not active. Please contact the system administrator.']);
         }
 
-        if (method_exists($user, 'hasAnyRole') && $user->hasAnyRole([
-            'super_admin','accreditation_officer','accounts_payments','registrar','production','it_admin','auditor','director','oversight'
-        ])) {
+        $isStaffRole = method_exists($user, 'hasAnyRole') && $user->hasAnyRole([
+            'super_admin','accreditation_officer','accounts_payments','registrar','production','it_admin','auditor','director','oversight',
+            'pr_officer','complaints_officer','public_info_compliance','registration_compliance_officer','research_training','admin'
+        ]);
+
+        if ($isStaffRole || ($user->account_type ?? null) === 'staff') {
             Auth::logout();
             $request->session()->invalidate();
             $request->session()->regenerateToken();

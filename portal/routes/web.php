@@ -926,6 +926,10 @@ Route::prefix('portal/accreditation')
         ->get('/staff/documents/{document}', [\App\Http\Controllers\Staff\DocumentViewController::class, 'show'])
         ->name('staff.documents.show');
 
+    Route::middleware(['staff.portal', 'role:accreditation_officer|registrar|accounts_payments|production|auditor|super_admin|it_admin|director'])
+        ->get('/staff/applications/{application}/file', [\App\Http\Controllers\Staff\DocumentViewController::class, 'showApplicationFile'])
+        ->name('staff.applications.file');
+
     Route::middleware(['staff.portal', 'role:accreditation_officer|registrar|accounts_payments|production|super_admin|it_admin|director'])
         ->post('/staff/applications/{application}/comment', [\App\Http\Controllers\Staff\ApplicationCommentController::class, 'store'])
         ->name('staff.applications.comment');
@@ -1220,6 +1224,7 @@ Route::prefix('portal/accreditation')
             // Renewals Queue
             Route::get('/renewals', [AccountsPaymentsController::class, 'renewalsQueue'])->name('renewals.queue');
             Route::get('/renewals/{renewal}', [AccountsPaymentsController::class, 'showRenewal'])->name('renewals.show');
+            Route::get('/renewals/{renewal}/proof', [AccountsPaymentsController::class, 'showRenewalProof'])->name('renewals.proof');
             Route::post('/renewals/{renewal}/verify', [AccountsPaymentsController::class, 'verifyRenewalPayment'])->name('renewals.verify');
 
             // Levy Payment Verification
@@ -1730,6 +1735,10 @@ Route::prefix('portal/accreditation')
     | STAFF - DIRECTOR (Executive Dashboard)
     |--------------------------------------------------------------------------
     */
+    Route::middleware(['staff.portal', 'role:director|super_admin|registrar|auditor'])
+        ->get('/executive/dashboard', fn () => redirect()->route('staff.director.dashboard'))
+        ->name('executive.dashboard');
+
     Route::middleware(['staff.portal', 'role:director|super_admin|registrar'])
         ->prefix('staff/director')
         ->name('staff.director.')

@@ -1602,12 +1602,19 @@ class AccreditationOfficerController extends Controller
 
         if ($requestType === 'new' && $appType === 'accreditation') {
             $prefix = "ZMC-AP3-{$year}-";
-            $lastRef = Application::where('reference', 'like', $prefix . '%')
-                ->where('reference', 'not like', 'DRAFT%')
-                ->orderByRaw("CAST(SUBSTRING(reference, -4) AS UNSIGNED) DESC")
-                ->value('reference');
-            $nextNum = $lastRef ? ((int) substr($lastRef, -4)) + 1 : 1;
-            $reference = $prefix . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
+            $reference = DB::transaction(function () use ($prefix) {
+                $lastRef = Application::where('reference', 'like', $prefix . '%')
+                    ->where('reference', 'not like', 'DRAFT%')
+                    ->lockForUpdate()
+                    ->orderByRaw('LENGTH(reference) DESC')
+                    ->orderByDesc('reference')
+                    ->value('reference');
+                $nextNum = 1;
+                if ($lastRef && preg_match('/(\d+)$/', (string) $lastRef, $m)) {
+                    $nextNum = ((int) $m[1]) + 1;
+                }
+                return $prefix . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
+            });
 
             $applicantName = trim($data['first_name'] . ' ' . $data['surname']);
 
@@ -1617,7 +1624,7 @@ class AccreditationOfficerController extends Controller
                     'name' => $applicantName,
                     'email' => $data['email'],
                     'password' => bcrypt(Str::random(32)),
-                    'account_type' => 'journalist',
+                    'account_type' => 'public',
                     'phone_number' => $data['phone'],
                     'id_number' => $data['id_number'],
                     'account_status' => 'active',
@@ -1682,19 +1689,26 @@ class AccreditationOfficerController extends Controller
                     'original_name' => $photoFile->getClientOriginalName(),
                     'mime' => FileType::safeUploadedMime($photoFile),
                     'size' => $photoFile->getSize(),
-                    'status' => 'uploaded',
+                    'status' => 'pending',
                 ]);
                 $photoDoc->storeBinary($photoBinary);
             }
 
         } elseif ($requestType === 'new' && $appType === 'registration') {
             $prefix = "ZMC-AP1-{$year}-";
-            $lastRef = Application::where('reference', 'like', $prefix . '%')
-                ->where('reference', 'not like', 'DRAFT%')
-                ->orderByRaw("CAST(SUBSTRING(reference, -4) AS UNSIGNED) DESC")
-                ->value('reference');
-            $nextNum = $lastRef ? ((int) substr($lastRef, -4)) + 1 : 1;
-            $reference = $prefix . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
+            $reference = DB::transaction(function () use ($prefix) {
+                $lastRef = Application::where('reference', 'like', $prefix . '%')
+                    ->where('reference', 'not like', 'DRAFT%')
+                    ->lockForUpdate()
+                    ->orderByRaw('LENGTH(reference) DESC')
+                    ->orderByDesc('reference')
+                    ->value('reference');
+                $nextNum = 1;
+                if ($lastRef && preg_match('/(\d+)$/', (string) $lastRef, $m)) {
+                    $nextNum = ((int) $m[1]) + 1;
+                }
+                return $prefix . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
+            });
 
             $user = \App\Models\User::where('email', $data['mh_email'])->first();
             if (!$user) {
@@ -1702,7 +1716,7 @@ class AccreditationOfficerController extends Controller
                     'name' => $data['entity_name'],
                     'email' => $data['mh_email'],
                     'password' => bcrypt(Str::random(32)),
-                    'account_type' => 'mediahouse',
+                    'account_type' => 'public',
                     'phone_number' => $data['mh_phone'],
                     'account_status' => 'active',
                     'region' => $data['mh_province'] ?? 'harare',
@@ -1764,7 +1778,7 @@ class AccreditationOfficerController extends Controller
                     'name' => $applicantName,
                     'email' => $data['renewal_email'],
                     'password' => bcrypt(Str::random(32)),
-                    'account_type' => $appType === 'registration' ? 'mediahouse' : 'journalist',
+                    'account_type' => 'public',
                     'phone_number' => $data['renewal_phone'],
                     'id_number' => $data['renewal_id_number'],
                     'account_status' => 'active',
@@ -1773,12 +1787,19 @@ class AccreditationOfficerController extends Controller
             }
 
             $refPrefix = $appType === 'registration' ? "ZMC-AP1-{$year}-" : "ZMC-AP3-{$year}-";
-            $lastRef = Application::where('reference', 'like', $refPrefix . '%')
-                ->where('reference', 'not like', 'DRAFT%')
-                ->orderByRaw("CAST(SUBSTRING(reference, -4) AS UNSIGNED) DESC")
-                ->value('reference');
-            $nextNum = $lastRef ? ((int) substr($lastRef, -4)) + 1 : 1;
-            $reference = $refPrefix . str_pad($nextNum, 4, '0', STR_PAD_LEFT);
+            $reference = DB::transaction(function () use ($refPrefix) {
+                $lastRef = Application::where('reference', 'like', $refPrefix . '%')
+                    ->where('reference', 'not like', 'DRAFT%')
+                    ->lockForUpdate()
+                    ->orderByRaw('LENGTH(reference) DESC')
+                    ->orderByDesc('reference')
+                    ->value('reference');
+                $nextNum = 1;
+                if ($lastRef && preg_match('/(\d+)$/', (string) $lastRef, $m)) {
+                    $nextNum = ((int) $m[1]) + 1;
+                }
+                return $refPrefix . str_pad((string) $nextNum, 4, '0', STR_PAD_LEFT);
+            });
 
             $formData = [
                 'first_name' => $data['renewal_first_name'] ?? '',
@@ -4619,5 +4640,37 @@ class AccreditationOfficerController extends Controller
             'message' => 'Print logged successfully.',
             'print_count' => $renewal->print_count,
         ]);
+    }
+
+    public function fixRequests(Request $request)
+    {
+        $query = \App\Models\FixRequest::query()
+            ->with(['application.applicant', 'requester', 'resolver'])
+            ->latest();
+
+        if ($request->filled('status')) {
+            $status = $request->string('status')->toString();
+            if ($status === 'pending') {
+                $query->where('status', '!=', 'resolved');
+            } elseif ($status === 'resolved') {
+                $query->where('status', 'resolved');
+            }
+        }
+
+        $fixRequests = $query->paginate(20)->withQueryString();
+        return view('staff.officer.fix_requests', compact('fixRequests'));
+    }
+
+    public function resolveFixRequest(Request $request, \App\Models\FixRequest $fixRequest)
+    {
+        $data = $request->validate([
+            'resolution_notes' => ['nullable', 'string', 'max:5000'],
+        ]);
+
+        if ($fixRequest->status !== 'resolved') {
+            $fixRequest->markResolved((int) Auth::id(), $data['resolution_notes'] ?? null);
+        }
+
+        return back()->with('success', 'Fix request marked as resolved.');
     }
 }

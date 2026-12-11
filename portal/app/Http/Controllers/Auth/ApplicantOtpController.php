@@ -138,9 +138,13 @@ class ApplicantOtpController extends Controller
 
         $request->session()->forget(['applicant_otp_user_id', 'applicant_otp_channel', 'applicant_otp_attempts', 'applicant_otp_verifying']);
 
+        $selectedPortal = $request->session()->get('public_selected_portal')
+            ?: ($user->profile_data['portal'] ?? null)
+            ?: $this->inferPortal($user);
+
         Auth::login($user);
         $request->session()->regenerate();
-        $request->session()->put('public_selected_portal', $user->profile_data['portal'] ?? 'journalist');
+        $request->session()->put('public_selected_portal', $selectedPortal);
 
         \App\Support\AuditTrail::log('login_applicant', $user, ['otp' => true]);
         \App\Support\LoginHistory::record($user, $request, true);
@@ -223,5 +227,26 @@ class ApplicantOtpController extends Controller
     private function maskPhone(string $phone): string
     {
         return str_repeat('*', max(strlen($phone) - 3, 0)) . substr($phone, -3);
+    }
+
+    private function inferPortal(User $user): string
+    {
+        $accountType = strtolower((string) ($user->account_type ?? ''));
+        if (in_array($accountType, ['mediahouse', 'media_house'], true)) {
+            return 'media_house';
+        }
+
+        try {
+            $hasMediaHouseApp = $user->applications()
+                ->whereIn('application_type', ['ap4', 'media_house', 'mediahouse', 'media-house'])
+                ->exists();
+            if ($hasMediaHouseApp) {
+                return 'media_house';
+            }
+        } catch (\Throwable $e) {
+            // Fall back to journalist portal when inference is unavailable.
+        }
+
+        return 'journalist';
     }
 }

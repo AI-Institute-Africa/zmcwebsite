@@ -3,8 +3,10 @@
 namespace App\Http\Controllers\Staff;
 
 use App\Http\Controllers\Controller;
+use App\Models\Application;
 use App\Models\ApplicationDocument;
 use App\Support\RegionAccessGuard;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Storage;
 
@@ -83,5 +85,40 @@ class DocumentViewController extends Controller
             'document'   => $document,
             'tried'      => $candidatePaths,
         ], 404));
+    }
+
+    /**
+     * Serve a sensitive application file (payment proof / waiver) stored as a raw
+     * path on the application record. Access is limited to authorized staff.
+     */
+    public function showApplicationFile(Request $request, Application $application): \Symfony\Component\HttpFoundation\Response
+    {
+        RegionAccessGuard::ensure($application, 'You are not allowed to view this file.');
+
+        $kind = (string) $request->query('kind', 'proof');
+        $path = match ($kind) {
+            'waiver' => $application->waiver_path,
+            default => $application->payment_proof_path,
+        };
+
+        abort_unless(is_string($path) && trim($path) !== '', 404);
+
+        $relPath = ltrim($path, '/');
+        $downloadName = basename($relPath);
+        $mime = \Illuminate\Support\Facades\File::mimeType(storage_path('app/private/' . $relPath)) ?: 'application/octet-stream';
+
+        foreach (['local', 'public'] as $disk) {
+            try {
+                if (Storage::disk($disk)->exists($relPath)) {
+                    return Storage::disk($disk)->response($relPath, $downloadName, [
+                        'Content-Type' => $mime,
+                    ]);
+                }
+            } catch (\Throwable $e) {
+                // ignore
+            }
+        }
+
+        abort(404);
     }
 }
