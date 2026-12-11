@@ -1,15 +1,16 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, X, FileText, Send } from "lucide-react";
+import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, X, FileText, Send, Pencil } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { portalApi, CONTACT_EMAIL } from "../lib/api";
 import InformationRequestDialog from "../components/InformationRequestDialog";
+import type { RequestTarget } from "../lib/foiRequestForm";
 
-const REGULATIONS_PDF = "/documents/si-229-of-2021-foia-regulations.pdf";
-const REQUEST_FORM_URL = `${REGULATIONS_PDF}#page=15`; // First Schedule
-const APPEAL_FORM_URL = `${REGULATIONS_PDF}#page=19`; // Fourth Schedule
+// Official gazette pages of S.I. 229 of 2021, extracted from /documents/si-229-of-2021-foia-regulations.pdf.
+const REQUEST_FORM_URL = "/downloads/foia-request-form.pdf"; // First Schedule, pp. 1479-1482
+const APPEAL_FORM_URL = "/downloads/foia-appeal-form.pdf"; // Fourth Schedule, pp. 1483-1484
 
 interface AppealsPageProps {
   onNavigate: (page: string) => void;
@@ -20,7 +21,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 export default function AppealsPage({ onNavigate }: AppealsPageProps) {
   const { t } = useLanguage();
   const [showAppealModal, setShowAppealModal] = useState(false);
-  const [showRequestModal, setShowRequestModal] = useState(false);
+  const [requestTarget, setRequestTarget] = useState<RequestTarget | null>(null);
   const [step, setStep] = useState<"details" | "payment" | "done">("details");
   const [fileError, setFileError] = useState("");
   const [formError, setFormError] = useState("");
@@ -342,10 +343,10 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
               <div className="p-5 rounded-xl flex flex-col" style={{ background: "var(--neutral-50)", border: "1px solid var(--neutral-200)" }}>
                 <h3 className="font-bold text-base mb-2" style={{ color: "var(--neutral-800)" }}>Information held by ZMC</h3>
                 <p className="text-sm mb-4 flex-1" style={{ color: "var(--neutral-600)" }}>
-                  Complete the request form online and it goes straight to the ZMC Information Officer.
+                  Fill in the official request form on screen, preview it, and submit it straight to the ZMC Information Officer.
                 </p>
                 <button
-                  onClick={() => setShowRequestModal(true)}
+                  onClick={() => setRequestTarget("zmc")}
                   className="py-3 px-6 rounded-xl font-semibold cursor-pointer text-white flex items-center gap-2 justify-center border-none transition-all hover:-translate-y-0.5 text-sm md:text-base"
                   style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
                   data-testid="button-open-foi-request"
@@ -356,26 +357,36 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
               <div className="p-5 rounded-xl flex flex-col" style={{ background: "var(--neutral-50)", border: "1px solid var(--neutral-200)" }}>
                 <h3 className="font-bold text-base mb-2" style={{ color: "var(--neutral-800)" }}>Information held by another public entity</h3>
                 <p className="text-sm mb-4 flex-1" style={{ color: "var(--neutral-600)" }}>
-                  Download the request form, fill it in and send it to the Information Officer of the ministry, department or body
-                  that holds the information. Do not send it to ZMC.
+                  Fill in the official request form on screen and download a completed copy, or download the blank form to fill in
+                  by hand. Sign it and send it to the Information Officer of the ministry, department or body that holds the
+                  information. Do not send it to ZMC.
                 </p>
+                <div className="flex flex-col sm:flex-row gap-2">
+                <button
+                  onClick={() => setRequestTarget("other")}
+                  className="py-3 px-4 rounded-xl font-semibold cursor-pointer text-white flex items-center gap-2 justify-center border-none transition-all hover:-translate-y-0.5 text-sm md:text-base flex-1"
+                  style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
+                  data-testid="button-fill-request-form"
+                >
+                  <Pencil className="w-5 h-5 flex-shrink-0" /> Fill in Digitally
+                </button>
                 <a
                   href={REQUEST_FORM_URL}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="py-3 px-6 rounded-xl font-semibold cursor-pointer flex items-center gap-2 justify-center no-underline transition-all hover:-translate-y-0.5 text-sm md:text-base"
+                  download
+                  className="py-3 px-4 rounded-xl font-semibold cursor-pointer flex items-center gap-2 justify-center no-underline transition-all hover:-translate-y-0.5 text-sm md:text-base flex-1"
                   style={{ background: "var(--accent)", color: "var(--zim-black)" }}
                   data-testid="button-download-request-form"
                 >
-                  <Download className="w-5 h-5 flex-shrink-0" /> Download Request Form
+                  <Download className="w-5 h-5 flex-shrink-0" /> Download Blank Form
                 </a>
+                </div>
               </div>
             </div>
           </div>
         </div>
       </div>
 
-      <InformationRequestDialog open={showRequestModal} onClose={() => setShowRequestModal(false)} />
+      <InformationRequestDialog target={requestTarget} onClose={() => setRequestTarget(null)} />
 
       <div
         className="py-8 md:py-12 px-4 md:px-8"
@@ -398,8 +409,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
               <a
                 href={APPEAL_FORM_URL}
-                target="_blank"
-                rel="noopener noreferrer"
+                download
                 className="py-3 px-6 rounded-xl font-semibold cursor-pointer flex items-center gap-2 transition-all hover:-translate-y-0.5 text-sm md:text-base w-full sm:w-auto justify-center no-underline"
                 style={{ background: "var(--accent)", color: "var(--zim-black)" }}
                 data-testid="button-download-appeal-form"

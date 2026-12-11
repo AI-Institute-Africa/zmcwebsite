@@ -324,3 +324,8 @@ resources/views/staff/superadmin/applications/show.blade.php
 resources/views/staff/superadmin/dashboard.blade.php
 resources/views/website/event-show.blade.php
 resources/views/website/notice-show.blade.php
+app/Http/Controllers/Api/WebsiteApiController.php
+app/Http/Controllers/Staff/WebsiteMessagesController.php
+app/Notifications/WebsiteMessageReceived.php
+routes/web.php
+resources/views/staff/pr/messages/show.blade.php

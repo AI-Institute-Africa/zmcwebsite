@@ -67,7 +67,8 @@ describe("AppealsPage", () => {
   it("renders the hero and the FOIA appeal form controls", () => {
     setup();
     expect(screen.getByRole("heading", { level: 1, name: "FOIA Appeals" })).toBeInTheDocument();
-    expect(screen.getByTestId("button-download-appeal-form")).toHaveAttribute("href", "/documents/si-229-of-2021-foia-regulations.pdf#page=19");
+    expect(screen.getByTestId("button-download-appeal-form")).toHaveAttribute("href", "/downloads/foia-appeal-form.pdf");
+    expect(screen.getByTestId("button-download-appeal-form")).toHaveAttribute("download");
     expect(screen.getByTestId("button-lodge-appeal-top")).toBeInTheDocument();
   });
 
@@ -75,10 +76,19 @@ describe("AppealsPage", () => {
     const user = userEvent.setup();
     setup();
     expect(screen.getByTestId("section-foi-request")).toHaveTextContent(/Step 1: Request the Information/);
-    expect(screen.getByTestId("button-download-request-form")).toHaveAttribute("href", "/documents/si-229-of-2021-foia-regulations.pdf#page=15");
+    expect(screen.getByTestId("button-download-request-form")).toHaveAttribute("href", "/downloads/foia-request-form.pdf");
     expect(screen.queryByTestId("foi-request-dialog")).not.toBeInTheDocument();
     await user.click(screen.getByTestId("button-open-foi-request"));
-    expect(screen.getByTestId("foi-request-dialog")).toBeInTheDocument();
+    expect(screen.getByTestId("foi-request-dialog")).toHaveTextContent("To the Information Officer, Zimbabwe Media Commission");
+  });
+
+  it("offers to fill in the request form digitally for another public entity", async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByTestId("button-fill-request-form"));
+    expect(screen.getByTestId("foi-request-dialog")).toHaveTextContent("To the Information Officer of another public entity");
+    await user.click(screen.getByTestId("button-start-foi-request"));
+    expect(screen.getByTestId("input-foi-entity")).toHaveValue("");
   });
 
   it("shows a paid banner from the ?payment=paid query param", () => {
