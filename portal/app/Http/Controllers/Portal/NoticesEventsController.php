@@ -12,7 +12,7 @@ class NoticesEventsController extends Controller
     public function index()
     {
         $user = Auth::user();
-        $portal = ($user && ($user->role ?? '') === 'mediahouse') ? 'mediahouse' : 'journalist';
+        $portal = ($user && $user->isMediaHouseStaff() && ! $user->isMediaPractitioner()) ? 'mediahouse' : 'journalist';
 
         $notices = Notice::query()
             ->where('is_published', true)

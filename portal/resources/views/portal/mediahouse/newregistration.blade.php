@@ -888,6 +888,14 @@
 
     // files required on Step 5
     if (ap1Step === 5) {
+      if (window.zmcFileProblem) {
+        for (const f of active.querySelectorAll('input[type="file"]')) {
+          if (f.files && f.files[0]) {
+            const problem = window.zmcFileProblem(f);
+            if (problem) { alert(problem); f.focus(); return false; }
+          }
+        }
+      }
       const scope = document.getElementById('ap1_registration_scope')?.value;
       const files = active.querySelectorAll('input[type="file"][required]');
       for (const f of files) {

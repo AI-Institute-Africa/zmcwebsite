@@ -30,9 +30,9 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
       color: "var(--red)",
       bg: "var(--red-light)",
       files: [
-        { name: "Freedom of Information Request Form", format: "PDF", size: "89 KB", desc: "Request for access to information (First Schedule, page 1479 of SI 229 of 2021)", url: "/downloads/foia-request-form.pdf" },
+        { name: "Freedom of Information Request Form", format: "PDF", size: "89 KB", desc: "Request for access to information (First Schedule, page 1479 of SI 229 of 2021)", url: "/documents/foia-request-form.pdf" },
         { name: "Form of Acknowledgement by Information Officer", format: "PDF", size: "538 KB", desc: "Acknowledgement of a request by an information officer (Second Schedule, page 1483 of SI 229 of 2021)", url: "/documents/si-229-of-2021-foia-regulations.pdf#page=19" },
-        { name: "FOIA Appeal Form", format: "PDF", size: "84 KB", desc: "Appeal against a decision of an information officer (Fourth Schedule, page 1483 of SI 229 of 2021)", url: "/downloads/foia-appeal-form.pdf" },
+        { name: "FOIA Appeal Form", format: "PDF", size: "84 KB", desc: "Appeal against a decision of an information officer (Fourth Schedule, page 1483 of SI 229 of 2021)", url: "/documents/foia-appeal-form.pdf" },
         { name: "Form of Subpoena", format: "PDF", size: "538 KB", desc: "Subpoena issued by the Commission (Fifth Schedule, page 1484 of SI 229 of 2021)", url: "/documents/si-229-of-2021-foia-regulations.pdf#page=20" },
       ],
     },

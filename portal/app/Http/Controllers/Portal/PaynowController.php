@@ -715,6 +715,9 @@ class PaynowController extends Controller
     public function checkStatus($applicationId = null)
     {
         $user = Auth::user();
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Authentication required.'], 401);
+        }
 
         // Handle missing or invalid application ID
         if (!$applicationId) {
@@ -727,7 +730,7 @@ class PaynowController extends Controller
         } catch (\Exception $e) {
             Log::warning('Application not found for status check', [
                 'application_id' => $applicationId,
-                'user_id' => $user->id,
+                'user_id' => $user?->id,
             ]);
             return response()->json(['success' => false, 'message' => 'Application not found.'], 404);
         }
@@ -1077,6 +1080,9 @@ class PaynowController extends Controller
     public function submitReference(Request $request, $applicationId = null)
     {
         $user = Auth::user();
+        if (!$user) {
+            return response()->json(['success' => false, 'message' => 'Authentication required.'], 401);
+        }
 
         // Handle missing or invalid application ID
         if (!$applicationId) {
@@ -1089,7 +1095,7 @@ class PaynowController extends Controller
         } catch (\Exception $e) {
             Log::warning('Application not found for reference submission', [
                 'application_id' => $applicationId,
-                'user_id' => $user->id,
+                'user_id' => $user?->id,
             ]);
             return response()->json(['success' => false, 'message' => 'Application not found.'], 404);
         }

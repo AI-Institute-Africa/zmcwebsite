@@ -2214,11 +2214,11 @@
           t = setTimeout(function () { root.classList.remove('zmc-theme-anim'); }, 500);
         }).observe(root, { attributes: true, attributeFilter: ['data-bs-theme'] });
       })();
-      // Accessibility: label the sidebar nav and mark the current page
+      // Accessibility: mark the current page. Do NOT set role="navigation" on
+      // the <ul>: that strips its list semantics and assistive tech then
+      // reports every <li> as sitting outside a list.
       const sideNav = document.querySelector('.sidebar-menu');
       if (sideNav) {
-        sideNav.setAttribute('role', 'navigation');
-        sideNav.setAttribute('aria-label', 'Staff portal navigation');
         sideNav.querySelectorAll('li.active > a').forEach(a => a.setAttribute('aria-current', 'page'));
         sideNav.querySelectorAll('li > a > i').forEach(i => i.setAttribute('aria-hidden', 'true'));
       }

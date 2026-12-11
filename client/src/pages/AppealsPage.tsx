@@ -8,9 +8,9 @@ import { portalApi, CONTACT_EMAIL } from "../lib/api";
 import InformationRequestDialog from "../components/InformationRequestDialog";
 import type { RequestTarget } from "../lib/foiRequestForm";
 
-// Official gazette pages of S.I. 229 of 2021, extracted from /documents/si-229-of-2021-foia-regulations.pdf.
-const REQUEST_FORM_URL = "/downloads/foia-request-form.pdf"; // First Schedule, pp. 1479-1482
-const APPEAL_FORM_URL = "/downloads/foia-appeal-form.pdf"; // Fourth Schedule, pp. 1483-1484
+// Official gazette pages of S.I. 229 of 2021, extracted from si-229-of-2021-foia-regulations.pdf.
+const REQUEST_FORM_URL = "/documents/foia-request-form.pdf"; // First Schedule, pp. 1479-1482
+const APPEAL_FORM_URL = "/documents/foia-appeal-form.pdf"; // Fourth Schedule, pp. 1483-1484
 
 interface AppealsPageProps {
   onNavigate: (page: string) => void;

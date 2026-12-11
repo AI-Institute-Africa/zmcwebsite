@@ -343,6 +343,10 @@
       border-color:#CBD5E1;
       box-shadow:0 22px 50px -34px rgba(16,24,40,.55);
     }
+    .af-type-card:focus-visible{
+      outline:3px solid var(--af-gold);
+      outline-offset:2px;
+    }
     .af-type-card::after{
       content:""; position:absolute; right:-40px; top:-40px;
       width:130px; height:130px; border-radius:50%;
@@ -736,8 +740,8 @@
             <div>Select whether you are a Local or Foreign media practitioner. Different requirements apply.</div>
           </div>
 
-          <div class="af-type-grid">
-            <div class="app-type-card af-type-card" data-type="local">
+          <div class="af-type-grid" role="radiogroup" aria-label="Applicant type">
+            <div class="app-type-card af-type-card" data-type="local" tabindex="0" role="radio" aria-checked="false">
               <div class="af-checkmark"><i class="ri-check-line"></i></div>
               <div class="af-type-icon"><i class="ri-user-3-line"></i></div>
               <h3>Local Media Practitioner</h3>
@@ -745,7 +749,7 @@
               <span class="af-type-tag"><i class="ri-id-card-line"></i> National ID Required</span>
             </div>
 
-            <div class="app-type-card af-type-card" data-type="foreign">
+            <div class="app-type-card af-type-card" data-type="foreign" tabindex="0" role="radio" aria-checked="false">
               <div class="af-checkmark"><i class="ri-check-line"></i></div>
               <div class="af-type-icon"><i class="ri-global-line"></i></div>
               <h4>Foreign Media Practitioner</h4>
@@ -1878,6 +1882,15 @@
         if (!clr?.files?.[0]) return 'Please upload Clearance Letter.';
       }
 
+      if (window.zmcFileProblem) {
+        for (const f of document.querySelectorAll('#ap3Form input[type="file"]')) {
+          if (f.files && f.files[0]) {
+            const problem = window.zmcFileProblem(f);
+            if (problem) return problem;
+          }
+        }
+      }
+
       return '';
     }
 
@@ -2937,8 +2950,10 @@
       card.style.zIndex = '10';
       card.removeEventListener('click', card._ap3ClickHandler);
       const handler = () => {
-        console.log('Card clicked:', card.dataset.type);
-        document.querySelectorAll('#new-application-page .app-type-card').forEach(c => c.classList.remove('selected'));
+        document.querySelectorAll('#new-application-page .app-type-card').forEach(c => {
+          c.classList.remove('selected');
+          c.setAttribute('aria-checked', c === card ? 'true' : 'false');
+        });
         card.classList.add('selected');
         const type = card.dataset.type;
         document.getElementById('ap3_scope').value = type;
@@ -2947,6 +2962,28 @@
       };
       card._ap3ClickHandler = handler;
       card.addEventListener('click', handler);
+      card.addEventListener('keydown', (e) => {
+        const cards = Array.from(document.querySelectorAll('#new-application-page .app-type-card'));
+        const idx = cards.indexOf(card);
+        let target = null;
+        if (e.key === 'Enter' || e.key === ' ' || e.key === 'Spacebar') {
+          e.preventDefault();
+          handler();
+        } else if (e.key === 'ArrowRight' || e.key === 'ArrowDown') {
+          e.preventDefault();
+          target = cards[(idx + 1) % cards.length];
+        } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') {
+          e.preventDefault();
+          target = cards[(idx - 1 + cards.length) % cards.length];
+        } else if (e.key === 'Home') {
+          e.preventDefault();
+          target = cards[0];
+        } else if (e.key === 'End') {
+          e.preventDefault();
+          target = cards[cards.length - 1];
+        }
+        if (target) { target.focus(); target.click(); }
+      });
     });
 
     ap3PrevBtn.addEventListener('click', () => {
@@ -3305,6 +3342,16 @@
         btn.innerHTML = '<span class="spinner-border spinner-border-sm me-2"></span>Uploading...';
       }
 
+      const proofInput = this.querySelector('input[type="file"]');
+      if (window.zmcFileProblem && proofInput && proofInput.files && proofInput.files[0]) {
+        const problem = window.zmcFileProblem(proofInput);
+        if (problem) {
+          alert(problem);
+          if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ri-upload-cloud-2-line"></i> Submit Payment Proof'; }
+          return;
+        }
+      }
+
       try {
         const formData = new FormData(this);
         const url = paymentProofUploadUrl.replace('__APP_ID__', appId);
@@ -3323,7 +3370,10 @@
           alert(data.message || 'Payment proof uploaded successfully! Your payment will be verified by Accounts.');
           window.location.href = "{{ route('accreditation.home') }}";
         } else {
-          alert(data.message || 'Failed to upload proof. Please try again.');
+          const errs = data.errors ? Object.values(data.errors).flat() : [];
+          alert(response.status === 413
+            ? 'The file is too large for the server to receive. Please upload a smaller file (maximum 10 MB).'
+            : (errs[0] || data.message || 'Failed to upload proof. Please try again.'));
           if (btn) {
             btn.disabled = false;
             btn.innerHTML = '<i class="ri-upload-cloud-2-line"></i> Submit Payment Proof';

@@ -67,7 +67,7 @@ describe("AppealsPage", () => {
   it("renders the hero and the FOIA appeal form controls", () => {
     setup();
     expect(screen.getByRole("heading", { level: 1, name: "FOIA Appeals" })).toBeInTheDocument();
-    expect(screen.getByTestId("button-download-appeal-form")).toHaveAttribute("href", "/downloads/foia-appeal-form.pdf");
+    expect(screen.getByTestId("button-download-appeal-form")).toHaveAttribute("href", "/documents/foia-appeal-form.pdf");
     expect(screen.getByTestId("button-download-appeal-form")).toHaveAttribute("download");
     expect(screen.getByTestId("button-lodge-appeal-top")).toBeInTheDocument();
   });
@@ -76,7 +76,7 @@ describe("AppealsPage", () => {
     const user = userEvent.setup();
     setup();
     expect(screen.getByTestId("section-foi-request")).toHaveTextContent(/Step 1: Request the Information/);
-    expect(screen.getByTestId("button-download-request-form")).toHaveAttribute("href", "/downloads/foia-request-form.pdf");
+    expect(screen.getByTestId("button-download-request-form")).toHaveAttribute("href", "/documents/foia-request-form.pdf");
     expect(screen.queryByTestId("foi-request-dialog")).not.toBeInTheDocument();
     await user.click(screen.getByTestId("button-open-foi-request"));
     expect(screen.getByTestId("foi-request-dialog")).toHaveTextContent("To the Information Officer, Zimbabwe Media Commission");

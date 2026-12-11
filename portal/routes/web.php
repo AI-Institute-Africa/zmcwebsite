@@ -641,9 +641,11 @@ Route::prefix('portal/accreditation')
     | MESSAGING (APPLICANTS + STAFF)
     |--------------------------------------------------------------------------
     */
-    Route::get('/messages', [MessagesController::class, 'index'])->name('messages.index');
-    Route::get('/messages/application/{application}', [MessagesController::class, 'thread'])->name('messages.thread');
-    Route::post('/messages/application/{application}', [MessagesController::class, 'send'])->name('messages.send');
+    Route::middleware('auth')->group(function () {
+        Route::get('/messages', [MessagesController::class, 'index'])->name('messages.index');
+        Route::get('/messages/application/{application}', [MessagesController::class, 'thread'])->name('messages.thread');
+        Route::post('/messages/application/{application}', [MessagesController::class, 'send'])->name('messages.send');
+    });
 
     /*
     |--------------------------------------------------------------------------
@@ -658,8 +660,16 @@ Route::prefix('portal/accreditation')
     | Notices & Events (Applicant view)
     |--------------------------------------------------------------------------
     */
-    Route::get('/portal/notices-events', function () {
-        return redirect()->route('mediahouse.notices');
+    // Send each applicant to their own portal's notices page. Redirecting
+    // everyone to the media-house page logged journalists out, because
+    // EnforceMediaPractitionerPortal rejects non-media-house accounts.
+    Route::middleware('auth')->get('/portal/notices-events', function () {
+        $user = auth()->user();
+        if ($user && $user->isMediaHouseStaff() && ! $user->isMediaPractitioner()) {
+            return redirect()->route('mediahouse.notices');
+        }
+
+        return redirect()->route('accreditation.notices');
     })->name('portal.notices-events.index');
 
     Route::get('/portal/receipt/{payment}/download', [\App\Http\Controllers\Portal\PortalReceiptController::class, 'download'])
@@ -670,16 +680,18 @@ Route::prefix('portal/accreditation')
     | PAYNOW PAYMENTS
     |--------------------------------------------------------------------------
     */
-    Route::post('/payments/{applicationId}/initiate', [\App\Http\Controllers\Portal\PaynowController::class, 'initiate'])
-        ->name('paynow.initiate');
+    Route::middleware('auth')->group(function () {
+        Route::post('/payments/{applicationId}/initiate', [\App\Http\Controllers\Portal\PaynowController::class, 'initiate'])
+            ->name('paynow.initiate');
+        Route::post('/payments/{applicationId}/initiate-mobile', [\App\Http\Controllers\Portal\PaynowController::class, 'initiateMobile'])
+            ->name('paynow.initiate.mobile');
+        Route::get('/payments/{applicationId}/status', [\App\Http\Controllers\Portal\PaynowController::class, 'checkStatus'])
+            ->name('paynow.status');
+        Route::post('/payments/{applicationId}/submit-reference', [\App\Http\Controllers\Portal\PaynowController::class, 'submitReference'])
+            ->name('paynow.submit_reference');
+    });
     Route::get('/payments/rbz-rate', [\App\Http\Controllers\Portal\PaynowController::class, 'rbzRate'])
         ->name('paynow.rbz-rate');
-    Route::post('/payments/{applicationId}/initiate-mobile', [\App\Http\Controllers\Portal\PaynowController::class, 'initiateMobile'])
-        ->name('paynow.initiate.mobile');
-    Route::get('/payments/{applicationId}/status', [\App\Http\Controllers\Portal\PaynowController::class, 'checkStatus'])
-        ->name('paynow.status');
-    Route::post('/payments/{applicationId}/submit-reference', [\App\Http\Controllers\Portal\PaynowController::class, 'submitReference'])
-        ->name('paynow.submit_reference');
 
     /*
     |--------------------------------------------------------------------------

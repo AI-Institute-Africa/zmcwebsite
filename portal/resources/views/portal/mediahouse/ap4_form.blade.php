@@ -465,13 +465,107 @@
     document.getElementById('ap4StaffRows').appendChild(row);
   }
 
-  function ap4Navigate(dir) {
-    const next = ap4CurrentStep + dir;
-    if (next < 1 || next > ap4TotalSteps) return;
+  function ap4FieldLabel(el) {
+    const wrap = el.closest('.form-field');
+    const lbl = wrap && wrap.querySelector('label');
+    if (lbl) return lbl.textContent.replace(/\s+/g, ' ').trim();
+    const td = el.closest('td');
+    if (td) {
+      const th = el.closest('table') && el.closest('table').querySelectorAll('thead th')[td.cellIndex];
+      if (th) return th.textContent.replace(/\s+/g, ' ').trim();
+    }
+    return el.name || 'this field';
+  }
 
+  function ap4Visible(el) {
+    if (!el) return false;
+    if (el.offsetParent !== null) return true;
+    const p = el.closest('.form-field') || el.parentElement;
+    return !!(p && p.offsetParent !== null);
+  }
+
+  function ap4Notify(msg, el) {
+    const step = document.getElementById('ap4-step-' + ap4CurrentStep);
+    let box = document.getElementById('ap4StepError');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ap4StepError';
+      box.className = 'alert alert-danger';
+      box.setAttribute('role', 'alert');
+      box.tabIndex = -1;
+    }
+    box.textContent = msg;
+    step.insertBefore(box, step.firstChild);
+    if (el) {
+      el.setAttribute('aria-invalid', 'true');
+      el.addEventListener('input', () => { el.removeAttribute('aria-invalid'); box.remove(); }, { once: true });
+      el.focus && el.focus();
+      el.scrollIntoView && el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      box.focus();
+      box.scrollIntoView && box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  function ap4ClearNotify() { document.getElementById('ap4StepError')?.remove(); }
+
+  function ap4HasExistingFile(docType) {
+    const c = document.querySelector(`.uploaded-files[data-doc-type="${docType}"]`);
+    return !!(c && c.children.length);
+  }
+
+  // Validate the current step before it can be left (same contract as AP1/AP3).
+  function ap4ValidateStep(step) {
+    ap4ClearNotify();
+    const root = document.getElementById('ap4-step-' + step);
+    if (!root) return true;
+
+    for (const el of root.querySelectorAll('[required]')) {
+      if (!ap4Visible(el)) continue;
+      if (el.type === 'radio') {
+        const anyChecked = Array.from(root.querySelectorAll(`input[name="${el.name}"]`)).some(r => r.checked);
+        if (!anyChecked) { ap4Notify('Please choose an option for: ' + ap4FieldLabel(el) + '.', el); return false; }
+      } else if (el.type === 'checkbox') {
+        if (!el.checked) { ap4Notify('Please agree to the declaration.', el); return false; }
+      } else if (el.type !== 'file') {
+        if (!String(el.value || '').trim()) { ap4Notify('Please complete: ' + ap4FieldLabel(el) + '.', el); return false; }
+        if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value)) {
+          ap4Notify('Please enter a valid email address for: ' + ap4FieldLabel(el) + '.', el); return false;
+        }
+      }
+    }
+
+    if (step === 2) {
+      const data = ap4GetFormData();
+      if (!data.org_owners || data.org_owners.length === 0) { ap4Notify('Please list at least one owner of the media organisation.'); return false; }
+    }
+
+    if (step === 3) {
+      const data = ap4GetFormData();
+      if (!data.staff_members || data.staff_members.length === 0) { ap4Notify('Please add at least one staff member.'); return false; }
+      if (data.rep_office_wholly_owned === 'no' && data.rep_office_shareholders.length === 0) {
+        ap4Notify('Please list the members or shareholders holding 10% or more.'); return false;
+      }
+    }
+
+    if (step === 4) {
+      for (const input of root.querySelectorAll('input[type="file"]')) {
+        const lbl = input.closest('.form-field') && input.closest('.form-field').querySelector('label');
+        if (!input.required && !(lbl && lbl.classList.contains('required'))) continue;
+        const docType = (input.name.match(/documents\[([^\]]+)\]/) || [])[1];
+        if ((!input.files || !input.files[0]) && !(docType && ap4HasExistingFile(docType))) {
+          ap4Notify('Please upload: ' + ap4FieldLabel(input) + '.', input); return false;
+        }
+      }
+      if (window.zmcValidateUploads && !window.zmcValidateUploads(root)) return false;
+    }
+
+    return true;
+  }
+
+  function ap4ShowStep(step) {
     document.getElementById(`ap4-step-${ap4CurrentStep}`).classList.remove('active');
-    document.getElementById(`ap4-step-${next}`).classList.add('active');
-    ap4CurrentStep = next;
+    document.getElementById(`ap4-step-${step}`).classList.add('active');
+    ap4CurrentStep = step;
 
     document.querySelectorAll('.step-progress-bar .step').forEach((s, i) => {
       s.classList.toggle('active', i + 1 <= ap4CurrentStep);
@@ -482,6 +576,14 @@
     document.getElementById('ap4SubmitBtn').style.display = ap4CurrentStep === ap4TotalSteps ? '' : 'none';
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function ap4Navigate(dir) {
+    const next = ap4CurrentStep + dir;
+    if (next < 1 || next > ap4TotalSteps) return;
+    if (dir > 0 && !ap4ValidateStep(ap4CurrentStep)) return;
+    ap4ClearNotify();
+    ap4ShowStep(next);
   }
 
   function ap4GetFormData() {
@@ -550,6 +652,7 @@
   }
 
   async function ap4SaveDraft() {
+    if (window.zmcValidateUploads && !window.zmcValidateUploads(document.getElementById('ap4Form'))) { alert('Please fix the file problems highlighted on this page before saving.'); return; }
     const data = ap4GetFormData();
     const region = document.querySelector('select[name="collection_region"]')?.value || 'harare';
     const btn = document.getElementById('ap4SaveDraftBtn');
@@ -573,27 +676,31 @@
       });
       const json = await res.json();
       if (json.success) pendingAp4FileSigs.forEach(sig => ap4SavedFileSigs.add(sig));
-      alert(json.success ? 'Draft saved successfully.' : (json.message || 'Failed.'));
+      alert(json.success ? 'Draft saved successfully.' : ap4ErrorMessage(json, 'Failed.'));
     } catch(e) { alert('Error: ' + e.message); }
     finally { btn.disabled = false; btn.innerHTML = '<i class="ri-save-line"></i> Save Draft'; }
   }
 
+  function ap4ErrorMessage(json, fallback) {
+    const errs = json && json.errors ? Object.values(json.errors).flat() : [];
+    return errs[0] || (json && json.message) || fallback;
+  }
+
   async function ap4Submit() {
+    for (let s = 1; s <= 4; s++) {
+      if (s !== ap4CurrentStep) ap4ShowStep(s);
+      if (!ap4ValidateStep(s)) return;
+    }
     const data = ap4GetFormData();
     if (!String(data.declaration_signatory || '').trim()) { alert('Please enter the name of the person signing the declaration.'); return; }
     if (!data.declaration_agreed) { alert('Please agree to the declaration.'); return; }
-    if (!data.staff_members || data.staff_members.length === 0) { alert('Please add at least one staff member.'); return; }
     if (data.staff_members.some(s => !String(s.address).trim())) { alert('Please give the address of every journalist/staff member listed.'); return; }
-    if (!String(data.rep_office_mailing_address || '').trim()) { alert('Please enter the mailing address of the representative office.'); return; }
-    if (!data.rep_office_wholly_owned) { alert('Please say whether the representative office is wholly owned by the applicant.'); return; }
-    if (data.rep_office_wholly_owned === 'no' && data.rep_office_shareholders.length === 0) { alert('Please list the members or shareholders holding 10% or more.'); return; }
-    const region = document.querySelector('select[name="collection_region"]')?.value || '';
-    if (!region) { alert('Please select a collection office.'); return; }
 
     zmcShowFormReview('ap4Form', { title: 'Review Your AP4 Application', onConfirm: ap4ConfirmedSubmit });
   }
 
   async function ap4ConfirmedSubmit() {
+    if (window.zmcValidateUploads && !window.zmcValidateUploads(document.getElementById('ap4Form'))) { alert('Please fix the file problems highlighted on this page before submitting.'); return; }
     const data = ap4GetFormData();
     const region = document.querySelector('select[name="collection_region"]')?.value || '';
     const btn = document.getElementById('ap4SubmitBtn');
@@ -614,7 +721,7 @@
         alert('AP4 Application submitted successfully! Reference: ' + json.reference);
         window.location.href = '{{ route("mediahouse.portal") }}';
       } else {
-        alert(json.message || 'Submission failed.');
+        alert(ap4ErrorMessage(json, 'Submission failed.'));
       }
     } catch(e) { alert('Error: ' + e.message); }
     finally { btn.disabled = false; btn.innerHTML = '<i class="ri-check-line"></i> Submit Application'; }

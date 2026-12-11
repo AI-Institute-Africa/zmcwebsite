@@ -12,16 +12,29 @@ use Illuminate\Http\Request;
 
 class SystemSmokeTest extends Command
 {
-    protected $signature = 'system:smoke-test';
+    protected $signature = 'system:smoke-test {--email= : User email to run as (default: first super_admin, else first staff user, else first user)}';
     protected $description = 'Directly invoke every parameterless GET controller as super_admin and report failures.';
 
     public function handle(): int
     {
-        $admin = User::where('email', 'mupikenipatience@gmail.com')->first();
+        // Never hardcode a person's email: prefer --email, then SMOKE_TEST_EMAIL,
+        // then any super_admin account, then any staff account, then any user.
+        $email = $this->option('email') ?: env('SMOKE_TEST_EMAIL');
+        $admin = $email ? User::where('email', $email)->first() : null;
         if (!$admin) {
-            $this->error('Superadmin user not found.');
+            try {
+                $admin = User::role('super_admin')->first();
+            } catch (\Throwable $e) {
+                $admin = null;
+            }
+        }
+        $admin ??= User::where('account_type', 'staff')->first()
+            ?? User::orderBy('id')->first();
+        if (!$admin) {
+            $this->error('No user found to run the smoke test as. Create a user first, or pass --email=<email>.');
             return 1;
         }
+        $this->info('Running as ' . $admin->email . ($email ? '' : ' (auto-selected; pass --email= to choose another)'));
 
         // Boot session + auth in this CLI process.
         config(['session.driver' => 'array']);

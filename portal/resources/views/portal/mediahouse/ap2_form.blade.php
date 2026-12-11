@@ -491,13 +491,100 @@
     return null;
   }
 
-  function ap2Navigate(dir) {
-    const next = ap2CurrentStep + dir;
-    if (next < 1 || next > ap2TotalSteps) return;
+  function ap2FieldLabel(el) {
+    const wrap = el.closest('.form-field');
+    const lbl = wrap && wrap.querySelector('label');
+    if (lbl) return lbl.textContent.replace(/\s+/g, ' ').trim();
+    const td = el.closest('td');
+    if (td) {
+      const th = el.closest('table') && el.closest('table').querySelectorAll('thead th')[td.cellIndex];
+      if (th) return th.textContent.replace(/\s+/g, ' ').trim();
+    }
+    return el.name || 'this field';
+  }
 
+  function ap2Visible(el) {
+    if (!el) return false;
+    if (el.offsetParent !== null) return true;
+    const p = el.closest('.form-field') || el.parentElement;
+    return !!(p && p.offsetParent !== null);
+  }
+
+  function ap2Notify(msg, el) {
+    const step = document.getElementById('ap2-step-' + ap2CurrentStep);
+    let box = document.getElementById('ap2StepError');
+    if (!box) {
+      box = document.createElement('div');
+      box.id = 'ap2StepError';
+      box.className = 'alert alert-danger';
+      box.setAttribute('role', 'alert');
+      box.tabIndex = -1;
+    }
+    box.textContent = msg;
+    step.insertBefore(box, step.firstChild);
+    if (el) {
+      el.setAttribute('aria-invalid', 'true');
+      el.addEventListener('input', () => { el.removeAttribute('aria-invalid'); box.remove(); }, { once: true });
+      el.focus && el.focus();
+      el.scrollIntoView && el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    } else {
+      box.focus();
+      box.scrollIntoView && box.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+  }
+  function ap2ClearNotify() { document.getElementById('ap2StepError')?.remove(); }
+
+  function ap2HasExistingFile(docType) {
+    const c = document.querySelector(`.uploaded-files[data-doc-type="${docType}"]`);
+    return !!(c && c.children.length);
+  }
+
+  // Validate the current step before it can be left (same contract as AP1/AP3).
+  function ap2ValidateStep(step) {
+    ap2ClearNotify();
+    const root = document.getElementById('ap2-step-' + step);
+    if (!root) return true;
+
+    for (const el of root.querySelectorAll('[required]')) {
+      if (!ap2Visible(el)) continue;
+      if (el.type === 'radio') {
+        const anyChecked = Array.from(root.querySelectorAll(`input[name="${el.name}"]`)).some(r => r.checked);
+        if (!anyChecked) { ap2Notify('Please choose an option for: ' + ap2FieldLabel(el) + '.', el); return false; }
+      } else if (el.type === 'checkbox') {
+        if (!el.checked) { ap2Notify('Please agree to the declaration.', el); return false; }
+      } else if (el.type !== 'file') {
+        if (!String(el.value || '').trim()) { ap2Notify('Please complete: ' + ap2FieldLabel(el) + '.', el); return false; }
+        if (el.type === 'email' && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(el.value)) {
+          ap2Notify('Please enter a valid email address for: ' + ap2FieldLabel(el) + '.', el); return false;
+        }
+      }
+    }
+
+    if (step === 3) {
+      if (!document.querySelectorAll('#ap2DirectorsRows tr').length) { ap2Notify('Please add at least one director.'); return false; }
+      const missing = ap2MissingAnswers(ap2GetFormData());
+      if (missing) { ap2Notify(missing); return false; }
+    }
+
+    if (step === 4) {
+      for (const input of root.querySelectorAll('input[type="file"]')) {
+        const lbl = input.closest('.form-field') && input.closest('.form-field').querySelector('label');
+        if (!input.required && !(lbl && lbl.classList.contains('required'))) continue;
+        const docType = (input.name.match(/documents\[([^\]]+)\]/) || [])[1];
+        if ((!input.files || !input.files[0]) && !(docType && ap2HasExistingFile(docType))) {
+          ap2Notify('Please upload: ' + ap2FieldLabel(input) + '.', input); return false;
+        }
+      }
+      if (window.zmcValidateUploads && !window.zmcValidateUploads(root)) return false;
+    }
+
+    return true;
+  }
+
+  function ap2ShowStep(step) {
     document.getElementById(`ap2-step-${ap2CurrentStep}`).classList.remove('active');
-    document.getElementById(`ap2-step-${next}`).classList.add('active');
-    ap2CurrentStep = next;
+    document.getElementById(`ap2-step-${step}`).classList.add('active');
+    ap2CurrentStep = step;
 
     document.querySelectorAll('.step-progress-bar .step').forEach((s, i) => {
       s.classList.toggle('active', i + 1 <= ap2CurrentStep);
@@ -508,6 +595,14 @@
     document.getElementById('ap2SubmitBtn').style.display = ap2CurrentStep === ap2TotalSteps ? '' : 'none';
 
     window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function ap2Navigate(dir) {
+    const next = ap2CurrentStep + dir;
+    if (next < 1 || next > ap2TotalSteps) return;
+    if (dir > 0 && !ap2ValidateStep(ap2CurrentStep)) return;
+    ap2ClearNotify();
+    ap2ShowStep(next);
   }
 
   function ap2GetFormData() {
@@ -553,6 +648,7 @@
   }
 
   async function ap2SaveDraft() {
+    if (window.zmcValidateUploads && !window.zmcValidateUploads(document.getElementById('ap2Form'))) { alert('Please fix the file problems highlighted on this page before saving.'); return; }
     const data = ap2GetFormData();
     const region = document.querySelector('select[name="collection_region"]')?.value || 'harare';
     const btn = document.getElementById('ap2SaveDraftBtn');
@@ -576,25 +672,30 @@
       });
       const json = await res.json();
       if (json.success) pendingAp2FileSigs.forEach(sig => ap2SavedFileSigs.add(sig));
-      alert(json.success ? 'Draft saved successfully.' : (json.message || 'Failed.'));
+      alert(json.success ? 'Draft saved successfully.' : ap2ErrorMessage(json, 'Failed.'));
     } catch(e) { alert('Error: ' + e.message); }
     finally { btn.disabled = false; btn.innerHTML = '<i class="ri-save-line"></i> Save Draft'; }
   }
 
+  function ap2ErrorMessage(json, fallback) {
+    const errs = json && json.errors ? Object.values(json.errors).flat() : [];
+    return errs[0] || (json && json.message) || fallback;
+  }
+
   async function ap2Submit() {
+    for (let s = 1; s <= 4; s++) {
+      if (s !== ap2CurrentStep) ap2ShowStep(s);
+      if (!ap2ValidateStep(s)) return;
+    }
     const data = ap2GetFormData();
     if (!String(data.declaration_signatory || '').trim()) { alert('Please enter the name of the person signing the declaration.'); return; }
     if (!data.declaration_agreed) { alert('Please agree to the declaration.'); return; }
-    if (!data.directors || data.directors.length === 0) { alert('Please add at least one director.'); return; }
-    const ap2Missing = ap2MissingAnswers(data);
-    if (ap2Missing) { alert(ap2Missing); return; }
-    const region = document.querySelector('select[name="collection_region"]')?.value || '';
-    if (!region) { alert('Please select a collection office.'); return; }
 
     zmcShowFormReview('ap2Form', { title: 'Review Your AP2 Application', onConfirm: ap2ConfirmedSubmit });
   }
 
   async function ap2ConfirmedSubmit() {
+    if (window.zmcValidateUploads && !window.zmcValidateUploads(document.getElementById('ap2Form'))) { alert('Please fix the file problems highlighted on this page before submitting.'); return; }
     const data = ap2GetFormData();
     const region = document.querySelector('select[name="collection_region"]')?.value || '';
     const btn = document.getElementById('ap2SubmitBtn');
@@ -615,7 +716,7 @@
         alert('AP2 Application submitted successfully! Reference: ' + json.reference);
         window.location.href = '{{ route("mediahouse.portal") }}';
       } else {
-        alert(json.message || 'Submission failed.');
+        alert(ap2ErrorMessage(json, 'Submission failed.'));
       }
     } catch(e) { alert('Error: ' + e.message); }
     finally { btn.disabled = false; btn.innerHTML = '<i class="ri-check-line"></i> Submit Application'; }

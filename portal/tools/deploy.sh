@@ -24,5 +24,8 @@ for d in public/vendor/zmc; do [ -d "$SRC/$d" ] && { mkdir -p "$APP/$d"; cp -r "
 chown -R www-data:www-data "$APP/app" "$APP/resources/views" "$APP/public/css" "$APP/public/js" "$APP/public/vendor/zmc" 2>/dev/null || true
 cd "$APP" && php artisan view:clear
 echo "Deployed $(grep -vc '^\s*$' "$MANIFEST") files. Backup: $BK"
+if grep -q '^database/migrations/' "$MANIFEST"; then
+  echo "NOTE: manifest includes migrations. Run: (cd $APP && php artisan migrate --force)"
+fi
 echo "Rollback: cp -a $BK/. $APP/ && (cd $APP && php artisan view:clear)"
 echo "New files have no backup; to remove them on rollback delete the paths in the manifest that are not in the backup."
