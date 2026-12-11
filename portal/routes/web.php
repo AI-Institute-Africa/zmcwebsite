@@ -1315,8 +1315,28 @@ Route::prefix('portal/accreditation')
         ->name('staff.pr.')
         ->group(function () {
             Route::get('/', [\App\Http\Controllers\Staff\PrOfficerController::class, 'dashboard'])->name('dashboard');
+
+            // Dashboard tab pages: PrOfficerController::dashboard() picks the active tab from these route names.
+            Route::get('/notices', [\App\Http\Controllers\Staff\PrOfficerController::class, 'dashboard'])->name('notices');
+            Route::get('/events', [\App\Http\Controllers\Staff\PrOfficerController::class, 'dashboard'])->name('events');
+            Route::get('/news', [\App\Http\Controllers\Staff\PrOfficerController::class, 'dashboard'])->name('news');
+            Route::get('/tenders', [\App\Http\Controllers\Staff\PrOfficerController::class, 'dashboard'])->name('tenders');
+            Route::get('/vacancies', [\App\Http\Controllers\Staff\PrOfficerController::class, 'dashboard'])->name('vacancies');
+            Route::get('/documents', [\App\Http\Controllers\Staff\PrOfficerController::class, 'dashboard'])->name('documents');
+
+            // Rich-text editor inline image upload
+            Route::post('/images/upload', [\App\Http\Controllers\Staff\PrOfficerController::class, 'uploadInlineImage'])->name('images.upload');
+
             Route::get('/website-people', [\App\Http\Controllers\Staff\WebsitePeopleController::class, 'index'])->name('website-people.index');
             Route::post('/website-people', [\App\Http\Controllers\Staff\WebsitePeopleController::class, 'store'])->name('website-people.store');
+            // Registered before {person} routes so "reorder", "sections" and "titles" are not taken as a person id.
+            Route::post('/website-people/reorder', [\App\Http\Controllers\Staff\WebsitePeopleController::class, 'reorder'])->name('website-people.reorder');
+            Route::post('/website-people/sections', [\App\Http\Controllers\Staff\WebsitePeopleController::class, 'storeSection'])->name('website-people.sections.store');
+            Route::put('/website-people/sections/{section}', [\App\Http\Controllers\Staff\WebsitePeopleController::class, 'updateSection'])->name('website-people.sections.update');
+            Route::delete('/website-people/sections/{section}', [\App\Http\Controllers\Staff\WebsitePeopleController::class, 'destroySection'])->name('website-people.sections.destroy');
+            Route::post('/website-people/titles', [\App\Http\Controllers\Staff\WebsitePeopleController::class, 'storeTitle'])->name('website-people.titles.store');
+            Route::put('/website-people/titles/{title}', [\App\Http\Controllers\Staff\WebsitePeopleController::class, 'updateTitle'])->name('website-people.titles.update');
+            Route::delete('/website-people/titles/{title}', [\App\Http\Controllers\Staff\WebsitePeopleController::class, 'destroyTitle'])->name('website-people.titles.destroy');
             Route::put('/website-people/{person}', [\App\Http\Controllers\Staff\WebsitePeopleController::class, 'update'])->name('website-people.update');
             Route::delete('/website-people/{person}', [\App\Http\Controllers\Staff\WebsitePeopleController::class, 'destroy'])->name('website-people.destroy');
 
