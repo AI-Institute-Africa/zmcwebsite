@@ -152,8 +152,15 @@ class IndividualDashboardController extends Controller
             ))->getString();
             $qr = 'data:image/png;base64,' . base64_encode($png);
 
+            // Embedded rather than linked: the photo sits in a private upload folder
+            // (see PrivateStorageController) and this page is also shown to the
+            // holder's organisation, which does not own the file.
             if ($record->photo_path && Storage::disk('public')->exists($record->photo_path)) {
-                $photoUrl = Storage::disk('public')->url($record->photo_path);
+                $disk = Storage::disk('public');
+                $mime = $disk->mimeType($record->photo_path) ?: 'image/jpeg';
+                if (str_starts_with($mime, 'image/') && $disk->size($record->photo_path) <= 8 * 1024 * 1024) {
+                    $photoUrl = 'data:' . $mime . ';base64,' . base64_encode($disk->get($record->photo_path));
+                }
             }
 
             $expired = $record->expires_at && $record->expires_at->isPast();
