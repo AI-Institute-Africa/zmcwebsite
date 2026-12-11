@@ -210,7 +210,7 @@
     /* Sidebar */
     .vertical-menu {
       width: 270px;
-      background: url('/zmc_building.png') center center / cover no-repeat;
+      background: url('/zmc_building.jpg') center center / cover no-repeat;
       color: var(--sidebar-text);
       position: fixed;
       top: 0;
@@ -1594,7 +1594,7 @@
     }
 
     body {
-      background: url('/zmc_building.png') no-repeat center center fixed !important;
+      background: url('/zmc_building.jpg') no-repeat center center fixed !important;
       background-size: cover !important;
     }
 
@@ -1610,7 +1610,7 @@
     }
 
     .topbar {
-      background: url('/zmc_building.png') center center / cover no-repeat !important;
+      background: url('/zmc_building.jpg') center center / cover no-repeat !important;
       border-bottom: none !important;
       position: relative;
     }

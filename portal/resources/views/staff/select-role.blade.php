@@ -30,7 +30,7 @@
       line-height: 1.5;
       -webkit-font-smoothing: antialiased;
       -moz-osx-font-smoothing: grayscale;
-      background: #000 url('/zmc_building.png') no-repeat center center;
+      background: #000 url('/zmc_building.jpg') no-repeat center center;
       background-size: cover;
       color: var(--text);
       display:flex;

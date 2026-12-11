@@ -26,8 +26,8 @@ media houses, fees…) is read from the portal's public API.
   `DEPLOYMENT.md`). The website only **reads** its API:
   `PORTAL_BASE_URL = https://portal.zmc.org.zw`, `BASE_URL = …/api/v1`
   (`client/src/lib/api.ts`). Login/signup links point at `portal.zmc.org.zw`.
-- **Deploy** `DEPLOYMENT.md`, `AUDIT_FINAL_REPORT.md`, `UIUX_REPORT.md`,
-  `TEST_DOCUMENTATION.md`. (`zmc_nginx.conf`, `.replit`, `components.json`,
+- **Deploy** `DEPLOYMENT.md` (env templates: `.env.example`,
+  `portal/.env.example`). (`zmc_nginx.conf`, `components.json`,
   `drizzle.config.ts`, `vitest.config.ts`, `tsconfig.json`.)
 
 ## Prerequisites

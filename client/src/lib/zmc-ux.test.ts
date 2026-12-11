@@ -26,7 +26,7 @@
  *   returning real computed colours, which jsdom does not implement (empty
  *   styles, zero bounding rects). Testing it in jsdom would produce
  *   meaningless passes/fails. It is covered by the server-side audit harness
- *   instead (see AUDIT_FINAL_REPORT.md).
+ *   (`portal/tools/uxtest`) instead.
  *
  * Mocks: window.confirm is stubbed for zmcConfirm tests (justified: it is a
  * browser dialog API, not code under test). localStorage is native to jsdom

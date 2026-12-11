@@ -69,7 +69,7 @@ public/favicon.ico
 public/favicon.png
 public/images/zmc_logo.png
 public/js/zmc-ux.js
-public/zmc_building.png
+public/zmc_building.jpg
 public/zmc_logo_fresh_nobg.png
 public/zmc_logo.png
 resources/views/admin/analytics/index.blade.php

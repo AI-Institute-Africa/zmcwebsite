@@ -31,7 +31,7 @@
         *, *::before, *::after { box-sizing: border-box; }
         body {
             min-height: 100vh; margin: 0; padding: 32px 18px 22px; display: grid; place-items: center;
-            color: var(--auth-ink); background: #101216 url("{{ asset('zmc_building.png') }}") center / cover fixed no-repeat;
+            color: var(--auth-ink); background: #101216 url("{{ asset('zmc_building.jpg') }}") center / cover fixed no-repeat;
             font: 400 14px/1.55 Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
             -webkit-font-smoothing: antialiased; position: relative;
         }

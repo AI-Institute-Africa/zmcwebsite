@@ -36,7 +36,7 @@
         .bg-layer {
             position: fixed;
             top: 0; left: 0; width: 100%; height: 100%;
-            background: #0a0a0a url('/zmc_building.png') no-repeat center center;
+            background: #0a0a0a url('/zmc_building.jpg') no-repeat center center;
             background-size: cover;
             z-index: 0;
         }

@@ -20,7 +20,7 @@
         body{
             margin:0; font-family:'Inter',-apple-system,sans-serif; font-size:14px;
             -webkit-font-smoothing:antialiased;
-            background:#000 url('/zmc_building.png') no-repeat center center;
+            background:#000 url('/zmc_building.jpg') no-repeat center center;
             background-size:cover; color:var(--text);
             display:flex; align-items:center; justify-content:center;
             min-height:100vh; padding:20px; position:relative;

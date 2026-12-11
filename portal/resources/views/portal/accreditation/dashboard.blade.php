@@ -1163,7 +1163,7 @@
       <div class="modal-body p-0">
         <div class="row g-0">
 
-          <div class="col-md-4 d-none d-md-block position-relative" style="background: url('/zmc_building.png') center center / cover no-repeat;">
+          <div class="col-md-4 d-none d-md-block position-relative" style="background: url('/zmc_building.jpg') center center / cover no-repeat;">
             <div style="position:absolute; inset:0; background: linear-gradient(150deg, rgba(11,15,23,.90), rgba(11,15,23,.96)), radial-gradient(60% 60% at 80% 15%, rgba(212,160,23,.55), transparent 65%); z-index:1;"></div>
 
             <div class="h-100 d-flex flex-column justify-content-center p-5 text-white position-relative" style="z-index:2;">
