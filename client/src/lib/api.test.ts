@@ -176,6 +176,17 @@ describe("portalApi submissions", () => {
     expect(options.body).toBe(fd);
   });
 
+  it("submitFoiRequest posts FormData to the FOI requests endpoint", async () => {
+    const fetchMock = mockFetch(jsonResponse({ status: "success", reference: "FOI-2026-000001" }));
+    const fd = new FormData();
+    await portalApi.submitFoiRequest(fd);
+    const [url, options] = fetchMock.mock.calls[0];
+    expect(url).toBe(`${BASE_URL}/foi-requests`);
+    expect(options.method).toBe("POST");
+    expect(options.headers).toEqual({ Accept: "application/json" });
+    expect(options.body).toBe(fd);
+  });
+
   it("submitComplaint posts to the complaints endpoint", async () => {
     const fetchMock = mockFetch(jsonResponse({ success: true }));
     const fd = new FormData();

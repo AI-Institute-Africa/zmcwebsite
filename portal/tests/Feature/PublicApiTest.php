@@ -72,4 +72,33 @@ class PublicApiTest extends TestCase
         $this->postJson('/api/v1/complaints', $base + ['accept_policies' => '1'])->assertSuccessful();
         $this->assertDatabaseHas('complaints', ['email' => 'jane@test.dev']);
     }
+
+    public function test_foi_request_is_registered_with_21_working_day_deadline(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+        \Illuminate\Support\Facades\Notification::fake();
+
+        $res = $this->postJson('/api/v1/foi-requests', [
+            'full_name' => 'Tendai Moyo',
+            'email' => 'tendai@test.dev',
+            'subject' => 'FOI Request for Access to Information - Tendai Moyo',
+            'message' => 'FOI request (First Schedule). Details: minutes of the 2025 Commission meetings.',
+        ])->assertCreated()->assertJsonPath('status', 'success');
+
+        $this->assertMatchesRegularExpression('/^FOI-\d{4}-\d{6}$/', $res->json('reference'));
+        $this->assertSame(now()->addWeekdays(21)->toDateString(), $res->json('response_due_at'));
+        $this->assertDatabaseHas('complaints', [
+            'email' => 'tendai@test.dev',
+            'type' => 'foi_request',
+            'reference_number' => $res->json('reference'),
+            'status' => 'open',
+        ]);
+    }
+
+    public function test_foi_request_requires_name_email_and_details(): void
+    {
+        $this->postJson('/api/v1/foi-requests', [])
+            ->assertStatus(422)
+            ->assertJsonValidationErrors(['full_name', 'email', 'message']);
+    }
 }

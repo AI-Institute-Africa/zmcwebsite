@@ -1,10 +1,15 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, X } from "lucide-react";
+import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, X, FileText, Send } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { portalApi, CONTACT_EMAIL } from "../lib/api";
+import InformationRequestDialog from "../components/InformationRequestDialog";
+
+const REGULATIONS_PDF = "/documents/si-229-of-2021-foia-regulations.pdf";
+const REQUEST_FORM_URL = `${REGULATIONS_PDF}#page=15`; // First Schedule
+const APPEAL_FORM_URL = `${REGULATIONS_PDF}#page=19`; // Fourth Schedule
 
 interface AppealsPageProps {
   onNavigate: (page: string) => void;
@@ -15,6 +20,7 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 export default function AppealsPage({ onNavigate }: AppealsPageProps) {
   const { t } = useLanguage();
   const [showAppealModal, setShowAppealModal] = useState(false);
+  const [showRequestModal, setShowRequestModal] = useState(false);
   const [step, setStep] = useState<"details" | "payment" | "done">("details");
   const [fileError, setFileError] = useState("");
   const [formError, setFormError] = useState("");
@@ -320,6 +326,57 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
         </div>
       </div>
 
+      <div className="pb-12 md:pb-16 px-4 md:px-8">
+        <div className="max-w-[1000px] mx-auto">
+          <div className="bg-white rounded-xl md:rounded-[20px] p-6 md:p-10" style={{ boxShadow: "var(--shadow-sm)", border: "1px solid var(--neutral-100)" }} data-testid="section-foi-request">
+            <h2 className="text-xl md:text-2xl flex items-center gap-2" style={{ color: "var(--primary)", borderBottom: "2px solid var(--primary-lighter)", paddingBottom: "0.75rem" }}>
+              <FileText className="w-5 h-5 md:w-6 md:h-6" /> Step 1: Request the Information
+            </h2>
+            <p className="leading-relaxed text-sm md:text-base mt-4" style={{ color: "var(--neutral-700)" }}>
+              Before you can appeal, you must first request the information from the public entity that holds it, using the
+              Request for Access to Information form (First Schedule, S.I. 229 of 2021). Send it to that entity's
+              <strong> Information Officer</strong>. The entity must acknowledge your request and respond within 21 days, excluding
+              weekends and public holidays. There is no fee for making a request.
+            </p>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
+              <div className="p-5 rounded-xl flex flex-col" style={{ background: "var(--neutral-50)", border: "1px solid var(--neutral-200)" }}>
+                <h3 className="font-bold text-base mb-2" style={{ color: "var(--neutral-800)" }}>Information held by ZMC</h3>
+                <p className="text-sm mb-4 flex-1" style={{ color: "var(--neutral-600)" }}>
+                  Complete the request form online and it goes straight to the ZMC Information Officer.
+                </p>
+                <button
+                  onClick={() => setShowRequestModal(true)}
+                  className="py-3 px-6 rounded-xl font-semibold cursor-pointer text-white flex items-center gap-2 justify-center border-none transition-all hover:-translate-y-0.5 text-sm md:text-base"
+                  style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
+                  data-testid="button-open-foi-request"
+                >
+                  <Send className="w-5 h-5 flex-shrink-0" /> Request Information from ZMC
+                </button>
+              </div>
+              <div className="p-5 rounded-xl flex flex-col" style={{ background: "var(--neutral-50)", border: "1px solid var(--neutral-200)" }}>
+                <h3 className="font-bold text-base mb-2" style={{ color: "var(--neutral-800)" }}>Information held by another public entity</h3>
+                <p className="text-sm mb-4 flex-1" style={{ color: "var(--neutral-600)" }}>
+                  Download the request form, fill it in and send it to the Information Officer of the ministry, department or body
+                  that holds the information. Do not send it to ZMC.
+                </p>
+                <a
+                  href={REQUEST_FORM_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="py-3 px-6 rounded-xl font-semibold cursor-pointer flex items-center gap-2 justify-center no-underline transition-all hover:-translate-y-0.5 text-sm md:text-base"
+                  style={{ background: "var(--accent)", color: "var(--zim-black)" }}
+                  data-testid="button-download-request-form"
+                >
+                  <Download className="w-5 h-5 flex-shrink-0" /> Download Request Form
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <InformationRequestDialog open={showRequestModal} onClose={() => setShowRequestModal(false)} />
+
       <div
         className="py-8 md:py-12 px-4 md:px-8"
         style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
@@ -327,7 +384,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
         <div className="max-w-[1000px] mx-auto">
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 md:p-8 border border-white/20">
             <h2 className="text-white text-lg md:text-2xl font-bold mb-3 flex items-center gap-2">
-              <Scale className="w-5 h-5 md:w-6 md:h-6" /> How to Submit a FOIA Appeal
+              <Scale className="w-5 h-5 md:w-6 md:h-6" /> Step 2: Submit a FOIA Appeal
             </h2>
             <p className="text-white/90 text-sm md:text-base mb-4 leading-relaxed">
               Under the <strong>Freedom of Information Act (FOIA)</strong>, you can appeal to the ZMC if a public entity has refused your information request, delayed unreasonably (over 21 days plus a 14-day extension), charged excessive fees, or provided incomplete information.
@@ -340,8 +397,9 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
             </ol>
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
               <a
-                href="/downloads/foia-appeal-form.pdf"
-                download
+                href={APPEAL_FORM_URL}
+                target="_blank"
+                rel="noopener noreferrer"
                 className="py-3 px-6 rounded-xl font-semibold cursor-pointer flex items-center gap-2 transition-all hover:-translate-y-0.5 text-sm md:text-base w-full sm:w-auto justify-center no-underline"
                 style={{ background: "var(--accent)", color: "var(--zim-black)" }}
                 data-testid="button-download-appeal-form"

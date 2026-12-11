@@ -13,6 +13,9 @@ use Illuminate\Support\Facades\Mail;
 
 class WebsiteMessagesController extends Controller
 {
+    /** Website contact enquiries and FOI requests for access to information (S.I. 229 of 2021) share this inbox. */
+    private const TYPES = ['enquiry', 'foi_request'];
+
     public function __construct()
     {
         $this->middleware(['auth', 'staff.portal', 'role:pr_officer|super_admin']);
@@ -21,9 +24,13 @@ class WebsiteMessagesController extends Controller
     public function index(Request $request)
     {
         $query = Complaint::query()
-            ->where('type', 'enquiry')
+            ->whereIn('type', self::TYPES)
             ->with('handler')
             ->withCount('communications');
+
+        if (in_array($request->input('type'), self::TYPES, true)) {
+            $query->where('type', $request->input('type'));
+        }
 
         if ($request->filled('search')) {
             $search = trim((string) $request->input('search'));
@@ -63,11 +70,12 @@ class WebsiteMessagesController extends Controller
         $items = $query->orderByRaw("CASE priority WHEN 'urgent' THEN 1 WHEN 'high' THEN 2 WHEN 'normal' THEN 3 ELSE 4 END")
             ->orderByDesc('created_at')->paginate(25)->withQueryString();
         $officers = $this->officers();
-        $base = Complaint::where('type', 'enquiry');
+        $base = Complaint::whereIn('type', self::TYPES);
         $stats = [
             'total' => (clone $base)->count(),
             'open' => (clone $base)->whereIn('status', ['open', 'in_progress'])->count(),
             'urgent' => (clone $base)->whereIn('priority', ['urgent', 'high'])->whereNotIn('status', ['resolved', 'closed'])->count(),
+            'foi_open' => (clone $base)->where('type', 'foi_request')->whereNotIn('status', ['resolved', 'closed'])->count(),
             'overdue' => (clone $base)->whereNotIn('status', ['resolved', 'closed'])->whereNotNull('response_due_at')->where('response_due_at', '<', now())->count(),
         ];
         $reportRows = (clone $base)->get(['subject', 'created_at', 'first_responded_at']);
@@ -161,12 +169,12 @@ class WebsiteMessagesController extends Controller
 
     public function export(Request $request)
     {
-        $rows = Complaint::where('type', 'enquiry')->with('handler')->latest()->get();
+        $rows = Complaint::whereIn('type', self::TYPES)->with('handler')->latest()->get();
         return response()->streamDownload(function () use ($rows) {
             $out = fopen('php://output', 'w');
-            fputcsv($out, ['Reference', 'Received', 'Name', 'Email', 'Subject', 'Status', 'Priority', 'Assigned To', 'First Response']);
+            fputcsv($out, ['Reference', 'Type', 'Received', 'Name', 'Email', 'Subject', 'Status', 'Priority', 'Assigned To', 'Response Due', 'First Response']);
             foreach ($rows as $row) {
-                fputcsv($out, [$row->reference_number ?: 'ENQ-' . str_pad($row->id, 6, '0', STR_PAD_LEFT), $row->created_at?->toDateTimeString(), $row->full_name, $row->email, $row->subject, $row->status, $row->priority ?: 'normal', $row->handler?->name, $row->first_responded_at?->toDateTimeString()]);
+                fputcsv($out, [$row->reference_number ?: 'ENQ-' . str_pad($row->id, 6, '0', STR_PAD_LEFT), $row->type === 'foi_request' ? 'FOI request' : 'Enquiry', $row->created_at?->toDateTimeString(), $row->full_name, $row->email, $row->subject, $row->status, $row->priority ?: 'normal', $row->handler?->name, $row->response_due_at?->toDateTimeString(), $row->first_responded_at?->toDateTimeString()]);
             }
             fclose($out);
         }, 'website-messages-' . now()->format('Y-m-d') . '.csv', ['Content-Type' => 'text/csv']);
@@ -174,7 +182,7 @@ class WebsiteMessagesController extends Controller
 
     private function ensureMessage(Complaint $message): void
     {
-        abort_unless($message->type === 'enquiry', 404);
+        abort_unless(in_array($message->type, self::TYPES, true), 404);
     }
 
     private function officers()

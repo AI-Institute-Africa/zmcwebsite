@@ -557,6 +557,98 @@ class WebsiteApiController extends Controller
             'reference' => $reference,
         ], 201);
     }
+
+    /**
+     * POST /api/v1/foi-requests
+     *
+     * A request for access to information held by ZMC, made on the First Schedule
+     * form of the Freedom of Information (General) Regulations, S.I. 229 of 2021.
+     * Stored as type foi_request so it forms its own register (reg. 6), with a
+     * decision due 21 working days after receipt. The sender receives the
+     * Second Schedule acknowledgement letter.
+     */
+    public function foiRequest(Request $request)
+    {
+        $validated = $request->validate([
+            'full_name'  => 'required|string|min:2|max:255',
+            'email'      => 'required|email|max:255',
+            'phone'      => 'nullable|string|max:50',
+            'subject'    => 'nullable|string|max:255',
+            'message'    => 'required|string|min:10|max:10000',
+            'attachment' => 'nullable|file|extensions:pdf,doc,docx,jpg,jpeg,png|max:10240',
+        ]);
+
+        $attachmentPath = null;
+        $attachmentName = null;
+        $attachmentMime = null;
+
+        if ($request->hasFile('attachment')) {
+            $file           = $request->file('attachment');
+            $attachmentPath = $this->storePublicFile($file, 'foi-requests/attachments', FileType::safeHashName($file));
+            $attachmentName = $file->getClientOriginalName();
+            $attachmentMime = FileType::safeUploadedMime($file);
+        }
+
+        $foiRequest = Complaint::create([
+            'type'                        => 'foi_request',
+            'full_name'                   => $validated['full_name'],
+            'email'                       => $validated['email'],
+            'phone'                       => $validated['phone'] ?? null,
+            'subject'                     => $validated['subject'] ?? 'FOI Request for Access to Information',
+            'message'                     => $validated['message'],
+            'attachment_path'             => $attachmentPath,
+            'attachment_original_name'    => $attachmentName,
+            'attachment_mime'             => $attachmentMime,
+            'status'                      => 'open',
+            'priority'                    => 'normal',
+            // FOIA s.8: 21 days excluding weekends and public holidays. Public
+            // holidays are not modelled, so staff may need to extend this date.
+            'response_due_at'             => now()->addWeekdays(21),
+            'payment_status'              => null,
+        ]);
+
+        $reference = 'FOI-' . now()->format('Y') . '-' . str_pad($foiRequest->id, 6, '0', STR_PAD_LEFT);
+        $foiRequest->update(['reference_number' => $reference]);
+
+        try {
+            User::role('pr_officer')->get()->each->notify(new WebsiteMessageReceived($foiRequest));
+        } catch (\Throwable $e) {
+            Log::warning('FOI request staff notification failed', ['foi_request_id' => $foiRequest->id, 'error' => $e->getMessage()]);
+        }
+
+        // Second Schedule: form of acknowledgement by Information Officer.
+        try {
+            $received = now()->format('j F Y');
+            $letter = implode("\n\n", [
+                'Dear ' . $validated['full_name'],
+                "Reference: {$reference}",
+                "Thank you for your application dated {$received}, received by us on {$received}.",
+                'Your request is being dealt with under the terms of the Freedom of Information Act [Chapter 10:33]. We will undertake the necessary research in order to respond to your request within the prescribed period of twenty-one days, which count excludes weekends and public holidays.',
+                'If you have any queries about this letter, please contact the undersigned. Remember to quote your reference number above in any future correspondence.',
+                'Yours faithfully,',
+                implode("\n", [
+                    'Information Officer',
+                    'Zimbabwe Media Commission',
+                    config('organization.foia_address'),
+                    config('organization.public_email'),
+                    config('organization.foia_phone'),
+                ]),
+            ]);
+            Mail::raw($letter, function ($mail) use ($validated, $reference) {
+                $mail->to($validated['email'])->subject('Acknowledgement of your request for access to information: ' . $reference);
+                $mail->replyTo(config('organization.public_email'), 'Zimbabwe Media Commission');
+            });
+        } catch (\Throwable $e) {
+            Log::warning('FOI request acknowledgement email failed', ['foi_request_id' => $foiRequest->id, 'error' => $e->getMessage()]);
+        }
+
+        return $this->corsJson([
+            'status'          => 'success',
+            'message'         => 'Your request has been received. A decision is due within 21 working days.',
+            'reference'       => $reference,
+            'response_due_at' => $foiRequest->response_due_at?->toDateString(),
+        ], 201);
+    }
     // ─── PR Content Endpoints ────────────────────────────────────────────────
 
     public function vacancies(Request $request)

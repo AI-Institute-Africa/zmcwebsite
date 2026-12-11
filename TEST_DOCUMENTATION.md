@@ -413,7 +413,8 @@ Composition: `<Hero/> + <NewsSlider/> + <ServicesCards/>`.
 | ID | Case | Expected |
 |---|---|---|
 | APP-001 | Hero | `h1` "FOIA Appeals"; breadcrumbs Home / FOIA Appeals |
-| APP-002 | Download form link | `button-download-appeal-form` href `/downloads/foia-appeal-form.pdf` `download` |
+| APP-002 | Download form link | `button-download-appeal-form` href `/documents/si-229-of-2021-foia-regulations.pdf#page=19`, opens in a new tab |
+| APP-002a | Step 1 request section | `section-foi-request` shown; `button-download-request-form` href `...#page=15`; `button-open-foi-request` opens `foi-request-dialog` |
 | APP-003 | `?payment=paid` banner | `text-payment-banner` "your Paynow payment was received" (green) |
 | APP-004 | `?payment=cancelled` banner | "could not confirm your payment" (amber) with contact email |
 | APP-005 | `?payment=error` banner | Same failure banner |

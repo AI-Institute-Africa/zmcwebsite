@@ -328,6 +328,11 @@ Route::get('/api/v1/registered-mediahouses', [\App\Http\Controllers\Api\WebsiteA
 Route::post('/api/v1/contact', [\App\Http\Controllers\Api\WebsiteApiController::class, 'contact'])
     ->name('api.v1.contact');
 
+// FOI request for access to information held by ZMC (First Schedule, S.I. 229 of 2021)
+Route::post('/api/v1/foi-requests', [\App\Http\Controllers\Api\WebsiteApiController::class, 'foiRequest'])
+    ->middleware('throttle:5,1')
+    ->name('api.v1.foi-requests.store');
+
 // PR Content Endpoints
 Route::get('/api/v1/vacancies', [\App\Http\Controllers\Api\WebsiteApiController::class, 'vacancies']);
 Route::get('/api/v1/vacancies/{id}', [\App\Http\Controllers\Api\WebsiteApiController::class, 'vacancy']);
@@ -362,6 +367,7 @@ Route::options('/api/v1/verify/registration/{number}', [\App\Http\Controllers\Ap
 Route::options('/api/v1/accredited-practitioners',     [\App\Http\Controllers\Api\WebsiteApiController::class, 'preflight']);
 Route::options('/api/v1/registered-mediahouses',       [\App\Http\Controllers\Api\WebsiteApiController::class, 'preflight']);
 Route::options('/api/v1/contact',                      [\App\Http\Controllers\Api\WebsiteApiController::class, 'preflight']);
+Route::options('/api/v1/foi-requests',                 [\App\Http\Controllers\Api\WebsiteApiController::class, 'preflight']);
 
 // Public content detail pages. The website links notices to /notices/{id};
 // keep this outside the applicant/staff middleware so the links are shareable.

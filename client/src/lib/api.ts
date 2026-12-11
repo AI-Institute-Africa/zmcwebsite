@@ -137,6 +137,16 @@ export const portalApi = {
     const res = await fetch(`${BASE_URL}/contact`, options);
     return handleResponse(res);
   },
+
+  // FOI request for access to information held by ZMC (First Schedule, S.I. 229 of 2021)
+  submitFoiRequest: async (data: FormData) => {
+    const res = await fetch(`${BASE_URL}/foi-requests`, {
+      method: "POST",
+      headers: { Accept: "application/json" },
+      body: data,
+    });
+    return handleResponse(res);
+  },
   submitComplaint: async (data: FormData | object) => {
     const options: RequestInit = {
       method: "POST",

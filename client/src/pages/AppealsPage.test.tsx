@@ -7,6 +7,7 @@ import { renderWithProviders } from "../test/render";
 vi.mock("../lib/api", () => ({
   portalApi: {
     submitAppeal: vi.fn(),
+    submitFoiRequest: vi.fn(),
     initiateAppealPayment: vi.fn(),
     uploadAppealPaymentProof: vi.fn(),
   },
@@ -66,8 +67,18 @@ describe("AppealsPage", () => {
   it("renders the hero and the FOIA appeal form controls", () => {
     setup();
     expect(screen.getByRole("heading", { level: 1, name: "FOIA Appeals" })).toBeInTheDocument();
-    expect(screen.getByTestId("button-download-appeal-form")).toHaveAttribute("href", "/downloads/foia-appeal-form.pdf");
+    expect(screen.getByTestId("button-download-appeal-form")).toHaveAttribute("href", "/documents/si-229-of-2021-foia-regulations.pdf#page=19");
     expect(screen.getByTestId("button-lodge-appeal-top")).toBeInTheDocument();
+  });
+
+  it("shows Step 1: request the information, with the First Schedule form and the online ZMC request", async () => {
+    const user = userEvent.setup();
+    setup();
+    expect(screen.getByTestId("section-foi-request")).toHaveTextContent(/Step 1: Request the Information/);
+    expect(screen.getByTestId("button-download-request-form")).toHaveAttribute("href", "/documents/si-229-of-2021-foia-regulations.pdf#page=15");
+    expect(screen.queryByTestId("foi-request-dialog")).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("button-open-foi-request"));
+    expect(screen.getByTestId("foi-request-dialog")).toBeInTheDocument();
   });
 
   it("shows a paid banner from the ?payment=paid query param", () => {
