@@ -56,8 +56,8 @@
         <form method="POST" action="{{ route('portal.switch-profile') }}" class="d-inline">
           @csrf
           <input type="hidden" name="portal" value="{{ $nextApplicantPortal }}">
-          <button class="btn btn-sm btn-outline-secondary me-2" type="submit" title="Switch to your other ZMC profile">
-            <i class="ri-shuffle-line me-1"></i>Switch to {{ $nextApplicantPortal === 'mediahouse' ? 'Media House' : 'Media Practitioner' }}
+          <button class="btn btn-sm btn-outline-secondary me-2" type="submit" title="Switch to your other ZMC profile" aria-label="Switch to {{ $nextApplicantPortal === 'mediahouse' ? 'Media House' : 'Media Practitioner' }}">
+            <i class="ri-shuffle-line me-1"></i><span class="topbar-switch-label">Switch to {{ $nextApplicantPortal === 'mediahouse' ? 'Media House' : 'Media Practitioner' }}</span>
           </button>
         </form>
       @endif
@@ -70,7 +70,7 @@
             <span class="icon-badge badge-blue">{{ $unreadCount }}</span>
           @endif
         </button>
-        <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg border-0 mt-2" aria-labelledby="messageDropdown" style="width: 300px; border-radius: 12px; overflow: hidden;">
+        <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg border-0 mt-2" aria-labelledby="messageDropdown" style="width: min(320px, calc(100vw - 24px)); border-radius: 12px; overflow: hidden;">
           <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
             <h1 class="m-0 fw-bold" style="font-size: var(--font-size-xs);">Messages</h1>
             @if($unreadCount > 0)

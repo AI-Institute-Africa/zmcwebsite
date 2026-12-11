@@ -19,6 +19,7 @@
         .err{margin-bottom:16px;padding:12px 14px;border-radius:12px;font-size:13px;font-weight:600;background:#fff1f2;border:1px solid #fecaca;color:#991b1b}
         .btn{width:100%;height:48px;border:2px solid var(--accent);border-radius:12px;background:var(--accent);color:#1a1a1a;font-weight:800;font-size:15px;cursor:pointer;margin-top:6px}
         a.back{display:block;margin-top:14px;font-size:13px;color:var(--muted);text-decoration:none;text-align:center}
+        @media (max-width:480px){body{padding:12px}.card{padding:24px 18px}input,select,textarea{font-size:16px}.btn{min-height:48px;font-size:16px}}
     </style>
     @include('layouts.favicon')
 </head>

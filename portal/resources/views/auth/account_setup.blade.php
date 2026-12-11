@@ -215,7 +215,10 @@
         }
 
         @media (max-width: 480px){
-            .card { padding: 30px 20px; }
+            body { padding: 12px; }
+            .card { padding: 24px 18px; }
+            .input { font-size: 16px; height: 48px; }
+            .btn { min-height: 48px; font-size: 16px; }
         }
     </style>
   @include('layouts.favicon')

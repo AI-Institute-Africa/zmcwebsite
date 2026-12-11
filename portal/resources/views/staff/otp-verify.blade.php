@@ -63,6 +63,12 @@
         .back-link{display:block;margin-top:14px;font-size:13px;color:var(--muted);text-decoration:none;font-weight:700;}
         .back-link:hover{color:var(--accent-dark);text-decoration:underline;}
         input[type="hidden"]{display:none;}
+        @media (max-width:480px){
+            body{padding:12px;}
+            .card{padding:26px 18px;}
+            input{font-size:16px;}
+            .btn{min-height:48px;font-size:16px;}
+        }
     </style>
   @include('layouts.favicon')
 </head>

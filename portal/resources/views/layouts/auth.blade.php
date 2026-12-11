@@ -104,12 +104,20 @@
         }
         @media (max-width: 560px) {
             body { padding: 20px 13px 16px; background-attachment: scroll; }
-            .auth-shell { max-width: 360px; }
+            .auth-shell { max-width: 360px; width: 100%; }
             .auth-brand { margin-bottom: 10px; }
             .auth-logo { width: 46px; height: 46px; }
             .auth-card { padding: 15px 13px; border-radius: 16px; }
             .auth-title { font-size: 20px; }
             .auth-field { margin-bottom: 8px; }
+            /* 16px text stops iOS focus auto-zoom; taller targets for touch */
+            .auth-input, select.auth-input, textarea.auth-input { font-size: 16px; height: 44px; }
+            textarea.auth-input { height: auto; }
+            .auth-toggle { width: 44px; height: 44px; }
+            .auth-button { min-height: 48px; font-size: 15px; }
+            .auth-back { min-height: 40px; }
+            .auth-check-row input { width: 20px; height: 20px; }
+            .auth-link { padding: 6px 2px; }
         }
         @media (max-width: 380px) { .auth-grid { grid-template-columns: 1fr; gap: 0; } }
         @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation: none !important; transition-duration: .01ms !important; } }

@@ -155,6 +155,13 @@
       text-decoration:none;
     }
     .back-link:hover{ text-decoration:underline; }
+    @media (max-width:480px){
+      body{padding:12px;}
+      .card{padding:24px 18px;}
+      .select{font-size:16px;min-height:48px;}
+      .btn{min-height:48px;font-size:16px;}
+      .brand .logo-circle{width:78px;height:78px;}
+    }
   </style>
   @include('layouts.favicon')
 </head>

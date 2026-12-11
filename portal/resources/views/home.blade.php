@@ -318,6 +318,9 @@
         @media (max-width: 480px) {
             .header-title { font-size: 22px; }
             .header-subtitle { font-size: 13px; }
+            .page-wrapper { padding: 24px 12px; }
+            .portal-card { padding: 22px 18px; min-height: 0; }
+            .card-desc { font-size: 13px; }
         }
         .visually-hidden { position:absolute !important; width:1px; height:1px; margin:-1px; padding:0; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
     </style>

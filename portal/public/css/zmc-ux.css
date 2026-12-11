@@ -199,9 +199,11 @@ label.zmc-required::after { content: " *"; color: #dc2626; font-weight: 700; }
 .pagination { flex-wrap: wrap; row-gap: 4px; }
 @media (max-width: 575px) { nav[role="navigation"] > div { flex-wrap: wrap; justify-content: center; } nav[role="navigation"] .d-none.flex-sm-fill { display: block !important; } }
 
-/* Wide tables that are not stacked cards scroll inside themselves on phones instead of pushing the page sideways */
+/* Wide tables scroll inside their wrapper (.table-responsive, or the .zmc-table-scroll wrapper
+   zmc-ux.js adds around bare tables) instead of pushing the page sideways. The table itself must
+   stay display:table — display:block broke column alignment. */
 @media (max-width: 768px) {
-  .content table:not(.zmc-stack) { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .table-responsive, .zmc-table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
 }
 
 /* The visually-hidden label added to empty table headers is absolutely positioned: its header must be its containing block,
@@ -255,3 +257,85 @@ a.text-muted:hover, a.text-secondary:hover, a.text-body-secondary:hover { text-d
 [data-bs-theme="light"] .btn-outline-info { --bs-btn-color: #087990; --bs-btn-border-color: #087990; }
 [data-bs-theme="light"] .btn-outline-danger { --bs-btn-color: #b02a37; }
 [data-bs-theme="light"] .btn-outline-success { --bs-btn-color: #146c43; }
+
+/* ============================================================================
+   MOBILE / PHONE LAYOUT (<=991 / <=768 / <=575)
+   Loaded last by layouts/portal.blade.php, so these rules win over the inline
+   layout styles above. Desktop (>=992) is untouched.
+   ============================================================================ */
+html, body { overflow-x: clip; }
+.content img, .content svg, .content video, .content iframe { max-width: 100%; }
+.content iframe { height: auto; aspect-ratio: 16 / 9; }
+.content pre, .content code { max-width: 100%; overflow-x: auto; }
+.content .row > [class*="col-"] { min-width: 0; }
+.input-group > .form-control, .input-group > .form-select { min-width: 0; }
+input[type="file"] { max-width: 100%; }
+.dropdown-menu { max-width: calc(100vw - 16px); }
+
+@media (max-width: 991px) {
+  /* drawer never wider than the viewport */
+  .vertical-menu { width: min(270px, 85vw); }
+  .app.sidebar-collapsed .vertical-menu { width: min(270px, 85vw); }
+}
+
+@media (max-width: 768px) {
+  .content { padding: 12px 12px 32px; }
+
+  /* page headers and action rows wrap instead of overflowing */
+  .content .d-flex.justify-content-between { flex-wrap: wrap; gap: 10px; }
+  .content .btn-group { flex-wrap: wrap; }
+  .content .btn-group > .btn { flex: 1 1 auto; }
+
+  /* tabs scroll horizontally rather than wrapping tall / overflowing */
+  .content .nav-tabs, .content .nav-pills {
+    flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch;
+    scrollbar-width: thin; padding-bottom: 2px;
+  }
+  .content .nav-tabs .nav-link, .content .nav-pills .nav-link { white-space: nowrap; }
+
+  /* forms: 16px text stops iOS Safari focus auto-zoom; 44px+ touch targets */
+  .content .form-control, .content .form-select, .content textarea.form-control,
+  .content input:not([type="checkbox"]):not([type="radio"]):not([type="range"]):not([type="file"]) {
+    font-size: 16px !important; min-height: 44px;
+  }
+  .content textarea.form-control { min-height: 0; }
+  .content input[type="checkbox"]:not(.form-check-input), .content input[type="radio"]:not(.form-check-input) { width: 20px; height: 20px; flex: 0 0 auto; }
+  .content form .d-flex { flex-wrap: wrap; }
+  .content form .form-control, .content form .form-select { max-width: 100% !important; }
+  .content .form-check { display: flex; align-items: flex-start; gap: 8px; }
+  .content .form-check .form-check-input { margin-top: 2px; }
+  .form-buttons { flex-wrap: wrap; }
+  .form-buttons .btn { flex: 1 1 140px; min-height: 48px; }
+
+  /* cards / panels tighter on phones */
+  .zmc-card, .staff-page-surface .zmc-card { padding: 14px; }
+  .card-body { padding: 14px; }
+
+  /* tables inside their scroll wrapper */
+  .content .table { font-size: 13px; }
+  .content .table td, .content .table th { padding: 8px 10px; }
+
+  /* modals fit small screens */
+  .modal-dialog { margin: 8px; max-width: calc(100% - 16px); }
+  .modal-footer { flex-wrap: wrap; gap: 8px; }
+  .modal-footer .btn { flex: 1 1 auto; min-height: 44px; }
+}
+
+@media (max-width: 575px) {
+  .content { padding: 10px 10px 28px; }
+
+  /* topbar: icon-only logout / profile-switch so actions stay on one row */
+  .logout-pill { padding: 0 10px; }
+  .logout-pill span { display: none; }
+  .topbar-right .topbar-switch-label { display: none; }
+  .topbar .dropdown-menu { width: min(320px, calc(100vw - 24px)) !important; }
+  .topbar-row--main { padding: 8px 10px; }
+
+  /* primary form actions become full-width tap targets */
+  .form-buttons .btn { flex: 1 1 100%; min-height: 48px; }
+  .modal-footer .btn { flex: 1 1 100%; }
+
+  .zmc-queue { padding: 10px; gap: 8px; }
+  .zmc-queue__num { font-size: 20px; }
+  .zmc-chip { white-space: normal; }
+}

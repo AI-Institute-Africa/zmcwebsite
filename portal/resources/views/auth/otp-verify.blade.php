@@ -23,6 +23,7 @@
         .btn{width:100%;height:48px;border:2px solid var(--accent);border-radius:12px;background:var(--accent);color:#1a1a1a;font-weight:800;font-size:15px;cursor:pointer}
         .link{background:none;border:0;padding:0;color:var(--text);font-weight:800;font-size:13px;cursor:pointer;font-family:inherit;text-decoration:underline}
         a.back{display:block;margin-top:14px;font-size:13px;color:var(--muted);text-decoration:none}
+        @media (max-width:480px){body{padding:12px}.card{padding:24px 18px}.digits{gap:6px}.digits input{width:42px;height:52px;font-size:20px}.btn{min-height:48px;font-size:16px}}
     </style>
     @include('layouts.favicon')
 </head>

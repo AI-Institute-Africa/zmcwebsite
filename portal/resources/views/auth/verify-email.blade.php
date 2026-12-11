@@ -170,6 +170,12 @@
         .alert-success{ background:#d1fae5; color:#065f46; border:1px solid #a7f3d0; }
         .alert-error{ background:#fee2e2; color:#991b1b; border:1px solid #fca5a5; }
         .alert-info{ background:#dbeafe; color:#1e40af; border:1px solid #93c5fd; }
+        @media (max-width:480px){
+            body{ padding:12px; }
+            .card{ padding:24px 18px; }
+            input, select, textarea{ font-size:16px; }
+            .btn{ min-height:48px; }
+        }
     </style>
   @include('layouts.favicon')
 </head>

@@ -89,6 +89,12 @@
         .info-box{margin-bottom:20px;padding:14px;border-radius:12px;background:rgba(250,204,21,0.08);border:1px solid rgba(250,204,21,0.2);}
         .info-box .label{font-size:11px;font-weight:900;text-transform:uppercase;color:var(--muted);margin-bottom:4px;}
         .info-box .value{font-size:14px;font-weight:700;color:var(--text);}
+        @media (max-width:480px){
+            body{padding:12px;}
+            .card{padding:24px 18px;}
+            .input{font-size:16px;height:48px;}
+            .btn{min-height:48px;font-size:16px;}
+        }
     </style>
   @include('layouts.favicon')
 </head>
