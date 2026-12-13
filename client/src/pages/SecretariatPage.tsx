@@ -3,7 +3,7 @@ import { GraduationCap } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import zmcLogo from "@assets/zmc_logo-removebg-preview_1771225841865.png";
-import { portalApi } from "../lib/api";
+import { portalApi, portalPublicUrl } from "../lib/api";
 
 
 interface SecretariatPageProps {
@@ -14,11 +14,33 @@ interface WebsitePerson {
   id: number;
   name: string;
   position?: string | null;
+  title?: string | null;
   department?: string | null;
   biography?: string | null;
   image_url?: string | null;
   tier?: number | null;
+  section_id?: number | null;
+  section_name?: string | null;
+  section_order?: number | null;
 }
+
+interface PersonGroup {
+  key: string;
+  name: string;
+  people: WebsitePerson[];
+}
+
+const groupPeople = (people: WebsitePerson[] | null | undefined, fallbackName: string): PersonGroup[] =>
+  (people ?? []).reduce<PersonGroup[]>((groups, person) => {
+    const key = person.section_id != null ? `section-${person.section_id}` : "ungrouped";
+    let group = groups.find((entry) => entry.key === key);
+    if (!group) {
+      group = { key, name: person.section_name || fallbackName, people: [] };
+      groups.push(group);
+    }
+    group.people.push(person);
+    return groups;
+  }, []);
 
 export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
   const { t } = useLanguage();
@@ -86,31 +108,22 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
     ] as TeamMember[],
   };
 
-  const executiveSecretary = managedPeople?.find((person) => /executive secretary/i.test(person.position || ""));
-  const principalDirector = managedPeople?.find((person) => /(principal|chief) director/i.test(person.position || ""));
-  const directors = managedPeople?.filter((person) =>
-    person.id !== executiveSecretary?.id &&
-    person.id !== principalDirector?.id &&
-    (person.tier === 3 || (person.tier == null && /director/i.test(person.position || ""))),
-  );
-  const staff = managedPeople?.filter((person) =>
-    person.id !== executiveSecretary?.id &&
-    person.id !== principalDirector?.id &&
-    (person.tier === 4 || person.tier === 5 || (person.tier == null && !/director/i.test(person.position || ""))),
-  );
   const hasManagedPeople = Boolean(managedPeople?.length);
+  const managedGroups = groupPeople(managedPeople, "Secretariat Team");
 
   const personSubtitle = (person: WebsitePerson) =>
-    [person.position, person.department].filter(Boolean).join(" • ");
+    [person.title || person.position, person.department].filter(Boolean).join(" • ");
 
-  const PersonCard = ({ title, subtitle, scope, size = "md", highlight = false }: {
+  const PersonCard = ({ title, subtitle, scope, image, size = "md", highlight = false }: {
     title: string;
     subtitle?: string;
     scope?: string;
+    image?: string | null;
     size?: "lg" | "md" | "sm";
     highlight?: boolean;
   }) => {
     const avatarSize = size === "lg" ? "w-32 h-32 md:w-40 md:h-40" : size === "md" ? "w-24 h-24 md:w-28 md:h-28" : "w-20 h-20 md:w-24 md:h-24";
+    const photo = portalPublicUrl(image);
 
     return (
       <div
@@ -124,7 +137,11 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
           className={`${avatarSize} rounded-full mx-auto mb-3 flex items-center justify-center overflow-hidden`}
           style={{ background: "var(--neutral-100)" }}
         >
-          <img src={zmcLogo} alt="Zimbabwe Media Commission logo" className="w-full h-full object-contain p-2" />
+          {photo ? (
+            <img src={photo} alt={title} className="w-full h-full object-cover object-top" />
+          ) : (
+            <img src={zmcLogo} alt="Zimbabwe Media Commission logo" className="w-full h-full object-contain p-2" />
+          )}
         </div>
         <h4
           className={`mb-1 ${size === "lg" ? "text-lg md:text-xl" : size === "md" ? "text-base md:text-lg" : "text-sm md:text-base"}`}
@@ -166,79 +183,70 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
             </p>
           </div>
 
-          {/* Executive Secretary - Top Level */}
-          {(
-            <div className="flex justify-center mb-8 md:mb-10">
-              <div className="max-w-[380px] w-full">
-              {hasManagedPeople && executiveSecretary ? (
-                <PersonCard
-                  title={executiveSecretary.name}
-                  subtitle={personSubtitle(executiveSecretary)}
-                  scope={executiveSecretary.biography || undefined}
-                  size="lg"
-                  highlight
-                />
-              ) : (
-                <PersonCard
-                  title={secretariatTeam.head.title}
-                  scope={secretariatTeam.head.scope}
-                  size="lg"
-                  highlight
-                />
-              )}
+          {hasManagedPeople ? (
+            <div className="space-y-10 mb-12">
+              {managedGroups.map((group, groupIndex) => (
+                <div key={group.key}>
+                  <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>{group.name}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                    {group.people.map((person, index) => (
+                      <PersonCard
+                        key={person.id}
+                        title={person.name}
+                        subtitle={personSubtitle(person)}
+                        scope={person.biography || undefined}
+                        image={person.image_url}
+                        size={groupIndex === 0 && index === 0 ? "lg" : "md"}
+                        highlight={groupIndex === 0 && index === 0}
+                      />
+                    ))}
+                  </div>
+                </div>
+              ))}
+            </div>
+          ) : (
+            <>
+              {/* Executive Secretary - Top Level */}
+              <div className="flex justify-center mb-8 md:mb-10">
+                <div className="max-w-[380px] w-full">
+                  <PersonCard
+                    title={secretariatTeam.head.title}
+                    scope={secretariatTeam.head.scope}
+                    size="lg"
+                    highlight
+                  />
+                </div>
               </div>
-            </div>
-          )}
 
-          {/* Connecting Line */}
-          {(
-            <div className="hidden md:flex justify-center mb-6">
-              <div className="w-0.5 h-8" style={{ background: "var(--primary-light)" }} />
-            </div>
-          )}
-
-          {/* Principal Director */}
-          {(
-            <div className="flex justify-center mb-8 md:mb-10">
-              <div className="max-w-[340px] w-full">
-              {hasManagedPeople && principalDirector ? (
-                <PersonCard
-                  title={principalDirector.name}
-                  subtitle={personSubtitle(principalDirector)}
-                  scope={principalDirector.biography || undefined}
-                  size="md"
-                  highlight
-                />
-              ) : (
-                <PersonCard
-                  title={secretariatTeam.principalDirector.title}
-                  scope={secretariatTeam.principalDirector.scope}
-                  size="md"
-                  highlight
-                />
-              )}
+              {/* Connecting Line */}
+              <div className="hidden md:flex justify-center mb-6">
+                <div className="w-0.5 h-8" style={{ background: "var(--primary-light)" }} />
               </div>
-            </div>
-          )}
 
-          {/* Connecting Line */}
-          {(
-            <div className="hidden md:flex justify-center mb-6">
-              <div className="w-0.5 h-8" style={{ background: "var(--primary-light)" }} />
-            </div>
-          )}
+              {/* Principal Director */}
+              <div className="flex justify-center mb-8 md:mb-10">
+                <div className="max-w-[340px] w-full">
+                  <PersonCard
+                    title={secretariatTeam.principalDirector.title}
+                    scope={secretariatTeam.principalDirector.scope}
+                    size="md"
+                    highlight
+                  />
+                </div>
+              </div>
 
-          {/* Directors */}
-          {(
-            <div className="mb-10">
-            <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>
-              Directors
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 max-w-[1100px] mx-auto">
-              {/* Portal-managed profiles replace the built-in defaults (never both, or people appear twice). */}
-              {directors?.length
-                ? directors.map((person) => <PersonCard key={person.id} title={person.name} subtitle={personSubtitle(person)} scope={person.biography || undefined} size="md" />)
-                : secretariatTeam.managers.map((person, index) => (
+              {/* Connecting Line */}
+              <div className="hidden md:flex justify-center mb-6">
+                <div className="w-0.5 h-8" style={{ background: "var(--primary-light)" }} />
+              </div>
+
+              {/* Directors */}
+              <div className="mb-10">
+                <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>
+                  Directors
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 max-w-[1100px] mx-auto">
+                  {secretariatTeam.managers.map((person, index) => (
                     <PersonCard
                       key={`default-director-${index}`}
                       title={person.title}
@@ -247,27 +255,21 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
                       size="md"
                     />
                   ))}
-            </div>
-            </div>
-          )}
+                </div>
+              </div>
 
-          {/* Connecting Line */}
-          {(
-            <div className="hidden md:flex justify-center mb-6">
-              <div className="w-0.5 h-8" style={{ background: "var(--neutral-300)" }} />
-            </div>
-          )}
+              {/* Connecting Line */}
+              <div className="hidden md:flex justify-center mb-6">
+                <div className="w-0.5 h-8" style={{ background: "var(--neutral-300)" }} />
+              </div>
 
-          {/* Managers / Staff */}
-          {(
-            <div className="mb-12">
-            <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>
-              Managers & Senior Staff
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-              {staff?.length
-                ? staff.map((person) => <PersonCard key={person.id} title={person.name} subtitle={personSubtitle(person)} scope={person.biography || undefined} size="sm" />)
-                : secretariatTeam.staff.map((person, index) => (
+              {/* Managers / Staff */}
+              <div className="mb-12">
+                <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>
+                  Managers & Senior Staff
+                </h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {secretariatTeam.staff.map((person, index) => (
                     <PersonCard
                       key={`default-staff-${index}`}
                       title={person.title}
@@ -276,8 +278,9 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
                       size="sm"
                     />
                   ))}
-            </div>
-            </div>
+                </div>
+              </div>
+            </>
           )}
 
           {/* Additional Info */}

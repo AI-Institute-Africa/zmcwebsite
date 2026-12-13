@@ -12,11 +12,33 @@ interface WebsitePerson {
   id: number;
   name: string;
   position?: string | null;
+  title?: string | null;
   department?: string | null;
   biography?: string | null;
   image_url?: string | null;
   tier?: number | null;
+  section_id?: number | null;
+  section_name?: string | null;
+  section_order?: number | null;
 }
+
+interface PersonGroup {
+  key: string;
+  name: string;
+  people: WebsitePerson[];
+}
+
+const groupPeople = (people: WebsitePerson[] | null | undefined, fallbackName: string): PersonGroup[] =>
+  (people ?? []).reduce<PersonGroup[]>((groups, person) => {
+    const key = person.section_id != null ? `section-${person.section_id}` : "ungrouped";
+    let group = groups.find((entry) => entry.key === key);
+    if (!group) {
+      group = { key, name: person.section_name || fallbackName, people: [] };
+      groups.push(group);
+    }
+    group.people.push(person);
+    return groups;
+  }, []);
 
 export default function CommissionersPage({ onNavigate }: CommissionersPageProps) {
   const { t } = useLanguage();
@@ -112,14 +134,8 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
     );
   };
 
-  const explicitChairperson = managedPeople?.find((person) => /^chairperson$/i.test(person.position || ""));
-  const deputyChairperson = managedPeople?.find((person) => /deputy chairperson/i.test(person.position || ""));
   const hasManagedPeople = Boolean(managedPeople?.length);
-  const chairperson = managedPeople?.find((person) => person.tier === 1) ?? explicitChairperson;
-  const deputy = managedPeople?.find((person) => person.tier === 2) ?? deputyChairperson;
-  const commissioners = managedPeople?.filter((person) => (person.tier ?? 3) === 3 && person.id !== chairperson?.id && person.id !== deputy?.id);
-  const hasChairperson = !hasManagedPeople || Boolean(chairperson);
-  const hasDeputy = !hasManagedPeople || Boolean(deputy);
+  const managedGroups = groupPeople(managedPeople, "Commissioners");
 
   return (
     <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
@@ -156,84 +172,77 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
           </div>
 
           {hasManagedPeople && (
-            <>
-              <div className="mb-10">
-                <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>Chairperson</h3>
-                <div className="flex justify-center">
-                  <div className="max-w-[380px] w-full">
-                    {chairperson ? <PersonCard title={chairperson.position || "Chairperson"} name={chairperson.name} scope={chairperson.biography || undefined} image={chairperson.image_url} size="lg" highlight /> : <div className="rounded-2xl border border-dashed p-8 text-center text-sm" style={{ borderColor: "var(--primary-light)", color: "var(--neutral-500)" }}>Position currently vacant</div>}
+            <div className="space-y-10 mb-12">
+              {managedGroups.map((group) => (
+                <div key={group.key}>
+                  <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>{group.name}</h3>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 max-w-[1200px] mx-auto">
+                    {group.people.map((person) => {
+                      const role = person.title || person.position || "Commissioner";
+                      const isChair = /^chairperson$/i.test(role);
+                      return (
+                        <PersonCard
+                          key={person.id}
+                          title={role}
+                          name={person.name}
+                          scope={person.biography || undefined}
+                          image={person.image_url}
+                          size="md"
+                          highlight={isChair}
+                        />
+                      );
+                    })}
                   </div>
                 </div>
-              </div>
-              <div className="mb-10">
-                <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>Vice Chairperson</h3>
-                <div className="flex justify-center">
-                  <div className="max-w-[340px] w-full">
-                    {deputy ? <PersonCard title={deputy.position || "Vice Chairperson"} name={deputy.name} scope={deputy.biography || undefined} image={deputy.image_url} size="md" highlight /> : <div className="rounded-2xl border border-dashed p-8 text-center text-sm" style={{ borderColor: "var(--primary-light)", color: "var(--neutral-500)" }}>Position currently vacant</div>}
-                  </div>
-                </div>
-              </div>
-            </>
+              ))}
+            </div>
           )}
 
           {/* Chairperson - Top Level (static fallback) */}
-          {!hasManagedPeople && hasChairperson && (
+          {!hasManagedPeople && (
             <div className="flex justify-center mb-8 md:mb-10">
               <div className="max-w-[380px] w-full">
-                {hasManagedPeople && chairperson ? (
-                  <PersonCard title={chairperson.position || board.chair.title} name={chairperson.name} scope={chairperson.biography || undefined} image={chairperson.image_url} size="lg" highlight />
-                ) : (
-                  <PersonCard title={board.chair.title} scope={board.chair.scope} size="lg" highlight />
-                )}
+                <PersonCard title={board.chair.title} scope={board.chair.scope} size="lg" highlight />
               </div>
             </div>
           )}
 
           {/* Connecting Line */}
-          {!hasManagedPeople && hasChairperson && (
+          {!hasManagedPeople && (
             <div className="hidden md:flex justify-center mb-6">
               <div className="w-0.5 h-8" style={{ background: "var(--primary-light)" }} />
             </div>
           )}
 
           {/* Deputy Chairperson */}
-          {!hasManagedPeople && hasDeputy && (
+          {!hasManagedPeople && (
             <div className="flex justify-center mb-8 md:mb-10">
               <div className="max-w-[340px] w-full">
-                {hasManagedPeople && deputyChairperson ? (
-                  <PersonCard title={deputyChairperson.position || board.deputyChair.title} name={deputyChairperson.name} scope={deputyChairperson.biography || undefined} image={deputyChairperson.image_url} size="md" highlight />
-                ) : (
-                  <PersonCard title={board.deputyChair.title} scope={board.deputyChair.scope} size="md" highlight />
-                )}
+                <PersonCard title={board.deputyChair.title} scope={board.deputyChair.scope} size="md" highlight />
               </div>
             </div>
           )}
 
           {/* Connecting Line */}
-          {!hasManagedPeople && hasDeputy && (
+          {!hasManagedPeople && (
             <div className="hidden md:flex justify-center mb-6">
               <div className="w-0.5 h-8" style={{ background: "var(--neutral-300)" }} />
             </div>
           )}
 
           {/* Commissioners */}
-          <div className="mb-12">
-            <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>
-              Commissioners
-            </h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 max-w-[1200px] mx-auto">
-              {(hasManagedPeople ? commissioners ?? [] : board.commissioners).map((person, index) => (
-                <PersonCard
-                  key={hasManagedPeople ? (person as WebsitePerson).id : index}
-                  title={hasManagedPeople ? (person as WebsitePerson).position || "Commissioner" : (person as Commissioner).title}
-                  name={hasManagedPeople ? (person as WebsitePerson).name : (person as Commissioner).name}
-                  scope={hasManagedPeople ? (person as WebsitePerson).biography || undefined : undefined}
-                  image={hasManagedPeople ? (person as WebsitePerson).image_url : undefined}
-                  size="md"
-                />
-              ))}
+          {!hasManagedPeople && (
+            <div className="mb-12">
+              <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>
+                Commissioners
+              </h3>
+              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 max-w-[1200px] mx-auto">
+                {board.commissioners.map((person, index) => (
+                  <PersonCard key={index} title={person.title} name={person.name} size="md" />
+                ))}
+              </div>
             </div>
-          </div>
+          )}
 
           {/* Commitment */}
           <div

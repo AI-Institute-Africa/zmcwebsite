@@ -903,6 +903,7 @@ class WebsiteApiController extends Controller
         abort_unless(in_array($page, ['commissioners', 'secretariat'], true), 404);
 
         $people = WebsitePagePerson::query()
+            ->with(['section', 'title'])
             ->where('page_key', $page)
             ->where('is_published', true)
             ->orderBy('sort_order')->orderBy('id')
@@ -911,10 +912,17 @@ class WebsiteApiController extends Controller
                 'id' => $person->id,
                 'name' => $person->name,
                 'position' => $person->position,
+                'title' => $person->displayTitle(),
                 'department' => $person->department,
                 'biography' => $person->biography,
-                'image_url' => \Illuminate\Support\Facades\Storage::disk('public')->url($person->image_path),
+                'image_url' => $person->image_path
+                    ? \Illuminate\Support\Facades\Storage::disk('public')->url($person->image_path)
+                    : null,
                 'display_order' => $person->sort_order,
+                'tier' => $person->tier,
+                'section_id' => $person->section_id,
+                'section_name' => $person->section?->name,
+                'section_order' => $person->section?->sort_order,
             ]);
 
         return $this->corsJson([

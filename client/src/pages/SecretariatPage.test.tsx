@@ -45,20 +45,23 @@ describe("SecretariatPage", () => {
     expect(screen.getAllByText("Kudakwashe Banda")).toHaveLength(1);
   });
 
-  it("shows the ZMC logo on every card instead of personal photos", async () => {
+  it("shows personal photos when the Portal provides them, otherwise the ZMC logo", async () => {
     vi.spyOn(portalApi, "getWebsitePeople").mockResolvedValue({
       data: [
         { id: 1, name: "Rudo Moyo", position: "Executive Secretary", image_url: "/storage/website/people/executive.jpg" },
-        { id: 3, name: "Nyasha Dube", position: "Director", tier: 3, image_url: "/storage/website/people/dube.jpg" },
+        { id: 3, name: "Nyasha Dube", position: "Director", tier: 3 },
       ],
     });
 
     renderWithProviders(<SecretariatPage onNavigate={vi.fn()} />);
 
     await waitFor(() => expect(screen.getByText("Nyasha Dube")).toBeInTheDocument());
-    const photos = screen.getAllByRole("img").filter((img) => /storage\/website\/people|Director|Manager|Secretary/i.test(img.getAttribute("src") || ""));
-    expect(photos).toHaveLength(0);
-    expect(screen.getAllByAltText("Zimbabwe Media Commission logo").length).toBeGreaterThanOrEqual(3);
+    expect(screen.getByAltText("Rudo Moyo")).toHaveAttribute(
+      "src",
+      "https://portal.zmc.org.zw/storage/website/people/executive.jpg",
+    );
+    // Nyasha has no photo, so the card falls back to the Commission logo.
+    expect(screen.getByAltText("Zimbabwe Media Commission logo")).toBeInTheDocument();
   });
 
   it("falls back to the built-in cards when the Portal has no profiles", async () => {

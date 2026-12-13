@@ -133,6 +133,12 @@
   </a>
 
   <div class="nav-section">Content System Control</div>
+  @hasanyrole('super_admin')
+  <a class="nav-link {{ $is('staff.pr.website-people') ? 'active' : '' }}" href="{{ Route::has('staff.pr.website-people.index') ? route('staff.pr.website-people.index') : '#' }}">
+    <span class="nav-icon"><i class="ri-team-line"></i></span>
+    <span>Commissioners &amp; Secretariat</span>
+  </a>
+  @endhasanyrole
   @hasanyrole('super_admin|it_admin|director')
   <a class="nav-link {{ $is('admin.content') ? 'active' : '' }}" href="{{ Route::has('admin.content.index') ? route('admin.content.index') : (Route::has('content.index') ? route('content.index') : '#') }}">
     <span class="nav-icon"><i class="ri-newspaper-line"></i></span>
