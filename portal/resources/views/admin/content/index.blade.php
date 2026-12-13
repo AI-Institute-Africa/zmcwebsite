@@ -146,7 +146,7 @@
       <div class="zmc-card h-100">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <h4 class="fw-bold m-0"><i class="ri-id-card-line me-2" style="color:var(--zmc-accent)"></i>Vacancies</h4>
-          @hasanyrole('pr_officer')
+          @hasanyrole('it_admin|super_admin')
             <button class="btn btn-sm btn-dark" data-bs-toggle="modal" data-bs-target="#createVacancy"><i class="ri-add-line me-1"></i>New</button>
           @endhasanyrole
         </div>
@@ -162,7 +162,7 @@
                   <span class="badge rounded-pill bg-{{ $v->is_published ? 'success' : 'secondary' }} px-3">{{ $v->is_published ? 'Published' : 'Draft' }}</span>
                 </td>
                 <td class="text-end">
-                  @hasanyrole('pr_officer')
+                  @hasanyrole('it_admin|super_admin')
                     <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editVacancy{{ $v->id }}"><i class="ri-edit-line"></i></button>
                     <form method="POST" action="{{ route('staff.it.vacancies.destroy',$v) }}" class="d-inline">@csrf @method('DELETE')
                       <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this vacancy?')"><i class="ri-delete-bin-line"></i></button>

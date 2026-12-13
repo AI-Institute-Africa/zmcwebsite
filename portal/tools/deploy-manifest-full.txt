@@ -405,3 +405,5 @@ resources/views/website/event-show.blade.php
 resources/views/website/notice-show.blade.php
 routes/console.php
 routes/web.php
+database/migrations/2026_12_13_000001_rename_finance_administration_department.php
+resources/views/admin/partials/sidebar.blade.php

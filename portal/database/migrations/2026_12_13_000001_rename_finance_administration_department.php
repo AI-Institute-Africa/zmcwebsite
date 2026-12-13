@@ -18,6 +18,14 @@ return new class extends Migration
             ->where('page_key', 'secretariat')
             ->whereIn('department', ['Finance, Administration & HR', 'Finance, Administration and HR'])
             ->update(['department' => 'Finance and Administration', 'updated_at' => $now]);
+
+        DB::table('website_page_people')
+            ->where('page_key', 'secretariat')
+            ->where(function ($query) {
+                $query->where('name', 'like', '%Finance, Administration and HR%')
+                    ->orWhere('name', 'like', '%Finance, Administration & HR%');
+            })
+            ->update(['name' => 'Director — Finance and Administration', 'updated_at' => $now]);
     }
 
     public function down(): void
@@ -30,5 +38,10 @@ return new class extends Migration
             ->where('page_key', 'secretariat')
             ->where('department', 'Finance and Administration')
             ->update(['department' => 'Finance, Administration & HR', 'updated_at' => now()]);
+
+        DB::table('website_page_people')
+            ->where('page_key', 'secretariat')
+            ->where('name', 'Director — Finance and Administration')
+            ->update(['name' => 'Director — Finance, Administration and HR', 'updated_at' => now()]);
     }
 };

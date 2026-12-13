@@ -247,7 +247,7 @@ class ContentController extends Controller
     /* Vacancy Methods */
     public function storeVacancy(Request $request)
     {
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'it_admin', 'super_admin']), 403);
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
@@ -271,7 +271,7 @@ class ContentController extends Controller
 
     public function updateVacancy(Request $request, Vacancy $vacancy)
     {
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'it_admin', 'super_admin']), 403);
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
@@ -296,7 +296,7 @@ class ContentController extends Controller
 
     public function destroyVacancy(Vacancy $vacancy)
     {
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'it_admin', 'super_admin']), 403);
         $id = $vacancy->id;
         if ($vacancy->image_path) $this->deletePublicFile($vacancy->image_path);
         if ($vacancy->attachment_path) $this->deletePublicFile($vacancy->attachment_path);
