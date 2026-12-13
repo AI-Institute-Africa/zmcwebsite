@@ -809,6 +809,8 @@ class WebsiteApiController extends Controller
             'search' => ['nullable', 'string', 'max:150'],
         ]);
         $limit = $filters['limit'] ?? 15;
+        // The website asks for a page size with per_page; honour it (max 100).
+        $limit = max(1, min((int) $request->input('per_page', $limit), 100));
         $events = Event::where('is_published', true)
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where(fn ($q) => $q->where('title', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%")))
             ->orderBy('starts_at', 'desc')

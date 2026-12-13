@@ -8,8 +8,9 @@ interface FooterProps {
 }
 
 const HEAD_OFFICE = {
-  address: "108 Swan Drive, Alexandra Park, Harare",
-  phone: "+263 242 253509/10",
+  address: "Zimbabwe Media Commission House, 108 Swan Drive, Alexandra Park, Harare",
+  switchboard: "+263 242 253509/10",
+  hotline: "0719 299 150",
   email: CONTACT_EMAIL,
 };
 
@@ -17,7 +18,8 @@ export default function Footer({ onNavigate }: FooterProps) {
   const { t } = useLanguage();
 
   const address = HEAD_OFFICE.address;
-  const phone = HEAD_OFFICE.phone;
+  const switchboard = HEAD_OFFICE.switchboard;
+  const hotline = HEAD_OFFICE.hotline;
   const email = HEAD_OFFICE.email;
   const hours = t.footer.officeHours;
 
@@ -139,31 +141,51 @@ export default function Footer({ onNavigate }: FooterProps) {
           </h4>
           <div className="space-y-4">
             <div className="flex items-start gap-3">
-              <MapPin className="w-5 h-5 mt-1" style={{ color: "var(--accent)" }} />
+              <Phone className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--accent)" }} />
               <p className="text-[0.95rem] m-0" style={{ color: "var(--neutral-400)" }}>
-                {address}
+                <span className="block text-[0.7rem] font-semibold uppercase tracking-wider mb-0.5" style={{ color: "var(--neutral-500)" }}>Hotline</span>
+                <a
+                  href="tel:+263719299150"
+                  className="font-bold no-underline hover:underline"
+                  style={{ color: "var(--accent)" }}
+                  data-testid="footer-hotline"
+                >
+                  {hotline}
+                </a>
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <Phone className="w-5 h-5 flex-shrink-0" style={{ color: "var(--accent)" }} />
-              <p className="text-[0.95rem] m-0 whitespace-nowrap" style={{ color: "var(--neutral-400)" }}>
-                {phone}
+            <div className="flex items-start gap-3">
+              <Phone className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--accent)" }} />
+              <p className="text-[0.95rem] m-0" style={{ color: "var(--neutral-400)" }}>
+                <span className="block text-[0.7rem] font-semibold uppercase tracking-wider mb-0.5" style={{ color: "var(--neutral-500)" }}>Switchboard</span>
+                <span className="whitespace-nowrap">{switchboard}</span>
               </p>
             </div>
-            <div className="flex items-center gap-3">
-              <Mail className="w-5 h-5" style={{ color: "var(--accent)" }} />
-              <a
-                href={`mailto:${email}`}
-                className="text-[0.95rem]"
-                style={{ color: "var(--neutral-400)" }}
-              >
-                {email}
-              </a>
+            <div className="flex items-start gap-3">
+              <MapPin className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--accent)" }} />
+              <p className="text-[0.95rem] m-0" style={{ color: "var(--neutral-400)" }}>
+                <span className="block text-[0.7rem] font-semibold uppercase tracking-wider mb-0.5" style={{ color: "var(--neutral-500)" }}>Head Office Address</span>
+                <span>{address}</span>
+              </p>
             </div>
-            <div className="flex items-center gap-3">
-              <Clock className="w-5 h-5 flex-shrink-0" style={{ color: "var(--accent)" }} />
-              <p className="text-[0.95rem] m-0 whitespace-nowrap" style={{ color: "var(--neutral-400)" }}>
-                {hours}
+            <div className="flex items-start gap-3">
+              <Mail className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--accent)" }} />
+              <p className="text-[0.95rem] m-0" style={{ color: "var(--neutral-400)" }}>
+                <span className="block text-[0.7rem] font-semibold uppercase tracking-wider mb-0.5" style={{ color: "var(--neutral-500)" }}>Email</span>
+                <a
+                  href={`mailto:${email}`}
+                  className="hover:underline"
+                  style={{ color: "var(--neutral-400)" }}
+                >
+                  {email}
+                </a>
+              </p>
+            </div>
+            <div className="flex items-start gap-3">
+              <Clock className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--accent)" }} />
+              <p className="text-[0.95rem] m-0" style={{ color: "var(--neutral-400)" }}>
+                <span className="block text-[0.7rem] font-semibold uppercase tracking-wider mb-0.5" style={{ color: "var(--neutral-500)" }}>Office Hours</span>
+                <span className="whitespace-nowrap">{hours}</span>
               </p>
             </div>
           </div>

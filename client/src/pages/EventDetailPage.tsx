@@ -3,7 +3,7 @@ import { useParams } from "wouter";
 import { Calendar, MapPin, Clock, Loader2, Users, Mail, Phone, ExternalLink, Ticket } from "lucide-react";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
-import { portalApi } from "../lib/api";
+import { portalApi, portalAssetUrl } from "../lib/api";
 
 interface EventDetailPageProps {
   onNavigate: (page: string) => void;
@@ -41,7 +41,7 @@ function fromPortal(e: any): NormalisedEvent {
     id: String(e.id),
     title: e.title,
     type: e.event_category || e.type || "Event",
-    image: e.cover_image_url || e.image_url || e.image,
+    image: e.cover_image_url || e.image_url || e.image || portalAssetUrl(e.image_path) || undefined,
     startsAt: e.starts_at || e.date,
     endsAt: e.ends_at,
     location: e.location,
@@ -123,8 +123,8 @@ export default function EventDetailPage({ onNavigate }: EventDetailPageProps) {
           ) : (
             <div className="bg-white rounded-2xl overflow-hidden" style={{ boxShadow: "var(--shadow-sm)", border: "1px solid var(--neutral-100)" }}>
               {event.image && (
-                <div className="h-56 md:h-80 bg-neutral-200">
-                  <img src={event.image} alt={event.title} className="w-full h-full object-cover" />
+                <div className="relative w-full flex items-center justify-center overflow-hidden" style={{ background: "var(--neutral-100)" }}>
+                  <img src={event.image} alt={event.title} className="w-full max-h-[240px] md:max-h-[460px] object-contain" />
                 </div>
               )}
               <div className="p-6 md:p-10">
@@ -134,7 +134,7 @@ export default function EventDetailPage({ onNavigate }: EventDetailPageProps) {
                   </span>
                 </div>
 
-                <h1 className="text-2xl md:text-3xl font-bold mb-6" style={{ color: "var(--primary-dark)" }}>{event.title}</h1>
+                <h1 className="text-2xl md:text-4xl font-bold leading-tight tracking-tight mb-6" style={{ color: "var(--primary-dark)" }}>{event.title}</h1>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-8">
                   {fmtDate(event.startsAt) && (
@@ -198,7 +198,7 @@ export default function EventDetailPage({ onNavigate }: EventDetailPageProps) {
                   <div className="mb-8">
                     <h4 className="font-bold text-lg mb-3" style={{ color: "var(--primary-dark)" }}>About This Event</h4>
                     <div
-                      className="p-4 rounded-xl leading-relaxed"
+                      className="event-rich-text p-4 md:p-6 rounded-xl"
                       style={{ background: "var(--neutral-50)", border: "1px solid var(--neutral-100)", color: "var(--neutral-700)" }}
                       dangerouslySetInnerHTML={{ __html: event.bodyHtml }}
                     />
@@ -209,7 +209,7 @@ export default function EventDetailPage({ onNavigate }: EventDetailPageProps) {
                   <div className="mb-8">
                     <h4 className="font-bold text-lg mb-3" style={{ color: "var(--primary-dark)" }}>Agenda</h4>
                     <div
-                      className="p-4 rounded-xl leading-relaxed whitespace-pre-line"
+                      className="event-rich-text p-4 md:p-6 rounded-xl whitespace-pre-line"
                       style={{ background: "var(--neutral-50)", border: "1px solid var(--neutral-100)", color: "var(--neutral-700)" }}
                       dangerouslySetInnerHTML={{ __html: event.agenda }}
                     />

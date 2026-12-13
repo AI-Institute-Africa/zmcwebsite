@@ -102,7 +102,7 @@
       <div class="zmc-card h-100">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <h3 class="fw-bold m-0"><i class="ri-calendar-event-line me-2" style="color:var(--zmc-accent)"></i>Events</h3>
-          @hasanyrole('pr_officer')
+          @hasanyrole('super_admin|it_admin')
             <button class="btn btn-sm btn-dark" data-bs-toggle="modal" data-bs-target="#createEvent"><i class="ri-add-line me-1"></i>New</button>
           @endhasanyrole
         </div>
@@ -123,9 +123,9 @@
                   <span class="badge rounded-pill bg-{{ $e->is_published ? 'success' : 'secondary' }} px-3">{{ $e->is_published ? 'Published' : 'Draft' }}</span>
                 </td>
                 <td class="text-end">
-                  @hasanyrole('pr_officer')
+                  @hasanyrole('super_admin|it_admin')
                     <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editEvent{{ $e->id }}"><i class="ri-edit-line"></i></button>
-                    <form method="POST" action="{{ route('staff.it.events.destroy',$e) }}" class="d-inline">@csrf @method('DELETE')
+                    <form method="POST" action="{{ route('admin.content.events.destroy',$e) }}" class="d-inline">@csrf @method('DELETE')
                       <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this event?')"><i class="ri-delete-bin-line"></i></button>
                     </form>
                   @else
@@ -254,7 +254,7 @@
 {{-- Create Event --}}
 <div class="modal fade" id="createEvent" tabindex="-1" aria-hidden="true" data-bs-backdrop="true" data-bs-keyboard="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <form class="modal-content" method="POST" enctype="multipart/form-data" action="{{ Route::has('admin.content.events.store') ? route('admin.content.events.store') : route('content.events.store') }}">
+    <form class="modal-content" method="POST" enctype="multipart/form-data" action="{{ route('admin.content.events.store') }}">
       @csrf
       <div class="modal-header zmc-modal-header"><div class="zmc-modal-title">Create Event</div><button class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
@@ -323,7 +323,7 @@
 @foreach($events as $e)
 <div class="modal fade" id="editEvent{{ $e->id }}" tabindex="-1" aria-hidden="true" data-bs-backdrop="true" data-bs-keyboard="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
-    <form class="modal-content" method="POST" enctype="multipart/form-data" action="{{ route('staff.it.events.update',$e) }}">
+    <form class="modal-content" method="POST" enctype="multipart/form-data" action="{{ route('admin.content.events.update',$e) }}">
       @csrf @method('PUT')
       <div class="modal-header zmc-modal-header"><div class="zmc-modal-title">Edit Event</div><button class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">

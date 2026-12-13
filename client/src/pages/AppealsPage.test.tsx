@@ -7,7 +7,6 @@ import { renderWithProviders } from "../test/render";
 vi.mock("../lib/api", () => ({
   portalApi: {
     submitAppeal: vi.fn(),
-    submitFoiRequest: vi.fn(),
     initiateAppealPayment: vi.fn(),
     uploadAppealPaymentProof: vi.fn(),
   },
@@ -70,25 +69,6 @@ describe("AppealsPage", () => {
     expect(screen.getByTestId("button-download-appeal-form")).toHaveAttribute("href", "/documents/foia-appeal-form.pdf");
     expect(screen.getByTestId("button-download-appeal-form")).toHaveAttribute("download");
     expect(screen.getByTestId("button-lodge-appeal-top")).toBeInTheDocument();
-  });
-
-  it("shows Step 1: request the information, with the First Schedule form and the online ZMC request", async () => {
-    const user = userEvent.setup();
-    setup();
-    expect(screen.getByTestId("section-foi-request")).toHaveTextContent(/Step 1: Request the Information/);
-    expect(screen.getByTestId("button-download-request-form")).toHaveAttribute("href", "/documents/foia-request-form.pdf");
-    expect(screen.queryByTestId("foi-request-dialog")).not.toBeInTheDocument();
-    await user.click(screen.getByTestId("button-open-foi-request"));
-    expect(screen.getByTestId("foi-request-dialog")).toHaveTextContent("To the Information Officer, Zimbabwe Media Commission");
-  });
-
-  it("offers to fill in the request form digitally for another public entity", async () => {
-    const user = userEvent.setup();
-    setup();
-    await user.click(screen.getByTestId("button-fill-request-form"));
-    expect(screen.getByTestId("foi-request-dialog")).toHaveTextContent("To the Information Officer of another public entity");
-    await user.click(screen.getByTestId("button-start-foi-request"));
-    expect(screen.getByTestId("input-foi-entity")).toHaveValue("");
   });
 
   it("shows a paid banner from the ?payment=paid query param", () => {
@@ -238,6 +218,47 @@ describe("AppealsPage", () => {
     expect(screen.getByText("Appeal Submitted!")).toBeInTheDocument();
     expect(screen.getByText(/FOIA appeal has been received/i)).toBeInTheDocument();
     expect(screen.queryByText(/proof of payment has been received/i)).not.toBeInTheDocument();
+  });
+
+  it("submits a completed and stamped form uploaded by the applicant", async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByTestId("button-lodge-appeal-top"));
+    await user.click(screen.getByTestId("button-appeal-mode-upload"));
+
+    fireEvent.change(screen.getByTestId("input-appeal-name"), { target: { value: "Tendai" } });
+    fireEvent.change(screen.getByTestId("input-appeal-surname"), { target: { value: "Moyo" } });
+    fireEvent.change(screen.getByTestId("input-appeal-email"), { target: { value: "tendai@example.com" } });
+
+    const stamped = new File(["form"], "stamped-appeal.pdf", { type: "application/pdf" });
+    await user.upload(screen.getByTestId("input-appeal-uploaded-form"), stamped);
+
+    submitDetailsOnly();
+    expect(await screen.findByTestId("appeal-review")).toBeInTheDocument();
+    expect(screen.getByTestId("review-appeal-uploaded-form")).toHaveTextContent("stamped-appeal.pdf");
+
+    await user.click(screen.getByTestId("button-confirm-appeal"));
+    await waitFor(() => expect(submitAppeal).toHaveBeenCalledOnce());
+    const payload = submitAppeal.mock.calls[0][0] as FormData;
+    expect(payload.get("full_name")).toBe("Tendai Moyo");
+    expect(payload.get("email")).toBe("tendai@example.com");
+    expect(payload.get("attachment")).toBe(stamped);
+    expect(String(payload.get("message"))).toContain("filled in, signed and stamped");
+  });
+
+  it("requires the stamped form when uploading a completed appeal", async () => {
+    const user = userEvent.setup();
+    setup();
+    await user.click(screen.getByTestId("button-lodge-appeal-top"));
+    await user.click(screen.getByTestId("button-appeal-mode-upload"));
+
+    fireEvent.change(screen.getByTestId("input-appeal-name"), { target: { value: "Tendai" } });
+    fireEvent.change(screen.getByTestId("input-appeal-surname"), { target: { value: "Moyo" } });
+    fireEvent.change(screen.getByTestId("input-appeal-email"), { target: { value: "tendai@example.com" } });
+
+    submitDetailsOnly();
+    expect(await screen.findByText("Please attach the FOIA Appeal Form you filled in and stamped.")).toBeInTheDocument();
+    expect(submitAppeal).not.toHaveBeenCalled();
   });
 
   it("shows a review screen before creating the appeal, and Edit returns to the form", async () => {

@@ -64,7 +64,7 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
       },
       {
         title: "Director",
-        department: "Finance, Administration and HR",
+        department: "Finance and Administration",
       },
       {
         title: "Director",

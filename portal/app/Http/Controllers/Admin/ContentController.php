@@ -171,7 +171,7 @@ class ContentController extends Controller
 
     public function storeEvent(Request $request)
     {
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'super_admin', 'it_admin']), 403);
 
         $data = $request->validate([
             'title' => ['required','string','max:200'],
@@ -203,7 +203,7 @@ class ContentController extends Controller
 
     public function updateEvent(Request $request, Event $event)
     {
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'super_admin', 'it_admin']), 403);
 
         $data = $request->validate([
             'title' => ['required','string','max:200'],
@@ -233,7 +233,7 @@ class ContentController extends Controller
 
     public function destroyEvent(Event $event)
     {
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'super_admin', 'it_admin']), 403);
 
         $id = $event->id;
         if ($event->image_path) $this->deletePublicFile($event->image_path);

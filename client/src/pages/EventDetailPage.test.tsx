@@ -7,6 +7,7 @@ import { LanguageProvider } from "../i18n/LanguageContext";
 
 vi.mock("../lib/api", () => ({
   portalApi: { getEvents: vi.fn() },
+  portalAssetUrl: (p?: string | null) => (p ? `https://portal.test/storage/${p}` : null),
 }));
 
 import { portalApi } from "../lib/api";

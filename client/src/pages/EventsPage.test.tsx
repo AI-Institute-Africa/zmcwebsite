@@ -7,6 +7,7 @@ import { renderWithProviders } from "../test/render";
 
 vi.mock("../lib/api", () => ({
   portalApi: { getEvents: vi.fn() },
+  portalAssetUrl: (p?: string | null) => (p ? `https://portal.test/storage/${p}` : null),
 }));
 
 import { portalApi } from "../lib/api";
@@ -28,13 +29,34 @@ describe("EventsPage", () => {
 
   it("renders event cards from the portal", async () => {
     getEvents.mockResolvedValue({
-      data: [{ id: 5, title: "Media Symposium 2026", event_category: "Symposium", location: "Harare" }],
+      data: [{ id: 5, title: "Media Symposium 2026", event_category: "Symposium", location: "Harare", image_path: "content/events/photo.jpg" }],
     });
 
     renderEvents();
 
     expect(await screen.findByTestId("event-card-5")).toHaveTextContent("Media Symposium 2026");
+    expect(screen.getByAltText("Media Symposium 2026")).toHaveAttribute("src", "https://portal.test/storage/content/events/photo.jpg");
     expect(screen.getByText("Upcoming Events")).toBeInTheDocument();
+  });
+
+  it("shows a readable preview for HTML event descriptions", async () => {
+    getEvents.mockResolvedValue({
+      data: [
+        {
+          id: 7,
+          title: "Media Innovation Hackathon",
+          description:
+            '<div style="text-align:justify"><span style="font-size:11px">&quot;<b>INNOVATING FOR MEDIA FREEDOM</b>&quot; <br> The Zimbabwe Media Commission&#039;s three-day hackathon.</span></div>',
+        },
+      ],
+    });
+
+    renderEvents();
+
+    const card = await screen.findByTestId("event-card-7");
+    expect(card).toHaveTextContent("INNOVATING FOR MEDIA FREEDOM");
+    expect(card).toHaveTextContent("The Zimbabwe Media Commission's three-day hackathon.");
+    expect(card).not.toHaveTextContent("<div");
   });
 
   it("navigates to the event detail when a card is clicked", async () => {

@@ -1,15 +1,12 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, X, FileText, Send, Pencil } from "lucide-react";
+import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, X } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { portalApi, CONTACT_EMAIL } from "../lib/api";
-import InformationRequestDialog from "../components/InformationRequestDialog";
-import type { RequestTarget } from "../lib/foiRequestForm";
 
 // Official gazette pages of S.I. 229 of 2021, extracted from si-229-of-2021-foia-regulations.pdf.
-const REQUEST_FORM_URL = "/documents/foia-request-form.pdf"; // First Schedule, pp. 1479-1482
 const APPEAL_FORM_URL = "/documents/foia-appeal-form.pdf"; // Fourth Schedule, pp. 1483-1484
 
 interface AppealsPageProps {
@@ -21,7 +18,9 @@ const MAX_FILE_SIZE = 10 * 1024 * 1024;
 export default function AppealsPage({ onNavigate }: AppealsPageProps) {
   const { t } = useLanguage();
   const [showAppealModal, setShowAppealModal] = useState(false);
-  const [requestTarget, setRequestTarget] = useState<RequestTarget | null>(null);
+  const [mode, setMode] = useState<"online" | "upload">("online");
+  const [uploadedForm, setUploadedForm] = useState<File | null>(null);
+  const [uploadedFormError, setUploadedFormError] = useState("");
   const [step, setStep] = useState<"details" | "payment" | "done">("details");
   const [fileError, setFileError] = useState("");
   const [formError, setFormError] = useState("");
@@ -84,11 +83,14 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
 
   const resetModal = () => {
     setStep("details");
+    setMode("online");
     setAppeal(null);
     setFormError("");
     setPaymentError("");
     setFileError("");
     setFile(null);
+    setUploadedForm(null);
+    setUploadedFormError("");
     setReviewing(false);
     setForm(emptyForm);
     setProofFile(null);
@@ -120,6 +122,24 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
     setFile(selected);
   };
 
+  const handleUploadedFormChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const files = e.target.files;
+    if (!files || files.length === 0) {
+      setUploadedForm(null);
+      setUploadedFormError("");
+      return;
+    }
+    const selected = files[0];
+    if (selected.size > MAX_FILE_SIZE) {
+      setUploadedFormError(`File "${selected.name}" exceeds the 10MB size limit.`);
+      e.target.value = "";
+      setUploadedForm(null);
+      return;
+    }
+    setUploadedFormError("");
+    setUploadedForm(selected);
+  };
+
   const update = (key: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
     setForm((f) => ({ ...f, [key]: e.target.value }));
   const todayIso = new Date().toISOString().slice(0, 10);
@@ -129,6 +149,20 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
     // Already submitted (user stepped back from payment): don't create a duplicate appeal.
     if (appeal) {
       setStep("payment");
+      return;
+    }
+    if (mode === "upload") {
+      if (!form.fullName.trim() || !form.surname.trim() || !form.email.trim()) {
+        setFormError("Please provide your name, surname and email address.");
+        return;
+      }
+      if (uploadedFormError) return;
+      if (!uploadedForm) {
+        setFormError("Please attach the FOIA Appeal Form you filled in and stamped.");
+        return;
+      }
+      setFormError("");
+      setReviewing(true);
       return;
     }
     if (fileError) return;
@@ -156,38 +190,53 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
   };
 
   const confirmAppeal = async () => {
-    if (!file) return;
+    const attachment = mode === "upload" ? uploadedForm : file;
+    if (!attachment) return;
     setFormError("");
     setIsSubmitting(true);
     try {
       const entity = form.entity.trim();
       const applicantName = `${form.fullName.trim()} ${form.surname.trim()}`;
-      // Content follows the Fourth Schedule appeal form (FOIA General Regulations, S.I. 229 of 2021).
-      const message = [
-        "FOIA appeal (Fourth Schedule) submitted through the ZMC website.",
-        "1. APPLICANT'S DETAILS",
-        `Name: ${form.fullName.trim()}`,
-        `Surname: ${form.surname.trim()}`,
-        `Address: ${form.address.trim()}`,
-        `Telephone: ${form.phone.trim() || "N/A"}`,
-        `Fax: ${form.fax.trim() || "N/A"}`,
-        `E-mail: ${form.email.trim()}`,
-        "2. RESPONDENT'S DETAILS",
-        `Name of entity where the request was made: ${entity}`,
-        `Designation and address of officer passing the decision appealed against: ${form.officer.trim()}`,
-        `Date of decision appealed against: ${form.decisionDate}`,
-        "3. GROUNDS OF APPEAL AND RELIEF SOUGHT",
-        form.grounds.trim(),
-        `Declaration: I, ${applicantName}, the Applicant, declare that what is stated above is true to the best of my information and belief. Date: ${todayIso}.`,
-      ].join("\n");
+      let message: string;
+      if (mode === "upload") {
+        message = [
+          "FOIA appeal (Fourth Schedule) submitted through the ZMC website.",
+          "The applicant uploaded a FOIA Appeal Form that they filled in, signed and stamped.",
+          "1. APPLICANT'S DETAILS",
+          `Name: ${form.fullName.trim()}`,
+          `Surname: ${form.surname.trim()}`,
+          `E-mail: ${form.email.trim()}`,
+          `Telephone: ${form.phone.trim() || "N/A"}`,
+          `Declaration: I, ${applicantName}, the Applicant, declare that what is stated in the attached form is true to the best of my information and belief. Date: ${todayIso}.`,
+        ].join("\n");
+      } else {
+        // Content follows the Fourth Schedule appeal form (FOIA General Regulations, S.I. 229 of 2021).
+        message = [
+          "FOIA appeal (Fourth Schedule) submitted through the ZMC website.",
+          "1. APPLICANT'S DETAILS",
+          `Name: ${form.fullName.trim()}`,
+          `Surname: ${form.surname.trim()}`,
+          `Address: ${form.address.trim()}`,
+          `Telephone: ${form.phone.trim() || "N/A"}`,
+          `Fax: ${form.fax.trim() || "N/A"}`,
+          `E-mail: ${form.email.trim()}`,
+          "2. RESPONDENT'S DETAILS",
+          `Name of entity where the request was made: ${entity}`,
+          `Designation and address of officer passing the decision appealed against: ${form.officer.trim()}`,
+          `Date of decision appealed against: ${form.decisionDate}`,
+          "3. GROUNDS OF APPEAL AND RELIEF SOUGHT",
+          form.grounds.trim(),
+          `Declaration: I, ${applicantName}, the Applicant, declare that what is stated above is true to the best of my information and belief. Date: ${todayIso}.`,
+        ].join("\n");
+      }
 
       const payload = new FormData();
       payload.append("full_name", applicantName);
       payload.append("email", form.email.trim());
       payload.append("phone", form.phone.trim());
-      payload.append("subject", `FOIA Appeal - ${entity}`.slice(0, 255));
+      payload.append("subject", (mode === "upload" ? "FOIA Appeal - completed form" : `FOIA Appeal - ${entity}`).slice(0, 255));
       payload.append("message", message);
-      payload.append("attachment", file);
+      payload.append("attachment", attachment);
 
       const res: any = await portalApi.submitAppeal(payload);
       const data = res?.data ?? res;
@@ -327,67 +376,6 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
         </div>
       </div>
 
-      <div className="pb-12 md:pb-16 px-4 md:px-8">
-        <div className="max-w-[1000px] mx-auto">
-          <div className="bg-white rounded-xl md:rounded-[20px] p-6 md:p-10" style={{ boxShadow: "var(--shadow-sm)", border: "1px solid var(--neutral-100)" }} data-testid="section-foi-request">
-            <h2 className="text-xl md:text-2xl flex items-center gap-2" style={{ color: "var(--primary)", borderBottom: "2px solid var(--primary-lighter)", paddingBottom: "0.75rem" }}>
-              <FileText className="w-5 h-5 md:w-6 md:h-6" /> Step 1: Request the Information
-            </h2>
-            <p className="leading-relaxed text-sm md:text-base mt-4" style={{ color: "var(--neutral-700)" }}>
-              Before you can appeal, you must first request the information from the public entity that holds it, using the
-              Request for Access to Information form (First Schedule, S.I. 229 of 2021). Send it to that entity's
-              <strong> Information Officer</strong>. The entity must acknowledge your request and respond within 21 days, excluding
-              weekends and public holidays. There is no fee for making a request.
-            </p>
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6">
-              <div className="p-5 rounded-xl flex flex-col" style={{ background: "var(--neutral-50)", border: "1px solid var(--neutral-200)" }}>
-                <h3 className="font-bold text-base mb-2" style={{ color: "var(--neutral-800)" }}>Information held by ZMC</h3>
-                <p className="text-sm mb-4 flex-1" style={{ color: "var(--neutral-600)" }}>
-                  Fill in the official request form on screen, preview it, and submit it straight to the ZMC Information Officer.
-                </p>
-                <button
-                  onClick={() => setRequestTarget("zmc")}
-                  className="py-3 px-6 rounded-xl font-semibold cursor-pointer text-white flex items-center gap-2 justify-center border-none transition-all hover:-translate-y-0.5 text-sm md:text-base"
-                  style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
-                  data-testid="button-open-foi-request"
-                >
-                  <Send className="w-5 h-5 flex-shrink-0" /> Request Information from ZMC
-                </button>
-              </div>
-              <div className="p-5 rounded-xl flex flex-col" style={{ background: "var(--neutral-50)", border: "1px solid var(--neutral-200)" }}>
-                <h3 className="font-bold text-base mb-2" style={{ color: "var(--neutral-800)" }}>Information held by another public entity</h3>
-                <p className="text-sm mb-4 flex-1" style={{ color: "var(--neutral-600)" }}>
-                  Fill in the official request form on screen and download a completed copy, or download the blank form to fill in
-                  by hand. Sign it and send it to the Information Officer of the ministry, department or body that holds the
-                  information. Do not send it to ZMC.
-                </p>
-                <div className="flex flex-col sm:flex-row gap-2">
-                <button
-                  onClick={() => setRequestTarget("other")}
-                  className="py-3 px-4 rounded-xl font-semibold cursor-pointer text-white flex items-center gap-2 justify-center border-none transition-all hover:-translate-y-0.5 text-sm md:text-base flex-1"
-                  style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
-                  data-testid="button-fill-request-form"
-                >
-                  <Pencil className="w-5 h-5 flex-shrink-0" /> Fill in Digitally
-                </button>
-                <a
-                  href={REQUEST_FORM_URL}
-                  download
-                  className="py-3 px-4 rounded-xl font-semibold cursor-pointer flex items-center gap-2 justify-center no-underline transition-all hover:-translate-y-0.5 text-sm md:text-base flex-1"
-                  style={{ background: "var(--accent)", color: "var(--zim-black)" }}
-                  data-testid="button-download-request-form"
-                >
-                  <Download className="w-5 h-5 flex-shrink-0" /> Download Blank Form
-                </a>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <InformationRequestDialog target={requestTarget} onClose={() => setRequestTarget(null)} />
-
       <div
         className="py-8 md:py-12 px-4 md:px-8"
         style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
@@ -395,7 +383,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
         <div className="max-w-[1000px] mx-auto">
           <div className="bg-white/10 backdrop-blur-sm rounded-2xl p-5 md:p-8 border border-white/20">
             <h2 className="text-white text-lg md:text-2xl font-bold mb-3 flex items-center gap-2">
-              <Scale className="w-5 h-5 md:w-6 md:h-6" /> Step 2: Submit a FOIA Appeal
+              <Scale className="w-5 h-5 md:w-6 md:h-6" /> Submit a FOIA Appeal
             </h2>
             <p className="text-white/90 text-sm md:text-base mb-4 leading-relaxed">
               Under the <strong>Freedom of Information Act (FOIA)</strong>, you can appeal to the ZMC if a public entity has refused your information request, delayed unreasonably (over 21 days plus a 14-day extension), charged excessive fees, or provided incomplete information.
@@ -403,7 +391,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
             <ol className="list-decimal pl-5 space-y-1.5 mb-5 text-white/90 text-sm md:text-base">
               <li>Download the FOIA Appeal Form using the button below</li>
               <li>Fill in the form with details of your request and the entity's response</li>
-              <li>Click <strong>"Submit Your Appeal"</strong> and provide your details</li>
+              <li>Click <strong>"Submit Your Appeal"</strong> and provide your details, or upload the form you filled in and stamped</li>
               <li>Pay the appeal fee securely via <strong>Paynow</strong> or upload your proof of payment</li>
             </ol>
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
@@ -493,6 +481,14 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                   <div className="flex flex-col flex-1 min-h-0" data-testid="appeal-review">
                     <div className="p-5 md:p-8 overflow-y-auto flex-1">
                       <h3 className="font-bold mb-3" style={{ color: "var(--neutral-800)" }}>Review your appeal</h3>
+                      {mode === "upload" ? (
+                        <dl className="text-sm space-y-3">
+                          <div><dt className="font-semibold">Name and surname</dt><dd data-testid="review-appeal-name">{form.fullName} {form.surname}</dd></div>
+                          <div><dt className="font-semibold">Email address</dt><dd data-testid="review-appeal-email">{form.email}</dd></div>
+                          <div><dt className="font-semibold">Telephone</dt><dd data-testid="review-appeal-phone">{form.phone || "-"}</dd></div>
+                          <div><dt className="font-semibold">Completed and stamped form</dt><dd data-testid="review-appeal-uploaded-form">{uploadedForm?.name ?? "-"}</dd></div>
+                        </dl>
+                      ) : (
                       <dl className="text-sm space-y-3">
                         <div><dt className="font-semibold">Name and surname</dt><dd data-testid="review-appeal-name">{form.fullName} {form.surname}</dd></div>
                         <div><dt className="font-semibold">Address</dt><dd data-testid="review-appeal-address">{form.address}</dd></div>
@@ -505,6 +501,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                         <div><dt className="font-semibold">Declaration</dt><dd>Confirmed true to the best of the applicant's information and belief</dd></div>
                         <div><dt className="font-semibold">Copy of decision</dt><dd data-testid="review-appeal-file">{file?.name ?? "-"}</dd></div>
                       </dl>
+                      )}
                       {formError && (
                         <div className="mt-4 flex items-center gap-2 text-sm p-3 rounded-xl" style={{ background: "#fef2f2", color: "#b91c1c" }}>
                           <AlertCircle className="w-4 h-4 flex-shrink-0" /> {formError}
@@ -527,6 +524,33 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                           Your appeal has already been submitted, so these details can't be changed here.
                         </div>
                       )}
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 p-1 rounded-xl mb-5" style={{ background: "var(--neutral-100)" }} role="tablist" aria-label="How to submit your appeal">
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={mode === "online"}
+                          disabled={!!appeal}
+                          onClick={() => setMode("online")}
+                          className="py-2.5 px-4 rounded-lg font-semibold text-sm border-none cursor-pointer disabled:opacity-60"
+                          style={mode === "online" ? { background: "white", color: "var(--primary)", boxShadow: "var(--shadow-sm)" } : { background: "transparent", color: "var(--neutral-600)" }}
+                          data-testid="button-appeal-mode-online"
+                        >
+                          Fill in online
+                        </button>
+                        <button
+                          type="button"
+                          role="tab"
+                          aria-selected={mode === "upload"}
+                          disabled={!!appeal}
+                          onClick={() => setMode("upload")}
+                          className="py-2.5 px-4 rounded-lg font-semibold text-sm border-none cursor-pointer disabled:opacity-60"
+                          style={mode === "upload" ? { background: "white", color: "var(--primary)", boxShadow: "var(--shadow-sm)" } : { background: "transparent", color: "var(--neutral-600)" }}
+                          data-testid="button-appeal-mode-upload"
+                        >
+                          Upload stamped form
+                        </button>
+                      </div>
+                      {mode === "online" && (
                       <fieldset disabled={!!appeal} className="border-none p-0 m-0 min-w-0">
                       <h4 className="font-bold text-sm mb-3" style={{ color: "var(--neutral-800)" }}>1. Applicant's details</h4>
                       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
@@ -586,6 +610,39 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                         <span>I, the Applicant, declare that what is stated above is true to the best of my information and belief.</span>
                       </label>
                       </fieldset>
+                      )}
+                      {mode === "upload" && (
+                        <fieldset disabled={!!appeal} className="border-none p-0 m-0 min-w-0">
+                          <h4 className="font-bold text-sm mb-3" style={{ color: "var(--neutral-800)" }}>1. Your details</h4>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                            <div>
+                              <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Name *</label>
+                              <input type="text" value={form.fullName} onChange={update("fullName")} placeholder="First name(s)" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-name" />
+                            </div>
+                            <div>
+                              <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Surname *</label>
+                              <input type="text" value={form.surname} onChange={update("surname")} placeholder="Surname" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-surname" />
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mb-4">
+                            <div>
+                              <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Email Address *</label>
+                              <input type="email" value={form.email} onChange={update("email")} placeholder="you@example.com" className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-email" />
+                            </div>
+                            <div>
+                              <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>Phone Number</label>
+                              <input type="tel" value={form.phone} onChange={update("phone")} placeholder="+263..." className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-phone" />
+                            </div>
+                          </div>
+                          <h4 className="font-bold text-sm mb-3 mt-2" style={{ color: "var(--neutral-800)" }}>2. Completed and stamped form</h4>
+                          <div className="mb-4">
+                            <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>FOIA Appeal Form you filled in and stamped *</label>
+                            <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={handleUploadedFormChange} className="w-full py-2.5 px-4 rounded-xl text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:cursor-pointer" style={inputStyle} data-testid="input-appeal-uploaded-form" />
+                            <p className="text-xs mt-1" style={{ color: "var(--neutral-500)" }}>Download the form above, fill it in, sign and stamp it, then upload a scan or photo. Accepted: PDF, DOC, DOCX, JPG, PNG (max 10MB). You may also email documents to {CONTACT_EMAIL}.</p>
+                            {uploadedFormError && <p className="text-xs mt-1" style={{ color: "#dc2626" }} data-testid="text-file-error-uploaded-form">{uploadedFormError}</p>}
+                          </div>
+                        </fieldset>
+                      )}
                       {formError && (
                         <div className="flex items-center gap-2 text-sm p-3 rounded-xl" style={{ background: "#fef2f2", color: "#b91c1c" }}>
                           <AlertCircle className="w-4 h-4 flex-shrink-0" /> {formError}

@@ -90,7 +90,7 @@ const en = {
     mediaComplaints: "Media Complaint Handling",
     foiaAppeals: "FOIA Appeals",
     trainingPrograms: "Capacity Building",
-    officeHours: "Mon - Fri: 8:00 AM - 4:30 PM",
+    officeHours: "Mon–Fri, 08:00–16:30",
     copyright: "Zimbabwe Media Commission — To uphold and promote good practices and ethics in the media while discouraging malpractices by the media and the abuse of media freedom.",
   },
   vision: "Fostering access to information and a professional national interest driven media by 2030",
