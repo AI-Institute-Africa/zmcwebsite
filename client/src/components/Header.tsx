@@ -125,6 +125,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
         </div>
 
       </div>
+      </div>
 
       {!testingNoticeDismissed && (
         <div
