@@ -122,7 +122,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
     <header ref={headerRef} className="fixed w-full top-0 z-[1000]" style={{ paddingTop: "env(safe-area-inset-top)", background: "linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.72) 100%)", backdropFilter: "blur(24px) saturate(200%)", WebkitBackdropFilter: "blur(24px) saturate(200%)", boxShadow: "0 1px 16px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.6)", borderBottom: "1px solid rgba(255,255,255,0.45)" }}>
       {/* Top Bar (contact details start at md; below that the mobile menu carries them) */}
       <div
-        className="hidden md:flex py-2 px-4 md:px-6 items-center justify-between gap-3"
+        className="hidden md:flex py-3 px-4 md:px-6 items-center justify-between gap-3"
         style={{ background: "linear-gradient(90deg, rgba(46, 125, 86, 0.9) 0%, rgba(74, 158, 114, 0.85) 35%, rgba(180, 160, 60, 0.8) 65%, rgba(212, 175, 55, 0.85) 100%)", backdropFilter: "blur(16px) saturate(180%)", WebkitBackdropFilter: "blur(16px) saturate(180%)", borderBottom: "1px solid rgba(255,255,255,0.15)" }}
       >
         <div className="hidden md:flex lg:hidden xl:flex items-center gap-6 flex-wrap">
