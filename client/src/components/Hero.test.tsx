@@ -41,7 +41,7 @@ describe("Hero", () => {
     expect(link).toHaveAttribute("target", "_blank");
   });
 
-  it("renders the quick stats from the portal and the four stat boxes", async () => {
+  it("renders the quick stats from the portal", async () => {
     getHomeStatsMock.mockResolvedValue({
       status: "success",
       data: {
@@ -53,14 +53,9 @@ describe("Hero", () => {
     renderWithProviders(<Hero onNavigate={vi.fn()} />);
 
     expect(screen.getByText(en.hero.quickStats)).toBeInTheDocument();
-    for (let i = 0; i < 4; i++) {
-      expect(screen.getByTestId(`stat-box-${i}`)).toBeInTheDocument();
-    }
 
-    expect(await screen.findAllByText("1,234")).toHaveLength(2);
-    expect(await screen.findAllByText("56")).toHaveLength(2);
-    expect(screen.getByText("789")).toBeInTheDocument();
-    expect(screen.getByText("50+")).toBeInTheDocument();
+    expect(await screen.findByText("1,234")).toBeInTheDocument();
+    expect(await screen.findByText("56")).toBeInTheDocument();
     expect(screen.getByText("20+")).toBeInTheDocument();
     expect(screen.getByText("100%")).toBeInTheDocument();
   });
@@ -69,9 +64,8 @@ describe("Hero", () => {
     getHomeStatsMock.mockRejectedValue(new Error("offline"));
     renderWithProviders(<Hero onNavigate={vi.fn()} />);
 
-    expect(await screen.findAllByText("500")).toHaveLength(2);
-    expect(await screen.findAllByText("150")).toHaveLength(2);
-    expect(screen.getByText("1,000")).toBeInTheDocument();
-    expect(screen.getByText("50+")).toBeInTheDocument();
+    expect(await screen.findByText("500")).toBeInTheDocument();
+    expect(await screen.findByText("150")).toBeInTheDocument();
+    expect(screen.getByText("20+")).toBeInTheDocument();
   });
 });

@@ -15,6 +15,7 @@ use App\Models\AuditLog;
 use App\Services\SubscriberNotificationService;
 use App\Support\FileType;
 use App\Support\NewsBodySanitizer;
+use App\Support\WebsiteSettings;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Storage;
@@ -1391,5 +1392,37 @@ class PrOfficerController extends Controller
 
         \App\Support\AuditTrail::log('website_media_delete', null, ['media_id' => $id]);
         return back()->with('success', 'Gallery item deleted successfully.');
+    }
+
+    /* Public website text: media links, contact tab and chatbot. */
+
+    public function websiteSettings()
+    {
+        $settings = WebsiteSettings::all();
+
+        return view('staff.pr.website_settings', compact('settings'));
+    }
+
+    public function updateWebsiteSettings(Request $request)
+    {
+        $data = $request->validate([
+            'gallery_label' => ['required', 'string', 'max:60'],
+            'gallery_url' => ['required', 'string', 'max:255', 'regex:/^(\/|https?:\/\/)/'],
+            'magazine_label' => ['required', 'string', 'max:60'],
+            'magazine_url' => ['required', 'string', 'max:255', 'regex:/^(\/|https?:\/\/)/'],
+            'contact_address' => ['required', 'string', 'max:255'],
+            'contact_switchboard' => ['required', 'string', 'max:255'],
+            'contact_hotline' => ['nullable', 'string', 'max:100'],
+            'contact_email' => ['required', 'email', 'max:255'],
+            'contact_hours' => ['required', 'string', 'max:255'],
+            'chatbot_name' => ['required', 'string', 'max:60'],
+            'chatbot_welcome' => ['required', 'string', 'max:2000'],
+            'chatbot_fallback' => ['required', 'string', 'max:2000'],
+        ]);
+
+        WebsiteSettings::save($data);
+        \App\Support\AuditTrail::log('website_settings_update', null, ['keys' => array_keys($data)]);
+
+        return back()->with('success', 'Website text updated. The public website picks it up on its next load.');
     }
 }

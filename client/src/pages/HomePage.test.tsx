@@ -38,8 +38,9 @@ describe("HomePage", () => {
 
     renderWithProviders(<HomePage onNavigate={vi.fn()} />);
 
-    expect(screen.getByTestId("stat-box-0")).toBeInTheDocument();
-    await waitFor(() => expect(screen.getByTestId("stat-box-0")).toHaveTextContent("1,234"));
+    expect(screen.getByText("Quick Stats")).toBeInTheDocument();
+    await waitFor(() => expect(screen.getByText("1,234")).toBeInTheDocument());
+    expect(screen.queryByTestId("stat-box-0")).not.toBeInTheDocument();
     expect(await screen.findByText("Homepage Feature Story")).toBeInTheDocument();
     expect(screen.getByTestId("slide-click-0")).toBeInTheDocument();
     expect(screen.getByTestId("service-card-accreditation")).toBeInTheDocument();

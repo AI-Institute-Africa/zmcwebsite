@@ -806,6 +806,9 @@
       <li class="{{ request()->routeIs('staff.pr.gallery*') ? 'active' : '' }}">
         <a href="{{ route('staff.pr.gallery') }}"><i class="ri-gallery-line"></i> <span>Gallery</span></a>
       </li>
+      <li class="{{ request()->routeIs('staff.pr.website-settings*') ? 'active' : '' }}">
+        <a href="{{ route('staff.pr.website-settings') }}"><i class="ri-edit-2-line"></i> <span>Website Text</span></a>
+      </li>
       <li class="{{ request()->routeIs('staff.pr.website-people.*') ? 'active' : '' }}">
         <a href="{{ route('staff.pr.website-people.index') }}"><i class="ri-team-line"></i> <span>Commissioners & Secretariat</span></a>
       </li>

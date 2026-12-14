@@ -324,6 +324,11 @@ Route::get('/api/v1/verify/registration/{number}', [\App\Http\Controllers\Api\We
 Route::get('/api/v1/fees', [\App\Http\Controllers\Api\WebsiteApiController::class, 'fees'])->name('api.v1.fees');
 Route::options('/api/v1/fees', [\App\Http\Controllers\Api\WebsiteApiController::class, 'preflight']);
 
+// Editable public-website text managed from the PR Dashboard
+Route::get('/api/v1/website-settings', [\App\Http\Controllers\Api\WebsiteApiController::class, 'websiteSettings'])
+    ->name('api.v1.website-settings');
+Route::options('/api/v1/website-settings', [\App\Http\Controllers\Api\WebsiteApiController::class, 'preflight']);
+
 // Public directory endpoints
 Route::get('/api/v1/accredited-practitioners', [\App\Http\Controllers\Api\WebsiteApiController::class, 'accreditedPractitioners'])
     ->middleware('throttle:60,1')
@@ -1423,6 +1428,10 @@ Route::prefix('portal/accreditation')
             Route::post('/gallery', [\App\Http\Controllers\Staff\PrOfficerController::class, 'storeGalleryItem'])->name('gallery.store');
             Route::put('/gallery/{media}', [\App\Http\Controllers\Staff\PrOfficerController::class, 'updateMedia'])->name('gallery.update');
             Route::delete('/gallery/{media}', [\App\Http\Controllers\Staff\PrOfficerController::class, 'destroyMedia'])->name('gallery.destroy');
+
+            // Editable public-website text (media menu links, contact tab, chatbot)
+            Route::get('/website-settings', [\App\Http\Controllers\Staff\PrOfficerController::class, 'websiteSettings'])->name('website-settings');
+            Route::post('/website-settings', [\App\Http\Controllers\Staff\PrOfficerController::class, 'updateWebsiteSettings'])->name('website-settings.update');
 
             // Subscribers Management
             Route::get('/subscribers', [\App\Http\Controllers\Staff\PrOfficerController::class, 'subscribers'])->name('subscribers');

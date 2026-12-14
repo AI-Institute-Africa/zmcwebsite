@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Newspaper, Building2, Scale, GraduationCap } from "lucide-react";
+
 import zmcBuilding from "@assets/486716629_1064504462365594_5654935487513045845_n_1766177505816.jpg";
 import { useLanguage } from "../i18n/LanguageContext";
 import { PORTAL_LOGIN_URL, portalApi } from "../lib/api";
@@ -61,13 +61,6 @@ export default function Hero({ onNavigate }: HeroProps) {
     { number: formatCount(homeStats?.registeredMediaHouses), label: t.hero.registeredMedia },
     { number: "20+", label: t.hero.yearsOfService },
     { number: "100%", label: t.hero.commitment },
-  ];
-
-  const stats = [
-    { icon: Newspaper, number: formatCount(homeStats?.accreditedJournalists), label: t.hero.accreditedJournalists },
-    { icon: Building2, number: formatCount(homeStats?.registeredMediaHouses), label: t.hero.registeredMediaHouses },
-    { icon: Scale, number: formatCount(homeStats?.complaintsResolved), label: t.hero.complaintsResolved },
-    { icon: GraduationCap, number: "50+", label: t.hero.trainingPrograms },
   ];
 
   return (
@@ -152,37 +145,6 @@ export default function Hero({ onNavigate }: HeroProps) {
               </div>
             </div>
           </div>
-        </div>
-      </section>
-
-      <section className="py-8 md:py-12 px-4 md:px-8 relative z-30" style={{ background: "rgba(255, 255, 255, 0.7)", backdropFilter: "blur(16px)", WebkitBackdropFilter: "blur(16px)" }}>
-        <div className="max-w-[1200px] mx-auto grid grid-cols-2 md:grid-cols-4 gap-4 md:gap-6">
-          {stats.map((stat, index) => (
-            <div
-              key={index}
-              className="text-center p-5 md:p-6 rounded-xl md:rounded-2xl transition-all hover:scale-105"
-              style={{
-                background: "rgba(255, 255, 255, 0.5)",
-                backdropFilter: "blur(8px)",
-                WebkitBackdropFilter: "blur(8px)",
-                border: "1px solid rgba(255, 255, 255, 0.6)",
-              }}
-              data-testid={`stat-box-${index}`}
-            >
-              <div className="mb-2 md:mb-3 animate-float" style={{ color: "var(--primary)" }}>
-                <stat.icon className="w-7 h-7 md:w-10 md:h-10 mx-auto" />
-              </div>
-              <div
-                className="text-lg md:text-[2.25rem] font-bold whitespace-nowrap tracking-tight"
-                style={{ color: "var(--primary)" }}
-              >
-                {stat.number}
-              </div>
-              <div className="text-[11px] md:text-[0.9rem] mt-1" style={{ color: "var(--neutral-500)" }}>
-                {stat.label}
-              </div>
-            </div>
-          ))}
         </div>
       </section>
     </>

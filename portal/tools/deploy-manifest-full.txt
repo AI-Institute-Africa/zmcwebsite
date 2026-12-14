@@ -60,6 +60,7 @@ app/Support/ApplicationStatus.php
 app/Support/PaymentProofMirror.php
 app/Support/ReferenceSequence.php
 app/Support/StaffQueue.php
+app/Support/WebsiteSettings.php
 bootstrap/app.php
 config/filesystems.php
 config/intake-automation.php
@@ -363,6 +364,7 @@ resources/views/staff/password-change.blade.php
 resources/views/staff/pr/contact_messages.blade.php
 resources/views/staff/pr/dashboard.blade.php
 resources/views/staff/pr/gallery.blade.php
+resources/views/staff/pr/website_settings.blade.php
 resources/views/staff/pr/messages/index.blade.php
 resources/views/staff/pr/messages/show.blade.php
 resources/views/staff/pr/subscribers.blade.php

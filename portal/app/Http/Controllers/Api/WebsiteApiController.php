@@ -137,6 +137,19 @@ class WebsiteApiController extends Controller
         ]);
     }
 
+    /**
+     * GET /api/v1/website-settings
+     * Public website text managed from the PR Dashboard (media menu links,
+     * contact tab and chatbot). Always returns every known key.
+     */
+    public function websiteSettings()
+    {
+        return $this->corsJson([
+            'status' => 'success',
+            'data' => \App\Support\WebsiteSettings::all(),
+        ]);
+    }
+
     // ─── 1. API Status ─────────────────────────────────────────────────────────
 
     /**

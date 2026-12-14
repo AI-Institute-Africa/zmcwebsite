@@ -142,6 +142,10 @@
     <span class="nav-icon"><i class="ri-gallery-line"></i></span>
     <span>Gallery</span>
   </a>
+  <a class="nav-link {{ $is('staff.pr.website-settings') ? 'active' : '' }}" href="{{ Route::has('staff.pr.website-settings') ? route('staff.pr.website-settings') : '#' }}">
+    <span class="nav-icon"><i class="ri-edit-2-line"></i></span>
+    <span>Website Text</span>
+  </a>
   <a class="nav-link {{ $is('staff.pr.website-people') ? 'active' : '' }}" href="{{ Route::has('staff.pr.website-people.index') ? route('staff.pr.website-people.index') : '#' }}">
     <span class="nav-icon"><i class="ri-team-line"></i></span>
     <span>Commissioners &amp; Secretariat</span>

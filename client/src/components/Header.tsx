@@ -15,6 +15,7 @@ import {
 import zmcLogo from "@assets/zmc_logo-removebg-preview_1771225841865.png";
 import { useLanguage } from "../i18n/LanguageContext";
 import { PORTAL_BASE_URL, PORTAL_LOGIN_URL } from "../lib/api";
+import { useWebsiteSettings } from "../lib/websiteSettings";
 
 interface HeaderProps {
   currentPage: string;
@@ -23,6 +24,7 @@ interface HeaderProps {
 
 export default function Header({ currentPage, onNavigate }: HeaderProps) {
   const { t } = useLanguage();
+  const websiteSettings = useWebsiteSettings();
   const [aboutOpen, setAboutOpen] = useState(false);
   const [servicesOpen, setServicesOpen] = useState(false);
   const [accreditationOpen, setAccreditationOpen] = useState(false);
@@ -102,6 +104,15 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             <span className="flex items-center gap-2 whitespace-nowrap">
               <Phone className="w-4 h-4 flex-shrink-0" />
               <span>+263 242 253509/10</span>
+            </span>
+            <span className="flex items-center gap-2 whitespace-nowrap">
+              <Phone className="w-4 h-4 flex-shrink-0" />
+              <span>
+                Hotline:{" "}
+                <a href="tel:+263719299150" className="text-white hover:underline font-semibold" data-testid="topbar-hotline">
+                  0719 299 150
+                </a>
+              </span>
             </span>
             <span className="flex items-center gap-2 whitespace-nowrap">
               <Mail className="w-4 h-4 flex-shrink-0" />
@@ -530,9 +541,9 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
               >
                 {[
                   { label: t.nav.downloads, path: "/downloads" },
-                  { label: t.nav.photos, path: "/photos" },
+                  { label: websiteSettings.gallery_label, path: websiteSettings.gallery_url, external: /^https?:\/\//i.test(websiteSettings.gallery_url) },
                   { label: t.nav.pressReleases, path: "/press-releases" },
-                  { label: t.nav.magazine, path: "/magazine" },
+                  { label: websiteSettings.magazine_label, path: websiteSettings.magazine_url, external: /^https?:\/\//i.test(websiteSettings.magazine_url) },
                   { label: t.nav.mediaHub, path: "/media-hub", highlight: true, testId: "nav-media-hub" },
                 ].map((item) => {
                   const isHighlight = (item as any).highlight;
@@ -843,9 +854,9 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
               <div className={`overflow-hidden transition-all ${mediaCentreOpen ? "max-h-60" : "max-h-0"}`}>
                 {[
                   { label: t.nav.downloads, path: "/downloads" },
-                  { label: t.nav.photos, path: "/photos" },
+                  { label: websiteSettings.gallery_label, path: websiteSettings.gallery_url, external: /^https?:\/\//i.test(websiteSettings.gallery_url) },
                   { label: t.nav.pressReleases, path: "/press-releases" },
-                  { label: t.nav.magazine, path: "/magazine" },
+                  { label: websiteSettings.magazine_label, path: websiteSettings.magazine_url, external: /^https?:\/\//i.test(websiteSettings.magazine_url) },
                   { label: t.nav.mediaHub, path: "/media-hub", highlight: true, testId: "nav-media-hub" },
                 ].map((item) => {
                   const isHighlight = (item as any).highlight;

@@ -92,7 +92,7 @@ describe("isSpaRoute", () => {
     expect(isSpaRoute("/events")).toBe(true);
     expect(isSpaRoute("/events/12")).toBe(true);
     expect(isSpaRoute("/press-releases/9")).toBe(true);
-    expect(isSpaRoute("/data-protection")).toBe(true);
+    expect(isSpaRoute("/media-hub")).toBe(true);
   });
 
   it("rejects unknown paths and asset requests", () => {

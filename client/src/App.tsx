@@ -39,8 +39,6 @@ const PhotosPage = lazy(() => import("./pages/PhotosPage"));
 const MediaHubPage = lazy(() => import("./pages/MediaHubPage"));
 const VacanciesPage = lazy(() => import("./pages/VacanciesPage"));
 const VacancyDetailPage = lazy(() => import("./pages/VacancyDetailPage"));
-const FeesPage = lazy(() => import("./pages/FeesPage"));
-const PolicyPage = lazy(() => import("./pages/PolicyPage"));
 
 function Router() {
   const [, setLocation] = useLocation();
@@ -128,15 +126,6 @@ function Router() {
       </Route>
       <Route path="/media-hub">
         <MediaHubPage onNavigate={handleNavigate} />
-      </Route>
-      <Route path="/fees">
-        <FeesPage onNavigate={handleNavigate} />
-      </Route>
-      <Route path="/data-protection">
-        <PolicyPage kind="data-protection" onNavigate={handleNavigate} />
-      </Route>
-      <Route path="/cybersecurity">
-        <PolicyPage kind="cybersecurity" onNavigate={handleNavigate} />
       </Route>
       <Route>
         <NotFound />

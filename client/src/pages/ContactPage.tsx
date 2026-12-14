@@ -4,6 +4,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import { useSubscribe } from "../components/SubscribeDialog";
 import { CONTACT_EMAIL } from "../lib/api";
+import { useWebsiteSettings } from "../lib/websiteSettings";
 
 interface ContactPageProps {
   onNavigate: (page: string) => void;
@@ -67,6 +68,7 @@ const OFFICES: RegionalOffice[] = [
 export default function ContactPage({ onNavigate }: ContactPageProps) {
   const { t } = useLanguage();
   const subscribe = useSubscribe();
+  const websiteSettings = useWebsiteSettings();
   const [formSubmitted, setFormSubmitted] = useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
@@ -75,9 +77,19 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
     setTimeout(() => setFormSubmitted(false), 5000);
   };
 
-  const offices = OFFICES;
-  const head = offices.find((o) => o.isHeadOffice) || offices[0];
-  const regionals = offices.filter((o) => o.id !== head.id);
+  // Head office text is editable from the PR Dashboard; fall back to the
+  // built-in defaults when a field is blank.
+  const baseHead = OFFICES.find((o) => o.isHeadOffice) || OFFICES[0];
+  const head = {
+    ...baseHead,
+    address: websiteSettings.contact_address || baseHead.address,
+    switchboard: websiteSettings.contact_switchboard || baseHead.switchboard,
+    hotline: websiteSettings.contact_hotline || baseHead.hotline,
+    whatsapp: websiteSettings.contact_hotline || baseHead.whatsapp,
+    email: websiteSettings.contact_email || baseHead.email,
+    hours: websiteSettings.contact_hours || baseHead.hours,
+  };
+  const regionals = OFFICES.filter((o) => o.id !== head.id);
 
   const headSwitchboard = asArray(head.switchboard);
   const headDirectLines = asArray(head.directLines);

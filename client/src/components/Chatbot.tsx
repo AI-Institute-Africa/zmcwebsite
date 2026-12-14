@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import { TRAINING_HUB_URL } from "../lib/api";
+import { useWebsiteSettings } from "../lib/websiteSettings";
 import zmcLogo from "@assets/zmc_logo-removebg-preview_1771225841865.png";
 
 interface ChatbotProps {
@@ -54,6 +55,7 @@ const CATEGORIES: Category[] = [
 
 export default function Chatbot({ onNavigate }: ChatbotProps) {
   const { t } = useLanguage();
+  const websiteSettings = useWebsiteSettings();
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -65,8 +67,7 @@ export default function Chatbot({ onNavigate }: ChatbotProps) {
 
   const greeting: Message = {
     type: "bot",
-    content:
-      "Hello! Welcome to the Zimbabwe Media Commission. I'm the ZMC Assistant.\n\nChoose a category below to get started, or type your question.",
+    content: websiteSettings.chatbot_welcome,
   };
 
   const scheduleMenu = () => {
@@ -76,10 +77,12 @@ export default function Chatbot({ onNavigate }: ChatbotProps) {
   };
 
   useEffect(() => {
-    setMessages([greeting]);
+    // Replace the placeholder greeting when the PR-managed text arrives, but
+    // never wipe a conversation the user has already started.
+    setMessages((prev) => (prev.length <= 1 ? [greeting] : prev));
     scheduleMenu();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [websiteSettings.chatbot_welcome]);
 
   useEffect(() => {
     if (prevLangRef.current !== t) {
@@ -367,7 +370,7 @@ Office Hours: Mon–Fri, 8:00 AM – 4:30 PM`,
 
     return {
       type: "bot",
-      content: "I can help with Accreditation, Registration, Media Complaint Handling, FOIA Appeals, Capacity Building, fees, and contact details. Tap the Main Menu button below to browse categories, or rephrase your question.",
+      content: websiteSettings.chatbot_fallback,
       actions: [{ label: "Main Menu", value: "menu", icon: "menu" }],
     };
   };
@@ -486,11 +489,11 @@ Office Hours: Mon–Fri, 8:00 AM – 4:30 PM`,
             <span
               className="w-11 h-11 rounded-full flex items-center justify-center bg-white overflow-hidden"
             >
-              <img src={zmcLogo} alt="ZMC Assistant" className="w-10 h-10 object-contain" />
+              <img src={zmcLogo} alt={websiteSettings.chatbot_name} className="w-10 h-10 object-contain" />
             </span>
             <div>
               <h4 className="text-white text-base font-semibold m-0">
-                ZMC Assistant
+                {websiteSettings.chatbot_name}
               </h4>
               <span className="text-xs text-white/80 flex items-center gap-1.5">
                 <span className="w-2 h-2 bg-green-400 rounded-full" />
