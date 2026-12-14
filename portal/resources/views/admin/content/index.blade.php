@@ -288,7 +288,7 @@
 <div class="modal fade" id="editNotice{{ $n->id }}" tabindex="-1" aria-hidden="true" data-bs-backdrop="true" data-bs-keyboard="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <form class="modal-content" method="POST" enctype="multipart/form-data" action="{{ route('staff.it.notices.update',$n) }}">
-      @csrf @method('PUT')
+      @csrf {{-- staff.it.notices.update is a POST route --}}
       <div class="modal-header zmc-modal-header"><div class="zmc-modal-title">Edit Notice</div><button class="btn-close" data-bs-dismiss="modal"></button></div>
       <div class="modal-body">
         <div class="row g-3">
