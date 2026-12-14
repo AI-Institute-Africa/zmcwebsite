@@ -124,105 +124,6 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
 
         </div>
 
-        <div className="flex gap-2 md:gap-3 items-center">
-          {/* Desktop buttons */}
-          <div className="hidden lg:flex gap-3">
-             <a
-               href="/registration"
-               className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
-              style={{
-                background: "linear-gradient(135deg, rgba(46, 125, 86, 0.85) 0%, rgba(27, 94, 63, 0.9) 100%)",
-                border: "1px solid rgba(255,255,255,0.2)",
-                backdropFilter: "blur(6px)",
-                WebkitBackdropFilter: "blur(6px)",
-                boxShadow: "0 2px 8px rgba(46, 125, 86, 0.3), inset 0 1px 0 rgba(255,255,255,0.15)",
-              }}
-              data-testid="button-registration-header"
-            >
-              <Building2 className="w-4 h-4" />
-              {t.nav.registration}
-            </a>
-             <a
-               href="/accreditation"
-               className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline cursor-pointer hover:brightness-110"
-               style={{
-                 background: "linear-gradient(135deg, rgba(46, 125, 86, 0.85) 0%, rgba(27, 94, 63, 0.9) 100%)",
-                 border: "1px solid rgba(255,255,255,0.2)",
-                 backdropFilter: "blur(6px)",
-                 WebkitBackdropFilter: "blur(6px)",
-                 boxShadow: "0 2px 8px rgba(46, 125, 86, 0.3), inset 0 1px 0 rgba(255,255,255,0.15)",
-               }}
-               data-testid="button-accreditation-header"
-               onClick={() => onNavigate("accreditation")}
-             >
-               <BadgeCheck className="w-4 h-4" />
-               {t.nav.getAccredited}
-             </a>
-            <Link
-              href="/downloads"
-              className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
-              style={{
-                background: "linear-gradient(135deg, rgba(46, 125, 86, 0.85) 0%, rgba(27, 94, 63, 0.9) 100%)",
-                border: "1px solid rgba(255,255,255,0.2)",
-                backdropFilter: "blur(6px)",
-                WebkitBackdropFilter: "blur(6px)",
-                boxShadow: "0 2px 8px rgba(46, 125, 86, 0.3), inset 0 1px 0 rgba(255,255,255,0.15)",
-              }}
-              data-testid="button-reports-documents-header"
-            >
-              <FolderOpen className="w-4 h-4" />
-              Resources
-            </Link>
-            <Link
-              href="/complaints"
-              className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
-              style={{
-                background: "linear-gradient(135deg, rgba(198, 40, 40, 0.85) 0%, rgba(153, 27, 27, 0.9) 100%)",
-                border: "1px solid rgba(255,255,255,0.2)",
-                backdropFilter: "blur(6px)",
-                WebkitBackdropFilter: "blur(6px)",
-                boxShadow: "0 2px 8px rgba(198, 40, 40, 0.3), inset 0 1px 0 rgba(255,255,255,0.15)",
-              }}
-              data-testid="button-complaints-header"
-            >
-              <Scale className="w-4 h-4" />
-              {t.nav.mediaComplaints}
-            </Link>
-            <Link
-              href="/appeals"
-              className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
-              style={{
-                background: "linear-gradient(135deg, rgba(37, 99, 235, 0.85) 0%, rgba(29, 78, 216, 0.9) 100%)",
-                border: "1px solid rgba(255,255,255,0.2)",
-                backdropFilter: "blur(6px)",
-                WebkitBackdropFilter: "blur(6px)",
-                boxShadow: "0 2px 8px rgba(37, 99, 235, 0.3), inset 0 1px 0 rgba(255,255,255,0.15)",
-              }}
-              data-testid="button-appeals-header"
-            >
-              <Scale className="w-4 h-4" />
-              {t.nav.foiaAppeals}
-            </Link>
-            <a
-              href={`${PORTAL_BASE_URL}/`}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="py-2.5 px-5 rounded-[10px] font-bold text-sm flex items-center gap-2 transition-all no-underline cursor-pointer hover:brightness-110"
-              style={{
-                background: "linear-gradient(135deg, rgba(212, 175, 55, 0.9) 0%, rgba(184, 134, 11, 0.95) 100%)",
-                color: "var(--zim-black)",
-                border: "1px solid rgba(255,255,255,0.25)",
-                backdropFilter: "blur(6px)",
-                WebkitBackdropFilter: "blur(6px)",
-                boxShadow: "0 2px 8px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255,255,255,0.2)",
-              }}
-              data-testid="button-portal"
-            >
-              <ExternalLink className="w-4 h-4" />
-              {t.nav.portal}
-            </a>
-          </div>
-        </div>
       </div>
 
       {!testingNoticeDismissed && (
@@ -269,6 +170,104 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             </div>
           </div>
         </Link>
+
+        {/* Desktop quick-action buttons (top right) */}
+        <div className="ml-auto flex items-center gap-2 lg:gap-3 hidden lg:flex">
+           <a
+             href="/registration"
+             className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
+            style={{
+              background: "linear-gradient(135deg, rgba(46, 125, 86, 0.85) 0%, rgba(27, 94, 63, 0.9) 100%)",
+              border: "1px solid rgba(255,255,255,0.2)",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+              boxShadow: "0 2px 8px rgba(46, 125, 86, 0.3), inset 0 1px 0 rgba(255,255,255,0.15)",
+            }}
+            data-testid="button-registration-header"
+          >
+            <Building2 className="w-4 h-4" />
+            {t.nav.registration}
+          </a>
+           <a
+             href="/accreditation"
+             className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline cursor-pointer hover:brightness-110"
+             style={{
+               background: "linear-gradient(135deg, rgba(46, 125, 86, 0.85) 0%, rgba(27, 94, 63, 0.9) 100%)",
+               border: "1px solid rgba(255,255,255,0.2)",
+               backdropFilter: "blur(6px)",
+               WebkitBackdropFilter: "blur(6px)",
+               boxShadow: "0 2px 8px rgba(46, 125, 86, 0.3), inset 0 1px 0 rgba(255,255,255,0.15)",
+             }}
+             data-testid="button-accreditation-header"
+             onClick={() => onNavigate("accreditation")}
+           >
+             <BadgeCheck className="w-4 h-4" />
+             {t.nav.getAccredited}
+           </a>
+          <Link
+            href="/downloads"
+            className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
+            style={{
+              background: "linear-gradient(135deg, rgba(46, 125, 86, 0.85) 0%, rgba(27, 94, 63, 0.9) 100%)",
+              border: "1px solid rgba(255,255,255,0.2)",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+              boxShadow: "0 2px 8px rgba(46, 125, 86, 0.3), inset 0 1px 0 rgba(255,255,255,0.15)",
+            }}
+            data-testid="button-reports-documents-header"
+          >
+            <FolderOpen className="w-4 h-4" />
+            Resources
+          </Link>
+          <Link
+            href="/complaints"
+            className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
+            style={{
+              background: "linear-gradient(135deg, rgba(198, 40, 40, 0.85) 0%, rgba(153, 27, 27, 0.9) 100%)",
+              border: "1px solid rgba(255,255,255,0.2)",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+              boxShadow: "0 2px 8px rgba(198, 40, 40, 0.3), inset 0 1px 0 rgba(255,255,255,0.15)",
+            }}
+            data-testid="button-complaints-header"
+          >
+            <Scale className="w-4 h-4" />
+            {t.nav.mediaComplaints}
+          </Link>
+          <Link
+            href="/appeals"
+            className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
+            style={{
+              background: "linear-gradient(135deg, rgba(37, 99, 235, 0.85) 0%, rgba(29, 78, 216, 0.9) 100%)",
+              border: "1px solid rgba(255,255,255,0.2)",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+              boxShadow: "0 2px 8px rgba(37, 99, 235, 0.3), inset 0 1px 0 rgba(255,255,255,0.15)",
+            }}
+            data-testid="button-appeals-header"
+          >
+            <Scale className="w-4 h-4" />
+            {t.nav.foiaAppeals}
+          </Link>
+          <a
+            href={`${PORTAL_BASE_URL}/`}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="py-2.5 px-5 rounded-[10px] font-bold text-sm flex items-center gap-2 transition-all no-underline cursor-pointer hover:brightness-110"
+            style={{
+              background: "linear-gradient(135deg, rgba(212, 175, 55, 0.9) 0%, rgba(184, 134, 11, 0.95) 100%)",
+              color: "var(--zim-black)",
+              border: "1px solid rgba(255,255,255,0.25)",
+              backdropFilter: "blur(6px)",
+              WebkitBackdropFilter: "blur(6px)",
+              boxShadow: "0 2px 8px rgba(212, 175, 55, 0.35), inset 0 1px 0 rgba(255,255,255,0.2)",
+            }}
+            data-testid="button-portal"
+          >
+            <ExternalLink className="w-4 h-4" />
+            {t.nav.portal}
+          </a>
+        </div>
 
         {/* Mobile Menu Toggle */}
         <button
