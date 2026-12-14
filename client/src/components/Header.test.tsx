@@ -21,7 +21,7 @@ describe("Header", () => {
   it("renders the quick-action buttons with the right destinations", () => {
     renderWithProviders(<Header currentPage="home" onNavigate={vi.fn()} />);
     expect(screen.getByTestId("button-registration-header")).toHaveAttribute("href", "/registration");
-    expect(screen.getByTestId("button-reports-documents-header")).toHaveAttribute("href", "/downloads");
+    expect(screen.queryByTestId("button-reports-documents-header")).not.toBeInTheDocument();
     expect(screen.getByTestId("button-complaints-header")).toHaveAttribute("href", "/complaints");
     expect(screen.getByTestId("button-appeals-header")).toHaveAttribute("href", "/appeals");
   });

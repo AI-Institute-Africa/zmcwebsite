@@ -10,7 +10,6 @@ import {
   Menu,
   X,
   Scale,
-  FolderOpen,
 } from "lucide-react";
 import zmcLogo from "@assets/zmc_logo-removebg-preview_1771225841865.png";
 import { useLanguage } from "../i18n/LanguageContext";
@@ -96,10 +95,10 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
     <header ref={headerRef} className="fixed w-full top-0 z-[1000]" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.72) 100%)", backdropFilter: "blur(24px) saturate(200%)", WebkitBackdropFilter: "blur(24px) saturate(200%)", boxShadow: "0 1px 16px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.6)", borderBottom: "1px solid rgba(255,255,255,0.45)" }}>
       {/* Top Bar */}
       <div
-        className="py-2 md:py-3 px-4 md:px-8 flex justify-between items-center flex-wrap gap-2 md:gap-4"
+        className="py-2 px-4 md:px-6 flex items-center justify-between gap-3"
         style={{ background: "linear-gradient(90deg, rgba(46, 125, 86, 0.9) 0%, rgba(74, 158, 114, 0.85) 35%, rgba(180, 160, 60, 0.8) 65%, rgba(212, 175, 55, 0.85) 100%)", backdropFilter: "blur(16px) saturate(180%)", WebkitBackdropFilter: "blur(16px) saturate(180%)", borderBottom: "1px solid rgba(255,255,255,0.15)" }}
       >
-        <div className="hidden md:flex items-center gap-6 flex-wrap">
+        <div className="hidden md:flex lg:hidden xl:flex items-center gap-6 flex-wrap">
           <div className="flex gap-6 text-sm text-white/90">
             <span className="flex items-center gap-2 whitespace-nowrap">
               <Phone className="w-4 h-4 flex-shrink-0" />
@@ -125,10 +124,10 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
         </div>
 
         {/* Quick-action buttons - aligned to the top right */}
-        <div className="ml-auto flex items-center gap-2 lg:gap-3 hidden lg:flex">
+        <div className="ml-auto hidden lg:flex items-center gap-1.5">
            <a
              href="/registration"
-             className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
+             className="py-1.5 px-3 rounded-lg font-semibold text-[0.78rem] leading-none flex items-center gap-1.5 whitespace-nowrap text-white transition-all no-underline hover:brightness-110"
             style={{
               background: "linear-gradient(135deg, rgba(46, 125, 86, 0.85) 0%, rgba(27, 94, 63, 0.9) 100%)",
               border: "1px solid rgba(255,255,255,0.2)",
@@ -138,12 +137,12 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             }}
             data-testid="button-registration-header"
           >
-            <Building2 className="w-4 h-4" />
+            <Building2 className="w-3.5 h-3.5" />
             {t.nav.registration}
           </a>
            <a
              href="/accreditation"
-             className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline cursor-pointer hover:brightness-110"
+             className="py-1.5 px-3 rounded-lg font-semibold text-[0.78rem] leading-none flex items-center gap-1.5 whitespace-nowrap text-white transition-all no-underline cursor-pointer hover:brightness-110"
              style={{
                background: "linear-gradient(135deg, rgba(46, 125, 86, 0.85) 0%, rgba(27, 94, 63, 0.9) 100%)",
                border: "1px solid rgba(255,255,255,0.2)",
@@ -154,27 +153,12 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
              data-testid="button-accreditation-header"
              onClick={() => onNavigate("accreditation")}
            >
-             <BadgeCheck className="w-4 h-4" />
+             <BadgeCheck className="w-3.5 h-3.5" />
              {t.nav.getAccredited}
            </a>
           <Link
-            href="/downloads"
-            className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
-            style={{
-              background: "linear-gradient(135deg, rgba(46, 125, 86, 0.85) 0%, rgba(27, 94, 63, 0.9) 100%)",
-              border: "1px solid rgba(255,255,255,0.2)",
-              backdropFilter: "blur(6px)",
-              WebkitBackdropFilter: "blur(6px)",
-              boxShadow: "0 2px 8px rgba(46, 125, 86, 0.3), inset 0 1px 0 rgba(255,255,255,0.15)",
-            }}
-            data-testid="button-reports-documents-header"
-          >
-            <FolderOpen className="w-4 h-4" />
-            Resources
-          </Link>
-          <Link
             href="/complaints"
-            className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
+            className="py-1.5 px-3 rounded-lg font-semibold text-[0.78rem] leading-none flex items-center gap-1.5 whitespace-nowrap text-white transition-all no-underline hover:brightness-110"
             style={{
               background: "linear-gradient(135deg, rgba(198, 40, 40, 0.85) 0%, rgba(153, 27, 27, 0.9) 100%)",
               border: "1px solid rgba(255,255,255,0.2)",
@@ -184,12 +168,12 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             }}
             data-testid="button-complaints-header"
           >
-            <Scale className="w-4 h-4" />
+            <Scale className="w-3.5 h-3.5" />
             {t.nav.mediaComplaints}
           </Link>
           <Link
             href="/appeals"
-            className="py-2.5 px-5 rounded-[10px] font-semibold text-sm flex items-center gap-2 text-white transition-all no-underline hover:brightness-110"
+            className="py-1.5 px-3 rounded-lg font-semibold text-[0.78rem] leading-none flex items-center gap-1.5 whitespace-nowrap text-white transition-all no-underline hover:brightness-110"
             style={{
               background: "linear-gradient(135deg, rgba(37, 99, 235, 0.85) 0%, rgba(29, 78, 216, 0.9) 100%)",
               border: "1px solid rgba(255,255,255,0.2)",
@@ -199,14 +183,14 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             }}
             data-testid="button-appeals-header"
           >
-            <Scale className="w-4 h-4" />
+            <Scale className="w-3.5 h-3.5" />
             {t.nav.foiaAppeals}
           </Link>
           <a
             href={`${PORTAL_BASE_URL}/`}
             target="_blank"
             rel="noopener noreferrer"
-            className="py-2.5 px-5 rounded-[10px] font-bold text-sm flex items-center gap-2 transition-all no-underline cursor-pointer hover:brightness-110"
+            className="py-1.5 px-3 rounded-lg font-bold text-[0.78rem] leading-none flex items-center gap-1.5 whitespace-nowrap transition-all no-underline cursor-pointer hover:brightness-110"
             style={{
               background: "linear-gradient(135deg, rgba(212, 175, 55, 0.9) 0%, rgba(184, 134, 11, 0.95) 100%)",
               color: "var(--zim-black)",
@@ -217,7 +201,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             }}
             data-testid="button-portal"
           >
-            <ExternalLink className="w-4 h-4" />
+            <ExternalLink className="w-3.5 h-3.5" />
             {t.nav.portal}
           </a>
         </div>
