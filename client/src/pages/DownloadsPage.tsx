@@ -1,4 +1,4 @@
-import { Download, FileText, FilePen, Scale, BookOpen, Shield, Coins, FolderOpen, Users } from "lucide-react";
+import { Download, FileText, FilePen, Scale, Shield, Coins, FolderOpen, Users } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 
@@ -47,15 +47,6 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
       ],
     },
     {
-      title: "Policies & Guidelines",
-      icon: BookOpen,
-      color: "var(--purple)",
-      bg: "var(--purple-light)",
-      files: [
-        { name: "Summary of the Freedom of Information Act", format: "PDF", size: "214 KB", desc: "Plain-language summary of the Freedom of Information Act (Chapter 10:33)", url: "/documents/summary-of-freedom-of-information-act.pdf" },
-      ],
-    },
-    {
       title: "Legislation",
       icon: Shield,
       color: "var(--accent-dark)",
@@ -72,7 +63,6 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
       color: "var(--orange)",
       bg: "var(--orange-light)",
       files: [
-        { name: "SI 65 of 2022 - Fee Schedule", format: "PDF", size: "112 KB", desc: "Prescribes accreditation, registration and levy fees", url: "/documents/si-65-of-2022-fee-schedule.pdf" },
         { name: "SI 229 of 2021 - Freedom of Information (General) Regulations", format: "PDF", size: "538 KB", desc: "Regulations governing access-to-information requests and appeals", url: "/documents/si-229-of-2021-foia-regulations.pdf" },
         { name: "SI 169C of 2002 - AIPPA Regulations", format: "PDF", size: "8.9 MB", desc: "Registration, Accreditation and Levy Regulations", url: "/documents/si-169c-of-2002.pdf" },
         { name: "SI 10 of 2004 - AIPPA Amendment Regulations", format: "PDF", size: "1.9 MB", desc: "Amendment to the Registration, Accreditation and Levy Regulations", url: "/documents/si-10-of-2004.pdf" },

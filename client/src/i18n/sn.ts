@@ -252,6 +252,13 @@ Shanyirai Media Training Hub pa-https://traininghub.zmc.org.zw kuti mutange.`,
 - Media Hub
 
 Ndapota bvunzai mubvunzo wakasiyana kana mushanyirei peji yeKutaurirana kuti muwane rubatsiro rwakawanda.`,
+    categories: {
+      accreditation: "Kupiwa Mvumo",
+      registration: "Kunyoresa",
+      complaints: "Kubata Mhiko dzeMidia",
+      appeals: "Mikumbiro yeFOIA",
+      training: "Kudzidziswa",
+    },
   },
   pages: {
     about: {

@@ -39,23 +39,29 @@ type CategoryKey = "accreditation" | "registration" | "complaints" | "appeals" |
 
 interface Category {
   key: CategoryKey;
-  label: string;
   icon: typeof BadgeCheck;
   color: string;
   page: string;
 }
 
 const CATEGORIES: Category[] = [
-  { key: "accreditation", label: "Accreditation", icon: BadgeCheck, color: "#2E7D56", page: "accreditation" },
-  { key: "registration", label: "Registration", icon: Building2, color: "#1B5E3F", page: "registration" },
-  { key: "complaints", label: "Media Complaints Handling", icon: AlertTriangle, color: "#C62828", page: "complaints" },
-  { key: "appeals", label: "FOIA Appeals", icon: Scale, color: "#0277BD", page: "appeals" },
-  { key: "training", label: "Capacity Building", icon: GraduationCap, color: "#D4AF37", page: "media-hub" },
+  { key: "accreditation", icon: BadgeCheck, color: "#2E7D56", page: "accreditation" },
+  { key: "registration", icon: Building2, color: "#1B5E3F", page: "registration" },
+  { key: "complaints", icon: AlertTriangle, color: "#C62828", page: "complaints" },
+  { key: "appeals", icon: Scale, color: "#0277BD", page: "appeals" },
+  { key: "training", icon: GraduationCap, color: "#D4AF37", page: "media-hub" },
 ];
 
 export default function Chatbot({ onNavigate }: ChatbotProps) {
   const { t } = useLanguage();
   const websiteSettings = useWebsiteSettings();
+  const categoryLabels = {
+    accreditation: t.chatbot.categories.accreditation,
+    registration: t.chatbot.categories.registration,
+    complaints: t.chatbot.categories.complaints,
+    appeals: t.chatbot.categories.appeals,
+    training: t.chatbot.categories.training,
+  };
   const [isOpen, setIsOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState("");
@@ -293,7 +299,7 @@ NB: Fees for local mass media services are also payable in local currency at the
 
   const selectCategory = (cat: Category) => {
     setShowMenu(false);
-    setMessages((prev) => [...prev, { type: "user", content: cat.label }]);
+    setMessages((prev) => [...prev, { type: "user", content: categoryLabels[cat.key] }]);
     pushBot(categoryContent(cat.key));
   };
 
@@ -621,7 +627,7 @@ Office Hours: Mon–Fri, 8:00 AM – 4:30 PM`,
                         <Icon className="w-5 h-5" />
                       </span>
                       <span className="text-sm font-semibold" style={{ color: "var(--neutral-800)" }}>
-                        {cat.label}
+                        {categoryLabels[cat.key]}
                       </span>
                       <ArrowRight className="w-4 h-4 ml-auto" style={{ color: "var(--neutral-400)" }} />
                     </button>

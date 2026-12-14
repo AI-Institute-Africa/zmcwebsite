@@ -3,6 +3,7 @@ import { Camera, ChevronLeft, ChevronRight, ZoomIn, Calendar, MapPin, Video, Pla
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { AlbumSkeleton, LoadingStatus } from "../components/Loading";
+import { portalApi } from "../lib/api";
 
 interface PhotosPageProps {
   onNavigate: (page: string) => void;
@@ -41,7 +42,63 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
   const [playingVideo, setPlayingVideo] = useState<VideoRecord | null>(null);
 
   useEffect(() => {
-    setIsLoading(false);
+    let active = true;
+
+    portalApi
+      .getMedia()
+      .then((response: any) => {
+        if (!active) return;
+        const items = response?.data ?? response ?? [];
+
+        const images = items.filter((item: any) => item.type === "image");
+        const videoItems = items.filter((item: any) => item.type === "video");
+
+        const grouped = new Map<string, { photos: GalleryPhoto[]; date?: string }>();
+        for (const item of images) {
+          const category = (item.category && String(item.category).trim()) || "General";
+          const entry = grouped.get(category) || { photos: [], date: undefined };
+          entry.photos.push({
+            id: String(item.id),
+            url: item.file_url,
+            caption: item.description,
+          });
+          if (!entry.date && item.published_at) entry.date = item.published_at;
+          grouped.set(category, entry);
+        }
+
+        setAlbums(
+          Array.from(grouped.entries()).map(([title, { photos, date }]) => ({
+            id: title,
+            title,
+            date,
+            cover: photos[0]?.url,
+            photos,
+          })),
+        );
+
+        setVideos(
+          videoItems.map((item: any) => ({
+            id: String(item.id),
+            title: item.title,
+            url: item.file_url,
+            thumbnail: item.thumbnail_url,
+            date: item.published_at,
+          })),
+        );
+      })
+      .catch(() => {
+        if (active) {
+          setAlbums([]);
+          setVideos([]);
+        }
+      })
+      .finally(() => {
+        if (active) setIsLoading(false);
+      });
+
+    return () => {
+      active = false;
+    };
   }, []);
 
   const activeAlbum = albums.find((a) => a.id === selectedAlbum);

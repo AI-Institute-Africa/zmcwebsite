@@ -252,6 +252,13 @@ Vakashela iMedia Training Hub ku-https://traininghub.zmc.org.zw ukuqalisa.`,
 - Media Hub
 
 Sicela ubuze umbuzo oqondileyo kumbe uvakashele ikhasi lokuXhumana ukuthola usizo olwengeziweyo.`,
+    categories: {
+      accreditation: "Ukugunyazwa",
+      registration: "Ukubhaliswa",
+      complaints: "Ukuphathwa kwezikhalazo zeMidiya",
+      appeals: "Izicelo zeFOIA",
+      training: "Ukuqeqeshwa",
+    },
   },
   pages: {
     about: {

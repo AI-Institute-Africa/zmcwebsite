@@ -1,13 +1,21 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect, vi, beforeEach } from "vitest";
 import { fireEvent, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ContactPage from "./ContactPage";
 import { SubscribeProvider } from "../components/SubscribeDialog";
+import { portalApi } from "../lib/api";
 import { renderWithProviders } from "../test/render";
 
 vi.mock("../lib/api", () => ({
   CONTACT_EMAIL: "info@zmc.org.zw",
+  portalApi: {
+    getOffices: vi.fn(),
+    submitContact: vi.fn().mockResolvedValue({ status: "success" }),
+  },
 }));
+
+const getOfficesMock = portalApi.getOffices as unknown as ReturnType<typeof vi.fn>;
+const submitContactMock = portalApi.submitContact as unknown as ReturnType<typeof vi.fn>;
 
 function setup() {
   return renderWithProviders(
@@ -16,6 +24,24 @@ function setup() {
     </SubscribeProvider>,
   );
 }
+
+beforeEach(() => {
+  getOfficesMock.mockReset().mockResolvedValue({
+    data: [
+      {
+        id: 2,
+        code: "BUL",
+        name: "Regional Office – Bulawayo",
+        region: "Bulawayo",
+        address: "Zimbabwe Media Commission, 17 Rylanders Court, Windsor Park Complex, 16th Avenue, Famona, Bulawayo",
+        phone: "+263 713 879 044",
+        email: "info@zmc.org.zw",
+        schedule: "Mon - Fri: 8:00 AM - 4:30 PM",
+      },
+    ],
+  });
+  submitContactMock.mockReset().mockResolvedValue({ status: "success" });
+});
 
 describe("ContactPage", () => {
   it("renders the hero and head office details", () => {
@@ -32,13 +58,14 @@ describe("ContactPage", () => {
     expect(screen.getByTestId("text-hours")).toHaveTextContent("Mon - Fri");
   });
 
-  it("renders the Bulawayo regional office and the map embed", () => {
+  it("renders the Bulawayo regional office from the API and the map embed", async () => {
     setup();
+    await screen.findByTestId("card-office-bulawayo");
     expect(screen.getByTestId("card-office-bulawayo")).toHaveTextContent("+263 713 879 044");
     expect(screen.getByTestId("iframe-google-map")).toHaveAttribute("title", "Head Office - Harare Location");
   });
 
-  it("shows a success message after submitting the form", async () => {
+  it("submits the contact form to the API", async () => {
     const user = userEvent.setup();
     setup();
 
@@ -50,7 +77,24 @@ describe("ContactPage", () => {
 
     fireEvent.submit(screen.getByTestId("button-send-message").closest("form") as HTMLFormElement);
 
-    expect(screen.getByText("Message Sent!")).toBeInTheDocument();
+    expect(await screen.findByText("Message Sent!")).toBeInTheDocument();
+    expect(submitContactMock).toHaveBeenCalledWith({
+      full_name: "Jane Doe",
+      email: "jane@example.com",
+      phone: "",
+      subject: "general",
+      message: "Hello ZMC",
+    });
+  });
+
+  it("shows an error when required fields are missing", async () => {
+    const user = userEvent.setup();
+    setup();
+
+    fireEvent.submit(screen.getByTestId("button-send-message").closest("form") as HTMLFormElement);
+
+    expect(screen.getByText("Please fill in your name, email and message.")).toBeInTheDocument();
+    expect(submitContactMock).not.toHaveBeenCalled();
   });
 
   it("opens the subscribe dialog from the contact form", async () => {

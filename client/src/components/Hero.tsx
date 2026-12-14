@@ -11,13 +11,11 @@ interface HeroProps {
 interface HomeStats {
   accreditedJournalists: number;
   registeredMediaHouses: number;
-  complaintsResolved: number;
 }
 
 const FALLBACK_STATS: HomeStats = {
   accreditedJournalists: 500,
   registeredMediaHouses: 150,
-  complaintsResolved: 1000,
 };
 
 function toCount(value: unknown): number | null {
@@ -44,7 +42,6 @@ export default function Hero({ onNavigate }: HeroProps) {
         setHomeStats({
           accreditedJournalists: toCount(data.accredited_journalists) ?? FALLBACK_STATS.accreditedJournalists,
           registeredMediaHouses: toCount(data.registered_media_houses) ?? FALLBACK_STATS.registeredMediaHouses,
-          complaintsResolved: toCount(data.complaints_resolved) ?? FALLBACK_STATS.complaintsResolved,
         });
       })
       .catch(() => {

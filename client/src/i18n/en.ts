@@ -260,6 +260,13 @@ Visit the Media Training Hub at https://traininghub.zmc.org.zw to get started.`,
 - Media Hub
 
 Please ask a specific question or visit our Contact page for more help.`,
+    categories: {
+      accreditation: "Accreditation",
+      registration: "Registration",
+      complaints: "Media Complaints Handling",
+      appeals: "FOIA Appeals",
+      training: "Capacity Building",
+    },
   },
   pages: {
     about: {

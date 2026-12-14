@@ -1,9 +1,9 @@
-import { useState } from "react";
+import { useState, useEffect, useRef } from "react";
 import { MapPin, Phone, Mail, Clock, Send, CheckCircle, Building2, MessageCircle, Bell } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import { useSubscribe } from "../components/SubscribeDialog";
-import { CONTACT_EMAIL } from "../lib/api";
+import { CONTACT_EMAIL, portalApi } from "../lib/api";
 import { useWebsiteSettings } from "../lib/websiteSettings";
 
 interface ContactPageProps {
@@ -70,11 +70,77 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
   const subscribe = useSubscribe();
   const websiteSettings = useWebsiteSettings();
   const [formSubmitted, setFormSubmitted] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  const [regionals, setRegionals] = useState<RegionalOffice[]>(OFFICES.filter((o) => !o.isHeadOffice));
+  const [officesLoaded, setOfficesLoaded] = useState(false);
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const nameRef = useRef<HTMLInputElement>(null);
+  const lastnameRef = useRef<HTMLInputElement>(null);
+  const emailRef = useRef<HTMLInputElement>(null);
+  const phoneRef = useRef<HTMLInputElement>(null);
+  const subjectRef = useRef<HTMLSelectElement>(null);
+  const messageRef = useRef<HTMLTextAreaElement>(null);
+
+  useEffect(() => {
+    let active = true;
+
+    portalApi
+      .getOffices()
+      .then((response: any) => {
+        if (!active) return;
+        const list = response?.data ?? response ?? [];
+        setRegionals(
+          list.map((o: any) => ({
+            id: String(o.id ?? o.code),
+            name: o.name,
+            city: o.region,
+            address: o.address,
+            phone: o.phone,
+            email: o.email,
+            hours: o.schedule,
+          })),
+        );
+        setOfficesLoaded(true);
+      })
+      .catch(() => {
+        if (active) setOfficesLoaded(true);
+      });
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setFormSubmitted(true);
-    setTimeout(() => setFormSubmitted(false), 5000);
+    setSubmitError("");
+
+    const firstName = (nameRef.current?.value || "").trim();
+    const lastName = (lastnameRef.current?.value || "").trim();
+    const fullName = `${firstName} ${lastName}`.trim();
+    const email = (emailRef.current?.value || "").trim();
+    const phone = (phoneRef.current?.value || "").trim();
+    const subject = subjectRef.current?.value || "";
+    const message = (messageRef.current?.value || "").trim();
+
+    if (!fullName || !email || !message) {
+      setSubmitError("Please fill in your name, email and message.");
+      return;
+    }
+
+    try {
+      await portalApi.submitContact({
+        full_name: fullName,
+        email,
+        phone,
+        subject,
+        message,
+      });
+      setFormSubmitted(true);
+      setTimeout(() => setFormSubmitted(false), 5000);
+    } catch (err: any) {
+      setSubmitError(err.message || "Failed to send your message. Please try again.");
+    }
   };
 
   // Head office text is editable from the PR Dashboard; fall back to the
@@ -89,7 +155,6 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
     email: websiteSettings.contact_email || baseHead.email,
     hours: websiteSettings.contact_hours || baseHead.hours,
   };
-  const regionals = OFFICES.filter((o) => o.id !== head.id);
 
   const headSwitchboard = asArray(head.switchboard);
   const headDirectLines = asArray(head.directLines);
@@ -138,6 +203,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                           className="w-full py-3 px-4 rounded-xl text-base transition-all focus:outline-none"
                           style={{ border: "2px solid var(--neutral-200)", background: "var(--neutral-50)" }}
                           id="contact-first"
+                          ref={nameRef}
                         data-testid="input-contact-firstname"
                         />
                       </div>
@@ -149,6 +215,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                           className="w-full py-3 px-4 rounded-xl text-base transition-all focus:outline-none"
                           style={{ border: "2px solid var(--neutral-200)", background: "var(--neutral-50)" }}
                           id="contact-last"
+                          ref={lastnameRef}
                           data-testid="input-contact-lastname"
                         />
                       </div>
@@ -160,8 +227,9 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                         required
                         className="w-full py-3 px-4 rounded-xl text-base transition-all focus:outline-none"
                         style={{ border: "2px solid var(--neutral-200)", background: "var(--neutral-50)" }}
-                        id="contact-email"
-                        data-testid="input-contact-email"
+                          id="contact-email"
+                          ref={emailRef}
+                          data-testid="input-contact-email"
                       />
                     </div>
                     <div className="mb-4">
@@ -170,8 +238,9 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                         type="tel"
                         className="w-full py-3 px-4 rounded-xl text-base transition-all focus:outline-none"
                         style={{ border: "2px solid var(--neutral-200)", background: "var(--neutral-50)" }}
-                        id="contact-phone"
-                        data-testid="input-contact-phone"
+                          id="contact-phone"
+                          ref={phoneRef}
+                          data-testid="input-contact-phone"
                       />
                     </div>
                     <div className="mb-4">
@@ -180,8 +249,9 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                         required
                         className="w-full py-3 px-4 rounded-xl text-base transition-all focus:outline-none"
                         style={{ border: "2px solid var(--neutral-200)", background: "var(--neutral-50)" }}
-                        id="contact-subject"
-                        data-testid="select-subject"
+                          id="contact-subject"
+                          ref={subjectRef}
+                          data-testid="select-subject"
                       >
                         <option value="">Select subject...</option>
                         <option value="general">General Inquiry</option>
@@ -199,10 +269,16 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                         rows={5}
                         className="w-full py-3 px-4 rounded-xl text-base transition-all focus:outline-none"
                         style={{ border: "2px solid var(--neutral-200)", background: "var(--neutral-50)" }}
-                        id="contact-message"
-                        data-testid="textarea-message"
+                          id="contact-message"
+                          ref={messageRef}
+                          data-testid="textarea-message"
                       />
                     </div>
+                    {submitError && (
+                      <div className="mt-3 p-3 rounded-xl text-sm" style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c" }}>
+                        {submitError}
+                      </div>
+                    )}
                     <button
                       type="submit"
                       className="w-full py-4 rounded-xl font-semibold text-base border-none cursor-pointer text-white flex items-center justify-center gap-2"

@@ -235,7 +235,7 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
                         <div><dt className="font-semibold">Description</dt><dd className="whitespace-pre-wrap" data-testid="review-description">{review.description}</dd></div>
                         <div><dt className="font-semibold">Supporting documents</dt><dd data-testid="review-files">{review.files.length ? review.files.join(", ") : "None attached"}</dd></div>
                         <div><dt className="font-semibold">Evidence link</dt><dd data-testid="review-evidence-link">{review.evidenceLink || "None"}</dd></div>
-                        <div><dt className="font-semibold">Consent</dt><dd>Confirmed and consented to use by ZMC for regulatory purposes</dd></div>
+                        <div><dt className="font-semibold">Consent</dt><dd>I confirm my information is accurate and consent to its use by ZMC for regulatory purposes.</dd></div>
                       </dl>
                       {submitError && (
                         <div className="mt-4 p-3 rounded-xl text-sm" style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c" }} data-testid="text-submit-error">

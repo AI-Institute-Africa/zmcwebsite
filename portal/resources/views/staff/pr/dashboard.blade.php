@@ -650,7 +650,6 @@
                             ['title' => 'Constitution of Zimbabwe (2023)', 'url' => '/documents/constitution-of-zimbabwe-2023.pdf', 'type' => 'PDF', 'size' => '1.3 MB'],
                         ],
                         'statutory_instruments' => [
-                            ['title' => 'SI 65 of 2022 - Fee Schedule', 'url' => '/documents/si-65-of-2022-fee-schedule.pdf', 'type' => 'PDF', 'size' => '112 KB'],
                             ['title' => 'SI 229 of 2021 - Freedom of Information (General) Regulations', 'url' => '/documents/si-229-of-2021-foia-regulations.pdf', 'type' => 'PDF', 'size' => '538 KB'],
                             ['title' => 'SI 169C of 2002 - AIPPA Regulations', 'url' => '/documents/si-169c-of-2002.pdf', 'type' => 'PDF', 'size' => '8.9 MB'],
                             ['title' => 'SI 10 of 2004 - AIPPA Amendment Regulations', 'url' => '/documents/si-10-of-2004.pdf', 'type' => 'PDF', 'size' => '1.9 MB'],

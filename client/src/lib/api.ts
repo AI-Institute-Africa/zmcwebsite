@@ -127,6 +127,18 @@ export const portalApi = {
     return handleResponse(res);
   },
 
+  // Public media gallery
+  getMedia: async (params: { type?: "image" | "video"; category?: string; search?: string; limit?: number } = {}) => {
+    const query = new URLSearchParams(params as any).toString();
+    const res = await fetch(`${BASE_URL}/media?${query}`);
+    return handleResponse(res);
+  },
+  getOffices: async (params: { search?: string; limit?: number } = {}) => {
+    const query = new URLSearchParams(params as any).toString();
+    const res = await fetch(`${BASE_URL}/offices?${query}`);
+    return handleResponse(res);
+  },
+
   // Contact & Submissions
   submitContact: async (data: FormData | object) => {
     const options: RequestInit = {
