@@ -55,7 +55,7 @@ describe("serveStatic", () => {
     const sendFile = vi.fn();
     const status = vi.fn(() => ({ sendFile }));
 
-    handler({ path: "/events/12" }, { status });
+    handler({ originalUrl: "/events/12?ref=home" }, { status });
 
     expect(status).toHaveBeenCalledWith(200);
     expect(sendFile).toHaveBeenCalledTimes(1);
@@ -67,7 +67,7 @@ describe("serveStatic", () => {
     const sendFile = vi.fn();
     const status = vi.fn(() => ({ sendFile }));
 
-    handler({ path: "/not-a-page" }, { status });
+    handler({ originalUrl: "/not-a-page" }, { status });
 
     expect(status).toHaveBeenCalledWith(404);
     expect(sendFile).toHaveBeenCalledTimes(1);
@@ -78,7 +78,7 @@ describe("serveStatic", () => {
     const end = vi.fn();
     const status = vi.fn(() => ({ end }));
 
-    handler({ path: "/assets/missing.js" }, { status });
+    handler({ originalUrl: "/assets/missing.js" }, { status });
 
     expect(status).toHaveBeenCalledWith(404);
     expect(end).toHaveBeenCalledTimes(1);

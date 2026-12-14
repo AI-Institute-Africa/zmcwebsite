@@ -28,12 +28,15 @@ export function serveStatic(app: Express) {
 
   // fall through to index.html if the file doesn't exist
   app.use("*", (req, res) => {
+    // Inside a wildcard app.use, req.path is stripped to "/"; keep the real URL.
+    const pathname = (req.originalUrl || req.path || "/").split("?")[0];
+
     // A missing asset should be a plain 404, not the SPA shell.
-    if (path.extname(req.path)) {
+    if (path.extname(pathname)) {
       res.status(404).end();
       return;
     }
 
-    res.status(isSpaRoute(req.path) ? 200 : 404).sendFile(path.resolve(distPath, "index.html"));
+    res.status(isSpaRoute(pathname) ? 200 : 404).sendFile(path.resolve(distPath, "index.html"));
   });
 }
