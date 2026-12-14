@@ -1,4 +1,4 @@
-import { useEffect, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import zmcLogo from "@assets/zmc_logo-removebg-preview_1771225841865.png";
 
 /** Shimmering placeholder block used while data is loading. */
@@ -26,10 +26,17 @@ export function WatermarkImage({
 }) {
   const [loaded, setLoaded] = useState(false);
   const [failed, setFailed] = useState(false);
+  const imgRef = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     setLoaded(false);
     setFailed(false);
+    // A cached image can finish before React attaches onLoad; check its state directly.
+    const img = imgRef.current;
+    if (img?.complete) {
+      if (img.naturalWidth > 0) setLoaded(true);
+      else setFailed(true);
+    }
   }, [src]);
 
   return (
@@ -47,6 +54,7 @@ export function WatermarkImage({
       />
       {src && !failed && (
         <img
+          ref={imgRef}
           src={src}
           alt={alt}
           loading={eager ? "eager" : "lazy"}

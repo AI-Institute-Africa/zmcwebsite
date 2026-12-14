@@ -106,7 +106,7 @@ class ContentController extends Controller
     public function storeNotice(Request $request)
     {
         // Uploading allowed for Super Admin + IT Admin only
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'super_admin', 'it_admin']), 403);
 
         $data = $request->validate([
             'title' => ['required','string','max:200'],
@@ -132,7 +132,7 @@ class ContentController extends Controller
 
     public function updateNotice(Request $request, Notice $notice)
     {
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'super_admin', 'it_admin']), 403);
 
         $data = $request->validate([
             'title' => ['required','string','max:200'],
@@ -158,7 +158,7 @@ class ContentController extends Controller
 
     public function destroyNotice(Notice $notice)
     {
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'super_admin', 'it_admin']), 403);
 
         $id = $notice->id;
         if ($notice->image_path) $this->deletePublicFile($notice->image_path);
@@ -309,7 +309,7 @@ class ContentController extends Controller
     /* Tender Methods */
     public function storeTender(Request $request)
     {
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'super_admin', 'it_admin']), 403);
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
@@ -336,7 +336,7 @@ class ContentController extends Controller
 
     public function updateTender(Request $request, Tender $tender)
     {
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'super_admin', 'it_admin']), 403);
 
         $data = $request->validate([
             'title' => ['required', 'string', 'max:200'],
@@ -364,7 +364,7 @@ class ContentController extends Controller
 
     public function destroyTender(Tender $tender)
     {
-        abort_unless(auth()->user()?->hasAnyRole(['pr_officer']), 403);
+        abort_unless(auth()->user()?->hasAnyRole(['pr_officer', 'super_admin', 'it_admin']), 403);
         $id = $tender->id;
         if ($tender->attachment_path) $this->deletePublicFile($tender->attachment_path);
         $tender->delete();

@@ -6,7 +6,7 @@
     <div>
       <h1 class="fw-bold m-0" style="font-size:22px; color:#1e293b;">Notices, Events, Vacancies & Tenders</h1>
       <div class="text-muted mt-1" style="font-size:13px;">
-        @hasanyrole('pr_officer|super_admin')
+        @hasanyrole('super_admin|it_admin')
           Manage public announcements for Media Practitioner Accreditation Portal and Media House Registration Portal.
         @else
           Oversight view of content posted by Public Relations. View-only.
@@ -58,7 +58,7 @@
       <div class="zmc-card h-100">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <h2 class="fw-bold m-0"><i class="ri-megaphone-line me-2" style="color:var(--zmc-accent)"></i>Notices</h2>
-          @hasanyrole('pr_officer|super_admin')
+          @hasanyrole('super_admin|it_admin')
             <button class="btn btn-sm btn-dark" data-bs-toggle="modal" data-bs-target="#createNotice"><i class="ri-add-line me-1"></i>New</button>
           @endhasanyrole
         </div>
@@ -79,7 +79,7 @@
                   <span class="badge rounded-pill bg-{{ $n->is_published ? 'success' : 'secondary' }} px-3">{{ $n->is_published ? 'Published' : 'Draft' }}</span>
                 </td>
                 <td class="text-end">
-                  @hasanyrole('pr_officer|super_admin')
+                  @hasanyrole('super_admin|it_admin')
                     <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editNotice{{ $n->id }}"><i class="ri-edit-line"></i></button>
                     <form method="POST" action="{{ route('staff.it.notices.destroy',$n) }}" class="d-inline">@csrf @method('DELETE')
                       <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this notice?')"><i class="ri-delete-bin-line"></i></button>
@@ -185,7 +185,7 @@
       <div class="zmc-card h-100">
         <div class="d-flex justify-content-between align-items-center mb-2">
           <h5 class="fw-bold m-0"><i class="ri-briefcase-line me-2" style="color:var(--zmc-accent)"></i>Tenders</h5>
-          @hasanyrole('pr_officer|super_admin')
+          @hasanyrole('super_admin|it_admin')
             <button class="btn btn-sm btn-dark" data-bs-toggle="modal" data-bs-target="#createTender"><i class="ri-add-line me-1"></i>New</button>
           @endhasanyrole
         </div>
@@ -201,7 +201,7 @@
                   <span class="badge rounded-pill bg-{{ $t->is_published ? 'success' : 'secondary' }} px-3">{{ $t->is_published ? 'Published' : 'Draft' }}</span>
                 </td>
                 <td class="text-end">
-                  @hasanyrole('pr_officer|super_admin')
+                  @hasanyrole('super_admin|it_admin')
                     <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editTender{{ $t->id }}"><i class="ri-edit-line"></i></button>
                     <form method="POST" action="{{ route('staff.it.tenders.destroy',$t) }}" class="d-inline">@csrf @method('DELETE')
                       <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this tender?')"><i class="ri-delete-bin-line"></i></button>
@@ -221,7 +221,7 @@
   </div>
 </div>
 
-@hasanyrole('pr_officer|super_admin')
+@hasanyrole('super_admin|it_admin')
 {{-- Create Notice --}}
 <div class="modal fade" id="createNotice" tabindex="-1" aria-hidden="true" data-bs-backdrop="true" data-bs-keyboard="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
