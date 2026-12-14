@@ -49,6 +49,6 @@ npm run build                   # -> dist/index.cjs, dist/public/
 
 ## Known limitations
 
-- Unknown website URLs show the 404 page but the server still answers HTTP 200 (SPA fallback). The page is marked `noindex`. A real 404 status needs a route allow-list in `server/static.ts`.
+- Unknown website URLs render the SPA 404 page with an HTTP 404 status (`server/static.ts` keeps a route allow-list of the client routes; missing asset paths return a plain 404). Add new client routes to that list when you add pages.
 - `zmc_nginx.conf` listens on port 80 only. TLS is assumed to be handled by CloudPanel/the host; confirm HTTPS and HSTS after deploy.
 - The portal UX test harness (`portal/tools/uxtest`) renders Blade views with sample data in headless Chrome. It cannot test controllers, permissions, form posts or the real layout, so a manual smoke test on the server is still required.

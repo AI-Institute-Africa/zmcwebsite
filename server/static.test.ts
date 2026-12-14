@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 const { existsSyncMock } = vi.hoisted(() => ({ existsSyncMock: vi.fn() }));
 vi.mock("fs", () => ({ default: { existsSync: existsSyncMock }, existsSync: existsSyncMock }));
 
-import { serveStatic } from "./static";
+import { serveStatic, isSpaRoute } from "./static";
 
 const DIST_PATH = "/home/zmc/app/public";
 
@@ -43,16 +43,60 @@ describe("serveStatic", () => {
     expect(typeof app.use.mock.calls[1][1]).toBe("function");
   });
 
-  it("serves index.html from the build directory for unknown routes", () => {
+  function fallbackHandler() {
     existsSyncMock.mockReturnValue(true);
     const app = fakeApp();
     serveStatic(app);
+    return app.use.mock.calls[1][1];
+  }
 
-    const handler = app.use.mock.calls[1][1];
+  it("serves index.html with 200 for known client routes", () => {
+    const handler = fallbackHandler();
     const sendFile = vi.fn();
-    handler({}, { sendFile });
+    const status = vi.fn(() => ({ sendFile }));
 
+    handler({ path: "/events/12" }, { status });
+
+    expect(status).toHaveBeenCalledWith(200);
     expect(sendFile).toHaveBeenCalledTimes(1);
     expect(sendFile.mock.calls[0][0]).toMatch(/index\.html$/);
+  });
+
+  it("serves the SPA shell with 404 for unknown routes", () => {
+    const handler = fallbackHandler();
+    const sendFile = vi.fn();
+    const status = vi.fn(() => ({ sendFile }));
+
+    handler({ path: "/not-a-page" }, { status });
+
+    expect(status).toHaveBeenCalledWith(404);
+    expect(sendFile).toHaveBeenCalledTimes(1);
+  });
+
+  it("returns a plain 404 for missing asset files", () => {
+    const handler = fallbackHandler();
+    const end = vi.fn();
+    const status = vi.fn(() => ({ end }));
+
+    handler({ path: "/assets/missing.js" }, { status });
+
+    expect(status).toHaveBeenCalledWith(404);
+    expect(end).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("isSpaRoute", () => {
+  it("accepts the routes declared in App.tsx", () => {
+    expect(isSpaRoute("/")).toBe(true);
+    expect(isSpaRoute("/about")).toBe(true);
+    expect(isSpaRoute("/events")).toBe(true);
+    expect(isSpaRoute("/events/12")).toBe(true);
+    expect(isSpaRoute("/press-releases/9")).toBe(true);
+    expect(isSpaRoute("/data-protection")).toBe(true);
+  });
+
+  it("rejects unknown paths and asset requests", () => {
+    expect(isSpaRoute("/not-a-page")).toBe(false);
+    expect(isSpaRoute("/assets/missing.js")).toBe(false);
   });
 });

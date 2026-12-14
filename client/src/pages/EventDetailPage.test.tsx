@@ -6,13 +6,13 @@ import EventDetailPage from "./EventDetailPage";
 import { LanguageProvider } from "../i18n/LanguageContext";
 
 vi.mock("../lib/api", () => ({
-  portalApi: { getEvents: vi.fn() },
+  portalApi: { getSingleRecord: vi.fn() },
   portalAssetUrl: (p?: string | null) => (p ? `https://portal.test/storage/${p}` : null),
 }));
 
 import { portalApi } from "../lib/api";
 
-const getEvents = portalApi.getEvents as unknown as ReturnType<typeof vi.fn>;
+const getSingleRecord = portalApi.getSingleRecord as unknown as ReturnType<typeof vi.fn>;
 
 function renderDetail(path: string) {
   const location = memoryLocation({ path, record: true });
@@ -27,20 +27,19 @@ function renderDetail(path: string) {
 
 describe("EventDetailPage", () => {
   beforeEach(() => {
-    getEvents.mockReset().mockResolvedValue({ data: [] });
+    getSingleRecord.mockReset();
   });
 
   it("renders the full event details for a matching id", async () => {
-    getEvents.mockResolvedValue({
-      data: [
-        {
-          id: 5,
-          title: "Media Symposium 2026",
-          event_category: "Symposium",
-          location: "Harare",
-          description: "A gathering of media practitioners.",
-        },
-      ],
+    getSingleRecord.mockResolvedValue({
+      status: "success",
+      data: {
+        id: 5,
+        title: "Media Symposium 2026",
+        event_category: "Symposium",
+        location: "Harare",
+        description: "A gathering of media practitioners.",
+      },
     });
 
     renderDetail("/events/5");
@@ -48,11 +47,11 @@ describe("EventDetailPage", () => {
     expect(await screen.findByText("Media Symposium 2026")).toBeInTheDocument();
     expect(screen.getByText("Harare")).toBeInTheDocument();
     expect(screen.getByText("A gathering of media practitioners.")).toBeInTheDocument();
-    expect(getEvents).toHaveBeenCalledWith(1, 100);
+    expect(getSingleRecord).toHaveBeenCalledWith("events", "5");
   });
 
-  it("shows not-found when no event matches the id", async () => {
-    getEvents.mockResolvedValue({ data: [{ id: 1, title: "Other" }] });
+  it("shows not-found when the event cannot be loaded", async () => {
+    getSingleRecord.mockRejectedValue({ status: 404, message: "Not found" });
     renderDetail("/events/999");
     expect(await screen.findByText("Event not found")).toBeInTheDocument();
   });

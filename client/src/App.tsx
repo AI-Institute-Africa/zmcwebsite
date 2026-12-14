@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Switch, Route, useLocation } from "wouter";
 import { QueryClientProvider } from "@tanstack/react-query";
 import { queryClient } from "./lib/queryClient";
@@ -10,33 +10,37 @@ import Chatbot from "./components/Chatbot";
 import SocialSidebar from "./components/SocialSidebar";
 import BackButton from "./components/BackButton";
 import HomePage from "./pages/HomePage";
-import AboutPage from "./pages/AboutPage";
-import AccreditationPage from "./pages/AccreditationPage";
-import AccreditedPractitionersPage from "./pages/AccreditedPractitionersPage";
-import VerifyAccreditationPage from "./pages/VerifyAccreditationPage";
-import RegistrationPage from "./pages/RegistrationPage";
-import RegisteredMediaHousesPage from "./pages/RegisteredMediaHousesPage";
-import ComplaintsPage from "./pages/ComplaintsPage";
-import AppealsPage from "./pages/AppealsPage";
-import DownloadsPage from "./pages/DownloadsPage";
-import EventsPage from "./pages/EventsPage";
-import EventDetailPage from "./pages/EventDetailPage";
-import ContactPage from "./pages/ContactPage";
-import SecretariatPage from "./pages/SecretariatPage";
-import CommissionersPage from "./pages/CommissionersPage";
-import TendersPage from "./pages/TendersPage";
-import TenderDetailPage from "./pages/TenderDetailPage";
-import PressReleasesPage from "./pages/PressReleasesPage";
-import NoticeDetailPage from "./pages/NoticeDetailPage";
-import MagazinePage from "./pages/MagazinePage";
-import PhotosPage from "./pages/PhotosPage";
-import MediaHubPage from "./pages/MediaHubPage";
-import VacanciesPage from "./pages/VacanciesPage";
-import VacancyDetailPage from "./pages/VacancyDetailPage";
 import { SubscribeProvider } from "./components/SubscribeDialog";
-import FeesPage from "./pages/FeesPage";
-import PolicyPage from "./pages/PolicyPage";
 import NotFound from "./pages/not-found";
+import { PageFallback } from "./components/Loading";
+
+// Every page except the landing page is split into its own chunk so the
+// first visit only downloads what it needs.
+const AboutPage = lazy(() => import("./pages/AboutPage"));
+const AccreditationPage = lazy(() => import("./pages/AccreditationPage"));
+const AccreditedPractitionersPage = lazy(() => import("./pages/AccreditedPractitionersPage"));
+const VerifyAccreditationPage = lazy(() => import("./pages/VerifyAccreditationPage"));
+const RegistrationPage = lazy(() => import("./pages/RegistrationPage"));
+const RegisteredMediaHousesPage = lazy(() => import("./pages/RegisteredMediaHousesPage"));
+const ComplaintsPage = lazy(() => import("./pages/ComplaintsPage"));
+const AppealsPage = lazy(() => import("./pages/AppealsPage"));
+const DownloadsPage = lazy(() => import("./pages/DownloadsPage"));
+const EventsPage = lazy(() => import("./pages/EventsPage"));
+const EventDetailPage = lazy(() => import("./pages/EventDetailPage"));
+const ContactPage = lazy(() => import("./pages/ContactPage"));
+const SecretariatPage = lazy(() => import("./pages/SecretariatPage"));
+const CommissionersPage = lazy(() => import("./pages/CommissionersPage"));
+const TendersPage = lazy(() => import("./pages/TendersPage"));
+const TenderDetailPage = lazy(() => import("./pages/TenderDetailPage"));
+const PressReleasesPage = lazy(() => import("./pages/PressReleasesPage"));
+const NoticeDetailPage = lazy(() => import("./pages/NoticeDetailPage"));
+const MagazinePage = lazy(() => import("./pages/MagazinePage"));
+const PhotosPage = lazy(() => import("./pages/PhotosPage"));
+const MediaHubPage = lazy(() => import("./pages/MediaHubPage"));
+const VacanciesPage = lazy(() => import("./pages/VacanciesPage"));
+const VacancyDetailPage = lazy(() => import("./pages/VacancyDetailPage"));
+const FeesPage = lazy(() => import("./pages/FeesPage"));
+const PolicyPage = lazy(() => import("./pages/PolicyPage"));
 
 function Router() {
   const [, setLocation] = useLocation();
@@ -48,10 +52,11 @@ function Router() {
   };
 
   return (
-    <Switch>
-      <Route path="/">
-        <HomePage onNavigate={handleNavigate} />
-      </Route>
+    <Suspense fallback={<PageFallback />}>
+      <Switch>
+        <Route path="/">
+          <HomePage onNavigate={handleNavigate} />
+        </Route>
       <Route path="/about">
         <AboutPage onNavigate={handleNavigate} />
       </Route>
@@ -136,7 +141,8 @@ function Router() {
       <Route>
         <NotFound />
       </Route>
-    </Switch>
+      </Switch>
+    </Suspense>
   );
 }
 

@@ -4,7 +4,7 @@ import { useLocation, useParams } from "wouter";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { portalApi, portalAssetUrl } from "../lib/api";
-import { DetailSkeleton, EventCardSkeleton } from "../components/Loading";
+import { DetailSkeleton, EventCardSkeleton, LoadingStatus } from "../components/Loading";
 
 interface PressReleasesPageProps {
   onNavigate: (page: string) => void;
@@ -75,7 +75,7 @@ function PressReleaseDetail({ id }: { id: string }) {
 
         {isLoading ? (
           <div aria-busy="true">
-            <span className="sr-only">Loading release...</span>
+            <LoadingStatus label="Loading release..." />
             <DetailSkeleton />
           </div>
         ) : error || !release ? (
@@ -171,6 +171,7 @@ function PressReleaseList({ onNavigate }: PressReleasesPageProps) {
       <div className="max-w-[1000px] mx-auto">
         {isLoading ? (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6" aria-busy="true">
+            <LoadingStatus label="Loading releases..." />
             {[0, 1, 2, 3].map((item) => (
               <EventCardSkeleton key={item} />
             ))}

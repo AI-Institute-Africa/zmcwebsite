@@ -144,3 +144,22 @@ export function AlbumSkeleton() {
     </div>
   );
 }
+
+/** Screen-reader announcement for a loading region. */
+export function LoadingStatus({ label }: { label: string }) {
+  return <span role="status" className="sr-only">{label}</span>;
+}
+
+/** Generic page-level fallback used while a lazy route chunk loads. */
+export function PageFallback() {
+  return (
+    <div className="pt-[140px] md:pt-[180px] px-4 md:px-8 pb-16" aria-busy="true">
+      <LoadingStatus label="Loading page" />
+      <div className="max-w-[1100px] mx-auto">
+        <Skeleton className="h-10 w-1/3 mb-4" />
+        <Skeleton className="h-4 w-2/3 mb-10" />
+        <Skeleton className="h-[320px] w-full" />
+      </div>
+    </div>
+  );
+}

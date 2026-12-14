@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { ExternalLink, FileText, Calendar, Tag, Search, Clock, Building2, ArrowRight } from "lucide-react";
 import PageHero from "../components/PageHero";
 import { portalApi, PRAZ_EGP_URL } from "../lib/api";
-import { ListRowSkeleton } from "../components/Loading";
+import { ListRowSkeleton, LoadingStatus } from "../components/Loading";
 
 interface TendersPageProps {
   onNavigate: (page: string) => void;
@@ -116,6 +116,7 @@ export default function TendersPage({ onNavigate }: TendersPageProps) {
 
           {isLoading ? (
             <div className="space-y-3" aria-busy="true">
+              <LoadingStatus label="Loading tender notices" />
               {[0, 1, 2, 3, 4].map((item) => (
                 <ListRowSkeleton key={item} />
               ))}

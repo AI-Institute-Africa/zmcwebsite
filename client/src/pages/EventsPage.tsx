@@ -4,7 +4,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import { useSubscribe } from "../components/SubscribeDialog";
 import { portalApi, portalAssetUrl } from "../lib/api";
-import { EventCardSkeleton, WatermarkImage } from "../components/Loading";
+import { EventCardSkeleton, LoadingStatus, WatermarkImage } from "../components/Loading";
 
 interface EventsPageProps {
   onNavigate: (page: string) => void;
@@ -118,6 +118,7 @@ export default function EventsPage({ onNavigate }: EventsPageProps) {
 
             {isLoading ? (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8" aria-busy="true">
+                <LoadingStatus label="Loading events" />
                 {[0, 1, 2, 3].map((item) => (
                   <EventCardSkeleton key={item} />
                 ))}

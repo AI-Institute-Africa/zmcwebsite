@@ -4,7 +4,7 @@ import { Calendar, MapPin, Clock, Users, Mail, Phone, ExternalLink, Ticket } fro
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { portalApi, portalAssetUrl } from "../lib/api";
-import { DetailSkeleton, WatermarkImage } from "../components/Loading";
+import { DetailSkeleton, LoadingStatus, WatermarkImage } from "../components/Loading";
 
 interface EventDetailPageProps {
   onNavigate: (page: string) => void;
@@ -74,11 +74,10 @@ export default function EventDetailPage({ onNavigate }: EventDetailPageProps) {
       setLoading(true);
       setNotFound(false);
       try {
-        const response = await portalApi.getEvents(1, 100);
-        const list: any[] = Array.isArray(response) ? response : response.data || response.content || [];
-        const match = list.find((e) => String(e.id) === id);
+        const response: any = await portalApi.getSingleRecord("events", id);
+        const data = response?.data ?? response;
         if (mounted) {
-          if (match) setEvent(fromPortal(match));
+          if (data?.id != null) setEvent(fromPortal(data));
           else setNotFound(true);
         }
       } catch (err) {
@@ -111,7 +110,10 @@ export default function EventDetailPage({ onNavigate }: EventDetailPageProps) {
           <BackLink label="Back to all events" onClick={() => onNavigate("events")} testId="button-back-events" />
 
           {loading ? (
-            <DetailSkeleton />
+            <div aria-busy="true">
+              <LoadingStatus label="Loading event" />
+              <DetailSkeleton />
+            </div>
           ) : notFound || !event ? (
             <div className="text-center py-20 bg-white rounded-3xl border" style={{ borderColor: "var(--neutral-100)" }}>
               <Calendar className="w-16 h-16 mx-auto mb-4" style={{ color: "var(--neutral-200)" }} />

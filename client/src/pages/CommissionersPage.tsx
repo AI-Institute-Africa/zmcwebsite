@@ -3,7 +3,7 @@ import { Scale, User, GraduationCap } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import { portalApi, portalPublicUrl } from "../lib/api";
-import { PersonCardSkeleton, WatermarkImage } from "../components/Loading";
+import { LoadingStatus, PersonCardSkeleton, WatermarkImage } from "../components/Loading";
 
 interface CommissionersPageProps {
   onNavigate: (page: string) => void;
@@ -175,6 +175,7 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
 
           {managedPeople === null && (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 max-w-[1200px] mx-auto mb-12" aria-busy="true">
+              <LoadingStatus label="Loading commissioners" />
               {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
                 <PersonCardSkeleton key={item} />
               ))}

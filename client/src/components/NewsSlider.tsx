@@ -3,7 +3,7 @@ import { Megaphone, AlertTriangle, Building2, Calendar, ChevronLeft, ChevronRigh
 import { useLocation } from "wouter";
 import { useLanguage } from "../i18n/LanguageContext";
 import { portalApi, portalAssetUrl } from "../lib/api";
-import { Skeleton } from "./Loading";
+import { LoadingStatus, Skeleton } from "./Loading";
 
 export default function NewsSlider() {
   const { t } = useLanguage();
@@ -89,7 +89,7 @@ export default function NewsSlider() {
   if (isLoading) {
     return (
       <section className="py-20 px-8" style={{ background: "linear-gradient(180deg, var(--neutral-50) 0%, var(--white) 100%)" }} aria-busy="true">
-        <span className="sr-only">Loading latest news...</span>
+        <LoadingStatus label="Loading latest news..." />
         <div className="max-w-[900px] mx-auto">
           <div className="overflow-hidden rounded-xl" style={{ boxShadow: "0 4px 24px rgba(0,0,0,0.08)", border: "1px solid var(--neutral-200)" }}>
             <Skeleton className="min-h-[320px] md:min-h-[340px] rounded-none" />

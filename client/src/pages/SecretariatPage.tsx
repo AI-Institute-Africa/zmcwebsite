@@ -4,7 +4,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import zmcLogo from "@assets/zmc_logo-removebg-preview_1771225841865.png";
 import { portalApi, portalPublicUrl } from "../lib/api";
-import { PersonCardSkeleton, WatermarkImage } from "../components/Loading";
+import { LoadingStatus, PersonCardSkeleton, WatermarkImage } from "../components/Loading";
 
 
 interface SecretariatPageProps {
@@ -187,6 +187,7 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
 
           {managedPeople === null ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" aria-busy="true">
+              <LoadingStatus label="Loading secretariat team" />
               {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
                 <PersonCardSkeleton key={item} />
               ))}

@@ -3,7 +3,7 @@ import { Building2, Calendar, Search, MapPin, FileText } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import { portalApi } from "../lib/api";
-import { ListRowSkeleton } from "../components/Loading";
+import { ListRowSkeleton, LoadingStatus } from "../components/Loading";
 
 interface VacanciesPageProps {
   onNavigate: (page: string) => void;
@@ -97,6 +97,7 @@ export default function VacanciesPage({ onNavigate }: VacanciesPageProps) {
 
           {isLoading ? (
             <div className="space-y-3" aria-busy="true">
+              <LoadingStatus label="Loading vacancies" />
               {[0, 1, 2, 3, 4].map((item) => (
                 <ListRowSkeleton key={item} />
               ))}

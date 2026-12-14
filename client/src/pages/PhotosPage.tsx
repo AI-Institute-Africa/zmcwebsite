@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { Camera, ChevronLeft, ChevronRight, ZoomIn, Calendar, MapPin, Video, Play, X } from "lucide-react";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
-import { AlbumSkeleton } from "../components/Loading";
+import { AlbumSkeleton, LoadingStatus } from "../components/Loading";
 
 interface PhotosPageProps {
   onNavigate: (page: string) => void;
@@ -65,6 +65,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
         <div className="max-w-[1200px] mx-auto">
           {isLoading ? (
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6" aria-busy="true">
+              <LoadingStatus label="Loading gallery" />
               {[0, 1, 2, 3, 4, 5].map((item) => (
                 <AlbumSkeleton key={item} />
               ))}
