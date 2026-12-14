@@ -124,55 +124,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
 
         </div>
 
-      </div>
-      </div>
-
-      {!testingNoticeDismissed && (
-        <div
-          role="status"
-          aria-label="Portal testing notice"
-          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 42, padding: "8px 16px", background: "#172b2b", color: "#fff", borderTop: "1px solid rgba(255,255,255,.18)", borderBottom: "1px solid rgba(255,255,255,.18)", fontSize: 13, fontWeight: 600, lineHeight: 1.35, textAlign: "center" }}
-        >
-          <span style={{ color: "#f5c518", fontSize: 16, lineHeight: 1 }}>⚗</span>
-          <span><strong style={{ color: "#f5c518" }}>Testing phase:</strong> This website is under testing and some features may not work as expected. Kindly report any issues to the Commission.</span>
-          <button
-            type="button"
-            onClick={dismissTestingNotice}
-            aria-label="Dismiss testing notice"
-            style={{ marginLeft: "auto", background: "transparent", border: "none", color: "#f5c518", cursor: "pointer", fontSize: 20, lineHeight: 1, padding: "0 4px" }}
-          >
-            ×
-          </button>
-        </div>
-      )}
-
-      {/* Main Navigation */}
-      <div className="px-4 md:pl-14 md:pr-8 flex justify-between items-center">
-        <Link href="/" className="flex items-center gap-3 md:gap-4 py-3 md:py-4 no-underline">
-          <img 
-            src={zmcLogo} 
-            alt="Zimbabwe Media Commission Logo" 
-            className="w-14 h-14 md:w-[80px] md:h-[80px] object-contain"
-          />
-          <div className="flex flex-col">
-            <span className="text-base md:text-[1.4rem] font-bold leading-tight">
-              <span style={{ color: "#212121" }}>Zimbabwe</span>{" "}
-              <span style={{ color: "var(--primary)" }}>Media</span>{" "}
-              <span className="hidden sm:inline" style={{ color: "#212121" }}>Commission</span>
-              <span className="sm:hidden" style={{ color: "#212121" }}>Comm.</span>
-            </span>
-            <div className="hidden sm:block overflow-hidden max-w-[220px] md:max-w-[280px]">
-              <div
-                className="whitespace-nowrap text-xs tracking-wider animate-marquee"
-                style={{ color: "rgba(0,0,0,0.6)", fontStyle: "italic" }}
-              >
-                {t.vision}
-              </div>
-            </div>
-          </div>
-        </Link>
-
-        {/* Desktop quick-action buttons (top right) */}
+        {/* Quick-action buttons - aligned to the top right */}
         <div className="ml-auto flex items-center gap-2 lg:gap-3 hidden lg:flex">
            <a
              href="/registration"
@@ -269,6 +221,53 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             {t.nav.portal}
           </a>
         </div>
+
+      </div>
+
+      {!testingNoticeDismissed && (
+        <div
+          role="status"
+          aria-label="Portal testing notice"
+          style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, minHeight: 42, padding: "8px 16px", background: "#172b2b", color: "#fff", borderTop: "1px solid rgba(255,255,255,.18)", borderBottom: "1px solid rgba(255,255,255,.18)", fontSize: 13, fontWeight: 600, lineHeight: 1.35, textAlign: "center" }}
+        >
+          <span style={{ color: "#f5c518", fontSize: 16, lineHeight: 1 }}>⚗</span>
+          <span><strong style={{ color: "#f5c518" }}>Testing phase:</strong> This website is under testing and some features may not work as expected. Kindly report any issues to the Commission.</span>
+          <button
+            type="button"
+            onClick={dismissTestingNotice}
+            aria-label="Dismiss testing notice"
+            style={{ marginLeft: "auto", background: "transparent", border: "none", color: "#f5c518", cursor: "pointer", fontSize: 20, lineHeight: 1, padding: "0 4px" }}
+          >
+            ×
+          </button>
+        </div>
+      )}
+
+      {/* Main Navigation */}
+      <div className="px-4 md:pl-14 md:pr-8 flex justify-between items-center">
+        <Link href="/" className="flex items-center gap-3 md:gap-4 py-3 md:py-4 no-underline">
+          <img 
+            src={zmcLogo} 
+            alt="Zimbabwe Media Commission Logo" 
+            className="w-14 h-14 md:w-[80px] md:h-[80px] object-contain"
+          />
+          <div className="flex flex-col">
+            <span className="text-base md:text-[1.4rem] font-bold leading-tight">
+              <span style={{ color: "#212121" }}>Zimbabwe</span>{" "}
+              <span style={{ color: "var(--primary)" }}>Media</span>{" "}
+              <span className="hidden sm:inline" style={{ color: "#212121" }}>Commission</span>
+              <span className="sm:hidden" style={{ color: "#212121" }}>Comm.</span>
+            </span>
+            <div className="hidden sm:block overflow-hidden max-w-[220px] md:max-w-[280px]">
+              <div
+                className="whitespace-nowrap text-xs tracking-wider animate-marquee"
+                style={{ color: "rgba(0,0,0,0.6)", fontStyle: "italic" }}
+              >
+                {t.vision}
+              </div>
+            </div>
+          </div>
+        </Link>
 
         {/* Mobile Menu Toggle */}
         <button
