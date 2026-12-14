@@ -31,6 +31,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
   const [opportunitiesOpen, setOpportunitiesOpen] = useState(false);
   const [mediaCentreOpen, setMediaCentreOpen] = useState(false);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [headerHeight, setHeaderHeight] = useState(140);
   const [testingNoticeDismissed, setTestingNoticeDismissed] = useState<boolean>(() => {
     try {
       return localStorage.getItem("zmc_testing_notice_closed") === "1";
@@ -50,6 +51,32 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
   };
 
   const headerRef = useRef<HTMLElement>(null);
+
+  // The mobile menu is positioned under the header, whose height changes with
+  // the viewport width and the dismissible testing notice. Measure it instead
+  // of relying on hard-coded offsets.
+  useEffect(() => {
+    const el = headerRef.current;
+    if (!el) return;
+    const update = () => setHeaderHeight(Math.ceil(el.getBoundingClientRect().height));
+    update();
+    const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
+    observer?.observe(el);
+    window.addEventListener("resize", update);
+    return () => {
+      observer?.disconnect();
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!mobileMenuOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileMenuOpen(false);
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [mobileMenuOpen]);
 
   useEffect(() => {
     function handleClickOutside(event: MouseEvent) {
@@ -92,10 +119,10 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
   };
 
   return (
-    <header ref={headerRef} className="fixed w-full top-0 z-[1000]" style={{ background: "linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.72) 100%)", backdropFilter: "blur(24px) saturate(200%)", WebkitBackdropFilter: "blur(24px) saturate(200%)", boxShadow: "0 1px 16px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.6)", borderBottom: "1px solid rgba(255,255,255,0.45)" }}>
-      {/* Top Bar */}
+    <header ref={headerRef} className="fixed w-full top-0 z-[1000]" style={{ paddingTop: "env(safe-area-inset-top)", background: "linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(255,255,255,0.72) 100%)", backdropFilter: "blur(24px) saturate(200%)", WebkitBackdropFilter: "blur(24px) saturate(200%)", boxShadow: "0 1px 16px rgba(0,0,0,0.06), inset 0 1px 0 rgba(255,255,255,0.6)", borderBottom: "1px solid rgba(255,255,255,0.45)" }}>
+      {/* Top Bar (contact details start at md; below that the mobile menu carries them) */}
       <div
-        className="py-2 px-4 md:px-6 flex items-center justify-between gap-3"
+        className="hidden md:flex py-2 px-4 md:px-6 items-center justify-between gap-3"
         style={{ background: "linear-gradient(90deg, rgba(46, 125, 86, 0.9) 0%, rgba(74, 158, 114, 0.85) 35%, rgba(180, 160, 60, 0.8) 65%, rgba(212, 175, 55, 0.85) 100%)", backdropFilter: "blur(16px) saturate(180%)", WebkitBackdropFilter: "blur(16px) saturate(180%)", borderBottom: "1px solid rgba(255,255,255,0.15)" }}
       >
         <div className="hidden md:flex lg:hidden xl:flex items-center gap-6 flex-wrap">
@@ -220,7 +247,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             type="button"
             onClick={dismissTestingNotice}
             aria-label="Dismiss testing notice"
-            style={{ marginLeft: "auto", background: "transparent", border: "none", color: "#f5c518", cursor: "pointer", fontSize: 20, lineHeight: 1, padding: "0 4px" }}
+            style={{ marginLeft: "auto", background: "transparent", border: "none", color: "#f5c518", cursor: "pointer", fontSize: 20, lineHeight: 1, padding: 0, width: 32, height: 32, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center" }}
           >
             ×
           </button>
@@ -229,14 +256,14 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
 
       {/* Main Navigation */}
       <div className="px-4 md:pl-14 md:pr-8 flex justify-between items-center">
-        <Link href="/" className="flex items-center gap-3 md:gap-4 py-3 md:py-4 no-underline">
+        <Link href="/" className="flex items-center gap-2.5 sm:gap-3 md:gap-4 py-3 md:py-4 no-underline min-w-0">
           <img 
             src={zmcLogo} 
             alt="Zimbabwe Media Commission Logo" 
-            className="w-14 h-14 md:w-[80px] md:h-[80px] object-contain"
+            className="w-12 h-12 sm:w-14 sm:h-14 md:w-[80px] md:h-[80px] object-contain flex-shrink-0"
           />
-          <div className="flex flex-col">
-            <span className="text-base md:text-[1.4rem] font-bold leading-tight">
+          <div className="flex flex-col min-w-0">
+            <span className="text-[0.95rem] sm:text-base md:text-[1.4rem] font-bold leading-tight">
               <span style={{ color: "#212121" }}>Zimbabwe</span>{" "}
               <span style={{ color: "var(--primary)" }}>Media</span>{" "}
               <span className="hidden sm:inline" style={{ color: "#212121" }}>Commission</span>
@@ -256,10 +283,11 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
         {/* Mobile Menu Toggle */}
         <button
           onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-          className="lg:hidden p-2 rounded-lg"
+          className="lg:hidden w-11 h-11 -mr-1 rounded-xl flex items-center justify-center flex-shrink-0 transition-transform active:scale-95"
           style={{ background: "rgba(0,0,0,0.1)", color: "#212121" }}
           aria-label={mobileMenuOpen ? "Close menu" : "Open menu"}
           aria-expanded={mobileMenuOpen}
+          aria-controls="mobile-menu"
           data-testid="button-mobile-menu"
         >
           {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
@@ -608,29 +636,41 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
 
       {/* Mobile Menu Overlay */}
       <div
-        className={`lg:hidden fixed inset-0 top-[140px] md:top-[170px] z-[999] transition-all ${
+        aria-hidden="true"
+        className={`lg:hidden fixed inset-x-0 bottom-0 z-[999] transition-opacity ${
           mobileMenuOpen ? "opacity-100 visible" : "opacity-0 invisible pointer-events-none"
         }`}
-        style={{ background: "rgba(0,0,0,0.5)" }}
+        style={{ top: headerHeight, background: "rgba(0,0,0,0.5)" }}
         onClick={() => setMobileMenuOpen(false)}
       />
 
       {/* Mobile Menu */}
       <div
-        className={`lg:hidden fixed top-[140px] md:top-[170px] left-0 right-0 z-[1000] overflow-y-auto transition-all ${
-          mobileMenuOpen ? "max-h-[calc(100vh-140px)] opacity-100" : "max-h-0 opacity-0 overflow-hidden"
+        id="mobile-menu"
+        aria-hidden={!mobileMenuOpen}
+        className={`lg:hidden fixed left-0 right-0 z-[1000] overflow-y-auto overscroll-contain transition-all ${
+          mobileMenuOpen ? "visible" : "invisible overflow-hidden"
         }`}
-        style={{ background: "rgba(255, 255, 255, 0.82)", backdropFilter: "saturate(180%) blur(20px)", WebkitBackdropFilter: "saturate(180%) blur(20px)", boxShadow: "0 4px 30px rgba(0,0,0,0.08)" }}
+        style={{
+          top: headerHeight,
+          maxHeight: mobileMenuOpen ? `calc(100dvh - ${headerHeight}px)` : 0,
+          opacity: mobileMenuOpen ? 1 : 0,
+          pointerEvents: mobileMenuOpen ? "auto" : "none",
+          background: "rgba(255, 255, 255, 0.82)",
+          backdropFilter: "saturate(180%) blur(20px)",
+          WebkitBackdropFilter: "saturate(180%) blur(20px)",
+          boxShadow: "0 4px 30px rgba(0,0,0,0.08)",
+        }}
       >
-        <div className="p-4">
+        <div className="p-4 pb-[calc(1rem+env(safe-area-inset-bottom))]">
           {/* Quick Actions */}
-          <div className="grid grid-cols-4 gap-2 mb-4">
+          <div className="grid grid-cols-3 gap-2 mb-4">
             <a
                href={PORTAL_LOGIN_URL}
               target="_blank"
               rel="noopener noreferrer"
               onClick={() => setMobileMenuOpen(false)}
-              className="py-2.5 px-1 rounded-xl font-semibold text-[10px] flex flex-col items-center justify-center gap-1.5 text-white no-underline"
+              className="min-h-[68px] py-2.5 px-1 rounded-xl font-semibold text-[11px] leading-tight text-center flex flex-col items-center justify-center gap-1.5 text-white no-underline"
               style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
             >
               <BadgeCheck className="w-4 h-4" />
@@ -639,7 +679,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             <Link
               href="/complaints"
               onClick={() => handleMobileNavClick("/complaints")}
-              className="py-2.5 px-1 rounded-xl font-semibold text-[10px] flex flex-col items-center justify-center gap-1.5 text-white no-underline"
+              className="min-h-[68px] py-2.5 px-1 rounded-xl font-semibold text-[11px] leading-tight text-center flex flex-col items-center justify-center gap-1.5 text-white no-underline"
               style={{ background: "linear-gradient(135deg, var(--zim-red) 0%, #991b1b 100%)" }}
             >
               <Scale className="w-4 h-4" />
@@ -648,7 +688,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
             <Link
               href="/appeals"
               onClick={() => handleMobileNavClick("/appeals")}
-              className="py-2.5 px-1 rounded-xl font-semibold text-[10px] flex flex-col items-center justify-center gap-1.5 text-white no-underline"
+              className="min-h-[68px] py-2.5 px-1 rounded-xl font-semibold text-[11px] leading-tight text-center flex flex-col items-center justify-center gap-1.5 text-white no-underline"
               style={{ background: "linear-gradient(135deg, var(--blue, #2563eb) 0%, #1d4ed8 100%)" }}
               data-testid="button-appeals-mobile"
             >
@@ -688,7 +728,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                     key={item.path}
                     href={item.path}
                     onClick={() => handleMobileNavClick(item.path)}
-                    className="block py-2 px-8 text-sm no-underline"
+                    className="block py-2.5 px-8 text-sm no-underline"
                     style={{ color: "var(--neutral-600)", background: "var(--neutral-50)" }}
                   >
                     {item.label}
@@ -711,7 +751,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                 <Link
                   href="/complaints"
                   onClick={() => handleMobileNavClick("/complaints")}
-                  className="block py-2 px-8 text-sm no-underline"
+                  className="block py-2.5 px-8 text-sm no-underline"
                   style={{ color: "var(--neutral-600)", background: "var(--neutral-50)" }}
                 >
                   {t.nav.mediaComplaints}
@@ -719,7 +759,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                 <Link
                   href="/appeals"
                   onClick={() => handleMobileNavClick("/appeals")}
-                  className="block py-2 px-8 text-sm no-underline"
+                  className="block py-2.5 px-8 text-sm no-underline"
                   style={{ color: "var(--neutral-600)", background: "var(--neutral-50)" }}
                 >
                   {t.nav.foiaAppeals}
@@ -728,7 +768,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                 <button
                   type="button"
                   onClick={() => setAccreditationOpen(!accreditationOpen)}
-                  className="w-full py-2 px-8 flex justify-between items-center bg-transparent border-none cursor-pointer text-sm"
+                  className="w-full py-2.5 px-8 flex justify-between items-center bg-transparent border-none cursor-pointer text-sm"
                   style={{ color: "var(--neutral-600)", background: "var(--neutral-50)" }}
                 >
                   <span>{t.nav.accreditation}</span>
@@ -755,7 +795,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                 <button
                   type="button"
                   onClick={() => setRegistrationOpen(!registrationOpen)}
-                  className="w-full py-2 px-8 flex justify-between items-center bg-transparent border-none cursor-pointer text-sm"
+                  className="w-full py-2.5 px-8 flex justify-between items-center bg-transparent border-none cursor-pointer text-sm"
                   style={{ color: "var(--neutral-600)", background: "var(--neutral-50)" }}
                 >
                   <span>{t.nav.registration}</span>
@@ -803,7 +843,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                       target="_blank"
                       rel="noopener noreferrer"
                       onClick={() => handleMobileNavClick(item.path)}
-                      className="block py-2 px-8 text-sm no-underline"
+                      className="block py-2.5 px-8 text-sm no-underline"
                       style={{ color: "var(--neutral-600)", background: "var(--neutral-50)" }}
                       data-testid={(item as any).testId}
                     >
@@ -814,7 +854,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                       key={item.key}
                       href={item.path}
                       onClick={() => handleMobileNavClick(item.path)}
-                      className="block py-2 px-8 text-sm no-underline"
+                      className="block py-2.5 px-8 text-sm no-underline"
                       style={{ color: "var(--neutral-600)", background: "var(--neutral-50)" }}
                     >
                       {item.label}
