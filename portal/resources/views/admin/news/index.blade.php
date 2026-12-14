@@ -6,14 +6,14 @@
     <div>
       <h1 class="fw-bold m-0" style="font-size:22px; color:#1e293b;">News</h1>
       <div class="text-muted mt-1" style="font-size:13px;">
-        @hasanyrole('pr_officer|super_admin')
+        @hasanyrole('pr_officer|super_admin|it_admin')
           Manage news posts that can be consumed by the website via JSON endpoints.
         @else
           Oversight view of news posted by Public Relations. View-only.
         @endhasanyrole
       </div>
     </div>
-    @hasanyrole('pr_officer|super_admin')
+    @hasanyrole('pr_officer|super_admin|it_admin')
       <button class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#createNews"><i class="ri-add-line me-1"></i>New</button>
     @endhasanyrole
   </div>
@@ -85,7 +85,7 @@
               @endif
             </td>
             <td class="text-end">
-              @hasanyrole('pr_officer|super_admin')
+              @hasanyrole('pr_officer|super_admin|it_admin')
                 <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editNews{{ $n->id }}"><i class="ri-edit-line"></i></button>
                 <form method="POST" action="{{ route('admin.news.destroy',$n) }}" class="d-inline">@csrf @method('DELETE')
                   <button class="btn btn-sm btn-outline-danger" onclick="return confirm('Delete this news item?')"><i class="ri-delete-bin-line"></i></button>
@@ -104,7 +104,7 @@
 </div>
 
 {{-- Create News --}}
-@hasanyrole('pr_officer|super_admin')
+@hasanyrole('pr_officer|super_admin|it_admin')
 <div class="modal fade" id="createNews" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">
     <form class="modal-content" method="POST" enctype="multipart/form-data" action="{{ route('admin.news.store') }}">
@@ -128,7 +128,7 @@
 @endhasanyrole
 
 {{-- Edit News --}}
-@hasanyrole('pr_officer|super_admin')
+@hasanyrole('pr_officer|super_admin|it_admin')
 @foreach($items as $n)
 <div class="modal fade" id="editNews{{ $n->id }}" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-dialog-centered modal-lg">

@@ -21,7 +21,7 @@ npm run build                   # -> dist/index.cjs, dist/public/
 
 ## 1. Portal
 
-**Use `portal/tools/deploy-manifest-full.txt` (401 files)** — the only portal deploy manifest. (Partial manifests were removed: they omitted `layouts/portal.blade.php`, `public/css/zmc-dark.css` and the favicons, so pages loaded without matching assets.)
+**Use `portal/tools/deploy-manifest-full.txt` (425 files)** — the only portal deploy manifest. (Partial manifests were removed: they omitted `layouts/portal.blade.php`, `public/css/zmc-dark.css` and the favicons, so pages loaded without matching assets.)
 
 1. Copy the `portal/` folder to the server (e.g. `~/portal-src`), plus nothing else.
 2. On the server:
@@ -29,9 +29,14 @@ npm run build                   # -> dist/index.cjs, dist/public/
    sudo sh ~/portal-src/tools/deploy.sh ~/portal-src ~/portal-src/tools/deploy-manifest-full.txt
    ```
    The script lints non-Blade PHP, backs up every overwritten file to `/home/zmc/backups/ux-<timestamp>`, copies the files, fixes ownership, runs `php artisan view:clear`, and prints the rollback command.
-3. Optional Blade compile check before deploying: `php portal/tools/blade_check.php <files>` (needs the server's `vendor/`).
-4. Smoke test in a browser (both light and dark theme): staff login, one dashboard per role, open a modal and press Esc, accreditation form -> payment modal, a table with sort/filter, phone width.
-5. Rollback: `cp -a <backup>/. /var/www/portal.zmc.org.zw/ && cd /var/www/portal.zmc.org.zw && php artisan view:clear`. Files that were new have no backup; delete them by hand.
+3. If the website-page migrations were never applied on the server, run them now:
+   ```bash
+   cd /var/www/portal.zmc.org.zw && php artisan migrate --force
+   ```
+   (The manifest includes migrations, so `deploy.sh` prints this reminder too.)
+4. Optional Blade compile check before deploying: `php portal/tools/blade_check.php <files>` (needs the server's `vendor/`).
+5. Smoke test in a browser (both light and dark theme): staff login, one dashboard per role, open a modal and press Esc, accreditation form -> payment modal, a table with sort/filter, phone width.
+6. Rollback: `cp -a <backup>/. /var/www/portal.zmc.org.zw/ && cd /var/www/portal.zmc.org.zw && php artisan view:clear`. Files that were new have no backup; delete them by hand.
 
 ## 2. Website
 
