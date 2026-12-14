@@ -48,7 +48,22 @@
                         @if($item->type === 'video')<video src="{{ asset('storage/'.$item->file_path) }}" class="w-100" style="height:160px;object-fit:cover" muted></video>
                         @else<img src="{{ asset('storage/'.$item->file_path) }}" class="card-img-top" style="height:160px;object-fit:cover" alt="{{ $item->title }}">@endif
                     @else<div class="d-flex align-items-center justify-content-center bg-light text-muted" style="height:160px"><i class="ri-video-line fs-1"></i></div>@endif
-                    <div class="card-body"><h3 class="h6 mb-1">{{ $item->title }}</h3><div class="small text-muted">{{ ucfirst($item->type) }}@if($item->category) · {{ $item->category }}@endif</div></div>
+                    <div class="card-body">
+                        <h3 class="h6 mb-1">{{ $item->title }}</h3>
+                        <div class="small text-muted">
+                            {{ ucfirst($item->type) }}@if($item->category) · {{ $item->category }}@endif
+                            @unless($item->is_published) · <span class="badge bg-secondary">Draft</span> @endunless
+                        </div>
+                        <div class="d-flex flex-wrap gap-2 mt-3">
+                            <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editMedia{{ $item->id }}">
+                                <i class="ri-edit-line"></i> Edit
+                            </button>
+                            <form method="POST" action="{{ route('staff.pr.gallery.destroy', $item) }}" onsubmit="return confirm('Delete this gallery item?')">
+                                @csrf @method('DELETE')
+                                <button class="btn btn-sm btn-outline-danger"><i class="ri-delete-bin-line"></i> Delete</button>
+                            </form>
+                        </div>
+                    </div>
                 </div></div>
             @empty
                 <div class="col-12 text-center text-muted p-5 bg-white rounded-4 shadow-sm">No gallery items yet.</div>
@@ -56,6 +71,69 @@
         </div>
         @if($media->hasPages())<div class="mt-4">{{ $media->links() }}</div>@endif
     </section>
+
+    @foreach($media as $item)
+        <div class="modal fade" id="editMedia{{ $item->id }}" tabindex="-1" aria-hidden="true">
+            <div class="modal-dialog modal-lg modal-dialog-centered">
+                <form class="modal-content" method="POST" action="{{ route('staff.pr.gallery.update', $item) }}" enctype="multipart/form-data">
+                    @csrf @method('PUT')
+                    <div class="modal-header">
+                        <h2 class="modal-title h5">Edit gallery item</h2>
+                        <button class="btn-close" data-bs-dismiss="modal" type="button"></button>
+                    </div>
+                    <div class="modal-body">
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">Media type</label>
+                                <select name="type" class="form-select">
+                                    <option value="image" @selected($item->type === 'image')>Picture</option>
+                                    <option value="video" @selected($item->type === 'video')>Video</option>
+                                </select>
+                            </div>
+                            <div class="col-md-5">
+                                <label class="form-label">Album / folder name</label>
+                                <input name="category" class="form-control" value="{{ $item->category }}">
+                            </div>
+                            <div class="col-md-4">
+                                <label class="form-label">Display order</label>
+                                <input name="display_order" type="number" min="0" class="form-control" value="{{ $item->display_order }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Title</label>
+                                <input name="title" required class="form-control" value="{{ $item->title }}">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Replace file <span class="text-muted small">(optional)</span></label>
+                                <input name="file" type="file" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Replace thumbnail <span class="text-muted small">(optional)</span></label>
+                                <input name="thumbnail" type="file" accept="image/*" class="form-control">
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label">Video URL <span class="text-muted small">(optional)</span></label>
+                                <input name="external_url" type="url" class="form-control" value="{{ $item->external_url }}">
+                            </div>
+                            <div class="col-md-6 d-flex align-items-end">
+                                <div class="form-check form-switch">
+                                    <input class="form-check-input" type="checkbox" name="is_published" value="1" @checked($item->is_published) id="edit_media_pub{{ $item->id }}">
+                                    <label class="form-check-label" for="edit_media_pub{{ $item->id }}">Published</label>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Description <span class="text-muted small">(optional)</span></label>
+                                <textarea name="description" class="form-control" rows="2">{{ $item->description }}</textarea>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn btn-light" data-bs-dismiss="modal" type="button">Cancel</button>
+                        <button class="btn btn-primary" type="submit">Save changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    @endforeach
 </div>
 @endsection
 

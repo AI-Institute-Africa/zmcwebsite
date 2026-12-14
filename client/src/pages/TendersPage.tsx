@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { ExternalLink, Loader2, FileText, Calendar, Tag, Search, Clock, Building2, ArrowRight } from "lucide-react";
+import { ExternalLink, FileText, Calendar, Tag, Search, Clock, Building2, ArrowRight } from "lucide-react";
 import PageHero from "../components/PageHero";
 import { portalApi, PRAZ_EGP_URL } from "../lib/api";
+import { ListRowSkeleton } from "../components/Loading";
 
 interface TendersPageProps {
   onNavigate: (page: string) => void;
@@ -114,9 +115,10 @@ export default function TendersPage({ onNavigate }: TendersPageProps) {
           </div>
 
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <Loader2 className="w-10 h-10 animate-spin text-primary" />
-              <p className="font-medium" style={{ color: "var(--neutral-500)" }}>Loading tender notices...</p>
+            <div className="space-y-3" aria-busy="true">
+              {[0, 1, 2, 3, 4].map((item) => (
+                <ListRowSkeleton key={item} />
+              ))}
             </div>
           ) : error ? (
             <div className="text-center py-20 bg-white rounded-3xl border" style={{ borderColor: "var(--neutral-100)", boxShadow: "var(--shadow-sm)" }}>

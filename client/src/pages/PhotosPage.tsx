@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
-import { Camera, ChevronLeft, ChevronRight, ZoomIn, Calendar, MapPin, Video, Play, Loader2, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, ZoomIn, Calendar, MapPin, Video, Play, X } from "lucide-react";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
+import { AlbumSkeleton } from "../components/Loading";
 
 interface PhotosPageProps {
   onNavigate: (page: string) => void;
@@ -63,9 +64,10 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
       <div className="py-12 md:py-16 px-4 md:px-8">
         <div className="max-w-[1200px] mx-auto">
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <Loader2 className="w-10 h-10 animate-spin" style={{ color: "var(--primary)" }} />
-              <p className="font-medium" style={{ color: "var(--neutral-500)" }}>Loading media...</p>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6" aria-busy="true">
+              {[0, 1, 2, 3, 4, 5].map((item) => (
+                <AlbumSkeleton key={item} />
+              ))}
             </div>
           ) : albums.length === 0 && videos.length === 0 ? (
             <div className="text-center py-20 bg-white rounded-3xl border" style={{ borderColor: "var(--neutral-100)" }}>

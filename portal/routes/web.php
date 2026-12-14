@@ -1418,6 +1418,12 @@ Route::prefix('portal/accreditation')
             Route::put('/downloads/{download}', [\App\Http\Controllers\Staff\PrOfficerController::class, 'updateDownload'])->name('downloads.update');
             Route::delete('/downloads/{download}', [\App\Http\Controllers\Staff\PrOfficerController::class, 'destroyDownload'])->name('downloads.destroy');
 
+            // Gallery / website media library
+            Route::get('/gallery', [\App\Http\Controllers\Staff\PrOfficerController::class, 'gallery'])->name('gallery');
+            Route::post('/gallery', [\App\Http\Controllers\Staff\PrOfficerController::class, 'storeGalleryItem'])->name('gallery.store');
+            Route::put('/gallery/{media}', [\App\Http\Controllers\Staff\PrOfficerController::class, 'updateMedia'])->name('gallery.update');
+            Route::delete('/gallery/{media}', [\App\Http\Controllers\Staff\PrOfficerController::class, 'destroyMedia'])->name('gallery.destroy');
+
             // Subscribers Management
             Route::get('/subscribers', [\App\Http\Controllers\Staff\PrOfficerController::class, 'subscribers'])->name('subscribers');
             Route::get('/subscribers/export-csv', [\App\Http\Controllers\Staff\PrOfficerController::class, 'exportSubscribersCSV'])->name('subscribers.export.csv');

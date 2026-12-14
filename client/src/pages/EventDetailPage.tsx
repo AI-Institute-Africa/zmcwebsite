@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { useParams } from "wouter";
-import { Calendar, MapPin, Clock, Loader2, Users, Mail, Phone, ExternalLink, Ticket } from "lucide-react";
+import { Calendar, MapPin, Clock, Users, Mail, Phone, ExternalLink, Ticket } from "lucide-react";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { portalApi, portalAssetUrl } from "../lib/api";
+import { DetailSkeleton, WatermarkImage } from "../components/Loading";
 
 interface EventDetailPageProps {
   onNavigate: (page: string) => void;
@@ -110,10 +111,7 @@ export default function EventDetailPage({ onNavigate }: EventDetailPageProps) {
           <BackLink label="Back to all events" onClick={() => onNavigate("events")} testId="button-back-events" />
 
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <Loader2 className="w-10 h-10 animate-spin" style={{ color: "var(--primary)" }} />
-              <p className="font-medium" style={{ color: "var(--neutral-500)" }}>Loading event...</p>
-            </div>
+            <DetailSkeleton />
           ) : notFound || !event ? (
             <div className="text-center py-20 bg-white rounded-3xl border" style={{ borderColor: "var(--neutral-100)" }}>
               <Calendar className="w-16 h-16 mx-auto mb-4" style={{ color: "var(--neutral-200)" }} />
@@ -124,7 +122,7 @@ export default function EventDetailPage({ onNavigate }: EventDetailPageProps) {
             <div className="bg-white rounded-2xl overflow-hidden" style={{ boxShadow: "var(--shadow-sm)", border: "1px solid var(--neutral-100)" }}>
               {event.image && (
                 <div className="relative w-full flex items-center justify-center overflow-hidden" style={{ background: "var(--neutral-100)" }}>
-                  <img src={event.image} alt={event.title} className="w-full max-h-[240px] md:max-h-[460px] object-contain" />
+                  <WatermarkImage src={event.image} alt={event.title} className="w-full" imgClassName="object-contain max-h-[240px] md:max-h-[460px]" eager />
                 </div>
               )}
               <div className="p-6 md:p-10">

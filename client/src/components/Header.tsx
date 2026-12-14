@@ -915,6 +915,15 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
           <div className="mt-4 pt-4 border-t" style={{ borderColor: "var(--neutral-200)" }}>
             <div className="flex items-center gap-2 text-sm mb-2" style={{ color: "var(--neutral-600)" }}>
               <Phone className="w-4 h-4" />
+              <span>
+                Hotline:{" "}
+                <a href="tel:+263719299150" className="font-semibold no-underline" style={{ color: "var(--primary)" }} data-testid="menu-hotline">
+                  0719 299 150
+                </a>
+              </span>
+            </div>
+            <div className="flex items-center gap-2 text-sm mb-2" style={{ color: "var(--neutral-600)" }}>
+              <Phone className="w-4 h-4" />
               +263 242 253509/10
             </div>
             <div className="flex items-center gap-2 text-sm" style={{ color: "var(--neutral-600)" }}>

@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Megaphone, AlertTriangle, Building2, Calendar, ChevronLeft, ChevronRight, Newspaper, Loader2, ExternalLink } from "lucide-react";
+import { Megaphone, AlertTriangle, Building2, Calendar, ChevronLeft, ChevronRight, Newspaper, ExternalLink } from "lucide-react";
 import { useLocation } from "wouter";
 import { useLanguage } from "../i18n/LanguageContext";
 import { portalApi, portalAssetUrl } from "../lib/api";
+import { Skeleton } from "./Loading";
 
 export default function NewsSlider() {
   const { t } = useLanguage();
@@ -87,10 +88,18 @@ export default function NewsSlider() {
 
   if (isLoading) {
     return (
-      <section className="py-20 px-8 flex items-center justify-center" style={{ background: "linear-gradient(180deg, var(--neutral-50) 0%, var(--white) 100%)" }}>
-        <div className="flex flex-col items-center gap-3">
-          <Loader2 className="w-10 h-10 animate-spin text-primary" />
-          <p className="text-sm font-medium" style={{ color: "var(--neutral-500)" }}>Loading latest news...</p>
+      <section className="py-20 px-8" style={{ background: "linear-gradient(180deg, var(--neutral-50) 0%, var(--white) 100%)" }} aria-busy="true">
+        <span className="sr-only">Loading latest news...</span>
+        <div className="max-w-[900px] mx-auto">
+          <div className="overflow-hidden rounded-xl" style={{ boxShadow: "0 4px 24px rgba(0,0,0,0.08)", border: "1px solid var(--neutral-200)" }}>
+            <Skeleton className="min-h-[320px] md:min-h-[340px] rounded-none" />
+            <div className="p-7 bg-white" style={{ borderTop: "3px solid var(--accent)" }}>
+              <Skeleton className="h-5 w-24 mb-3" />
+              <Skeleton className="h-7 w-3/4 mb-3" />
+              <Skeleton className="h-4 w-full mb-2" />
+              <Skeleton className="h-4 w-5/6" />
+            </div>
+          </div>
         </div>
       </section>
     );

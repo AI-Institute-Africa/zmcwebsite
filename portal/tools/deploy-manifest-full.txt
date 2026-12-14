@@ -29,6 +29,7 @@ app/Http/Controllers/Staff/PrOfficerController.php
 app/Http/Controllers/Staff/ResearchTrainingController.php
 app/Http/Controllers/Staff/StaffAuthController.php
 app/Http/Controllers/Staff/WebsiteMessagesController.php
+app/Http/Controllers/Staff/WebsitePeopleController.php
 app/Http/Controllers/Website/ComplaintsController.php
 app/Http/Middleware/SecurityHeaders.php
 app/Jobs/IntakeAutomation/AnalyzeUploadAuthenticity.php
@@ -39,6 +40,9 @@ app/Models/LevyRecord.php
 app/Models/MediaHouseStaff.php
 app/Models/RenewalApplication.php
 app/Models/User.php
+app/Models/WebsitePagePerson.php
+app/Models/WebsitePageSection.php
+app/Models/WebsitePageTitle.php
 app/Notifications/ComplaintStatusNotification.php
 app/Notifications/StaffExpiryDigestNotification.php
 app/Notifications/StaffLeftOrganisationNotification.php
@@ -61,6 +65,15 @@ config/filesystems.php
 config/intake-automation.php
 config/portal.php
 config/zmc.php
+database/migrations/2026_10_12_000001_create_website_page_people_table.php
+database/migrations/2026_10_22_000001_add_tier_to_website_page_people.php
+database/migrations/2026_10_23_000001_make_website_page_people_image_nullable.php
+database/migrations/2026_10_28_000001_create_website_page_sections_table.php
+database/migrations/2026_10_28_000002_create_website_page_titles_table.php
+database/migrations/2026_10_28_000003_add_section_and_title_to_website_page_people.php
+database/migrations/2026_10_28_000005_seed_website_page_sections_and_titles.php
+database/migrations/2026_11_13_000001_refresh_secretariat_and_gallery.php
+database/migrations/2026_11_13_000002_add_secretariat_edit_prompts.php
 database/migrations/2026_12_01_000001_add_phone_verified_and_widen_otp_on_users.php
 database/migrations/2026_12_01_000002_add_departure_fields_to_media_house_staff.php
 database/migrations/2026_12_01_000003_add_policy_consent_to_users.php
@@ -364,9 +377,12 @@ resources/views/staff/partials/status-chip.blade.php
 resources/views/staff/password-change.blade.php
 resources/views/staff/pr/contact_messages.blade.php
 resources/views/staff/pr/dashboard.blade.php
+resources/views/staff/pr/gallery.blade.php
 resources/views/staff/pr/messages/index.blade.php
 resources/views/staff/pr/messages/show.blade.php
 resources/views/staff/pr/subscribers.blade.php
+resources/views/staff/pr/website_people.blade.php
+resources/views/staff/pr/partials/website-person-card.blade.php
 resources/views/staff/production/card_preview.blade.php
 resources/views/staff/production/certificate_preview.blade.php
 resources/views/staff/production/dashboard.blade.php

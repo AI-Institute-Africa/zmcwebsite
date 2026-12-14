@@ -3,6 +3,7 @@ import { Scale, User, GraduationCap } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import { portalApi, portalPublicUrl } from "../lib/api";
+import { PersonCardSkeleton, WatermarkImage } from "../components/Loading";
 
 interface CommissionersPageProps {
   onNavigate: (page: string) => void;
@@ -52,6 +53,7 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
         setManagedPeople(people);
       } catch (error) {
         console.error("Unable to load managed commissioner profiles:", error);
+        setManagedPeople([]);
       }
     }
     fetchPeople();
@@ -112,7 +114,7 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
           }}
         >
           {image ? (
-            <img src={portalPublicUrl(image) || ""} alt={name || title} className="w-full h-full object-cover object-top" />
+            <WatermarkImage src={portalPublicUrl(image)} alt={name || title} className="w-full h-full" imgClassName="object-cover object-top" />
           ) : (
             <User className={`${iconSize} ${highlight ? "text-white" : ""}`} style={highlight ? {} : { color: "var(--neutral-400)" }} />
           )}
@@ -171,6 +173,14 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
             </p>
           </div>
 
+          {managedPeople === null && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 max-w-[1200px] mx-auto mb-12" aria-busy="true">
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
+                <PersonCardSkeleton key={item} />
+              ))}
+            </div>
+          )}
+
           {hasManagedPeople && (
             <div className="space-y-10 mb-12">
               {managedGroups.map((group) => (
@@ -199,7 +209,7 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
           )}
 
           {/* Chairperson - Top Level (static fallback) */}
-          {!hasManagedPeople && (
+          {!hasManagedPeople && managedPeople !== null && (
             <div className="flex justify-center mb-8 md:mb-10">
               <div className="max-w-[380px] w-full">
                 <PersonCard title={board.chair.title} scope={board.chair.scope} size="lg" highlight />
@@ -208,14 +218,14 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
           )}
 
           {/* Connecting Line */}
-          {!hasManagedPeople && (
+          {!hasManagedPeople && managedPeople !== null && (
             <div className="hidden md:flex justify-center mb-6">
               <div className="w-0.5 h-8" style={{ background: "var(--primary-light)" }} />
             </div>
           )}
 
           {/* Deputy Chairperson */}
-          {!hasManagedPeople && (
+          {!hasManagedPeople && managedPeople !== null && (
             <div className="flex justify-center mb-8 md:mb-10">
               <div className="max-w-[340px] w-full">
                 <PersonCard title={board.deputyChair.title} scope={board.deputyChair.scope} size="md" highlight />
@@ -224,14 +234,14 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
           )}
 
           {/* Connecting Line */}
-          {!hasManagedPeople && (
+          {!hasManagedPeople && managedPeople !== null && (
             <div className="hidden md:flex justify-center mb-6">
               <div className="w-0.5 h-8" style={{ background: "var(--neutral-300)" }} />
             </div>
           )}
 
           {/* Commissioners */}
-          {!hasManagedPeople && (
+          {!hasManagedPeople && managedPeople !== null && (
             <div className="mb-12">
               <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>
                 Commissioners

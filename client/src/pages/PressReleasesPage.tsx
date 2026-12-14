@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Newspaper, Calendar, Loader2, BellRing, ArrowRight } from "lucide-react";
+import { Newspaper, Calendar, BellRing, ArrowRight } from "lucide-react";
 import { useLocation, useParams } from "wouter";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { portalApi, portalAssetUrl } from "../lib/api";
+import { DetailSkeleton, EventCardSkeleton } from "../components/Loading";
 
 interface PressReleasesPageProps {
   onNavigate: (page: string) => void;
@@ -73,9 +74,9 @@ function PressReleaseDetail({ id }: { id: string }) {
         />
 
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-24 gap-4">
-            <Loader2 className="w-10 h-10 animate-spin text-primary" />
-            <p className="text-neutral-500 font-medium">Loading release...</p>
+          <div aria-busy="true">
+            <span className="sr-only">Loading release...</span>
+            <DetailSkeleton />
           </div>
         ) : error || !release ? (
           <div className="text-center py-20 bg-white rounded-3xl border border-neutral-100 shadow-sm max-w-[700px] mx-auto">
@@ -169,9 +170,10 @@ function PressReleaseList({ onNavigate }: PressReleasesPageProps) {
     <div className="py-12 md:py-16 px-4 md:px-8">
       <div className="max-w-[1000px] mx-auto">
         {isLoading ? (
-          <div className="flex flex-col items-center justify-center py-24 gap-4">
-            <Loader2 className="w-10 h-10 animate-spin text-primary" />
-            <p className="text-neutral-500 font-medium">Loading releases...</p>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6" aria-busy="true">
+            {[0, 1, 2, 3].map((item) => (
+              <EventCardSkeleton key={item} />
+            ))}
           </div>
         ) : error ? (
           <div className="text-center py-20 bg-white rounded-3xl border border-neutral-100 shadow-sm">

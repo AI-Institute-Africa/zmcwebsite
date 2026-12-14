@@ -774,8 +774,8 @@
       </li>
     @endif
 
-    {{-- PR Officer Section --}}
-    @if(!$showItOnly && !$isAdminPanel && $role === 'pr_officer')
+    {{-- PR Officer Section (Super Admin also manages website content) --}}
+    @if(!$showItOnly && ((!$isAdminPanel && $role === 'pr_officer') || $role === 'super_admin'))
       <li class="menu-title">
         Public Relations
       </li>
@@ -799,6 +799,12 @@
       <li class="{{ request()->routeIs('staff.pr.dashboard') && request('tab') === 'vacancies' ? 'active' : '' }}">
         <a href="{{ route('staff.pr.dashboard', ['tab' => 'vacancies']) }}"><i class="ri-briefcase-line"></i>
           <span>Vacancies</span></a>
+      </li>
+      <li class="{{ request()->routeIs('staff.pr.documents') ? 'active' : '' }}">
+        <a href="{{ route('staff.pr.documents') }}"><i class="ri-folder-2-line"></i> <span>Reports & Documents</span></a>
+      </li>
+      <li class="{{ request()->routeIs('staff.pr.gallery*') ? 'active' : '' }}">
+        <a href="{{ route('staff.pr.gallery') }}"><i class="ri-gallery-line"></i> <span>Gallery</span></a>
       </li>
       <li class="{{ request()->routeIs('staff.pr.website-people.*') ? 'active' : '' }}">
         <a href="{{ route('staff.pr.website-people.index') }}"><i class="ri-team-line"></i> <span>Commissioners & Secretariat</span></a>

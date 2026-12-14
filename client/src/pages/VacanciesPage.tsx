@@ -1,8 +1,9 @@
 import { useState, useEffect } from "react";
-import { Building2, Calendar, Loader2, Search, MapPin, FileText } from "lucide-react";
+import { Building2, Calendar, Search, MapPin, FileText } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import { portalApi } from "../lib/api";
+import { ListRowSkeleton } from "../components/Loading";
 
 interface VacanciesPageProps {
   onNavigate: (page: string) => void;
@@ -95,9 +96,10 @@ export default function VacanciesPage({ onNavigate }: VacanciesPageProps) {
           </div>
 
           {isLoading ? (
-            <div className="flex flex-col items-center justify-center py-20 gap-4">
-              <Loader2 className="w-10 h-10 animate-spin" style={{ color: "var(--primary)" }} />
-              <p className="font-medium" style={{ color: "var(--neutral-500)" }}>Loading opportunities...</p>
+            <div className="space-y-3" aria-busy="true">
+              {[0, 1, 2, 3, 4].map((item) => (
+                <ListRowSkeleton key={item} />
+              ))}
             </div>
           ) : error ? (
             <div className="text-center py-20 bg-white rounded-3xl border" style={{ borderColor: "var(--neutral-100)" }}>

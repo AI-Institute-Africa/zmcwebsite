@@ -1,9 +1,10 @@
 import { useState, useEffect } from "react";
-import { Calendar, MapPin, Clock, ArrowRight, CalendarDays, Trophy, GraduationCap, Users, Megaphone, Bell, Loader2 } from "lucide-react";
+import { Calendar, MapPin, Clock, ArrowRight, CalendarDays, Trophy, GraduationCap, Users, Megaphone, Bell } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import { useSubscribe } from "../components/SubscribeDialog";
 import { portalApi, portalAssetUrl } from "../lib/api";
+import { EventCardSkeleton, WatermarkImage } from "../components/Loading";
 
 interface EventsPageProps {
   onNavigate: (page: string) => void;
@@ -116,9 +117,10 @@ export default function EventsPage({ onNavigate }: EventsPageProps) {
             </div>
 
             {isLoading ? (
-              <div className="flex flex-col items-center justify-center py-20 gap-4">
-                <Loader2 className="w-10 h-10 animate-spin" style={{ color: "var(--primary)" }} />
-                <p className="font-medium" style={{ color: "var(--neutral-500)" }}>Loading events...</p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8" aria-busy="true">
+                {[0, 1, 2, 3].map((item) => (
+                  <EventCardSkeleton key={item} />
+                ))}
               </div>
             ) : error ? (
               <div className="text-center py-20 bg-white rounded-3xl border" style={{ borderColor: "var(--neutral-100)" }}>
@@ -151,11 +153,11 @@ export default function EventsPage({ onNavigate }: EventsPageProps) {
                     >
                       <div className="relative aspect-[16/10] overflow-hidden" style={{ background: "var(--primary-lighter)" }}>
                         {event.image ? (
-                          <img
+                          <WatermarkImage
                             src={event.image}
                             alt={event.title}
-                            loading="lazy"
-                            className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            className="w-full h-full"
+                            imgClassName="object-cover transition-transform duration-500 group-hover:scale-105"
                           />
                         ) : (
                           <div className="w-full h-full flex items-center justify-center">

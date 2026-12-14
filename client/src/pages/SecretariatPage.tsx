@@ -4,6 +4,7 @@ import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import zmcLogo from "@assets/zmc_logo-removebg-preview_1771225841865.png";
 import { portalApi, portalPublicUrl } from "../lib/api";
+import { PersonCardSkeleton, WatermarkImage } from "../components/Loading";
 
 
 interface SecretariatPageProps {
@@ -54,6 +55,7 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
         setManagedPeople(people);
       } catch (error) {
         console.error("Unable to load managed secretariat profiles:", error);
+        setManagedPeople([]);
       }
     }
     fetchPeople();
@@ -138,7 +140,7 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
           style={{ background: "var(--neutral-100)" }}
         >
           {photo ? (
-            <img src={photo} alt={title} className="w-full h-full object-cover object-top" />
+            <WatermarkImage src={photo} alt={title} className="w-full h-full" imgClassName="object-cover object-top" />
           ) : (
             <img src={zmcLogo} alt="Zimbabwe Media Commission logo" className="w-full h-full object-contain p-2" />
           )}
@@ -183,7 +185,13 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
             </p>
           </div>
 
-          {hasManagedPeople ? (
+          {managedPeople === null ? (
+            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" aria-busy="true">
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
+                <PersonCardSkeleton key={item} />
+              ))}
+            </div>
+          ) : hasManagedPeople ? (
             <div className="space-y-10 mb-12">
               {managedGroups.map((group, groupIndex) => (
                 <div key={group.key}>

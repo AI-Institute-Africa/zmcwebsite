@@ -134,6 +134,14 @@
 
   <div class="nav-section">Content System Control</div>
   @hasanyrole('super_admin')
+  <a class="nav-link {{ $is('staff.pr.documents') ? 'active' : '' }}" href="{{ Route::has('staff.pr.documents') ? route('staff.pr.documents') : '#' }}">
+    <span class="nav-icon"><i class="ri-folder-2-line"></i></span>
+    <span>Reports &amp; Documents</span>
+  </a>
+  <a class="nav-link {{ $is('staff.pr.gallery') ? 'active' : '' }}" href="{{ Route::has('staff.pr.gallery') ? route('staff.pr.gallery') : '#' }}">
+    <span class="nav-icon"><i class="ri-gallery-line"></i></span>
+    <span>Gallery</span>
+  </a>
   <a class="nav-link {{ $is('staff.pr.website-people') ? 'active' : '' }}" href="{{ Route::has('staff.pr.website-people.index') ? route('staff.pr.website-people.index') : '#' }}">
     <span class="nav-icon"><i class="ri-team-line"></i></span>
     <span>Commissioners &amp; Secretariat</span>
