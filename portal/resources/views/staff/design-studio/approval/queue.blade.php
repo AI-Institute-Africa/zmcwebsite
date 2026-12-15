@@ -152,14 +152,19 @@
 {{-- Render canvas thumbnails --}}
 @if($templates->count())
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
-<script>
-(function () {
-  const templates = @json($templates->items()->map(fn($t) => [
+@php
+  // Built here (not inside @json) because Blade cannot parse a multi-line closure in a directive,
+  // and ->items() is a plain array, so it is wrapped in collect() before mapping.
+  $thumbData = collect($templates->items())->map(fn ($t) => [
     'id'     => $t->id,
     'type'   => $t->type,
     'layout' => $t->layout_config,
     'bg'     => $t->backgroundUrl(),
-  ]));
+  ])->values();
+@endphp
+<script>
+(function () {
+  const templates = @json($thumbData);
 
   templates.forEach(function (tpl) {
     if (!tpl.layout) return;
