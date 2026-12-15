@@ -27,7 +27,7 @@
     <section class="card border-0 shadow-sm mb-4">
         <div class="card-header bg-white py-3">
             <h2 class="h5 mb-0 fw-bold">Reusable job titles</h2>
-            <small class="text-muted">These appear in the “Title” dropdown when adding a profile. “All pages” titles are available on both pages.</small>
+            <small class="text-muted">These appear in the “Title” dropdown when adding a profile. “All pages” titles are available on both pages. Rename a title here and every profile using it updates on the public site.</small>
         </div>
         <div class="card-body">
             <form method="POST" action="{{ route('staff.pr.website-people.titles.store') }}" class="row g-2 align-items-end mb-3">
@@ -45,18 +45,32 @@
                 <div class="col-md-3"><button class="btn btn-primary w-100" type="submit"><i class="ri-add-line me-1"></i>Add title</button></div>
             </form>
 
-            <div class="d-flex flex-wrap gap-2">
+            <div class="row g-2">
                 @forelse($titles as $title)
-                    <span class="badge text-bg-light border d-inline-flex align-items-center gap-2 py-2 px-3">
-                        <span>{{ $title->name }}</span>
-                        <small class="text-muted">{{ $title->page_key ? ($pages[$title->page_key] ?? $title->page_key) : 'All pages' }}</small>
-                        <form method="POST" action="{{ route('staff.pr.website-people.titles.destroy', $title) }}" class="d-inline" onsubmit="return confirm('Remove this title? Profiles keep their saved text.')">
-                            @csrf @method('DELETE')
-                            <button class="btn btn-sm btn-link text-danger p-0" type="submit" aria-label="Remove title {{ $title->name }}" title="Remove title"><i class="ri-close-line"></i></button>
-                        </form>
-                    </span>
+                    <div class="col-12 col-xl-6">
+                        <div class="d-flex gap-2 align-items-center border rounded-3 p-2 bg-light-subtle">
+                            <form method="POST" action="{{ route('staff.pr.website-people.titles.update', $title) }}" class="row g-2 align-items-center flex-grow-1">
+                                @csrf @method('PUT')
+                                <div class="col-5"><input class="form-control form-control-sm" name="name" maxlength="160" value="{{ $title->name }}" aria-label="Title name" required></div>
+                                <div class="col-4">
+                                    <select class="form-select form-select-sm" name="page_key" aria-label="Available on">
+                                        <option value="">All pages</option>
+                                        @foreach($pages as $key => $pageName)
+                                            <option value="{{ $key }}" @selected($title->page_key === $key)>{{ $pageName }}</option>
+                                        @endforeach
+                                    </select>
+                                </div>
+                                <div class="col-2"><input class="form-control form-control-sm" type="number" name="sort_order" min="0" max="255" value="{{ $title->sort_order }}" aria-label="Title order"></div>
+                                <div class="col-1"><button class="btn btn-sm btn-outline-primary w-100 px-0" type="submit" aria-label="Save title {{ $title->name }}" title="Save title"><i class="ri-save-line"></i></button></div>
+                            </form>
+                            <form method="POST" action="{{ route('staff.pr.website-people.titles.destroy', $title) }}" onsubmit="return confirm('Remove this title? Profiles keep their saved text.')">
+                                @csrf @method('DELETE')
+                                <button class="btn btn-sm btn-outline-danger" type="submit" aria-label="Remove title {{ $title->name }}" title="Remove title"><i class="ri-delete-bin-line"></i></button>
+                            </form>
+                        </div>
+                    </div>
                 @empty
-                    <span class="text-muted small">No titles yet. Add one above.</span>
+                    <div class="col-12 text-muted small">No titles yet. Add one above.</div>
                 @endforelse
             </div>
         </div>
