@@ -42,23 +42,6 @@ export default function PictureSlider({ pictures, alt, testId = "press-release-p
     if (event.key === "ArrowLeft") { event.preventDefault(); goTo(index - 1); }
   };
 
-  // Lightbox: Esc closes, arrows move, page behind does not scroll.
-  useEffect(() => {
-    if (lightbox === null) return;
-    const onKey = (event: KeyboardEvent) => {
-      if (event.key === "Escape") setLightbox(null);
-      if (event.key === "ArrowRight") setLightbox((i) => (i === null ? i : Math.min(count - 1, i + 1)));
-      if (event.key === "ArrowLeft") setLightbox((i) => (i === null ? i : Math.max(0, i - 1)));
-    };
-    const previousOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    window.addEventListener("keydown", onKey);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      document.body.style.overflow = previousOverflow;
-    };
-  }, [lightbox, count]);
-
   // Closing the lightbox leaves the slider on the picture that was being viewed.
   const closeLightbox = () => {
     if (lightbox !== null && lightbox !== index) goTo(lightbox);
@@ -133,63 +116,97 @@ export default function PictureSlider({ pictures, alt, testId = "press-release-p
       )}
 
       {lightbox !== null && (
-        <div
-          className="fixed inset-0 z-[1000] flex items-center justify-center"
-          style={{ background: "rgba(2, 6, 23, 0.94)" }}
-          role="dialog"
-          aria-modal="true"
-          aria-label="Picture viewer"
-          onClick={closeLightbox}
-          data-testid="picture-lightbox"
-        >
-          <img
-            src={pictures[lightbox]}
-            alt={altFor(lightbox)}
-            className="max-w-[94vw] max-h-[88vh] object-contain"
-            onClick={(event) => event.stopPropagation()}
-          />
-          <button
-            type="button"
-            className="absolute top-4 right-4 flex items-center justify-center w-11 h-11 rounded-full border-0 cursor-pointer text-white"
-            style={{ background: "rgba(255,255,255,0.15)" }}
-            onClick={(event) => { event.stopPropagation(); closeLightbox(); }}
-            aria-label="Close picture viewer"
-            data-testid="lightbox-close"
-            autoFocus
-          >
-            <X className="w-6 h-6" />
-          </button>
-          {count > 1 && (
-            <>
-              <button
-                type="button"
-                className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full border-0 cursor-pointer text-white disabled:opacity-0 disabled:pointer-events-none"
-                style={{ background: "rgba(255,255,255,0.15)" }}
-                onClick={(event) => { event.stopPropagation(); setLightbox((i) => Math.max(0, (i ?? 0) - 1)); }}
-                disabled={lightbox === 0}
-                aria-label="Previous picture"
-                data-testid="lightbox-prev"
-              >
-                <ChevronLeft className="w-7 h-7" />
-              </button>
-              <button
-                type="button"
-                className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full border-0 cursor-pointer text-white disabled:opacity-0 disabled:pointer-events-none"
-                style={{ background: "rgba(255,255,255,0.15)" }}
-                onClick={(event) => { event.stopPropagation(); setLightbox((i) => Math.min(count - 1, (i ?? 0) + 1)); }}
-                disabled={lightbox === count - 1}
-                aria-label="Next picture"
-                data-testid="lightbox-next"
-              >
-                <ChevronRight className="w-7 h-7" />
-              </button>
-              <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-sm font-semibold text-white/90">
-                {lightbox + 1} / {count}
-              </div>
-            </>
-          )}
-        </div>
+        <PictureLightbox pictures={pictures} index={lightbox} alt={alt} onIndexChange={setLightbox} onClose={closeLightbox} />
       )}
     </div>
+  );
+}
+
+interface PictureLightboxProps {
+  pictures: string[];
+  index: number;
+  alt: string;
+  onIndexChange: (index: number) => void;
+  onClose: () => void;
+}
+
+/** Full-size viewer: Esc closes, arrow keys move, the page behind does not scroll. */
+export function PictureLightbox({ pictures, index, alt, onIndexChange, onClose }: PictureLightboxProps) {
+  const count = pictures.length;
+  const altFor = (i: number) => (count > 1 ? `${alt} (picture ${i + 1} of ${count})` : alt);
+
+  useEffect(() => {
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") onClose();
+      if (event.key === "ArrowRight") onIndexChange(Math.min(count - 1, index + 1));
+      if (event.key === "ArrowLeft") onIndexChange(Math.max(0, index - 1));
+    };
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [index, count, onClose, onIndexChange]);
+
+  return (
+    <div
+      className="fixed inset-0 z-[1000] flex items-center justify-center"
+      style={{ background: "rgba(2, 6, 23, 0.94)" }}
+      role="dialog"
+      aria-modal="true"
+      aria-label="Picture viewer"
+      onClick={onClose}
+      data-testid="picture-lightbox"
+    >
+      <img
+        src={pictures[index]}
+        alt={altFor(index)}
+        className="max-w-[94vw] max-h-[88vh] object-contain"
+        onClick={(event) => event.stopPropagation()}
+      />
+      <button
+        type="button"
+        className="absolute top-4 right-4 flex items-center justify-center w-11 h-11 rounded-full border-0 cursor-pointer text-white"
+        style={{ background: "rgba(255,255,255,0.15)" }}
+        onClick={(event) => { event.stopPropagation(); onClose(); }}
+        aria-label="Close picture viewer"
+        data-testid="lightbox-close"
+        autoFocus
+      >
+        <X className="w-6 h-6" />
+      </button>
+      {count > 1 && (
+        <>
+          <button
+            type="button"
+            className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full border-0 cursor-pointer text-white disabled:opacity-0 disabled:pointer-events-none"
+            style={{ background: "rgba(255,255,255,0.15)" }}
+            onClick={(event) => { event.stopPropagation(); onIndexChange(Math.max(0, index - 1)); }}
+            disabled={index === 0}
+            aria-label="Previous picture"
+            data-testid="lightbox-prev"
+          >
+            <ChevronLeft className="w-7 h-7" />
+          </button>
+          <button
+            type="button"
+            className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full border-0 cursor-pointer text-white disabled:opacity-0 disabled:pointer-events-none"
+            style={{ background: "rgba(255,255,255,0.15)" }}
+            onClick={(event) => { event.stopPropagation(); onIndexChange(Math.min(count - 1, index + 1)); }}
+            disabled={index === count - 1}
+            aria-label="Next picture"
+            data-testid="lightbox-next"
+          >
+            <ChevronRight className="w-7 h-7" />
+          </button>
+          <div className="absolute bottom-4 left-1/2 -translate-x-1/2 text-sm font-semibold text-white/90">
+            {index + 1} / {count}
+          </div>
+        </>
+      )}
+    </div>
+
   );
 }

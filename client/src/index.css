@@ -505,3 +505,5 @@ a.active,
     animation: none;
   }
 }
+
+.article-body img { cursor: zoom-in; }

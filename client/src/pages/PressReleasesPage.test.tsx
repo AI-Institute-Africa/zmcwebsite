@@ -277,6 +277,27 @@ describe("PressReleasesPage", () => {
     expect(screen.getByTestId("slider-counter")).toHaveTextContent("1 / 2");
   });
 
+  it("opens pictures from the article text in the full-size viewer", async () => {
+    getSingleRecord.mockResolvedValue({
+      id: 17,
+      title: "Inline Viewer",
+      body: '<p><img src="https://portal.test/storage/a.png" alt="First inline"></p><p>Text</p><p><img src="https://portal.test/storage/b.png" alt="Second inline"></p>',
+      created_at: "2024-02-03T00:00:00Z",
+    });
+    renderDetail("/press-releases/17");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByAltText("First inline"));
+    const viewer = screen.getByTestId("picture-lightbox");
+    expect(viewer.querySelector("img")).toHaveAttribute("src", "https://portal.test/storage/a.png");
+
+    await user.click(screen.getByTestId("lightbox-next"));
+    expect(viewer.querySelector("img")).toHaveAttribute("src", "https://portal.test/storage/b.png");
+
+    await user.click(screen.getByTestId("lightbox-close"));
+    expect(screen.queryByTestId("picture-lightbox")).not.toBeInTheDocument();
+  });
+
   it("keeps the position/size classes of pictures placed inside the text", async () => {
     getSingleRecord.mockResolvedValue({
       id: 15,

@@ -4,7 +4,7 @@ import { useLocation, useParams } from "wouter";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { portalApi, portalAssetUrl } from "../lib/api";
-import PictureSlider from "../components/PictureSlider";
+import PictureSlider, { PictureLightbox } from "../components/PictureSlider";
 import { DetailSkeleton, EventCardSkeleton, LoadingStatus } from "../components/Loading";
 
 interface PressReleasesPageProps {
@@ -66,6 +66,17 @@ function PressReleaseDetail({ id }: { id: string }) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [, setLocation] = useLocation();
+  // Pictures placed inside the article text open in the same full-size viewer as the slider.
+  const [inlineViewer, setInlineViewer] = useState<{ pictures: string[]; index: number } | null>(null);
+
+  const openInlinePicture = (event: React.MouseEvent<HTMLDivElement>) => {
+    const target = event.target as HTMLElement;
+    if (target.tagName !== "IMG" || target.closest("a")) return;
+    const pictures = Array.from(event.currentTarget.querySelectorAll("img"));
+    const index = pictures.indexOf(target as HTMLImageElement);
+    if (index < 0) return;
+    setInlineViewer({ pictures: pictures.map((picture) => picture.currentSrc || picture.src), index });
+  };
 
   useEffect(() => {
     async function fetchDetail() {
@@ -134,11 +145,21 @@ function PressReleaseDetail({ id }: { id: string }) {
 
               <div
                 className={`article-body${containsHtml ? "" : " whitespace-pre-line"}`}
+                onClick={openInlinePicture}
                 dangerouslySetInnerHTML={containsHtml ? { __html: release.body } : undefined}
               >
                 {containsHtml ? undefined : release.body}
               </div>
             </div>
+            {inlineViewer && (
+              <PictureLightbox
+                pictures={inlineViewer.pictures}
+                index={inlineViewer.index}
+                alt={release.title}
+                onIndexChange={(index) => setInlineViewer((viewer) => (viewer ? { ...viewer, index } : viewer))}
+                onClose={() => setInlineViewer(null)}
+              />
+            )}
           </article>
         )}
       </div>
