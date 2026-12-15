@@ -4,6 +4,7 @@ import { useLocation, useParams } from "wouter";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { portalApi, portalAssetUrl } from "../lib/api";
+import PictureSlider from "../components/PictureSlider";
 import { DetailSkeleton, EventCardSkeleton, LoadingStatus } from "../components/Loading";
 
 interface PressReleasesPageProps {
@@ -84,8 +85,9 @@ function PressReleaseDetail({ id }: { id: string }) {
 
   const containsHtml = /<[a-zA-Z][\s\S]*>/.test(release?.body || "");
   const img = release ? imageUrl(release) : "";
-  // The first picture is the main one above; any further pictures (10 in total, counting those inside the text) follow the text.
-  const extraPictures: string[] = release ? attachedPictures(release).slice(1) : [];
+  // All attached pictures (10 in total, counting those inside the text) go in one slider at the top; the first is the main picture.
+  const pictures: string[] = release ? attachedPictures(release) : [];
+  const sliderPictures = pictures.length ? pictures : img ? [img] : [];
 
   return (
     <div className="py-12 md:py-16 px-4 md:px-8">
@@ -111,10 +113,8 @@ function PressReleaseDetail({ id }: { id: string }) {
             className="bg-white rounded-3xl overflow-hidden"
             style={{ boxShadow: "var(--shadow-lg)", border: "1px solid var(--neutral-100)" }}
           >
-            {img && (
-              <div className="relative h-[240px] md:h-[360px] w-full" style={{ background: "#0f172a" }}>
-                <img src={img} alt={release.image_alt_text || release.title} className="w-full h-full object-contain" />
-              </div>
+            {sliderPictures.length > 0 && (
+              <PictureSlider pictures={sliderPictures} alt={release.image_alt_text || release.title} />
             )}
             <div className="p-6 md:p-10">
               <span
@@ -138,26 +138,6 @@ function PressReleaseDetail({ id }: { id: string }) {
               >
                 {containsHtml ? undefined : release.body}
               </div>
-
-              {extraPictures.length > 0 && (
-                <div
-                  className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8"
-                  role="list"
-                  aria-label="Press release pictures"
-                  data-testid="press-release-pictures"
-                >
-                  {extraPictures.map((src, index) => (
-                    <a key={src} href={src} target="_blank" rel="noopener noreferrer" role="listitem" className="block overflow-hidden rounded-xl bg-neutral-100">
-                      <img
-                        src={src}
-                        alt={`${release.image_alt_text || release.title} (picture ${index + 2})`}
-                        loading="lazy"
-                        className="w-full h-48 md:h-56 object-cover"
-                      />
-                    </a>
-                  ))}
-                </div>
-              )}
             </div>
           </article>
         )}

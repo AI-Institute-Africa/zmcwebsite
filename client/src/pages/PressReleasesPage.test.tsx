@@ -191,7 +191,7 @@ describe("PressReleasesPage", () => {
     expect(screen.queryByText(/Read Full Release/i)).not.toBeInTheDocument();
   });
 
-  it("shows the extra press release pictures after the first (hero) image", async () => {
+  it("puts every attached picture in one slider at the top, with arrows and a counter", async () => {
     getSingleRecord.mockResolvedValue({
       id: 6,
       title: "Multi-picture Release",
@@ -203,14 +203,46 @@ describe("PressReleasesPage", () => {
 
     renderDetail("/press-releases/6");
 
-    const pictureGrid = await screen.findByTestId("press-release-pictures");
-    const pictures = pictureGrid.querySelectorAll("img");
-    expect(pictures).toHaveLength(2);
-    expect(pictures[0]).toHaveAttribute("src", "https://portal.test/content/news/two.jpg");
-    expect(pictures[1]).toHaveAttribute("src", "https://portal.test/content/news/three.jpg");
+    const slider = await screen.findByTestId("press-release-pictures");
+    const pictures = slider.querySelectorAll("img");
+    expect(pictures).toHaveLength(3);
+    expect(pictures[0]).toHaveAttribute("src", "https://portal.test/content/news/hero.jpg");
+    expect(pictures[2]).toHaveAttribute("src", "https://portal.test/content/news/three.jpg");
+    expect(screen.getByTestId("slider-counter")).toHaveTextContent("1 / 3");
+    expect(screen.getByTestId("slider-prev")).toBeDisabled();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId("slider-next"));
+    expect(screen.getByTestId("slider-counter")).toHaveTextContent("2 / 3");
+    expect(screen.getByTestId("slider-prev")).toBeEnabled();
+    await user.click(screen.getByTestId("slider-next"));
+    expect(screen.getByTestId("slider-next")).toBeDisabled();
   });
 
-  it("shows no extra pictures when the release has a single picture", async () => {
+  it("opens a full-size viewer when a slider picture is clicked and closes it with Escape", async () => {
+    getSingleRecord.mockResolvedValue({
+      id: 7,
+      title: "Lightbox Release",
+      body: "<p>Text</p>",
+      created_at: "2024-02-03T00:00:00Z",
+      image_path: "content/news/hero.jpg",
+      image_paths: ["content/news/hero.jpg", "content/news/two.jpg"],
+    });
+    renderDetail("/press-releases/7");
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByTestId("press-release-pictures-slide-0"));
+    const viewer = screen.getByTestId("picture-lightbox");
+    expect(viewer.querySelector("img")).toHaveAttribute("src", "https://portal.test/content/news/hero.jpg");
+
+    await user.click(screen.getByTestId("lightbox-next"));
+    expect(viewer.querySelector("img")).toHaveAttribute("src", "https://portal.test/content/news/two.jpg");
+
+    await user.keyboard("{Escape}");
+    expect(screen.queryByTestId("picture-lightbox")).not.toBeInTheDocument();
+  });
+
+  it("shows a single picture without arrows or counter", async () => {
     getSingleRecord.mockResolvedValue({
       id: 8,
       title: "Single Picture",
@@ -221,7 +253,28 @@ describe("PressReleasesPage", () => {
     });
     renderDetail("/press-releases/8");
     expect(await screen.findByText("Single Picture")).toBeInTheDocument();
-    expect(screen.queryByTestId("press-release-pictures")).not.toBeInTheDocument();
+    expect(screen.getByTestId("press-release-pictures").querySelectorAll("img")).toHaveLength(1);
+    expect(screen.queryByTestId("slider-next")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("slider-counter")).not.toBeInTheDocument();
+  });
+
+  it("keeps pictures placed inside the article text separate from the top slider", async () => {
+    getSingleRecord.mockResolvedValue({
+      id: 16,
+      title: "Inline And Slider",
+      body: '<p>Before.</p><p><img src="https://portal.test/storage/inline.png" alt="Inline photo" class="zmc-img-center zmc-img-l"></p><p>After.</p>',
+      created_at: "2024-02-03T00:00:00Z",
+      image_path: "content/news/hero.jpg",
+      image_paths: ["content/news/hero.jpg", "content/news/two.jpg"],
+    });
+    renderDetail("/press-releases/16");
+
+    const slider = await screen.findByTestId("press-release-pictures");
+    expect(slider.querySelectorAll("img")).toHaveLength(2);
+    const inline = screen.getByAltText("Inline photo");
+    expect(slider.contains(inline)).toBe(false);
+    expect(inline.closest(".article-body")).not.toBeNull();
+    expect(screen.getByTestId("slider-counter")).toHaveTextContent("1 / 2");
   });
 
   it("keeps the position/size classes of pictures placed inside the text", async () => {
