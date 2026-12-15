@@ -30,6 +30,22 @@ class Controller extends BaseController
         return $path;
     }
 
+    /**
+     * Store a file that is published on the public website (news images,
+     * notices, events, tenders, downloads, media gallery). Unlike applicant
+     * documents these must live on the public disk so /storage can serve them.
+     */
+    protected function storePublicContentFile(UploadedFile $file, string $directory, string $filename): string
+    {
+        $path = $file->storeAs($directory, $filename, 'public');
+
+        if (!$path || !\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+            throw new \RuntimeException('The uploaded file could not be saved. Please try uploading it again.');
+        }
+
+        return $path;
+    }
+
     protected function uploadFileRules(array $extensions, int $maxKb, string $presence = 'nullable'): array
     {
         return [

@@ -21,7 +21,7 @@ npm run build                   # -> dist/index.cjs, dist/public/
 
 ## 1. Portal
 
-**Use `portal/tools/deploy-manifest-full.txt` (427 files)** — the only portal deploy manifest. (Partial manifests were removed: they omitted `layouts/portal.blade.php`, `public/css/zmc-dark.css` and the favicons, so pages loaded without matching assets.)
+**Use `portal/tools/deploy-manifest-full.txt` (414 files)** — the only portal deploy manifest. (Partial manifests were removed: they omitted `layouts/portal.blade.php`, `public/css/zmc-dark.css` and the favicons, so pages loaded without matching assets.)
 
 1. Copy the `portal/` folder to the server (e.g. `~/portal-src`), plus nothing else.
 2. On the server:

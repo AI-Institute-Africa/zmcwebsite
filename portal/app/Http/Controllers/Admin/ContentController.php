@@ -73,7 +73,7 @@ class ContentController extends Controller
 
     private function storePublicUpload(\Illuminate\Http\UploadedFile $file, string $folder): string
     {
-        return $this->storePublicFile($file, $folder, FileType::safeHashName($file));
+        return $this->storePublicContentFile($file, $folder, FileType::safeHashName($file));
     }
 
     private function publicDiskRoot(string $path = ''): string

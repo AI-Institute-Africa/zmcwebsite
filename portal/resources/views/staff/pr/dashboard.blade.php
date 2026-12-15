@@ -1722,6 +1722,50 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
         sync();
     });
 
+    const imageButton = wrapper.querySelector('[data-editor-image]');
+    const imageInput = wrapper.querySelector('[data-editor-image-input]');
+    if (imageButton && imageInput) {
+        imageButton.addEventListener('mousedown', event => event.preventDefault());
+        imageButton.addEventListener('click', function() {
+            saveRange();
+            imageInput.click();
+        });
+        imageInput.addEventListener('change', async function() {
+            const file = this.files && this.files[0];
+            if (!file) return;
+            const formData = new FormData();
+            formData.append('image', file);
+            imageButton.disabled = true;
+            try {
+                const response = await fetch(imageButton.dataset.uploadUrl, {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': imageButton.dataset.csrf,
+                        'Accept': 'application/json',
+                    },
+                    body: formData,
+                });
+                if (!response.ok) throw new Error('Upload failed');
+                const data = await response.json();
+                editor.focus();
+                if (savedRange) {
+                    const selection = window.getSelection();
+                    selection.removeAllRanges();
+                    selection.addRange(savedRange);
+                }
+                document.execCommand('insertImage', false, data.url);
+                saveRange();
+                sync();
+            } catch (error) {
+                console.error('Inline image upload failed:', error);
+                alert('The image could not be uploaded. Please try again.');
+            } finally {
+                imageButton.disabled = false;
+                this.value = '';
+            }
+        });
+    }
+
     editor.closest('form')?.addEventListener('submit', sync);
 });
 

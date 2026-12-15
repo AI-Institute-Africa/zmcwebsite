@@ -1,9 +1,11 @@
 app/Console/Commands/CleanExpiredDrafts.php
 app/Console/Commands/ProcessAccreditationExpiries.php
+app/Console/Commands/PublishContentStorage.php
 app/Console/Commands/SystemSmokeTest.php
 app/Http/Controllers/AccreditationPortalController.php
 app/Http/Controllers/Admin/ContentController.php
 app/Http/Controllers/Admin/NewsController.php
+app/Http/Controllers/Api/PrOfficerApiController.php
 app/Http/Controllers/Api/PublicContentController.php
 app/Http/Controllers/Api/WebsiteApiController.php
 app/Http/Controllers/Auth/ApplicantOtpController.php

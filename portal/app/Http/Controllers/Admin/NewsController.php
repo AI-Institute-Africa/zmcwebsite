@@ -48,11 +48,11 @@ class NewsController extends Controller
     {
         if ($request->hasFile('image')) {
             $img = $request->file('image');
-            $data['image_path'] = $this->storePublicFile($img, 'content/news/images', FileType::safeHashName($img));
+            $data['image_path'] = $this->storePublicContentFile($img, 'content/news/images', FileType::safeHashName($img));
         }
         if ($request->hasFile('attachment')) {
             $f = $request->file('attachment');
-            $data['attachment_path'] = $this->storePublicFile($f, 'content/news/attachments', FileType::safeHashName($f));
+            $data['attachment_path'] = $this->storePublicContentFile($f, 'content/news/attachments', FileType::safeHashName($f));
             $data['attachment_original_name'] = $f->getClientOriginalName();
             $data['attachment_mime'] = FileType::safeUploadedMime($f);
         }

@@ -883,7 +883,7 @@ class PrOfficerApiController extends Controller
 
         if ($request->hasFile('file')) {
             $f = $request->file('file');
-            $data['file_path']          = $this->storePublicFile($f, 'content/downloads', FileType::safeHashName($f));
+            $data['file_path']          = $this->storePublicContentFile($f, 'content/downloads', FileType::safeHashName($f));
             $data['file_original_name'] = $f->getClientOriginalName();
             $data['file_mime']          = FileType::safeUploadedMime($f);
             $data['file_size_bytes']    = $f->getSize();
@@ -924,7 +924,7 @@ class PrOfficerApiController extends Controller
         if ($request->hasFile('file')) {
             $this->deleteFileIfExists($download->file_path);
             $f = $request->file('file');
-            $data['file_path']          = $this->storePublicFile($f, 'content/downloads', FileType::safeHashName($f));
+            $data['file_path']          = $this->storePublicContentFile($f, 'content/downloads', FileType::safeHashName($f));
             $data['file_original_name'] = $f->getClientOriginalName();
             $data['file_mime']          = FileType::safeUploadedMime($f);
             $data['file_size_bytes']    = $f->getSize();
@@ -952,11 +952,11 @@ class PrOfficerApiController extends Controller
     {
         if ($request->hasFile('image')) {
             $img = $request->file('image');
-            $data['image_path'] = $this->storePublicFile($img, $folder . '/images', FileType::safeHashName($img));
+            $data['image_path'] = $this->storePublicContentFile($img, $folder . '/images', FileType::safeHashName($img));
         }
         if ($request->hasFile('attachment')) {
             $f = $request->file('attachment');
-            $data['attachment_path']          = $this->storePublicFile($f, $folder . '/attachments', FileType::safeHashName($f));
+            $data['attachment_path']          = $this->storePublicContentFile($f, $folder . '/attachments', FileType::safeHashName($f));
             $data['attachment_original_name'] = $f->getClientOriginalName();
             $data['attachment_mime']          = FileType::safeUploadedMime($f);
         }
@@ -989,7 +989,7 @@ class PrOfficerApiController extends Controller
 
         foreach ($incomingImages as $image) {
             if ($image) {
-                $paths[] = $this->storePublicFile($image, 'content/news/images', FileType::safeHashName($image));
+                $paths[] = $this->storePublicContentFile($image, 'content/news/images', FileType::safeHashName($image));
             }
         }
 
@@ -1013,7 +1013,10 @@ class PrOfficerApiController extends Controller
 
     private function deleteFileIfExists(?string $path): void
     {
-        if ($path) Storage::disk('public')->delete($path);
+        if (!$path) return;
+        Storage::disk('public')->delete($path);
+        // Files uploaded while public content was mis-stored on the private disk.
+        Storage::disk('local')->delete($path);
     }
 
     private function withFileUrls(array $arr): array

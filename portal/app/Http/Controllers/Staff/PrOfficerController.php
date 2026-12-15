@@ -394,7 +394,9 @@ class PrOfficerController extends Controller
 
     private function storePublicUpload(\Illuminate\Http\UploadedFile $file, string $folder): string
     {
-        return $this->storePublicFile($file, $folder, FileType::safeHashName($file));
+        // News, notices, events, tenders, downloads and gallery media are all
+        // served on the public website, so they belong on the public disk.
+        return $this->storePublicContentFile($file, $folder, FileType::safeHashName($file));
     }
 
     private function publicDiskRoot(string $path = ''): string
@@ -411,6 +413,8 @@ class PrOfficerController extends Controller
         }
 
         Storage::disk('public')->delete($path);
+        // Files uploaded while public content was mis-stored on the private disk.
+        Storage::disk('local')->delete($path);
     }
 
     /**
