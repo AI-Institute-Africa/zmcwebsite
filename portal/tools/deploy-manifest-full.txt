@@ -371,6 +371,7 @@ resources/views/staff/pr/messages/index.blade.php
 resources/views/staff/pr/messages/show.blade.php
 resources/views/staff/pr/subscribers.blade.php
 resources/views/staff/pr/website_people.blade.php
+resources/views/staff/pr/partials/rich-text-editor.blade.php
 resources/views/staff/pr/partials/website-person-card.blade.php
 resources/views/staff/production/card_preview.blade.php
 resources/views/staff/production/certificate_preview.blade.php

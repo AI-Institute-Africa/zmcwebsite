@@ -478,6 +478,7 @@ class PrOfficerController extends Controller
 
         $data['category'] = $this->normalizeNewsCategory($data['category']);
         $data['body'] = NewsBodySanitizer::clean($data['body']);
+        $this->assertBodyImageLimit($data['body']);
         $data['slug'] = $data['slug'] ?? News::makeSlug($data['title']);
         $data['is_published'] = (bool)($data['is_published'] ?? true);
         $data['published_at'] = $data['published_at'] ?? ($data['is_published'] ? now() : null);
@@ -524,6 +525,7 @@ class PrOfficerController extends Controller
 
         $data['category'] = $this->normalizeNewsCategory($data['category']);
         $data['body'] = NewsBodySanitizer::clean($data['body']);
+        $this->assertBodyImageLimit($data['body']);
         if (($news->title ?? null) !== $data['title']) {
             $data['slug'] = $data['slug'] ?? News::makeSlug($data['title']);
         }
@@ -589,6 +591,19 @@ class PrOfficerController extends Controller
 
         $paths = array_values(array_unique($paths));
         return ['image_paths' => $paths, 'image_path' => $paths[0] ?? null];
+    }
+
+    /** Pictures placed inside the article text (the gallery of up to 10 is separate). */
+    private const NEWS_BODY_IMAGE_LIMIT = 5;
+
+    private function assertBodyImageLimit(string $cleanBody): void
+    {
+        $count = preg_match_all('/<img\b/i', $cleanBody);
+        if ($count > self::NEWS_BODY_IMAGE_LIMIT) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'body' => 'The article text can contain at most ' . self::NEWS_BODY_IMAGE_LIMIT . ' pictures (it has ' . $count . '). Remove some from the text, or add them to the Article Images gallery instead.',
+            ]);
+        }
     }
 
     private function validateNewsImageCapacity(Request $request, ?News $news, bool $replacingPrimary): void

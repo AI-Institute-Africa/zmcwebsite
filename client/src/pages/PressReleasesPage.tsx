@@ -62,6 +62,12 @@ function PressReleaseDetail({ id }: { id: string }) {
 
   const containsHtml = /<[a-zA-Z][\s\S]*>/.test(release?.body || "");
   const img = release ? imageUrl(release) : "";
+  // The first image is the hero above; any further gallery images (up to 10 in total) follow the article text.
+  const galleryImages: string[] = release
+    ? Array.from(new Set<string>((Array.isArray(release.image_paths) ? release.image_paths : []).slice(1)))
+        .map((path) => portalAssetUrl(path))
+        .filter((url): url is string => Boolean(url))
+    : [];
 
   return (
     <div className="py-12 md:py-16 px-4 md:px-8">
@@ -114,6 +120,26 @@ function PressReleaseDetail({ id }: { id: string }) {
               >
                 {containsHtml ? undefined : release.body}
               </div>
+
+              {galleryImages.length > 0 && (
+                <div
+                  className="grid grid-cols-1 sm:grid-cols-2 gap-3 mt-8"
+                  role="list"
+                  aria-label="Press release pictures"
+                  data-testid="press-release-gallery"
+                >
+                  {galleryImages.map((src, index) => (
+                    <a key={src} href={src} target="_blank" rel="noopener noreferrer" role="listitem" className="block overflow-hidden rounded-xl bg-neutral-100">
+                      <img
+                        src={src}
+                        alt={`${release.image_alt_text || release.title} (picture ${index + 2})`}
+                        loading="lazy"
+                        className="w-full h-48 md:h-56 object-cover"
+                      />
+                    </a>
+                  ))}
+                </div>
+              )}
             </div>
           </article>
         )}

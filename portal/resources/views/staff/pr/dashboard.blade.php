@@ -878,7 +878,7 @@
                     <div class="col-12"><label class="form-label fw-semibold small">Title <span class="text-danger">*</span></label><input class="form-control rounded-3" name="title" required></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Slug / URL Alias</label><input class="form-control rounded-3" name="slug" placeholder="Auto-generated from title" maxlength="200"></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Excerpt / Summary</label><input class="form-control rounded-3" name="excerpt" maxlength="160" placeholder="Short preview (max 160 characters)"></div>
-                    <div class="col-12">@include('staff.pr.partials.rich-text-editor', ['id' => 'news_body_new', 'name' => 'body', 'label' => 'Article Body', 'required' => true, 'value' => ''])</div>
+                    <div class="col-12">@include('staff.pr.partials.rich-text-editor', ['id' => 'news_body_new', 'name' => 'body', 'label' => 'Article Body', 'required' => true, 'maxImages' => 5, 'value' => ''])</div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold small">News Category <span class="text-danger">*</span></label>
                         <select class="form-select rounded-3" name="category" required>
@@ -917,7 +917,8 @@
                     <div class="col-md-6"><label class="form-label fw-semibold small">Source / Reference</label><input class="form-control rounded-3" name="source_reference" placeholder="e.g. ZMC Statement, Parliament of Zimbabwe"></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Meta Description</label><textarea class="form-control rounded-3" rows="3" name="meta_description" placeholder="SEO description"></textarea></div>
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold small">Article Images (up to 10)</label>
+                        <label class="form-label fw-semibold small">Article Images — gallery (up to 10)</label>
+                        <div class="form-text mt-0 mb-1">Shown with the article. You can also place up to 5 pictures inside the text with the editor's image button.</div>
                         <input class="form-control rounded-3" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
                     </div>
                     <div class="col-md-6">
@@ -1100,7 +1101,7 @@
                     <div class="col-12"><label class="form-label fw-semibold small">Title <span class="text-danger">*</span></label><input class="form-control rounded-3" name="title" value="{{ $n->title }}" required></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Slug / URL Alias</label><input class="form-control rounded-3" name="slug" value="{{ $n->slug }}" maxlength="200"></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Excerpt / Summary</label><input class="form-control rounded-3" name="excerpt" value="{{ $n->excerpt }}" maxlength="160" placeholder="Short preview (max 160 characters)"></div>
-                    <div class="col-12">@include('staff.pr.partials.rich-text-editor', ['id' => 'news_body_' . $n->id, 'name' => 'body', 'label' => 'Article Body', 'required' => true, 'value' => $n->body])</div>
+                    <div class="col-12">@include('staff.pr.partials.rich-text-editor', ['id' => 'news_body_' . $n->id, 'name' => 'body', 'label' => 'Article Body', 'required' => true, 'maxImages' => 5, 'value' => $n->body])</div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold small">News Category</label>
                         <select class="form-select rounded-3" name="category">
@@ -1135,7 +1136,8 @@
                     <div class="col-md-6"><label class="form-label fw-semibold small">Source / Reference</label><input class="form-control rounded-3" name="source_reference" value="{{ $n->source_reference }}" placeholder="e.g. ZMC Statement, Parliament of Zimbabwe"></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Meta Description</label><textarea class="form-control rounded-3" rows="3" name="meta_description" placeholder="SEO description">{{ $n->meta_description }}</textarea></div>
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold small">Add Images (up to 10 total)</label>
+                        <label class="form-label fw-semibold small">Add Images — gallery (up to 10 total)</label>
+                        <div class="form-text mt-0 mb-1">Up to 5 more pictures can sit inside the article text via the editor's image button.</div>
                         <input class="form-control rounded-3" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
                         @php $newsImages = array_values(array_unique(array_filter(array_merge((array) $n->image_paths, [$n->image_path])))); @endphp
                         @if($newsImages)
@@ -1672,7 +1674,15 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
             savedRange = selection.getRangeAt(0).cloneRange();
         }
     };
-    const sync = () => { output.value = editor.innerHTML; };
+    const maxImages = parseInt(wrapper.dataset.maxImages || '0', 10);
+    const imageCounter = wrapper.querySelector('[data-editor-image-count]');
+    const updateImageCount = () => {
+        if (!maxImages || !imageCounter) return;
+        const used = editor.querySelectorAll('img').length;
+        imageCounter.textContent = 'Pictures in text: ' + used + ' of ' + maxImages;
+        imageCounter.classList.toggle('text-danger', used > maxImages);
+    };
+    const sync = () => { output.value = editor.innerHTML; updateImageCount(); };
     ['keyup', 'mouseup', 'focus'].forEach(eventName => editor.addEventListener(eventName, saveRange));
     editor.addEventListener('input', sync);
     editor.addEventListener('paste', function(event) {
@@ -1727,6 +1737,10 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
     if (imageButton && imageInput) {
         imageButton.addEventListener('mousedown', event => event.preventDefault());
         imageButton.addEventListener('click', function() {
+            if (maxImages && editor.querySelectorAll('img').length >= maxImages) {
+                alert('You can place at most ' + maxImages + ' pictures inside the article text. Remove one first, or add more pictures to the Article Images gallery (up to 10 in total).');
+                return;
+            }
             saveRange();
             imageInput.click();
         });
@@ -1745,7 +1759,24 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
                     },
                     body: formData,
                 });
-                if (!response.ok) throw new Error('Upload failed');
+                if (!response.ok) {
+                    let reason = 'The server rejected the image (error ' + response.status + ').';
+                    if (response.status === 419) {
+                        reason = 'Your session has expired. Please reload the page and try again.';
+                    } else if (response.status === 413) {
+                        reason = 'The image is too large for the server. Please use a smaller image (under 5 MB).';
+                    } else if (response.status === 401 || response.status === 403) {
+                        reason = 'You are not allowed to upload images. Please sign in again.';
+                    } else if (response.status === 404) {
+                        reason = 'The image upload service was not found. Please contact IT support.';
+                    } else {
+                        try {
+                            const body = await response.json();
+                            reason = (body.errors && body.errors.image && body.errors.image[0]) || body.message || reason;
+                        } catch (parseError) { /* keep the default reason */ }
+                    }
+                    throw new Error(reason);
+                }
                 const data = await response.json();
                 editor.focus();
                 if (savedRange) {
@@ -1758,7 +1789,7 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
                 sync();
             } catch (error) {
                 console.error('Inline image upload failed:', error);
-                alert('The image could not be uploaded. Please try again.');
+                alert('The image could not be uploaded. ' + (error && error.message ? error.message : 'Please try again.'));
             } finally {
                 imageButton.disabled = false;
                 this.value = '';
@@ -1766,7 +1797,14 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
         });
     }
 
-    editor.closest('form')?.addEventListener('submit', sync);
+    editor.closest('form')?.addEventListener('submit', function(event) {
+        sync();
+        if (maxImages && editor.querySelectorAll('img').length > maxImages) {
+            event.preventDefault();
+            alert('The article text has more than ' + maxImages + ' pictures. Please remove some, or move them to the Article Images gallery.');
+        }
+    });
+    updateImageCount();
 });
 
 document.querySelectorAll('[data-article-preview]').forEach(function(button) {
