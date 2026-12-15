@@ -31,7 +31,12 @@ class PrOfficerController extends Controller
 
     public function contactMessages() { $messages = \App\Models\Complaint::where('type', 'enquiry')->latest()->paginate(20); return view('staff.pr.contact_messages', compact('messages')); }
 
-    public function gallery() { $media = WebsiteMediaItem::latest()->paginate(24); return view('staff.pr.gallery', compact('media')); }
+    public function gallery()
+    {
+        $media = WebsiteMediaItem::latest()->paginate(24);
+        $albums = \App\Support\GalleryAlbums::summaries();
+        return view('staff.pr.gallery', compact('media', 'albums'));
+    }
 
     public function storeGalleryItem(Request $request)
     {
@@ -42,11 +47,15 @@ class PrOfficerController extends Controller
             'category' => ['nullable', 'string', 'max:100'],
             'album' => ['nullable', 'string', 'max:100'],
             'location' => ['nullable', 'string', 'max:200'],
+            'event_date' => ['nullable', 'date', 'before_or_equal:today'],
             'file' => $this->galleryFileRules((string) $request->input('type')),
             'files' => ['nullable', 'array', 'max:50'],
             'files.*' => $this->galleryFileRules((string) $request->input('type')),
+            'captions' => ['nullable', 'array', 'max:50'],
+            'captions.*' => ['nullable', 'string', 'max:300'],
+            'cover_index' => ['nullable', 'integer', 'min:0', 'max:49'],
             'external_url' => ['nullable', 'url', 'max:2048'],
-        ], [], ['file' => 'file', 'files.*' => 'file']);
+        ], [], ['file' => 'file', 'files.*' => 'file', 'captions.*' => 'caption']);
 
         $uploads = [];
         if ($request->hasFile('files')) {
@@ -69,20 +78,31 @@ class PrOfficerController extends Controller
 
         $category = trim((string) ($data['album'] ?? $data['category'] ?? '')) ?: null;
         $created = 0;
-        foreach ($uploads as $file) {
-            WebsiteMediaItem::create([
+        $captions = array_values((array) ($data['captions'] ?? []));
+        $createdItems = [];
+        foreach ($uploads as $index => $file) {
+            $storedPath = $this->storePublicUpload($file, 'website/media');
+            $createdItems[$index] = WebsiteMediaItem::create([
                 'type' => $data['type'],
                 'title' => $data['title'],
                 'description' => $data['description'] ?? null,
                 'category' => $category,
                 'location' => trim((string) ($data['location'] ?? '')) ?: null,
-                'file_path' => $this->storePublicUpload($file, 'website/media'),
+                'event_date' => $data['event_date'] ?? null,
+                'caption' => $data['type'] === 'image' ? (trim((string) ($captions[$index] ?? '')) ?: null) : null,
+                'file_path' => $storedPath,
+                'thumbnail_path' => $data['type'] === 'image' ? \App\Support\GalleryThumbnail::make($storedPath) : null,
                 'external_url' => null,
                 'is_published' => true,
                 'published_at' => now(),
                 'created_by' => Auth::id(),
             ]);
             $created++;
+        }
+
+        // The picture PR chose as the album cover (only when one was chosen; otherwise the album keeps its cover).
+        if ($data['type'] === 'image' && isset($data['cover_index'], $createdItems[(int) $data['cover_index']])) {
+            $this->makeAlbumCover($createdItems[(int) $data['cover_index']]);
         }
 
         if (!$uploads && $data['type'] === 'video' && !empty($data['external_url'])) {
@@ -1287,8 +1307,10 @@ class PrOfficerController extends Controller
             'type'          => ['required', 'in:image,video'],
             'title'         => ['required', 'string', 'max:200'],
             'description'   => ['nullable', 'string', 'max:10000'],
+            'caption'       => ['nullable', 'string', 'max:300'],
             'category'      => ['nullable', 'string', 'max:100'],
             'location'      => ['nullable', 'string', 'max:200'],
+            'event_date'    => ['nullable', 'date', 'before_or_equal:today'],
             'external_url'  => ['nullable', 'url', 'max:2048'],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_published'  => ['nullable', 'boolean'],
@@ -1313,6 +1335,8 @@ class PrOfficerController extends Controller
             'description'   => $data['description'] ?? null,
             'category'      => $data['category'] ?? null,
             'location'      => trim((string) ($data['location'] ?? '')) ?: null,
+            'caption'       => $data['type'] === 'image' ? (trim((string) ($data['caption'] ?? '')) ?: null) : null,
+            'event_date'    => $data['event_date'] ?? null,
             'external_url'  => $data['external_url'] ?? null,
             'display_order' => (int) ($data['display_order'] ?? 0),
             'is_published'  => (bool) ($data['is_published'] ?? true),
@@ -1369,8 +1393,10 @@ class PrOfficerController extends Controller
             'type'          => ['required', 'in:image,video'],
             'title'         => ['required', 'string', 'max:200'],
             'description'   => ['nullable', 'string', 'max:10000'],
+            'caption'       => ['nullable', 'string', 'max:300'],
             'category'      => ['nullable', 'string', 'max:100'],
             'location'      => ['nullable', 'string', 'max:200'],
+            'event_date'    => ['nullable', 'date', 'before_or_equal:today'],
             'external_url'  => ['nullable', 'url', 'max:2048'],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_published'  => ['nullable', 'boolean'],
@@ -1400,6 +1426,8 @@ class PrOfficerController extends Controller
         $media->description = $data['description'] ?? null;
         $media->category = $data['category'] ?? null;
         $media->location = trim((string) ($data['location'] ?? '')) ?: null;
+        $media->caption = $data['type'] === 'image' ? (trim((string) ($data['caption'] ?? '')) ?: null) : null;
+        $media->event_date = $data['event_date'] ?? null;
         $media->external_url = $data['external_url'] ?? null;
         $media->display_order = (int) ($data['display_order'] ?? 0);
         $media->is_published = (bool) ($data['is_published'] ?? false);
@@ -1410,6 +1438,9 @@ class PrOfficerController extends Controller
         }
         if ($request->hasFile('thumbnail')) {
             $media->thumbnail_path = $this->storePublicUpload($request->file('thumbnail'), 'website-media/thumbnails');
+        } elseif ($upload && $media->type === 'image') {
+            // A replaced picture gets a fresh small copy for the website's cards.
+            $media->thumbnail_path = \App\Support\GalleryThumbnail::make($media->file_path);
         }
 
         $media->save();
@@ -1423,6 +1454,84 @@ class PrOfficerController extends Controller
         \App\Support\AuditTrail::log('website_media_update', $media, ['type' => $media->type, 'title' => $media->title]);
 
         return back()->with('success', 'Gallery item updated successfully.');
+    }
+
+    /** Make this picture its album's cover, or take the cover mark off again (the album then falls back to its first picture). */
+    public function toggleMediaCover(WebsiteMediaItem $media)
+    {
+        if ($media->type !== 'image') {
+            return back()->with('error', 'Only pictures can be an album cover.');
+        }
+
+        $wasCover = (bool) $media->is_cover;
+        if ($wasCover) {
+            $media->update(['is_cover' => false]);
+            $message = 'Cover removed. The album will use its first picture.';
+        } else {
+            $this->makeAlbumCover($media);
+            $message = '"' . $media->title . '" is now the cover of the album "' . $media->albumKey() . '".';
+        }
+
+        \App\Support\AuditTrail::log('website_media_cover', null, ['media_id' => $media->id, 'is_cover' => !$wasCover]);
+        return back()->with('success', $message);
+    }
+
+    /** Rename an album and set its location, date and description on all of its pictures at once. */
+    public function updateAlbum(Request $request)
+    {
+        $data = $request->validate([
+            'album'       => ['required', 'string', 'max:200'],
+            'new_name'    => ['required', 'string', 'max:100'],
+            'description' => ['nullable', 'string', 'max:2000'],
+            'location'    => ['nullable', 'string', 'max:200'],
+            'event_date'  => ['nullable', 'date', 'before_or_equal:today'],
+        ]);
+
+        $count = \App\Support\GalleryAlbums::updateAlbum($data['album'], $data['new_name'], $data['description'] ?? null, $data['location'] ?? null, $data['event_date'] ?? null);
+        if ($count === 0) {
+            return back()->with('error', 'That album was not found. It may have been renamed or deleted.');
+        }
+
+        \App\Support\AuditTrail::log('website_album_update', null, ['album' => $data['album'], 'new_name' => $data['new_name'], 'pictures' => $count]);
+        return back()->with('success', 'Album "' . trim($data['new_name']) . '" updated (' . $count . ' ' . ($count === 1 ? 'picture' : 'pictures') . ').');
+    }
+
+    /** Delete an album: every picture in it, with the files. */
+    public function destroyAlbum(Request $request)
+    {
+        $data = $request->validate(['album' => ['required', 'string', 'max:200']]);
+
+        $count = \App\Support\GalleryAlbums::deleteAlbum($data['album']);
+        if ($count === 0) {
+            return back()->with('error', 'That album was not found.');
+        }
+
+        \App\Support\AuditTrail::log('website_album_delete', null, ['album' => $data['album'], 'pictures' => $count]);
+        return back()->with('success', 'Album "' . $data['album'] . '" deleted (' . $count . ' ' . ($count === 1 ? 'picture' : 'pictures') . ').');
+    }
+
+    /** One action on several selected gallery items: delete, publish, unpublish or move to an album. */
+    public function bulkMedia(Request $request)
+    {
+        $data = $request->validate([
+            'ids'    => ['required', 'array', 'min:1', 'max:200'],
+            'ids.*'  => ['integer'],
+            'action' => ['required', 'in:delete,publish,unpublish,move'],
+            'album'  => ['required_if:action,move', 'nullable', 'string', 'max:100'],
+        ], ['ids.required' => 'Tick at least one picture or video first.', 'album.required_if' => 'Type the name of the album to move the pictures to.']);
+
+        $count = \App\Support\GalleryAlbums::bulk($data['ids'], $data['action'], $data['album'] ?? null);
+
+        \App\Support\AuditTrail::log('website_media_bulk', null, ['action' => $data['action'], 'count' => $count, 'ids' => $data['ids']]);
+        $verbs = ['delete' => 'deleted', 'publish' => 'published', 'unpublish' => 'hidden from the website', 'move' => 'moved to "' . trim((string) ($data['album'] ?? '')) . '"'];
+        return back()->with('success', $count . ' ' . ($count === 1 ? 'item' : 'items') . ' ' . $verbs[$data['action']] . '.');
+    }
+
+    /** One cover per album: clear it on the other pictures of the album, then mark this one. */
+    private function makeAlbumCover(WebsiteMediaItem $media): void
+    {
+        WebsiteMediaItem::inAlbumOf($media)->where('id', '!=', $media->id)->where('is_cover', true)->update(['is_cover' => false]);
+        $media->update(['is_cover' => true]);
     }
 
     public function destroyMedia(WebsiteMediaItem $media)

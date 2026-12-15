@@ -882,7 +882,7 @@ class WebsiteApiController extends Controller
             ->when($data['type'] ?? null, fn ($query, $type) => $query->where('type', $type))
             ->when($data['category'] ?? null, fn ($query, $category) => $query->where('category', $category))
             ->when($data['search'] ?? null, fn ($query, $search) => $query->where(fn ($q) => $q->where('title', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%")))
-            ->orderBy('display_order')->latest('published_at')
+            ->orderBy('display_order')->latest('published_at')->orderBy('id')
             ->paginate($data['limit'] ?? 15);
 
         $items->setCollection($items->getCollection()->map(fn (WebsiteMediaItem $item) => $this->formatPublicMedia($item)));
@@ -1005,7 +1005,8 @@ class WebsiteApiController extends Controller
 
     private function formatPublicMedia(WebsiteMediaItem $item): array
     {
-        $data = $item->only(['id', 'type', 'title', 'description', 'category', 'location', 'external_url', 'published_at', 'display_order']);
+        $data = $item->only(['id', 'type', 'title', 'description', 'caption', 'category', 'location', 'is_cover', 'external_url', 'published_at', 'display_order']);
+        $data['event_date'] = $item->event_date?->format('Y-m-d');
         $data['file_url'] = $item->file_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($item->file_path) : null;
         $data['thumbnail_url'] = $item->thumbnail_path ? \Illuminate\Support\Facades\Storage::disk('public')->url($item->thumbnail_path) : null;
         return $data;

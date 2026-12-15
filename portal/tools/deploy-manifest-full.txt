@@ -45,6 +45,9 @@ app/Models/RenewalApplication.php
 app/Models/User.php
 app/Models/WebsiteDownload.php
 app/Models/WebsiteMediaItem.php
+app/Support/GalleryThumbnail.php
+app/Support/GalleryAlbums.php
+app/Console/Commands/GalleryThumbnails.php
 app/Models/WebsiteMagazineIssue.php
 app/Models/WebsitePagePerson.php
 app/Models/WebsitePageSection.php
@@ -422,4 +425,6 @@ database/migrations/2026_12_15_000001_add_static_path_to_website_downloads.php
 database/migrations/2026_12_15_000002_import_builtin_website_downloads.php
 database/migrations/2026_12_15_000003_create_website_magazine_issues_table.php
 database/migrations/2026_12_15_000004_add_location_to_website_media_items.php
+database/migrations/2026_12_15_000005_add_caption_and_cover_to_website_media_items.php
+database/migrations/2026_12_15_000006_add_event_date_to_website_media_items.php
 resources/views/admin/partials/sidebar.blade.php

@@ -1,9 +1,11 @@
-import { useState, useEffect } from "react";
-import { Camera, ChevronLeft, ChevronRight, ZoomIn, Calendar, MapPin, Video, Play, X, Images } from "lucide-react";
+import { useState, useEffect, useRef } from "react";
+import { createPortal } from "react-dom";
+import { Camera, ChevronLeft, ChevronRight, ZoomIn, Calendar, MapPin, Video, Play, X, Images, Maximize2 } from "lucide-react";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { AlbumSkeleton, LoadingStatus } from "../components/Loading";
 import { portalApi } from "../lib/api";
+import { PictureLightbox } from "../components/PictureSlider";
 
 interface PhotosPageProps {
   onNavigate: (page: string) => void;
@@ -12,7 +14,11 @@ interface PhotosPageProps {
 interface GalleryPhoto {
   id: string;
   url: string;
+  /** A small copy for cards and grids; the full picture is only loaded in the viewer. */
+  thumb?: string;
+  /** What PR wrote for this one picture (not the album description). */
   caption?: string;
+  isCover?: boolean;
 }
 
 interface GalleryAlbum {
@@ -22,6 +28,7 @@ interface GalleryAlbum {
   location?: string;
   description?: string;
   cover?: string;
+  coverId?: string;
   photos: GalleryPhoto[];
 }
 
@@ -58,7 +65,8 @@ const videoEmbed = (link?: string | null): { embedUrl: string; thumbnail?: strin
 
 const formatMediaDate = (value?: string | null) => {
   if (!value) return undefined;
-  const date = new Date(value);
+  // A plain date (2026-11-30) is read as that calendar day, not as midnight UTC.
+  const date = new Date(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value);
   return Number.isNaN(date.getTime())
     ? undefined
     : date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
@@ -86,6 +94,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [selectedAlbum, setSelectedAlbum] = useState<string | null>(null);
   const [activePhoto, setActivePhoto] = useState(0);
+  const [fullscreen, setFullscreen] = useState(false);
   const [playingVideo, setPlayingVideo] = useState<VideoRecord | null>(null);
 
   useEffect(() => {
@@ -98,37 +107,53 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
         const images = items.filter((item: any) => item.type === "image");
         const videoItems = items.filter((item: any) => item.type === "video");
 
-        const grouped = new Map<string, { photos: GalleryPhoto[]; date?: string; location?: string; description?: string }>();
+        const grouped = new Map<string, { photos: GalleryPhoto[]; date?: string; eventDate?: string; location?: string; description?: string }>();
         for (const item of images) {
           // An album is named by the "Album name" PR typed; when that was left empty, by the upload's Title.
           const category = (item.category && String(item.category).trim()) || (item.title && String(item.title).trim()) || "General";
-          const entry = grouped.get(category) || { photos: [], date: undefined, location: undefined, description: undefined };
+          const entry = grouped.get(category) || { photos: [], date: undefined, eventDate: undefined, location: undefined, description: undefined };
           entry.photos.push({
             id: String(item.id),
             url: item.file_url,
-            caption: item.description,
+            thumb: item.thumbnail_url || undefined,
+            caption: item.caption && String(item.caption).trim() ? String(item.caption).trim() : undefined,
+            isCover: Boolean(item.is_cover),
           });
           if (!entry.date && item.published_at) entry.date = item.published_at;
+          // The day the pictures were taken, when PR entered it; otherwise the upload date is shown.
+          if (!entry.eventDate && item.event_date) entry.eventDate = item.event_date;
           // An album shows the first location its pictures were given.
           if (!entry.location && item.location && String(item.location).trim()) entry.location = String(item.location).trim();
           if (!entry.description && item.description && String(item.description).trim()) entry.description = String(item.description).trim();
           grouped.set(category, entry);
         }
 
+        // Newest first by the event date PR entered (the upload date only when none was entered),
+        // so rolling an album back to its real date moves it to where it belongs.
+        const time = (value?: string) => {
+          const parsed = value ? Date.parse(/^\d{4}-\d{2}-\d{2}$/.test(value) ? `${value}T12:00:00` : value) : NaN;
+          return Number.isNaN(parsed) ? 0 : parsed;
+        };
         setAlbums(
-          Array.from(grouped.entries()).map(([title, { photos, date, location, description }]) => ({
-            id: title,
-            title,
-            date: formatMediaDate(date),
-            location,
-            description,
-            cover: photos[0]?.url,
-            photos,
-          })),
+          Array.from(grouped.entries())
+            .sort(([, a], [, b]) => time(b.eventDate ?? b.date) - time(a.eventDate ?? a.date))
+            .map(([title, { photos, date, eventDate, location, description }]) => ({
+              id: title,
+              title,
+              date: formatMediaDate(eventDate) ?? formatMediaDate(date),
+              location,
+              description,
+              // The picture PR chose as the cover; otherwise the first one.
+              cover: (photos.find((photo) => photo.isCover) ?? photos[0])?.thumb || (photos.find((photo) => photo.isCover) ?? photos[0])?.url,
+              coverId: (photos.find((photo) => photo.isCover) ?? photos[0])?.id,
+              photos,
+            })),
         );
 
         setVideos(
-          videoItems.map((item: any) => {
+          [...videoItems]
+            .sort((a: any, b: any) => time(b.event_date ?? b.published_at) - time(a.event_date ?? a.published_at))
+            .map((item: any) => {
             // An uploaded file wins; otherwise the pasted link (YouTube/Vimeo embed, or a direct video URL).
             const embed = item.file_url ? null : videoEmbed(item.external_url);
             return {
@@ -137,7 +162,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
               url: item.file_url || (embed ? "" : item.external_url || ""),
               embedUrl: embed?.embedUrl,
               thumbnail: item.thumbnail_url || embed?.thumbnail,
-              date: formatMediaDate(item.published_at),
+              date: formatMediaDate(item.event_date) ?? formatMediaDate(item.published_at),
               location: item.location ? String(item.location).trim() || undefined : undefined,
             };
           }),
@@ -166,6 +191,45 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
   };
 
   const currentPhoto = activeAlbum ? activeAlbum.photos[activePhoto] : null;
+  const photoCount = activeAlbum?.photos.length ?? 0;
+
+  // Arrow keys move through the open album (not while typing somewhere).
+  useEffect(() => {
+    if (!activeAlbum || photoCount < 2 || fullscreen) return; // the full-screen viewer has its own keys
+    const onKey = (event: KeyboardEvent) => {
+      const target = event.target as HTMLElement | null;
+      if (target && (target.isContentEditable || ["INPUT", "TEXTAREA", "SELECT"].includes(target.tagName))) return;
+      if (event.key === "ArrowLeft") navigatePhoto(-1);
+      if (event.key === "ArrowRight") navigatePhoto(1);
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  });
+
+  // Load the neighbouring pictures ahead of time so moving to them does not show an empty frame.
+  useEffect(() => {
+    if (!activeAlbum || photoCount < 2) return;
+    for (const offset of [1, -1]) {
+      const neighbour = activeAlbum.photos[(activePhoto + offset + photoCount) % photoCount];
+      if (neighbour?.url) new Image().src = neighbour.url;
+    }
+  }, [activeAlbum, activePhoto, photoCount]);
+
+  // Swipe left/right on a phone.
+  const swipeStart = useRef<{ x: number; y: number } | null>(null);
+  const onSwipeStart = (event: React.TouchEvent) => {
+    const touch = event.touches[0];
+    swipeStart.current = touch ? { x: touch.clientX, y: touch.clientY } : null;
+  };
+  const onSwipeEnd = (event: React.TouchEvent) => {
+    const start = swipeStart.current;
+    swipeStart.current = null;
+    const touch = event.changedTouches[0];
+    if (!start || !touch) return;
+    const dx = touch.clientX - start.x;
+    const dy = touch.clientY - start.y;
+    if (Math.abs(dx) > 50 && Math.abs(dx) > Math.abs(dy) * 1.5) navigatePhoto(dx < 0 ? 1 : -1);
+  };
 
   return (
     <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
@@ -202,7 +266,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 mb-16">
                 {albums.map((album) => {
-                  const side = album.photos.slice(1, 3);
+                  const side = album.photos.filter((photo) => photo.id !== album.coverId).slice(0, 2);
                   const collage = side.length === 2;
                   return (
                     <button
@@ -217,7 +281,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                     >
                       <div className={`relative overflow-hidden bg-neutral-200 h-52 md:h-60 ${collage ? "grid grid-cols-3 grid-rows-2 gap-0.5" : ""}`}>
                         <img
-                          src={album.cover || album.photos?.[0]?.url}
+                          src={album.cover || album.photos?.[0]?.thumb || album.photos?.[0]?.url}
                           alt={album.title}
                           loading="lazy"
                           className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${collage ? "col-span-2 row-span-2" : ""}`}
@@ -226,7 +290,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                           side.map((photo) => (
                             <img
                               key={photo.id}
-                              src={photo.url}
+                              src={photo.thumb || photo.url}
                               alt=""
                               loading="lazy"
                               className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
@@ -443,35 +507,71 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
 
               {currentPhoto && (
                 <div
-                  className="rounded-2xl overflow-hidden mb-6 bg-neutral-900 relative"
+                  className="rounded-2xl overflow-hidden mb-6 bg-neutral-900"
                   style={{ boxShadow: "var(--shadow-md)" }}
                   data-testid="inline-photo-viewer"
                 >
-                  <div className="aspect-[16/10] md:aspect-[16/9] flex items-center justify-center">
-                    <img src={currentPhoto.url} alt={currentPhoto.caption} className="w-full h-full object-contain" />
+                  <div
+                    className="relative aspect-[4/3] sm:aspect-[16/10] md:aspect-[16/9] flex items-center justify-center select-none"
+                    onTouchStart={onSwipeStart}
+                    onTouchEnd={onSwipeEnd}
+                    style={{ touchAction: "pan-y" }}
+                  >
+                    <img
+                      key={currentPhoto.id}
+                      src={currentPhoto.url}
+                      alt={currentPhoto.caption || activeAlbum.title}
+                      draggable={false}
+                      className="w-full h-full object-contain cursor-zoom-in"
+                      onClick={() => setFullscreen(true)}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setFullscreen(true)}
+                      className="absolute top-3 left-3 w-9 h-9 rounded-full flex items-center justify-center text-white bg-black/55 hover:bg-black/75 border-none cursor-pointer touch-manipulation"
+                      aria-label="View picture full screen"
+                      data-testid="button-fullscreen"
+                    >
+                      <Maximize2 className="w-4 h-4" />
+                    </button>
+                    {photoCount > 1 && (
+                      <>
+                        <div
+                          className="absolute top-3 right-3 bg-black/55 text-white text-xs px-2.5 py-1 rounded-full pointer-events-none"
+                          data-testid="photo-counter"
+                        >
+                          {activePhoto + 1} / {photoCount}
+                        </div>
+                        <button
+                          type="button"
+                          onClick={() => navigatePhoto(-1)}
+                          className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-white bg-black/55 hover:bg-black/75 active:bg-black/80 border-none cursor-pointer touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                          aria-label="Previous photo"
+                          data-testid="button-lightbox-prev"
+                        >
+                          <ChevronLeft className="w-6 h-6" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => navigatePhoto(1)}
+                          className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-white bg-black/55 hover:bg-black/75 active:bg-black/80 border-none cursor-pointer touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                          aria-label="Next photo"
+                          data-testid="button-lightbox-next"
+                        >
+                          <ChevronRight className="w-6 h-6" />
+                        </button>
+                      </>
+                    )}
                   </div>
-                  <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/75 to-transparent p-4 md:p-6">
-                    <p className="text-white text-sm md:text-base m-0">{currentPhoto.caption}</p>
-                    <p className="text-white/60 text-xs md:text-sm mt-1 mb-0">
-                      Photo {activePhoto + 1} of {activeAlbum.photos.length}
+                  {/* Same height for every picture of the album, so the page below does not jump while moving between pictures. */}
+                  {activeAlbum.photos.some((photo) => photo.caption) && (
+                    <p
+                      className="text-white/90 text-sm md:text-base m-0 px-4 py-3 md:px-6 min-h-[5.5rem] md:min-h-[4.5rem] line-clamp-3"
+                      data-testid="photo-caption"
+                    >
+                      {currentPhoto.caption}
                     </p>
-                  </div>
-                  <button
-                    onClick={() => navigatePhoto(-1)}
-                    className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center text-white bg-black/50 hover:bg-black/70 border-none cursor-pointer transition-colors"
-                    aria-label="Previous photo"
-                    data-testid="button-lightbox-prev"
-                  >
-                    <ChevronLeft className="w-6 h-6" />
-                  </button>
-                  <button
-                    onClick={() => navigatePhoto(1)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full flex items-center justify-center text-white bg-black/50 hover:bg-black/70 border-none cursor-pointer transition-colors"
-                    aria-label="Next photo"
-                    data-testid="button-lightbox-next"
-                  >
-                    <ChevronRight className="w-6 h-6" />
-                  </button>
+                  )}
                 </div>
               )}
 
@@ -484,7 +584,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                     style={{ outline: index === activePhoto ? "3px solid var(--primary)" : "none" }}
                     data-testid={`photo-${photo.id}`}
                   >
-                    <img src={photo.url} alt={photo.caption} loading="lazy" className="w-full h-full object-cover" />
+                    <img src={photo.thumb || photo.url} alt={photo.caption || activeAlbum.title} loading="lazy" className="w-full h-full object-cover" />
                     <div className="absolute inset-0 bg-black/0 group-hover:bg-black/25 transition-all" />
                   </button>
                 ))}
@@ -493,6 +593,21 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
           ) : null}
         </div>
       </div>
+      {fullscreen &&
+        activeAlbum &&
+        currentPhoto &&
+        // Straight into <body>, so the page's slide-in animation cannot trap the fixed overlay.
+        createPortal(
+          <PictureLightbox
+            pictures={activeAlbum.photos.map((photo) => photo.url)}
+            index={activePhoto}
+            alt={activeAlbum.title}
+            caption={currentPhoto.caption}
+            onIndexChange={setActivePhoto}
+            onClose={() => setFullscreen(false)}
+          />,
+          document.body,
+        )}
     </div>
   );
 }

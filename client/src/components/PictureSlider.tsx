@@ -126,12 +126,14 @@ interface PictureLightboxProps {
   pictures: string[];
   index: number;
   alt: string;
+  /** Optional text shown under the picture (e.g. a gallery caption). */
+  caption?: string;
   onIndexChange: (index: number) => void;
   onClose: () => void;
 }
 
 /** Full-size viewer: Esc closes, arrow keys move, the page behind does not scroll. */
-export function PictureLightbox({ pictures, index, alt, onIndexChange, onClose }: PictureLightboxProps) {
+export function PictureLightbox({ pictures, index, alt, caption, onIndexChange, onClose }: PictureLightboxProps) {
   const count = pictures.length;
   const altFor = (i: number) => (count > 1 ? `${alt} (picture ${i + 1} of ${count})` : alt);
 
@@ -205,6 +207,14 @@ export function PictureLightbox({ pictures, index, alt, onIndexChange, onClose }
             {index + 1} / {count}
           </div>
         </>
+      )}
+      {caption && (
+        <p
+          className={`absolute left-1/2 -translate-x-1/2 w-[min(92vw,720px)] text-center text-sm md:text-base text-white/90 m-0 ${count > 1 ? "bottom-12" : "bottom-5"}`}
+          data-testid="lightbox-caption"
+        >
+          {caption}
+        </p>
       )}
     </div>
 

@@ -137,6 +137,201 @@ describe("PhotosPage", () => {
     });
   });
 
+  describe("viewer, captions and cover", () => {
+    beforeEach(() => {
+      window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    });
+    const pic = (id: number, extra: Record<string, unknown> = {}) => ({
+      id, type: "image", title: "Conference", category: "Kadoma", file_url: `/storage/${id}.jpg`, published_at: "2026-12-01T08:00:00Z", ...extra,
+    });
+    const openAlbum = async (items: any[]) => {
+      getMediaMock.mockResolvedValue({ data: items });
+      const user = userEvent.setup();
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+      await user.click(await screen.findByTestId("album-card-Kadoma"));
+      await screen.findByTestId("inline-photo-viewer");
+      return user;
+    };
+
+    it("shows each picture's own caption, not the album description", async () => {
+      await openAlbum([
+        pic(1, { description: "Album story", caption: "Opening remarks" }),
+        pic(2, { description: "Album story", caption: "Panel discussion" }),
+      ]);
+      expect(screen.getByTestId("photo-caption")).toHaveTextContent("Opening remarks");
+      expect(screen.getByTestId("text-album-description")).toHaveTextContent("Album story");
+      expect(screen.getByTestId("photo-caption")).not.toHaveTextContent("Album story");
+    });
+
+    it("has no caption bar when no picture has a caption", async () => {
+      await openAlbum([pic(1, { description: "Album story" }), pic(2)]);
+      expect(screen.queryByTestId("photo-caption")).toBeNull();
+    });
+
+    it("keeps the caption bar (empty) for pictures without a caption once any picture has one", async () => {
+      const user = await openAlbum([pic(1, { caption: "First" }), pic(2)]);
+      await user.click(screen.getByTestId("button-lightbox-next"));
+      expect(screen.getByTestId("photo-caption")).toBeInTheDocument();
+      expect(screen.getByTestId("photo-caption")).toHaveTextContent("");
+      expect(screen.getByTestId("photo-counter")).toHaveTextContent("2 / 2");
+    });
+
+    it("moves with the arrow buttons and the keyboard arrows, wrapping around", async () => {
+      const user = await openAlbum([pic(1), pic(2), pic(3)]);
+      const shown = () => screen.getByTestId("inline-photo-viewer").querySelector("img")!.getAttribute("src");
+      expect(shown()).toBe("/storage/1.jpg");
+      await user.click(screen.getByTestId("button-lightbox-prev"));
+      expect(shown()).toBe("/storage/3.jpg");
+      await user.keyboard("{ArrowRight}");
+      expect(shown()).toBe("/storage/1.jpg");
+      await user.keyboard("{ArrowLeft}");
+      expect(shown()).toBe("/storage/3.jpg");
+    });
+
+    it("hides the arrows and counter when the album has a single picture", async () => {
+      await openAlbum([pic(1)]);
+      expect(screen.queryByTestId("button-lightbox-next")).toBeNull();
+      expect(screen.queryByTestId("button-lightbox-prev")).toBeNull();
+      expect(screen.queryByTestId("photo-counter")).toBeNull();
+    });
+
+    it("uses the chosen cover as the album cover, and the first picture when none was chosen", async () => {
+      getMediaMock.mockResolvedValue({
+        data: [
+          pic(1), pic(2, { is_cover: true }), pic(3), pic(4),
+          pic(5, { category: "Other" }), pic(6, { category: "Other" }),
+        ],
+      });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      const chosen = await screen.findByTestId("album-card-Kadoma");
+      const imgs = Array.from(chosen.querySelectorAll("img")).map((i) => i.getAttribute("src"));
+      expect(imgs[0]).toBe("/storage/2.jpg"); // large picture = the cover
+      expect(imgs).not.toContain(undefined);
+      expect(imgs.slice(1)).toEqual(["/storage/1.jpg", "/storage/3.jpg"]); // the other pictures, cover not repeated
+
+      const other = screen.getByTestId("album-card-Other");
+      expect(other.querySelector("img")).toHaveAttribute("src", "/storage/5.jpg");
+    });
+  });
+
+  describe("thumbnails, event date and full screen", () => {
+    beforeEach(() => {
+      window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    });
+    const pic = (id: number, extra: Record<string, unknown> = {}) => ({
+      id, type: "image", title: "Conference", category: "Kadoma", file_url: `/storage/${id}.jpg`, thumbnail_url: `/storage/thumbs/${id}.jpg`, published_at: "2026-12-15T08:00:00Z", ...extra,
+    });
+
+    it("uses the small copies on the album card and the full pictures in the viewer", async () => {
+      getMediaMock.mockResolvedValue({ data: [pic(1), pic(2), pic(3), pic(4)] });
+      const user = userEvent.setup();
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      const card = await screen.findByTestId("album-card-Kadoma");
+      const cardSrcs = Array.from(card.querySelectorAll("img")).map((i) => i.getAttribute("src"));
+      expect(cardSrcs.every((s) => s!.includes("/thumbs/"))).toBe(true);
+
+      await user.click(card);
+      const viewer = await screen.findByTestId("inline-photo-viewer");
+      expect(viewer.querySelector("img")).toHaveAttribute("src", "/storage/1.jpg"); // the full picture
+      expect(screen.getByTestId("photo-2").querySelector("img")).toHaveAttribute("src", "/storage/thumbs/2.jpg"); // grid uses the small copy
+    });
+
+    it("falls back to the full picture when there is no small copy", async () => {
+      getMediaMock.mockResolvedValue({ data: [pic(1, { thumbnail_url: null })] });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+      expect((await screen.findByTestId("album-card-Kadoma")).querySelector("img")).toHaveAttribute("src", "/storage/1.jpg");
+    });
+
+    it("shows the date the pictures were taken instead of the upload date", async () => {
+      getMediaMock.mockResolvedValue({ data: [pic(1, { event_date: "2026-11-30" })] });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+      const date = await screen.findByTestId("album-date-Kadoma");
+      expect(date).toHaveTextContent("November 30, 2026");
+      expect(date).not.toHaveTextContent("December");
+    });
+
+    it("opens the picture full screen with its caption, moves, and closes with Escape", async () => {
+      getMediaMock.mockResolvedValue({ data: [pic(1, { caption: "Opening remarks" }), pic(2, { caption: "Panel" })] });
+      const user = userEvent.setup();
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+      await user.click(await screen.findByTestId("album-card-Kadoma"));
+
+      await user.click(await screen.findByTestId("button-fullscreen"));
+      const box = await screen.findByTestId("picture-lightbox");
+      expect(box.querySelector("img")).toHaveAttribute("src", "/storage/1.jpg");
+      expect(screen.getByTestId("lightbox-caption")).toHaveTextContent("Opening remarks");
+
+      await user.keyboard("{ArrowRight}");
+      expect(screen.getByTestId("picture-lightbox").querySelector("img")).toHaveAttribute("src", "/storage/2.jpg");
+      expect(screen.getByTestId("lightbox-caption")).toHaveTextContent("Panel");
+      // the page's own viewer followed along, and moved exactly one picture
+      expect(screen.getByTestId("photo-counter")).toHaveTextContent("2 / 2");
+
+      await user.keyboard("{Escape}");
+      expect(screen.queryByTestId("picture-lightbox")).toBeNull();
+    });
+
+    it("also opens full screen by clicking the picture", async () => {
+      getMediaMock.mockResolvedValue({ data: [pic(1), pic(2)] });
+      const user = userEvent.setup();
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+      await user.click(await screen.findByTestId("album-card-Kadoma"));
+      await user.click((await screen.findByTestId("inline-photo-viewer")).querySelector("img")!);
+      expect(await screen.findByTestId("picture-lightbox")).toBeInTheDocument();
+    });
+  });
+
+  describe("album order", () => {
+    const pic = (id: number, category: string, extra: Record<string, unknown> = {}) => ({
+      id, type: "image", title: category, category, file_url: `/storage/${id}.jpg`, published_at: "2026-12-15T08:00:00Z", display_order: 0, ...extra,
+    });
+    const order = () => screen.getAllByTestId(/^album-card-/).map((card) => card.getAttribute("data-testid")!.replace("album-card-", ""));
+
+    it("lists albums newest first by the date taken, so an album rolled back to its event date moves down", async () => {
+      getMediaMock.mockResolvedValue({
+        data: [
+          pic(1, "Uploaded today, held in March", { event_date: "2026-03-10" }),
+          pic(2, "Held last week", { event_date: "2026-12-08" }),
+          pic(3, "No date taken"), // uses the upload date, 15 Dec
+        ],
+      });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+      await screen.findByTestId("album-card-Held last week");
+      expect(order()).toEqual(["No date taken", "Held last week", "Uploaded today, held in March"]);
+    });
+
+    it("sorts only by the event date, whatever the display order or upload order", async () => {
+      getMediaMock.mockResolvedValue({
+        data: [
+          pic(1, "Oldest event", { event_date: "2025-01-01", display_order: 1, published_at: "2026-12-15T08:00:00Z" }),
+          pic(2, "Newest event", { event_date: "2026-12-01", display_order: 2, published_at: "2026-01-02T08:00:00Z" }),
+          pic(3, "Middle event", { event_date: "2026-06-15", display_order: 0, published_at: "2026-12-10T08:00:00Z" }),
+        ],
+      });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+      await screen.findByTestId("album-card-Newest event");
+      expect(order()).toEqual(["Newest event", "Middle event", "Oldest event"]);
+    });
+
+    it("sorts videos by their event date too and shows it", async () => {
+      getMediaMock.mockResolvedValue({
+        data: [
+          { id: 10, type: "video", title: "Posted last, held long ago", file_url: "/storage/a.mp4", event_date: "2025-03-05", published_at: "2026-12-14T08:00:00Z" },
+          { id: 11, type: "video", title: "Posted first, held recently", file_url: "/storage/b.mp4", event_date: "2026-11-20", published_at: "2026-02-01T08:00:00Z" },
+          { id: 12, type: "video", title: "No event date", file_url: "/storage/c.mp4", published_at: "2026-06-01T08:00:00Z" },
+        ],
+      });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+      await screen.findByTestId("video-card-10");
+      const ids = screen.getAllByTestId(/^video-card-/).map((card) => card.getAttribute("data-testid"));
+      expect(ids).toEqual(["video-card-11", "video-card-12", "video-card-10"]);
+      expect(screen.getByTestId("video-card-10")).toHaveTextContent("March 5, 2025");
+      expect(screen.getByTestId("video-card-12")).toHaveTextContent("June 1, 2026");
+    });
+  });
+
   describe("location", () => {
     beforeEach(() => {
       window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;

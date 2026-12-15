@@ -1427,8 +1427,12 @@ Route::prefix('portal/accreditation')
             // Gallery / website media library
             Route::get('/gallery', [\App\Http\Controllers\Staff\PrOfficerController::class, 'gallery'])->name('gallery');
             Route::post('/gallery', [\App\Http\Controllers\Staff\PrOfficerController::class, 'storeGalleryItem'])->name('gallery.store');
+            Route::put('/gallery-albums', [\App\Http\Controllers\Staff\PrOfficerController::class, 'updateAlbum'])->name('gallery.album.update');
+            Route::delete('/gallery-albums', [\App\Http\Controllers\Staff\PrOfficerController::class, 'destroyAlbum'])->name('gallery.album.destroy');
+            Route::post('/gallery-bulk', [\App\Http\Controllers\Staff\PrOfficerController::class, 'bulkMedia'])->name('gallery.bulk');
             Route::put('/gallery/{media}', [\App\Http\Controllers\Staff\PrOfficerController::class, 'updateMedia'])->name('gallery.update');
             Route::delete('/gallery/{media}', [\App\Http\Controllers\Staff\PrOfficerController::class, 'destroyMedia'])->name('gallery.destroy');
+            Route::post('/gallery/{media}/cover', [\App\Http\Controllers\Staff\PrOfficerController::class, 'toggleMediaCover'])->name('gallery.cover');
 
             // Magazine editions (public Magazine page)
             Route::get('/magazine', [\App\Http\Controllers\Staff\WebsiteMagazineController::class, 'index'])->name('magazine');
