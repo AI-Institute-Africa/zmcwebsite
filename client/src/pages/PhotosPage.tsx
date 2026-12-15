@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Camera, ChevronLeft, ChevronRight, ZoomIn, Calendar, MapPin, Video, Play, X } from "lucide-react";
+import { Camera, ChevronLeft, ChevronRight, ZoomIn, Calendar, MapPin, Video, Play, X, Images } from "lucide-react";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
 import { AlbumSkeleton, LoadingStatus } from "../components/Loading";
@@ -20,6 +20,7 @@ interface GalleryAlbum {
   title: string;
   date?: string;
   location?: string;
+  description?: string;
   cover?: string;
   photos: GalleryPhoto[];
 }
@@ -33,6 +34,7 @@ interface VideoRecord {
   embedUrl?: string;
   thumbnail?: string;
   date?: string;
+  location?: string;
   duration?: string;
 }
 
@@ -62,6 +64,22 @@ const formatMediaDate = (value?: string | null) => {
     : date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
 };
 
+const MEDIA_PAGE_SIZE = 100; // the largest page the API serves
+const MEDIA_MAX_PAGES = 10; // safety stop: up to 1,000 items
+
+/** Every published item. The API pages its answer (15 by default), so ask for big pages and keep going until the last one. */
+const loadAllMedia = async (): Promise<any[]> => {
+  const all: any[] = [];
+  for (let page = 1; page <= MEDIA_MAX_PAGES; page++) {
+    const response: any = await portalApi.getMedia({ limit: MEDIA_PAGE_SIZE, page });
+    const items = response?.data ?? response ?? [];
+    all.push(...(Array.isArray(items) ? items : []));
+    const lastPage = Number(response?.last_page ?? 1);
+    if (!Array.isArray(items) || items.length === 0 || page >= lastPage) break;
+  }
+  return all;
+};
+
 export default function PhotosPage({ onNavigate }: PhotosPageProps) {
   const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
   const [videos, setVideos] = useState<VideoRecord[]>([]);
@@ -73,33 +91,37 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
   useEffect(() => {
     let active = true;
 
-    portalApi
-      .getMedia()
-      .then((response: any) => {
+    loadAllMedia()
+      .then((items: any[]) => {
         if (!active) return;
-        const items = response?.data ?? response ?? [];
 
         const images = items.filter((item: any) => item.type === "image");
         const videoItems = items.filter((item: any) => item.type === "video");
 
-        const grouped = new Map<string, { photos: GalleryPhoto[]; date?: string }>();
+        const grouped = new Map<string, { photos: GalleryPhoto[]; date?: string; location?: string; description?: string }>();
         for (const item of images) {
-          const category = (item.category && String(item.category).trim()) || "General";
-          const entry = grouped.get(category) || { photos: [], date: undefined };
+          // An album is named by the "Album name" PR typed; when that was left empty, by the upload's Title.
+          const category = (item.category && String(item.category).trim()) || (item.title && String(item.title).trim()) || "General";
+          const entry = grouped.get(category) || { photos: [], date: undefined, location: undefined, description: undefined };
           entry.photos.push({
             id: String(item.id),
             url: item.file_url,
             caption: item.description,
           });
           if (!entry.date && item.published_at) entry.date = item.published_at;
+          // An album shows the first location its pictures were given.
+          if (!entry.location && item.location && String(item.location).trim()) entry.location = String(item.location).trim();
+          if (!entry.description && item.description && String(item.description).trim()) entry.description = String(item.description).trim();
           grouped.set(category, entry);
         }
 
         setAlbums(
-          Array.from(grouped.entries()).map(([title, { photos, date }]) => ({
+          Array.from(grouped.entries()).map(([title, { photos, date, location, description }]) => ({
             id: title,
             title,
-            date,
+            date: formatMediaDate(date),
+            location,
+            description,
             cover: photos[0]?.url,
             photos,
           })),
@@ -116,6 +138,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
               embedUrl: embed?.embedUrl,
               thumbnail: item.thumbnail_url || embed?.thumbnail,
               date: formatMediaDate(item.published_at),
+              location: item.location ? String(item.location).trim() || undefined : undefined,
             };
           }),
         );
@@ -178,46 +201,80 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 md:gap-6 mb-16">
-                {albums.map((album) => (
-                  <button
-                    key={album.id}
-                    onClick={() => {
-                      setSelectedAlbum(album.id);
-                      setActivePhoto(0);
-                    }}
-                    className="text-left rounded-2xl overflow-hidden transition-all hover:-translate-y-1 cursor-pointer border-none p-0 bg-white group"
-                    style={{ boxShadow: "var(--shadow-md)", border: "1px solid var(--neutral-100)" }}
-                    data-testid={`album-card-${album.id}`}
-                  >
-                    <div className="h-48 md:h-56 relative overflow-hidden bg-neutral-200">
-                      <img
-                        src={album.cover || album.photos?.[0]?.url}
-                        alt={album.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
-                      <div className="absolute bottom-3 right-3 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full">
-                        {album.photos.length} photos
+                {albums.map((album) => {
+                  const side = album.photos.slice(1, 3);
+                  const collage = side.length === 2;
+                  return (
+                    <button
+                      key={album.id}
+                      onClick={() => {
+                        setSelectedAlbum(album.id);
+                        setActivePhoto(0);
+                      }}
+                      className="text-left rounded-2xl overflow-hidden transition-all duration-300 hover:-translate-y-1 hover:shadow-xl cursor-pointer p-0 bg-white group flex flex-col"
+                      style={{ boxShadow: "var(--shadow-md)", border: "1px solid var(--neutral-100)" }}
+                      data-testid={`album-card-${album.id}`}
+                    >
+                      <div className={`relative overflow-hidden bg-neutral-200 h-52 md:h-60 ${collage ? "grid grid-cols-3 grid-rows-2 gap-0.5" : ""}`}>
+                        <img
+                          src={album.cover || album.photos?.[0]?.url}
+                          alt={album.title}
+                          loading="lazy"
+                          className={`w-full h-full object-cover transition-transform duration-500 group-hover:scale-105 ${collage ? "col-span-2 row-span-2" : ""}`}
+                        />
+                        {collage &&
+                          side.map((photo) => (
+                            <img
+                              key={photo.id}
+                              src={photo.url}
+                              alt=""
+                              loading="lazy"
+                              className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                            />
+                          ))}
+                        <div className="absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-black/60 to-transparent pointer-events-none" />
+                        <div
+                          className="absolute bottom-3 left-3 flex items-center gap-1.5 bg-white/95 text-xs font-semibold px-2.5 py-1 rounded-full"
+                          style={{ color: "var(--primary-dark)" }}
+                          data-testid={`album-count-${album.id}`}
+                        >
+                          <Images className="w-3.5 h-3.5" />
+                          {album.photos.length} {album.photos.length === 1 ? "photo" : "photos"}
+                        </div>
+                        <div className="absolute inset-0 bg-black/0 group-hover:bg-black/15 transition-all flex items-center justify-center pointer-events-none">
+                          <ZoomIn className="w-8 h-8 text-white opacity-0 group-hover:opacity-90 transition-opacity" />
+                        </div>
                       </div>
-                      <div className="absolute inset-0 bg-black/0 group-hover:bg-black/20 transition-all flex items-center justify-center">
-                        <ZoomIn className="w-8 h-8 text-white opacity-0 group-hover:opacity-90 transition-opacity" />
+                      <div className="p-4 md:p-5 flex flex-col flex-1">
+                        <h3 className="text-base md:text-lg font-semibold mb-1.5 line-clamp-2" style={{ color: "var(--neutral-800)" }}>
+                          {album.title}
+                        </h3>
+                        {album.description && (
+                          <p className="text-sm mb-3 line-clamp-2" style={{ color: "var(--neutral-600)" }} data-testid={`album-description-${album.id}`}>
+                            {album.description}
+                          </p>
+                        )}
+                        {(album.date || album.location) && (
+                          <div className="mt-auto flex flex-wrap items-center gap-x-4 gap-y-1.5 pt-3 text-xs md:text-sm" style={{ color: "var(--neutral-500)", borderTop: "1px solid var(--neutral-100)" }}>
+                            {album.date && (
+                              <span className="flex items-center gap-1.5" data-testid={`album-date-${album.id}`}>
+                                <Calendar className="w-3.5 h-3.5 shrink-0" />
+                                {album.date}
+                              </span>
+                            )}
+                            {album.location && (
+                              <span className="flex items-center gap-1.5 min-w-0" data-testid={`album-location-${album.id}`}>
+                                <MapPin className="w-3.5 h-3.5 shrink-0" />
+                                <span className="truncate">{album.location}</span>
+                              </span>
+                            )}
+                          </div>
+                        )}
                       </div>
-                    </div>
-                    <div className="p-4 md:p-5">
-                      <h3 className="text-base md:text-lg font-semibold mb-2" style={{ color: "var(--neutral-800)" }}>
-                        {album.title}
-                      </h3>
-                      <div className="flex items-center gap-2 text-xs md:text-sm mb-1" style={{ color: "var(--neutral-500)" }}>
-                        <Calendar className="w-3.5 h-3.5" />
-                        {album.date}
-                      </div>
-                      <div className="flex items-center gap-2 text-xs md:text-sm" style={{ color: "var(--neutral-500)" }}>
-                        <MapPin className="w-3.5 h-3.5" />
-                        {album.location}
-                      </div>
-                    </div>
-                  </button>
-                ))}
+                    </button>
+                  );
+                })}
+
               </div>
 
               {/* Videos Section */}
@@ -336,6 +393,12 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                         <Calendar className="w-3.5 h-3.5" />
                         {video.date}
                       </div>
+                      {video.location && (
+                        <div className="flex items-center gap-2 text-xs md:text-sm mt-1" style={{ color: "var(--neutral-500)" }} data-testid={`video-location-${video.id}`}>
+                          <MapPin className="w-3.5 h-3.5" />
+                          {video.location}
+                        </div>
+                      )}
                     </div>
                   </button>
                 ))}
@@ -353,18 +416,27 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                 <h2 className="text-xl md:text-2xl mb-2" style={{ color: "var(--primary-dark)" }} data-testid="text-album-title">
                   {activeAlbum.title}
                 </h2>
+                {activeAlbum.description && (
+                  <p className="text-sm md:text-base mb-3 max-w-[720px]" style={{ color: "var(--neutral-600)" }} data-testid="text-album-description">
+                    {activeAlbum.description}
+                  </p>
+                )}
                 <div className="flex items-center gap-4 flex-wrap text-sm" style={{ color: "var(--neutral-500)" }}>
-                  <span className="flex items-center gap-1.5">
-                    <Calendar className="w-4 h-4" />
-                    {activeAlbum.date}
-                  </span>
-                  <span className="flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4" />
-                    {activeAlbum.location}
-                  </span>
+                  {activeAlbum.date && (
+                    <span className="flex items-center gap-1.5">
+                      <Calendar className="w-4 h-4" />
+                      {activeAlbum.date}
+                    </span>
+                  )}
+                  {activeAlbum.location && (
+                    <span className="flex items-center gap-1.5" data-testid="text-album-location">
+                      <MapPin className="w-4 h-4" />
+                      {activeAlbum.location}
+                    </span>
+                  )}
                   <span className="flex items-center gap-1.5">
                     <Camera className="w-4 h-4" />
-                    {activeAlbum.photos.length} photos
+                    {activeAlbum.photos.length} {activeAlbum.photos.length === 1 ? "photo" : "photos"}
                   </span>
                 </div>
               </div>

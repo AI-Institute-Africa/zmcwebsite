@@ -40,6 +40,144 @@ describe("PhotosPage", () => {
     expect(await screen.findByTestId("video-card-3")).toBeInTheDocument();
   });
 
+  describe("loading and dates", () => {
+    const img = (id: number, category: string, published_at = "2026-12-01T08:00:00Z") => ({
+      id, type: "image", title: `P${id}`, category, file_url: `/storage/${id}.jpg`, published_at,
+    });
+
+    it("asks for big pages and keeps going until the last page, so nothing is cut at 15", async () => {
+      getMediaMock
+        .mockResolvedValueOnce({ data: [img(1, "Awards"), img(2, "Awards")], current_page: 1, last_page: 3 })
+        .mockResolvedValueOnce({ data: [img(3, "Awards"), img(4, "Summit")], current_page: 2, last_page: 3 })
+        .mockResolvedValueOnce({ data: [img(5, "Workshop")], current_page: 3, last_page: 3 });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      expect(await screen.findByTestId("album-card-Awards")).toHaveTextContent("3 photos");
+      expect(screen.getByTestId("album-card-Summit")).toBeInTheDocument();
+      expect(screen.getByTestId("album-card-Workshop")).toBeInTheDocument();
+      expect(getMediaMock).toHaveBeenCalledTimes(3);
+      expect(getMediaMock).toHaveBeenNthCalledWith(1, { limit: 100, page: 1 });
+      expect(getMediaMock).toHaveBeenNthCalledWith(3, { limit: 100, page: 3 });
+    });
+
+    it("makes a single request when everything fits on one page", async () => {
+      getMediaMock.mockResolvedValue({ data: [img(1, "Awards")], current_page: 1, last_page: 1 });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      expect(await screen.findByTestId("album-card-Awards")).toBeInTheDocument();
+      expect(getMediaMock).toHaveBeenCalledTimes(1);
+    });
+
+    it("writes the album date in words, not as a raw timestamp", async () => {
+      getMediaMock.mockResolvedValue({ data: [img(1, "Awards", "2026-12-15T08:00:00Z")] });
+      const user = userEvent.setup();
+      window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      const card = await screen.findByTestId("album-card-Awards");
+      expect(card).toHaveTextContent("December 15, 2026");
+      expect(card).not.toHaveTextContent("2026-12-15T");
+      await user.click(card);
+      expect(await screen.findByTestId("text-album-title")).toBeInTheDocument();
+      expect(document.body).toHaveTextContent("December 15, 2026");
+      expect(document.body).not.toHaveTextContent("T08:00:00");
+    });
+  });
+
+  describe("album cards", () => {
+    const img = (id: number, extra: Record<string, unknown> = {}) => ({
+      id, type: "image", title: "2026 Media Awards", file_url: `/storage/${id}.jpg`, published_at: "2026-12-15T08:00:00Z", ...extra,
+    });
+
+    it("names an album after the upload title when no album name was typed", async () => {
+      getMediaMock.mockResolvedValue({ data: [img(1), img(2)] });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      const card = await screen.findByTestId("album-card-2026 Media Awards");
+      expect(card).toHaveTextContent("2026 Media Awards");
+      expect(card).toHaveTextContent("2 photos");
+      expect(screen.queryByTestId("album-card-General")).toBeNull();
+    });
+
+    it("prefers the album name over the title", async () => {
+      getMediaMock.mockResolvedValue({ data: [img(1, { category: "Awards Night" })] });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      expect(await screen.findByTestId("album-card-Awards Night")).toHaveTextContent("1 photo");
+      expect(screen.getByTestId("album-count-Awards Night")).not.toHaveTextContent("photos");
+    });
+
+    it("shows the description on the card and only the details that were entered", async () => {
+      getMediaMock.mockResolvedValue({ data: [img(1, { description: "Winners and guests", location: "Harare" })] });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      await screen.findByTestId("album-card-2026 Media Awards");
+      expect(screen.getByTestId("album-description-2026 Media Awards")).toHaveTextContent("Winners and guests");
+      expect(screen.getByTestId("album-date-2026 Media Awards")).toHaveTextContent("December 15, 2026");
+      expect(screen.getByTestId("album-location-2026 Media Awards")).toHaveTextContent("Harare");
+    });
+
+    it("leaves out the description and details rows when there is nothing to show", async () => {
+      getMediaMock.mockResolvedValue({ data: [img(1, { published_at: null })] });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      await screen.findByTestId("album-card-2026 Media Awards");
+      expect(screen.queryByTestId("album-description-2026 Media Awards")).toBeNull();
+      expect(screen.queryByTestId("album-date-2026 Media Awards")).toBeNull();
+      expect(screen.queryByTestId("album-location-2026 Media Awards")).toBeNull();
+    });
+
+    it("shows a three-picture collage when the album has enough pictures", async () => {
+      getMediaMock.mockResolvedValue({ data: [img(1), img(2), img(3), img(4)] });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      const card = await screen.findByTestId("album-card-2026 Media Awards");
+      expect(card.querySelectorAll("img")).toHaveLength(3);
+      expect(card).toHaveTextContent("4 photos");
+    });
+  });
+
+  describe("location", () => {
+    beforeEach(() => {
+      window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    });
+
+    it("shows an album's location on the card and inside the album, using the first picture that has one", async () => {
+      getMediaMock.mockResolvedValue({
+        data: [
+          { id: 1, type: "image", title: "A", category: "Awards", file_url: "/storage/1.jpg", published_at: "2026-12-01T08:00:00Z" },
+          { id: 2, type: "image", title: "B", category: "Awards", location: "  Harare, Rainbow Towers ", file_url: "/storage/2.jpg", published_at: "2026-12-01T08:00:00Z" },
+        ],
+      });
+      const user = userEvent.setup();
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      const card = await screen.findByTestId("album-card-Awards");
+      expect(screen.getByTestId("album-location-Awards")).toHaveTextContent("Harare, Rainbow Towers");
+      await user.click(card);
+      expect(await screen.findByTestId("text-album-location")).toHaveTextContent("Harare, Rainbow Towers");
+    });
+
+    it("leaves out the map pin when no location was entered", async () => {
+      getMediaMock.mockResolvedValue({
+        data: [{ id: 1, type: "image", title: "A", category: "Events", file_url: "/storage/1.jpg", published_at: "2026-12-01T08:00:00Z" }],
+      });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      expect(await screen.findByTestId("album-card-Events")).toBeInTheDocument();
+      expect(screen.queryByTestId("album-location-Events")).toBeNull();
+    });
+
+    it("shows a video's location on its card", async () => {
+      getMediaMock.mockResolvedValue({
+        data: [{ id: 9, type: "video", title: "Clip", location: "Bulawayo", file_url: "/storage/clip.mp4", published_at: "2026-12-01T08:00:00Z" }],
+      });
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+
+      expect(await screen.findByTestId("video-location-9")).toHaveTextContent("Bulawayo");
+    });
+  });
+
   describe("videos", () => {
     beforeEach(() => {
       window.scrollTo = vi.fn() as unknown as typeof window.scrollTo; // jsdom does not implement it

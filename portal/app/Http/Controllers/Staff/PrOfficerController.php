@@ -41,6 +41,7 @@ class PrOfficerController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'category' => ['nullable', 'string', 'max:100'],
             'album' => ['nullable', 'string', 'max:100'],
+            'location' => ['nullable', 'string', 'max:200'],
             'file' => $this->galleryFileRules((string) $request->input('type')),
             'files' => ['nullable', 'array', 'max:50'],
             'files.*' => $this->galleryFileRules((string) $request->input('type')),
@@ -74,6 +75,7 @@ class PrOfficerController extends Controller
                 'title' => $data['title'],
                 'description' => $data['description'] ?? null,
                 'category' => $category,
+                'location' => trim((string) ($data['location'] ?? '')) ?: null,
                 'file_path' => $this->storePublicUpload($file, 'website/media'),
                 'external_url' => null,
                 'is_published' => true,
@@ -89,6 +91,7 @@ class PrOfficerController extends Controller
                 'title' => $data['title'],
                 'description' => $data['description'] ?? null,
                 'category' => $category,
+                'location' => trim((string) ($data['location'] ?? '')) ?: null,
                 'file_path' => null,
                 'external_url' => $data['external_url'],
                 'is_published' => true,
@@ -1285,6 +1288,7 @@ class PrOfficerController extends Controller
             'title'         => ['required', 'string', 'max:200'],
             'description'   => ['nullable', 'string', 'max:10000'],
             'category'      => ['nullable', 'string', 'max:100'],
+            'location'      => ['nullable', 'string', 'max:200'],
             'external_url'  => ['nullable', 'url', 'max:2048'],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_published'  => ['nullable', 'boolean'],
@@ -1308,6 +1312,7 @@ class PrOfficerController extends Controller
             'title'         => $data['title'],
             'description'   => $data['description'] ?? null,
             'category'      => $data['category'] ?? null,
+            'location'      => trim((string) ($data['location'] ?? '')) ?: null,
             'external_url'  => $data['external_url'] ?? null,
             'display_order' => (int) ($data['display_order'] ?? 0),
             'is_published'  => (bool) ($data['is_published'] ?? true),
@@ -1365,6 +1370,7 @@ class PrOfficerController extends Controller
             'title'         => ['required', 'string', 'max:200'],
             'description'   => ['nullable', 'string', 'max:10000'],
             'category'      => ['nullable', 'string', 'max:100'],
+            'location'      => ['nullable', 'string', 'max:200'],
             'external_url'  => ['nullable', 'url', 'max:2048'],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_published'  => ['nullable', 'boolean'],
@@ -1393,6 +1399,7 @@ class PrOfficerController extends Controller
         $media->title = $data['title'];
         $media->description = $data['description'] ?? null;
         $media->category = $data['category'] ?? null;
+        $media->location = trim((string) ($data['location'] ?? '')) ?: null;
         $media->external_url = $data['external_url'] ?? null;
         $media->display_order = (int) ($data['display_order'] ?? 0);
         $media->is_published = (bool) ($data['is_published'] ?? false);

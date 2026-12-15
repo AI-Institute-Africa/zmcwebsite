@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 class WebsiteMediaItem extends Model
 {
     protected $fillable = [
-        'type', 'title', 'description', 'category', 'file_path', 'thumbnail_path', 'external_url',
+        'type', 'title', 'description', 'category', 'location', 'file_path', 'thumbnail_path', 'external_url',
         'is_published', 'published_at', 'display_order', 'created_by',
     ];
 

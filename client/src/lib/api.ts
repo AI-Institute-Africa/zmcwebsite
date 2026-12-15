@@ -132,7 +132,7 @@ export const portalApi = {
   },
 
   // Public media gallery
-  getMedia: async (params: { type?: "image" | "video"; category?: string; search?: string; limit?: number } = {}) => {
+  getMedia: async (params: { type?: "image" | "video"; category?: string; search?: string; limit?: number; page?: number } = {}) => {
     const query = new URLSearchParams(params as any).toString();
     const res = await fetch(`${BASE_URL}/media?${query}`);
     return handleResponse(res);

@@ -30,11 +30,12 @@
             <form method="POST" action="{{ route('staff.pr.gallery.store') }}" enctype="multipart/form-data" class="row g-3">
                 @csrf
                 <div class="col-md-2"><label class="form-label">Media type</label><select name="type" class="form-select" id="gallery-type"><option value="image">Pictures</option><option value="video">Video</option></select></div>
-                <div class="col-md-4"><label class="form-label">Album / folder name</label><input name="album" class="form-control" placeholder="e.g. 2026 Media Awards"></div>
-                <div class="col-md-6"><label class="form-label">Title</label><input name="title" required class="form-control" placeholder="Title shown on the website"></div>
+                <div class="col-md-4"><label class="form-label">Album name <span class="text-muted small">(optional)</span></label><input name="album" class="form-control" placeholder="Same as Title if left empty" value="{{ old('album') }}"></div>
+                <div class="col-md-6"><label class="form-label">Title</label><input name="title" required class="form-control" placeholder="e.g. 2026 Media Awards" value="{{ old('title') }}"><div class="form-text">Pictures uploaded together form one album on the website. The album is named after the Album name, or after this Title if you leave that empty.</div></div>
                 <div class="col-md-8"><label class="form-label">Files <span class="text-muted small">(select multiple for an album)</span></label><input name="files[]" type="file" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif" multiple id="gallery-files"><div class="form-text" id="gallery-files-help">Pictures: JPG, PNG, WebP or GIF, up to 10 MB each (up to 50 at once).</div></div>
                 <div class="col-md-4"><label class="form-label">Video URL <span class="text-muted small">(optional)</span></label><input name="external_url" class="form-control" placeholder="YouTube or hosted video URL"></div>
-                <div class="col-12"><label class="form-label">Description <span class="text-muted small">(optional)</span></label><textarea name="description" class="form-control" rows="2" placeholder="Short description for this album or video"></textarea></div>
+                <div class="col-md-6"><label class="form-label">Location <span class="text-muted small">(optional)</span></label><input name="location" class="form-control" maxlength="200" value="{{ old('location') }}" placeholder="e.g. Harare, Rainbow Towers"></div>
+                <div class="col-md-6"><label class="form-label">Description <span class="text-muted small">(optional)</span></label><textarea name="description" class="form-control" rows="2" placeholder="Short description for this album or video"></textarea></div>
                 <div class="col-12 d-flex justify-content-end"><button class="btn btn-primary px-4" type="submit"><i class="ri-upload-2-line me-1"></i>Upload to Gallery</button></div>
             </form>
         </div>
@@ -52,7 +53,7 @@
                     <div class="card-body">
                         <h3 class="h6 mb-1">{{ $item->title }}</h3>
                         <div class="small text-muted">
-                            {{ ucfirst($item->type) }}@if($item->category) · {{ $item->category }}@endif
+                            {{ ucfirst($item->type) }}@if($item->category) · {{ $item->category }}@endif@if($item->location) · <i class="ri-map-pin-line"></i> {{ $item->location }}@endif
                             @unless($item->is_published) · <span class="badge bg-secondary">Draft</span> @endunless
                         </div>
                         <div class="d-flex flex-wrap gap-2 mt-3">
@@ -94,6 +95,10 @@
                             <div class="col-md-5">
                                 <label class="form-label">Album / folder name</label>
                                 <input name="category" class="form-control" value="{{ $item->category }}">
+                            </div>
+                            <div class="col-12">
+                                <label class="form-label">Location <span class="text-muted small">(optional)</span></label>
+                                <input name="location" class="form-control" maxlength="200" value="{{ $item->location }}" placeholder="e.g. Harare, Rainbow Towers">
                             </div>
                             <div class="col-md-4">
                                 <label class="form-label">Display order</label>
