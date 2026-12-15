@@ -167,6 +167,50 @@ p {
   margin-bottom: 0.35rem;
 }
 
+/* Pictures placed inside article text; position/size are set with the portal editor's picture tools */
+.article-body::after {
+  content: "";
+  display: block;
+  clear: both;
+}
+
+.article-body img {
+  max-width: 100%;
+  height: auto;
+  border-radius: 10px;
+}
+
+.article-body img.zmc-img-center {
+  display: block;
+  margin: 1.25rem auto;
+}
+
+.article-body img.zmc-img-left {
+  float: left;
+  width: 45%;
+  margin: 0.35rem 1.5rem 1rem 0;
+}
+
+.article-body img.zmc-img-right {
+  float: right;
+  width: 45%;
+  margin: 0.35rem 0 1rem 1.5rem;
+}
+
+.article-body img.zmc-img-s { width: 30%; }
+.article-body img.zmc-img-m { width: 50%; }
+.article-body img.zmc-img-l { width: 75%; }
+.article-body img.zmc-img-full { width: 100%; }
+
+@media (max-width: 640px) {
+  .article-body img[class*="zmc-img-"] {
+    float: none;
+    display: block;
+    width: 100%;
+    margin: 1rem auto;
+  }
+}
+
 .article-body blockquote {
   border-left: 3px solid var(--accent);
   background: var(--primary-soft);

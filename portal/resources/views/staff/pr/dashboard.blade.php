@@ -1650,6 +1650,16 @@
 .pr-rich-content { min-height: 150px; background: #fff; }
 .pr-rich-content:focus { border-color: #94a3b8; box-shadow: 0 0 0 .2rem rgba(148,163,184,.18); outline: 0; }
 .pr-rich-content:empty:before { content: 'Write the content here…'; color: #94a3b8; }
+.pr-rich-content::after { content: ''; display: block; clear: both; }
+.pr-rich-content img { max-width: 100%; height: auto; border-radius: 8px; cursor: pointer; }
+.pr-rich-content img.zmc-img-center { display: block; margin: 1rem auto; }
+.pr-rich-content img.zmc-img-left { float: left; width: 45%; margin: .35rem 1.25rem 1rem 0; }
+.pr-rich-content img.zmc-img-right { float: right; width: 45%; margin: .35rem 0 1rem 1.25rem; }
+.pr-rich-content img.zmc-img-s { width: 30%; }
+.pr-rich-content img.zmc-img-m { width: 50%; }
+.pr-rich-content img.zmc-img-l { width: 75%; }
+.pr-rich-content img.zmc-img-full { width: 100%; }
+.pr-rich-content img.pr-img-selected { outline: 3px solid #2e7d56; outline-offset: 2px; }
 </style>
 <script>
 document.querySelectorAll('#prDashTabs button[data-bs-toggle="pill"]').forEach(function(btn){
@@ -1703,7 +1713,7 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
         imageCounter.textContent = 'Pictures: ' + inText + ' in the text (up to ' + maxImages + ') + ' + attached + ' attached = ' + (inText + attached) + ' of ' + totalImages;
         imageCounter.classList.toggle('text-danger', Boolean(imageProblem()));
     };
-    const sync = () => { output.value = editor.innerHTML; updateImageCount(); };
+    const sync = () => { output.value = editor.innerHTML.replace(/\s*\bpr-img-selected\b/g, ''); updateImageCount(); };
     form?.addEventListener('change', updateImageCount);
     ['keyup', 'mouseup', 'focus'].forEach(eventName => editor.addEventListener(eventName, saveRange));
     editor.addEventListener('input', sync);
@@ -1752,6 +1762,63 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
         document.execCommand('foreColor', false, this.value);
         saveRange();
         sync();
+    });
+
+    // ── Picture tools: click a picture in the text to position/resize it (Word-style) ──
+    const tools = wrapper.querySelector('[data-editor-image-tools]');
+    const ALIGN_CLASSES = ['zmc-img-left', 'zmc-img-center', 'zmc-img-right'];
+    const SIZE_CLASSES = ['zmc-img-s', 'zmc-img-m', 'zmc-img-l', 'zmc-img-full'];
+    let selectedImg = null;
+    const refreshTools = () => {
+        if (!tools) return;
+        if (!selectedImg || !editor.contains(selectedImg)) {
+            selectedImg = null;
+            tools.classList.add('d-none');
+            tools.classList.remove('d-flex');
+            return;
+        }
+        tools.classList.remove('d-none');
+        tools.classList.add('d-flex');
+        tools.querySelectorAll('[data-img-align]').forEach(function(btn) {
+            btn.classList.toggle('active', selectedImg.classList.contains('zmc-img-' + btn.dataset.imgAlign));
+        });
+        tools.querySelectorAll('[data-img-size]').forEach(function(btn) {
+            btn.classList.toggle('active', selectedImg.classList.contains('zmc-img-' + btn.dataset.imgSize));
+        });
+    };
+    const selectImage = (img) => {
+        editor.querySelectorAll('img.pr-img-selected').forEach(function(other) { other.classList.remove('pr-img-selected'); });
+        selectedImg = img || null;
+        if (selectedImg) selectedImg.classList.add('pr-img-selected');
+        refreshTools();
+    };
+    const setPictureClass = (group, name) => {
+        group.forEach(function(cls) { selectedImg.classList.remove(cls); });
+        if (name) selectedImg.classList.add(name);
+    };
+    editor.addEventListener('click', function(event) {
+        selectImage(event.target && event.target.tagName === 'IMG' ? event.target : null);
+    });
+    tools?.querySelectorAll('button').forEach(function(btn) {
+        btn.addEventListener('mousedown', event => event.preventDefault());
+        btn.addEventListener('click', function() {
+            if (!selectedImg) return;
+            if (btn.dataset.imgAlign) {
+                const cls = 'zmc-img-' + btn.dataset.imgAlign;
+                setPictureClass(ALIGN_CLASSES, selectedImg.classList.contains(cls) ? null : cls);
+            } else if (btn.dataset.imgSize) {
+                const cls = 'zmc-img-' + btn.dataset.imgSize;
+                setPictureClass(SIZE_CLASSES, selectedImg.classList.contains(cls) ? null : cls);
+            } else if (btn.dataset.imgAction === 'alt') {
+                const text = prompt('Describe this picture for screen readers (alt text):', selectedImg.getAttribute('alt') || '');
+                if (text !== null) selectedImg.setAttribute('alt', text.trim());
+            } else if (btn.dataset.imgAction === 'remove') {
+                selectedImg.remove();
+                selectedImg = null;
+            }
+            sync();
+            refreshTools();
+        });
     });
 
     const imageButton = wrapper.querySelector('[data-editor-image]');
@@ -1811,6 +1878,14 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
                     selection.addRange(savedRange);
                 }
                 document.execCommand('insertImage', false, data.url);
+                // New pictures start centred and large; the picture tools change that.
+                const inserted = Array.from(editor.querySelectorAll('img')).filter(function(image) {
+                    return image.getAttribute('src') === data.url && !/zmc-img-/.test(image.className);
+                }).pop();
+                if (inserted) {
+                    inserted.classList.add('zmc-img-center', 'zmc-img-l');
+                    selectImage(inserted);
+                }
                 saveRange();
                 sync();
             } catch (error) {
@@ -1840,7 +1915,7 @@ document.querySelectorAll('[data-article-preview]').forEach(function(button) {
         if (!form) return;
         const get = name => form.querySelector(`[name="${name}"]`)?.value || '';
         const editor = form.querySelector('[data-editor-content]');
-        const body = editor?.innerHTML || form.querySelector('[name="body"]')?.value || '';
+        const body = (editor?.innerHTML || form.querySelector('[name="body"]')?.value || '').replace(/\s*\bpr-img-selected\b/g, '');
         const title = get('title');
         const excerpt = get('excerpt');
         const category = get('category');
@@ -1849,7 +1924,7 @@ document.querySelectorAll('[data-article-preview]').forEach(function(button) {
         const existingImages = Array.from(form.querySelectorAll('.pr-existing-image')).map(image => image.src);
         const imageMarkup = [...existingImages, ...imageFiles.map(file => URL.createObjectURL(file))]
             .map(src => `<img src="${esc(src)}" alt="" style="max-width:100%;height:auto;border-radius:12px;margin:8px 8px 8px 0">`).join('');
-        const markup = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px/1.7 Arial,sans-serif;color:#1e293b;max-width:850px;margin:40px auto;padding:0 24px}h1{font-size:2rem;line-height:1.2;color:#0f172a}.meta{color:#64748b;font-size:.9rem;border-bottom:1px solid #e2e8f0;padding-bottom:16px;margin-bottom:24px}.excerpt{font-size:1.15rem;color:#475569}.article-body img{max-width:100%}</style></head><body><div class="meta">${esc(category)}${category && (form.querySelector('[name="published_at"]')?.value) ? ' · ' : ''}${esc(form.querySelector('[name="published_at"]')?.value || '')}</div><h1>${esc(title || 'Untitled article')}</h1>${excerpt ? `<p class="excerpt">${esc(excerpt)}</p>` : ''}<div>${imageMarkup}</div><article class="article-body">${body}</article></body></html>`;
+        const markup = `<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><style>body{font:16px/1.7 Arial,sans-serif;color:#1e293b;max-width:850px;margin:40px auto;padding:0 24px}h1{font-size:2rem;line-height:1.2;color:#0f172a}.meta{color:#64748b;font-size:.9rem;border-bottom:1px solid #e2e8f0;padding-bottom:16px;margin-bottom:24px}.excerpt{font-size:1.15rem;color:#475569}.article-body::after{content:'';display:block;clear:both}.article-body img{max-width:100%;height:auto;border-radius:10px}.article-body img.zmc-img-center{display:block;margin:1.25rem auto}.article-body img.zmc-img-left{float:left;width:45%;margin:.35rem 1.5rem 1rem 0}.article-body img.zmc-img-right{float:right;width:45%;margin:.35rem 0 1rem 1.5rem}.article-body img.zmc-img-s{width:30%}.article-body img.zmc-img-m{width:50%}.article-body img.zmc-img-l{width:75%}.article-body img.zmc-img-full{width:100%}@@media(max-width:640px){.article-body img[class*=zmc-img-]{float:none;display:block;width:100%;margin:1rem auto}}</style></head><body><div class="meta">${esc(category)}${category && (form.querySelector('[name="published_at"]')?.value) ? ' · ' : ''}${esc(form.querySelector('[name="published_at"]')?.value || '')}</div><h1>${esc(title || 'Untitled article')}</h1>${excerpt ? `<p class="excerpt">${esc(excerpt)}</p>` : ''}<div>${imageMarkup}</div><article class="article-body">${body}</article></body></html>`;
         const frame = document.getElementById('prArticlePreviewFrame');
         if (frame) frame.srcdoc = markup;
         bootstrap.Modal.getOrCreateInstance(document.getElementById('prArticlePreviewModal')).show();

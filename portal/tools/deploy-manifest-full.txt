@@ -59,6 +59,7 @@ app/Services/PaymentWorkflowService.php
 app/Services/PortalIntakeAutomationService.php
 app/Services/RenewalDraftService.php
 app/Support/ApplicationStatus.php
+app/Support/NewsBodySanitizer.php
 app/Support/PaymentProofMirror.php
 app/Support/ReferenceSequence.php
 app/Support/StaffQueue.php

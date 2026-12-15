@@ -108,6 +108,34 @@ describe("PressReleasesPage", () => {
     expect(await screen.findByText("Hello world from ZMC")).toBeInTheDocument();
   });
 
+  it("trims a cut-off excerpt back to a whole word with an ellipsis", async () => {
+    // The excerpt field stops at 160 characters, so it can end mid-word ("Central Int").
+    const cutOff =
+      "The Zimbabwe Media Commission is strengthening its institutional capacity through an Enterprise Risk Management training workshop facilitated by the Central Int";
+    expect(cutOff.length).toBeGreaterThanOrEqual(150);
+    getNews.mockResolvedValue({ data: [{ id: 12, title: "Cut Off", excerpt: cutOff }] });
+    renderWithProviders(<PressReleasesPage onNavigate={vi.fn()} />);
+    const card = await screen.findByTestId("release-card-12");
+    expect(card).toHaveTextContent("facilitated by the Central…");
+    expect(card).not.toHaveTextContent("Central Int");
+  });
+
+  it("leaves a complete excerpt untouched", async () => {
+    getNews.mockResolvedValue({ data: [{ id: 13, title: "Complete", excerpt: "A full sentence that ends properly." }] });
+    renderWithProviders(<PressReleasesPage onNavigate={vi.fn()} />);
+    expect(await screen.findByText("A full sentence that ends properly.")).toBeInTheDocument();
+  });
+
+  it("opens a release from the keyboard (Enter) and exposes the card as a link", async () => {
+    getNews.mockResolvedValue({ data: [{ id: 14, title: "Keyboard Release" }] });
+    const user = userEvent.setup();
+    const { history } = renderWithProviders(<PressReleasesPage onNavigate={vi.fn()} />);
+    const card = await screen.findByRole("link", { name: /Read press release: Keyboard Release/ });
+    card.focus();
+    await user.keyboard("{Enter}");
+    expect(history.at(-1)).toBe("/press-releases/14");
+  });
+
   it("renders the notices section from the notices feed, newest first", async () => {
     getNotices.mockResolvedValue({
       data: [
@@ -194,6 +222,19 @@ describe("PressReleasesPage", () => {
     renderDetail("/press-releases/8");
     expect(await screen.findByText("Single Picture")).toBeInTheDocument();
     expect(screen.queryByTestId("press-release-pictures")).not.toBeInTheDocument();
+  });
+
+  it("keeps the position/size classes of pictures placed inside the text", async () => {
+    getSingleRecord.mockResolvedValue({
+      id: 15,
+      title: "Positioned Pictures",
+      body: '<p>Intro <img src="https://portal.test/storage/a.png" alt="Team" class="zmc-img-left zmc-img-m"> text.</p>',
+      created_at: "2024-02-03T00:00:00Z",
+    });
+    renderDetail("/press-releases/15");
+    const picture = await screen.findByAltText("Team");
+    expect(picture).toHaveClass("zmc-img-left");
+    expect(picture).toHaveClass("zmc-img-m");
   });
 
   it("shows a not-found message when a release cannot be loaded", async () => {

@@ -14,6 +14,14 @@ class NewsBodySanitizer
         'figure', 'figcaption',
     ];
 
+    /**
+     * Picture position/size set with the editor's picture tools. Only these exact
+     * class names survive, so no arbitrary CSS or markup can be smuggled in.
+     * At most one alignment and one size are kept.
+     */
+    private const IMAGE_ALIGN_CLASSES = ['zmc-img-left', 'zmc-img-center', 'zmc-img-right'];
+    private const IMAGE_SIZE_CLASSES = ['zmc-img-s', 'zmc-img-m', 'zmc-img-l', 'zmc-img-full'];
+
     public static function clean(?string $html): string
     {
         if (!$html) {
@@ -82,6 +90,14 @@ class NewsBodySanitizer
             $alt = trim($node->getAttribute('alt'));
             if ($alt !== '') {
                 $attributes .= ' alt="' . htmlspecialchars($alt, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . '"';
+            }
+            $given = preg_split('/\s+/', trim($node->getAttribute('class'))) ?: [];
+            $classes = array_merge(
+                array_slice(array_values(array_intersect(self::IMAGE_ALIGN_CLASSES, $given)), 0, 1),
+                array_slice(array_values(array_intersect(self::IMAGE_SIZE_CLASSES, $given)), 0, 1)
+            );
+            if ($classes !== []) {
+                $attributes .= ' class="' . implode(' ', $classes) . '"';
             }
             $attributes .= ' loading="lazy"';
             return '<img' . $attributes . '>';

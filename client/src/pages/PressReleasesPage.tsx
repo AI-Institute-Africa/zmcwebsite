@@ -23,9 +23,20 @@ const attachedPictures = (item: any): string[] => {
     .filter((url): url is string => Boolean(url));
 };
 
+// The excerpt field is capped at 160 characters, so a long one can stop mid-word ("…the Central Int").
+// Trim back to the last whole word and add an ellipsis so cards never end on a broken word.
+const tidyExcerpt = (text: string) => {
+  const clean = text.replace(/\s+/g, " ").trim();
+  if (clean.length >= 150 && !/[.!?…"”')\]]$/.test(clean)) {
+    const cut = clean.lastIndexOf(" ");
+    return (cut > 100 ? clean.slice(0, cut) : clean).replace(/[,;:\-–]$/, "") + "…";
+  }
+  return clean;
+};
+
 const excerptOf = (item: any) => {
   const raw = item.excerpt || "";
-  if (raw) return raw;
+  if (raw) return tidyExcerpt(raw);
   const fromBody = (item.body || "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
   return fromBody.length > 180 ? fromBody.slice(0, 180) + "…" : fromBody;
 };
@@ -237,33 +248,60 @@ function PressReleaseList({ onNavigate }: PressReleasesPageProps) {
             {releases.map((item) => {
               const img = imageUrl(item);
               const morePictures = attachedPictures(item).slice(1);
+              const openRelease = () => setLocation(`/press-releases/${item.id}`);
+              const published = item.published_at || item.created_at;
               return (
-                <div
+                <article
                   key={item.id}
-                  className="bg-white rounded-2xl overflow-hidden transition-all hover:-translate-y-1 cursor-pointer"
-                  style={{ boxShadow: "var(--shadow-sm)", border: "1px solid var(--neutral-100)" }}
-                  onClick={() => setLocation(`/press-releases/${item.id}`)}
+                  role="link"
+                  tabIndex={0}
+                  aria-label={`Read press release: ${item.title}`}
+                  className="group flex flex-col bg-white rounded-2xl overflow-hidden cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2"
+                  style={{ boxShadow: "var(--shadow-sm)", border: "1px solid var(--neutral-100)", outlineColor: "var(--primary)" }}
+                  onClick={openRelease}
+                  onKeyDown={(event) => {
+                    if (event.key === "Enter" || event.key === " ") {
+                      event.preventDefault();
+                      openRelease();
+                    }
+                  }}
                   data-testid={`release-card-${item.id}`}
                 >
-                  {img ? (
-                    <div className="h-44 w-full overflow-hidden" style={{ background: "#0f172a" }}>
-                      <img src={img} alt={item.image_alt_text || item.title} className="w-full h-full object-contain" />
-                    </div>
-                  ) : (
-                    <div className="h-44 w-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}>
-                      <Newspaper className="w-12 h-12 text-white/80" />
-                    </div>
-                  )}
+                  <div
+                    className="relative aspect-[16/9] w-full overflow-hidden"
+                    style={{ background: img ? "var(--neutral-100)" : "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
+                  >
+                    {img ? (
+                      <img
+                        src={img}
+                        alt={item.image_alt_text || item.title}
+                        loading="lazy"
+                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        style={{ objectPosition: "center 30%" }}
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center">
+                        <Newspaper className="w-12 h-12 text-white/80" aria-hidden="true" />
+                      </div>
+                    )}
+                    <span
+                      className="absolute top-3 left-3 py-1 px-3 rounded-full text-[0.68rem] font-semibold uppercase tracking-wide text-white"
+                      style={{ background: "var(--primary)", boxShadow: "0 2px 8px rgba(0,0,0,0.25)" }}
+                    >
+                      {item.notice_category || item.category || "Press Release"}
+                    </span>
+                  </div>
+
                   {morePictures.length > 0 && (
-                    <div className="flex gap-1 p-1" style={{ background: "#0f172a" }} data-testid={`release-pictures-${item.id}`}>
+                    <div className="grid grid-cols-4 gap-2 px-4 pt-3" data-testid={`release-pictures-${item.id}`}>
                       {morePictures.slice(0, MAX_CARD_THUMBS).map((src, index) => {
                         const hidden = morePictures.length - MAX_CARD_THUMBS;
                         const showCount = index === MAX_CARD_THUMBS - 1 && hidden > 0;
                         return (
-                          <div key={src} className="relative h-12 flex-1 overflow-hidden rounded">
+                          <div key={src} className="relative h-14 overflow-hidden rounded-lg" style={{ background: "var(--neutral-100)" }}>
                             <img src={src} alt="" loading="lazy" className="w-full h-full object-cover" />
                             {showCount && (
-                              <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-white text-xs font-semibold">
+                              <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-white text-sm font-semibold">
                                 +{hidden + 1}
                               </span>
                             )}
@@ -272,24 +310,32 @@ function PressReleaseList({ onNavigate }: PressReleasesPageProps) {
                       })}
                     </div>
                   )}
-                  <div className="p-6">
-                    <span className="inline-block py-1 px-3 rounded text-[0.7rem] font-semibold mb-3 uppercase tracking-wide text-white" style={{ background: "var(--primary)" }}>
-                      {item.notice_category || item.category || "Press Release"}
-                    </span>
-                    <h3 className="text-lg font-bold mb-2 leading-snug" style={{ color: "var(--primary-dark)" }}>
+
+                  <div className="flex flex-col flex-1 p-5 md:p-6">
+                    <h3
+                      className="text-lg md:text-xl font-bold mb-2 leading-snug line-clamp-3 transition-colors group-hover:text-[var(--primary)]"
+                      style={{ color: "var(--primary-dark)" }}
+                    >
                       {item.title}
                     </h3>
-                    <p className="text-[0.9rem] line-clamp-3 mb-4" style={{ color: "var(--neutral-600)" }}>
+                    <p className="text-[0.92rem] leading-relaxed line-clamp-3 mb-5" style={{ color: "var(--neutral-600)" }}>
                       {excerptOf(item)}
                     </p>
-                    <div className="flex items-center justify-between">
-                      <span className="flex items-center gap-1.5 text-xs" style={{ color: "var(--neutral-400)" }}>
-                        <Calendar className="w-3.5 h-3.5" />
-                        {item.published_at ? formatDate(item.published_at) : item.created_at ? formatDate(item.created_at) : ""}
+                    <div className="mt-auto pt-4 flex items-center justify-between" style={{ borderTop: "1px solid var(--neutral-100)" }}>
+                      <span className="flex items-center gap-1.5 text-xs" style={{ color: "var(--neutral-500)" }}>
+                        <Calendar className="w-3.5 h-3.5" aria-hidden="true" />
+                        {published ? formatDate(published) : ""}
+                      </span>
+                      <span
+                        className="flex items-center gap-1 text-sm font-semibold transition-all group-hover:gap-2"
+                        style={{ color: "var(--primary)" }}
+                      >
+                        Read more
+                        <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       </span>
                     </div>
                   </div>
-                </div>
+                </article>
               );
             })}
           </div>
