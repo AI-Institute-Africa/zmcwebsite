@@ -10,7 +10,7 @@ export default function RegisteredMediaHousesPage({ onNavigate }: RegisteredMedi
   const { t } = useLanguage();
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title={t.nav.registeredMediaHouses}
         subtitle="Search the register of mass media services registered with the Zimbabwe Media Commission."

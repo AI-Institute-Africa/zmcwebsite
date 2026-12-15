@@ -153,7 +153,7 @@ export function LoadingStatus({ label }: { label: string }) {
 /** Generic page-level fallback used while a lazy route chunk loads. */
 export function PageFallback() {
   return (
-    <div className="pt-[140px] md:pt-[180px] px-4 md:px-8 pb-16" aria-busy="true">
+    <div className="pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)] px-4 md:px-8 pb-16" aria-busy="true">
       <LoadingStatus label="Loading page" />
       <div className="max-w-[1100px] mx-auto">
         <Skeleton className="h-10 w-1/3 mb-4" />

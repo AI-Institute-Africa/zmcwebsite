@@ -69,7 +69,7 @@ export default function RegistrationPage({ onNavigate }: RegistrationPageProps) 
   };
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title={t.pages.registration.title}
         subtitle={t.pages.registration.subtitle}

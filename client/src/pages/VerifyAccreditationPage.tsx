@@ -10,7 +10,7 @@ export default function VerifyAccreditationPage({ onNavigate }: VerifyAccreditat
   const { t } = useLanguage();
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title={t.nav.verifyAccreditation}
         subtitle="Confirm that a media practitioner's accreditation number is valid and view the holder's details."

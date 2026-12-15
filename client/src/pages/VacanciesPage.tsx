@@ -73,7 +73,7 @@ export default function VacanciesPage({ onNavigate }: VacanciesPageProps) {
   );
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title={t.nav.vacancies}
         subtitle="Current job opportunities at the Zimbabwe Media Commission"

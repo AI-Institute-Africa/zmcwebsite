@@ -160,7 +160,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
   const headDirectLines = asArray(head.directLines);
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title={t.pages.contact.title}
         subtitle={t.pages.contact.subtitle}

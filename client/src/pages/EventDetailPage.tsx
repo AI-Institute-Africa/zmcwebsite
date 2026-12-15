@@ -94,7 +94,7 @@ export default function EventDetailPage({ onNavigate }: EventDetailPageProps) {
   }, [id]);
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title="Event Details"
         subtitle="Full details of the selected ZMC event"

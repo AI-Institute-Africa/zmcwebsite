@@ -86,7 +86,7 @@ export default function TenderDetailPage({ onNavigate }: TenderDetailPageProps) 
   const egpLink = tender?.egpUrl || PRAZ_EGP_URL;
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title={tender?.title || "Tender Details"}
         subtitle="Procurement opportunity with the Zimbabwe Media Commission"

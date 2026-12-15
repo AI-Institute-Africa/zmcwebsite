@@ -99,7 +99,7 @@ export default function NoticeDetailPage({ onNavigate, backTo }: NoticeDetailPag
   };
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title="Notice Details"
         subtitle="Full details of the selected notice"

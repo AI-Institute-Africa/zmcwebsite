@@ -10,7 +10,7 @@ export default function AccreditedPractitionersPage({ onNavigate }: AccreditedPr
   const { t } = useLanguage();
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title={t.nav.accreditedPractitioners}
         subtitle="Search the register of journalists and media practitioners accredited by the Zimbabwe Media Commission."

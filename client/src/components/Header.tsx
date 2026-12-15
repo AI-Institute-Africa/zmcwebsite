@@ -58,7 +58,12 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
   useEffect(() => {
     const el = headerRef.current;
     if (!el) return;
-    const update = () => setHeaderHeight(Math.ceil(el.getBoundingClientRect().height));
+    const update = () => {
+      const h = Math.ceil(el.getBoundingClientRect().height);
+      setHeaderHeight(h);
+      // Pages read this to clear the fixed header exactly (no white gap).
+      document.documentElement.style.setProperty("--header-h", `${h}px`);
+    };
     update();
     const observer = typeof ResizeObserver !== "undefined" ? new ResizeObserver(update) : null;
     observer?.observe(el);

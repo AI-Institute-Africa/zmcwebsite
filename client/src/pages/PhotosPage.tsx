@@ -232,7 +232,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
   };
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title="Gallery"
         subtitle="Browse photos and videos from ZMC events, workshops, and activities"

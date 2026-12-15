@@ -119,7 +119,7 @@ export default function ComplaintsPage({ onNavigate }: ComplaintsPageProps) {
   ];
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title={t.pages.complaints.title}
         subtitle={t.pages.complaints.subtitle}

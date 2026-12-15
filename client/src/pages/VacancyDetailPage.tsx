@@ -80,7 +80,7 @@ export default function VacancyDetailPage({ onNavigate }: VacancyDetailPageProps
   }, [id]);
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title={vacancy?.title || "Vacancy Details"}
         subtitle="Job opportunity at the Zimbabwe Media Commission"

@@ -20,7 +20,7 @@ export default function MediaHubPage({ onNavigate }: MediaHubPageProps) {
   const { t } = useLanguage();
 
   return (
-    <div className="animate-fadeIn pt-[140px] md:pt-[180px]">
+    <div className="animate-fadeIn pt-[var(--header-h,140px)] md:pt-[var(--header-h,180px)]">
       <PageHero
         title={t.nav.mediaHub}
         subtitle="Online trainings and capacity building for media practitioners"
