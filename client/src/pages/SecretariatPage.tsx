@@ -186,7 +186,7 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
           </div>
 
           {managedPeople === null ? (
-            <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6" aria-busy="true">
+            <div className="flex flex-wrap justify-center gap-4 md:gap-6" aria-busy="true">
               <LoadingStatus label="Loading secretariat team" />
               {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
                 <PersonCardSkeleton key={item} />
@@ -197,17 +197,18 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
               {managedGroups.map((group, groupIndex) => (
                 <div key={group.key}>
                   <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>{group.name}</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+                  <div className="flex flex-wrap justify-center gap-4 md:gap-6">
                     {group.people.map((person, index) => (
-                      <PersonCard
-                        key={person.id}
-                        title={person.name}
-                        subtitle={personSubtitle(person)}
-                        scope={person.biography || undefined}
-                        image={person.image_url}
-                        size={groupIndex === 0 && index === 0 ? "lg" : "md"}
-                        highlight={groupIndex === 0 && index === 0}
-                      />
+                      <div key={person.id} className="w-full sm:w-1/2 md:w-1/3 lg:w-1/4 max-w-sm">
+                        <PersonCard
+                          title={person.name}
+                          subtitle={personSubtitle(person)}
+                          scope={person.biography || undefined}
+                          image={person.image_url}
+                          size={groupIndex === 0 && index === 0 ? "lg" : "md"}
+                          highlight={groupIndex === 0 && index === 0}
+                        />
+                      </div>
                     ))}
                   </div>
                 </div>
@@ -254,15 +255,16 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
                 <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>
                   Directors
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6 max-w-[1100px] mx-auto">
+                <div className="flex flex-wrap justify-center gap-4 md:gap-6 max-w-[1100px] mx-auto">
                   {secretariatTeam.managers.map((person, index) => (
-                    <PersonCard
-                      key={`default-director-${index}`}
-                      title={person.title}
-                      subtitle={person.department}
-                      scope={person.scope}
-                      size="md"
-                    />
+                    <div key={`default-director-${index}`} className="w-full sm:w-1/2 lg:w-1/4 max-w-sm">
+                      <PersonCard
+                        title={person.title}
+                        subtitle={person.department}
+                        scope={person.scope}
+                        size="md"
+                      />
+                    </div>
                   ))}
                 </div>
               </div>
@@ -277,15 +279,16 @@ export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
                 <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>
                   Managers & Senior Staff
                 </h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <div className="flex flex-wrap justify-center gap-4">
                   {secretariatTeam.staff.map((person, index) => (
-                    <PersonCard
-                      key={`default-staff-${index}`}
-                      title={person.title}
-                      subtitle={person.department}
-                      scope={person.scope}
-                      size="sm"
-                    />
+                    <div key={`default-staff-${index}`} className="w-full sm:w-1/2 md:w-1/3 lg:w-1/4 max-w-xs">
+                      <PersonCard
+                        title={person.title}
+                        subtitle={person.department}
+                        scope={person.scope}
+                        size="sm"
+                      />
+                    </div>
                   ))}
                 </div>
               </div>

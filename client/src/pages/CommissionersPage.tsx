@@ -174,7 +174,7 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
           </div>
 
           {managedPeople === null && (
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 max-w-[1200px] mx-auto mb-12" aria-busy="true">
+            <div className="flex flex-wrap justify-center gap-5 md:gap-6 max-w-[1200px] mx-auto mb-12" aria-busy="true">
               <LoadingStatus label="Loading commissioners" />
               {[0, 1, 2, 3, 4, 5, 6, 7].map((item) => (
                 <PersonCardSkeleton key={item} />
@@ -187,20 +187,21 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
               {managedGroups.map((group) => (
                 <div key={group.key}>
                   <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>{group.name}</h3>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 max-w-[1200px] mx-auto">
+                  <div className="flex flex-wrap justify-center gap-5 md:gap-6 max-w-[1200px] mx-auto">
                     {group.people.map((person) => {
                       const role = person.title || person.position || "Commissioner";
                       const isChair = /^chairperson$/i.test(role);
                       return (
-                        <PersonCard
-                          key={person.id}
-                          title={role}
-                          name={person.name}
-                          scope={person.biography || undefined}
-                          image={person.image_url}
-                          size="md"
-                          highlight={isChair}
-                        />
+                        <div key={person.id} className="w-full sm:w-1/2 lg:w-1/3 xl:w-1/4 max-w-sm">
+                          <PersonCard
+                            title={role}
+                            name={person.name}
+                            scope={person.biography || undefined}
+                            image={person.image_url}
+                            size="md"
+                            highlight={isChair}
+                          />
+                        </div>
                       );
                     })}
                   </div>
@@ -247,9 +248,11 @@ export default function CommissionersPage({ onNavigate }: CommissionersPageProps
               <h3 className="text-center text-lg md:text-xl mb-6" style={{ color: "var(--primary-dark)" }}>
                 Commissioners
               </h3>
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 md:gap-6 max-w-[1200px] mx-auto">
+              <div className="flex flex-wrap justify-center gap-5 md:gap-6 max-w-[1200px] mx-auto">
                 {board.commissioners.map((person, index) => (
-                  <PersonCard key={index} title={person.title} name={person.name} size="md" />
+                  <div key={index} className="w-full sm:w-1/2 lg:w-1/3 xl:w-1/4 max-w-sm">
+                    <PersonCard title={person.title} name={person.name} size="md" />
+                  </div>
                 ))}
               </div>
             </div>
