@@ -655,9 +655,9 @@
                             <div class="list-group list-group-flush small">
                                 
                                 {{-- Every document in the portal for this category (includes the ones that were built into the website) --}}
-                                @php($categoryDocs = $uploadedDocs->has($categoryKey) ? $uploadedDocs[$categoryKey]->sortBy([['display_order', 'asc'], ['id', 'asc']]) : collect())
+                                @php $categoryDocs = $uploadedDocs->has($categoryKey) ? $uploadedDocs[$categoryKey]->sortBy([['display_order', 'asc'], ['id', 'asc']]) : collect(); @endphp
                                 @forelse($categoryDocs as $doc)
-                                    @php($docLink = $doc->file_path ? asset('storage/' . $doc->file_path) : $doc->static_path)
+                                    @php $docLink = $doc->file_path ? asset('storage/' . $doc->file_path) : $doc->static_path; @endphp
                                     <div class="list-group-item border rounded-3 mb-2" style="background:{{ $doc->is_published ? '#f0fdf4' : '#f8fafc' }};">
                                         <div class="d-flex align-items-start gap-2">
                                             <i class="ri-file-text-line mt-1" style="color:{{ $categoryInfo['itemColor'] }};"></i>
