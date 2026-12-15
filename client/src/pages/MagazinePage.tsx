@@ -53,7 +53,7 @@ export default function MagazinePage({ onNavigate }: MagazinePageProps) {
       <PageHero
         title="ZMC Magazine"
         subtitle="The official magazine of the Zimbabwe Media Commission"
-        breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Centre" }, { label: "Magazine" }]}
+        breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Centre", onClick: () => onNavigate("media-hub") }, { label: "Magazine" }]}
       />
 
       <div className="py-12 md:py-16 px-4 md:px-8">

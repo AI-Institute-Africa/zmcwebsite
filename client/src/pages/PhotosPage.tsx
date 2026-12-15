@@ -172,7 +172,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
       <PageHero
         title="Gallery"
         subtitle="Browse photos and videos from ZMC events, workshops, and activities"
-        breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Centre" }, { label: "Gallery" }]}
+        breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Centre", onClick: () => onNavigate("media-hub") }, { label: "Gallery" }]}
       />
 
       <div className="py-12 md:py-16 px-4 md:px-8">

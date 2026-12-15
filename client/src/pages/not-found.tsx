@@ -22,8 +22,14 @@ export default function NotFound() {
         <p className="mb-0" style={{ color: "var(--neutral-600)" }}>
           The page you are looking for does not exist or has moved.
         </p>
-        {/* Back navigation is provided by the global BackButton (client/src/components/BackButton.tsx):
-            history-back when you arrived from within the site, otherwise home. */}
+        <a
+          href="/"
+          className="inline-block mt-6 px-5 py-2.5 rounded-full text-sm font-semibold text-white no-underline"
+          style={{ background: "var(--primary)" }}
+          data-testid="link-home"
+        >
+          Go to the home page
+        </a>
       </div>
     </div>
   );

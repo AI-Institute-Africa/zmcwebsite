@@ -83,10 +83,10 @@ export default function PageHero({ title, subtitle, breadcrumbs }: PageHeroProps
           {subtitle}
         </p>
       )}
-      <div className="flex justify-center gap-2 mt-4 text-[0.9rem] flex-wrap relative">
+      <nav aria-label="Breadcrumb" className="flex justify-center gap-2 mt-4 text-[0.9rem] flex-wrap relative">
         {breadcrumbs.map((crumb, i) => (
           <span key={i} className="flex items-center gap-2">
-            {i > 0 && <span className="text-white/60">/</span>}
+            {i > 0 && <span className="text-white/60" aria-hidden="true">/</span>}
             {crumb.onClick ? (
               <a
                 href="#"
@@ -96,13 +96,13 @@ export default function PageHero({ title, subtitle, breadcrumbs }: PageHeroProps
                 {crumb.label}
               </a>
             ) : (
-              <span className="font-semibold" style={{ color: "var(--accent-light, #fde68a)" }}>
+              <span className="font-semibold" style={{ color: "var(--accent-light, #fde68a)" }} aria-current={i === breadcrumbs.length - 1 ? "page" : undefined}>
                 {crumb.label}
               </span>
             )}
           </span>
         ))}
-      </div>
+      </nav>
     </div>
   );
 }

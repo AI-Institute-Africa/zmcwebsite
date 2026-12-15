@@ -415,7 +415,7 @@ export default function PressReleasesPage({ onNavigate }: PressReleasesPageProps
           <PageHero
             title="Press Release"
             subtitle="Full press release from the Zimbabwe Media Commission"
-            breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Centre" }, { label: "Press Releases", onClick: () => onNavigate("press-releases") }, { label: "View Release" }]}
+            breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Centre", onClick: () => onNavigate("media-hub") }, { label: "Press Releases", onClick: () => onNavigate("press-releases") }, { label: "View Release" }]}
           />
           <PressReleaseDetail id={itemId} />
         </>
@@ -424,7 +424,7 @@ export default function PressReleasesPage({ onNavigate }: PressReleasesPageProps
           <PageHero
             title="Press Releases"
             subtitle="Official press releases from the Zimbabwe Media Commission"
-            breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Centre" }, { label: "Press Releases" }]}
+            breadcrumbs={[{ label: "Home", onClick: () => onNavigate("home") }, { label: "Media Centre", onClick: () => onNavigate("media-hub") }, { label: "Press Releases" }]}
           />
           <PressReleaseList onNavigate={onNavigate} />
         </>
