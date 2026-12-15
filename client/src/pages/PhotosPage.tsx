@@ -27,11 +27,40 @@ interface GalleryAlbum {
 interface VideoRecord {
   id: string;
   title: string;
+  /** Direct video file (an upload, or a link to a .mp4/.webm file). */
   url: string;
+  /** Set for YouTube / Vimeo links, which play in an embedded player instead. */
+  embedUrl?: string;
   thumbnail?: string;
   date?: string;
   duration?: string;
 }
+
+const YOUTUBE_ID = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i;
+const VIMEO_ID = /vimeo\.com\/(?:video\/)?(\d+)/i;
+
+/** YouTube/Vimeo links can't play in a <video> tag, so turn them into embed URLs. */
+const videoEmbed = (link?: string | null): { embedUrl: string; thumbnail?: string } | null => {
+  if (!link) return null;
+  const youtube = link.match(YOUTUBE_ID);
+  if (youtube) {
+    return {
+      embedUrl: `https://www.youtube-nocookie.com/embed/${youtube[1]}?rel=0`,
+      thumbnail: `https://img.youtube.com/vi/${youtube[1]}/hqdefault.jpg`,
+    };
+  }
+  const vimeo = link.match(VIMEO_ID);
+  if (vimeo) return { embedUrl: `https://player.vimeo.com/video/${vimeo[1]}` };
+  return null;
+};
+
+const formatMediaDate = (value?: string | null) => {
+  if (!value) return undefined;
+  const date = new Date(value);
+  return Number.isNaN(date.getTime())
+    ? undefined
+    : date.toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric" });
+};
 
 export default function PhotosPage({ onNavigate }: PhotosPageProps) {
   const [albums, setAlbums] = useState<GalleryAlbum[]>([]);
@@ -77,13 +106,18 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
         );
 
         setVideos(
-          videoItems.map((item: any) => ({
-            id: String(item.id),
-            title: item.title,
-            url: item.file_url,
-            thumbnail: item.thumbnail_url,
-            date: item.published_at,
-          })),
+          videoItems.map((item: any) => {
+            // An uploaded file wins; otherwise the pasted link (YouTube/Vimeo embed, or a direct video URL).
+            const embed = item.file_url ? null : videoEmbed(item.external_url);
+            return {
+              id: String(item.id),
+              title: item.title,
+              url: item.file_url || (embed ? "" : item.external_url || ""),
+              embedUrl: embed?.embedUrl,
+              thumbnail: item.thumbnail_url || embed?.thumbnail,
+              date: formatMediaDate(item.published_at),
+            };
+          }),
         );
       })
       .catch(() => {
@@ -202,15 +236,27 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                   data-testid="inline-video-player"
                 >
                   <div className="aspect-video bg-black">
-                    <video
-                      key={playingVideo.id}
-                      src={playingVideo.url}
-                      poster={playingVideo.thumbnail}
-                      controls
-                      autoPlay
-                      playsInline
-                      className="w-full h-full"
-                    />
+                    {playingVideo.embedUrl ? (
+                      <iframe
+                        key={playingVideo.id}
+                        src={playingVideo.embedUrl}
+                        title={playingVideo.title}
+                        allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
+                        allowFullScreen
+                        referrerPolicy="strict-origin-when-cross-origin"
+                        className="w-full h-full border-0"
+                      />
+                    ) : (
+                      <video
+                        key={playingVideo.id}
+                        src={playingVideo.url}
+                        poster={playingVideo.thumbnail}
+                        controls
+                        autoPlay
+                        playsInline
+                        className="w-full h-full"
+                      />
+                    )}
                   </div>
                   <div className="p-4 md:p-5 bg-white flex items-start justify-between gap-4">
                     <div>
@@ -218,7 +264,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                         {playingVideo.title}
                       </h3>
                       <p className="text-sm m-0" style={{ color: "var(--neutral-500)" }}>
-                        {playingVideo.date} · {playingVideo.duration}
+                        {[playingVideo.date, playingVideo.duration].filter(Boolean).join(" · ")}
                       </p>
                     </div>
                     <button
@@ -249,20 +295,38 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                     data-testid={`video-card-${video.id}`}
                   >
                     <div className="h-48 md:h-56 relative overflow-hidden bg-neutral-200">
-                      <img
-                        src={video.thumbnail}
-                        alt={video.title}
-                        loading="lazy"
-                        className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
-                      />
+                      {video.thumbnail ? (
+                        <img
+                          src={video.thumbnail}
+                          alt={video.title}
+                          loading="lazy"
+                          className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105"
+                        />
+                      ) : video.url ? (
+                        // No thumbnail was uploaded: show the first frame of the video itself.
+                        <video
+                          src={`${video.url}#t=0.5`}
+                          preload="metadata"
+                          muted
+                          playsInline
+                          aria-hidden="true"
+                          tabIndex={-1}
+                          className="w-full h-full object-cover pointer-events-none"
+                          style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
+                        />
+                      ) : (
+                        <div className="w-full h-full" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }} />
+                      )}
                       <div className="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/35 transition-all">
                         <div className="w-16 h-16 rounded-full bg-white/25 backdrop-blur-sm flex items-center justify-center group-hover:bg-white/40 group-hover:scale-110 transition-all">
                           <Play className="w-8 h-8 text-white ml-1" fill="white" />
                         </div>
                       </div>
-                      <div className="absolute bottom-3 right-3 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full">
-                        {video.duration}
-                      </div>
+                      {video.duration && (
+                        <div className="absolute bottom-3 right-3 bg-black/60 text-white text-xs px-2.5 py-1 rounded-full">
+                          {video.duration}
+                        </div>
+                      )}
                     </div>
                     <div className="p-4 md:p-5">
                       <h3 className="text-base md:text-lg font-semibold mb-2" style={{ color: "var(--neutral-800)" }}>

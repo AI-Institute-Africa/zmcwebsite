@@ -23,7 +23,8 @@
     <section class="card border-0 shadow-sm rounded-4 mb-4">
         <div class="card-header bg-white border-0 py-3">
             <h2 class="h5 fw-bold mb-1">Upload to Gallery</h2>
-            <p class="small text-muted mb-0">Select multiple photos to create one album. The album name groups them together on the website.</p>
+            <p class="small text-muted mb-0">Select multiple photos to create one album. The album name groups them together on the website.
+                <strong>Pictures:</strong> JPG, PNG, WebP or GIF, up to 10 MB each. <strong>Video:</strong> MP4, MOV or WebM, up to 100 MB, or paste a YouTube / Vimeo link.</p>
         </div>
         <div class="card-body">
             <form method="POST" action="{{ route('staff.pr.gallery.store') }}" enctype="multipart/form-data" class="row g-3">
@@ -31,7 +32,7 @@
                 <div class="col-md-2"><label class="form-label">Media type</label><select name="type" class="form-select" id="gallery-type"><option value="image">Pictures</option><option value="video">Video</option></select></div>
                 <div class="col-md-4"><label class="form-label">Album / folder name</label><input name="album" class="form-control" placeholder="e.g. 2026 Media Awards"></div>
                 <div class="col-md-6"><label class="form-label">Title</label><input name="title" required class="form-control" placeholder="Title shown on the website"></div>
-                <div class="col-md-8"><label class="form-label">Files <span class="text-muted small">(select multiple for an album)</span></label><input name="files[]" type="file" class="form-control" accept="image/*" multiple id="gallery-files"></div>
+                <div class="col-md-8"><label class="form-label">Files <span class="text-muted small">(select multiple for an album)</span></label><input name="files[]" type="file" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif" multiple id="gallery-files"><div class="form-text" id="gallery-files-help">Pictures: JPG, PNG, WebP or GIF, up to 10 MB each (up to 50 at once).</div></div>
                 <div class="col-md-4"><label class="form-label">Video URL <span class="text-muted small">(optional)</span></label><input name="external_url" class="form-control" placeholder="YouTube or hosted video URL"></div>
                 <div class="col-12"><label class="form-label">Description <span class="text-muted small">(optional)</span></label><textarea name="description" class="form-control" rows="2" placeholder="Short description for this album or video"></textarea></div>
                 <div class="col-12 d-flex justify-content-end"><button class="btn btn-primary px-4" type="submit"><i class="ri-upload-2-line me-1"></i>Upload to Gallery</button></div>
@@ -141,6 +142,6 @@
 <script>
     const galleryType = document.getElementById('gallery-type');
     const galleryFiles = document.getElementById('gallery-files');
-    if (galleryType && galleryFiles) galleryType.addEventListener('change', function () { galleryFiles.multiple = this.value === 'image'; galleryFiles.accept = this.value === 'image' ? 'image/*' : 'video/*'; });
+    if (galleryType && galleryFiles) galleryType.addEventListener('change', function () { var isImage = this.value === 'image'; galleryFiles.multiple = isImage; galleryFiles.value = ''; galleryFiles.accept = isImage ? 'image/jpeg,image/png,image/webp,image/gif' : 'video/mp4,video/quicktime,video/webm'; var help = document.getElementById('gallery-files-help'); if (help) help.textContent = isImage ? 'Pictures: JPG, PNG, WebP or GIF, up to 10 MB each (up to 50 at once).' : 'Video: MP4, MOV or WebM, up to 100 MB. Or leave this empty and paste a YouTube / Vimeo link on the right.'; });
 </script>
 @endpush

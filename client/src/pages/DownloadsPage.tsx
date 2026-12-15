@@ -1,14 +1,76 @@
-import { Download, FileText, FilePen, Scale, Shield, Coins, FolderOpen, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Download, FileText, FilePen, Scale, Shield, Coins, FolderOpen, Users, type LucideIcon } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
+import { LoadingStatus } from "../components/Loading";
+import { portalApi } from "../lib/api";
 
 interface DownloadsPageProps {
   onNavigate: (page: string) => void;
 }
 
-export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
-  const { t } = useLanguage();
-  const categories = [
+interface DownloadFile {
+  name: string;
+  format?: string | null;
+  size?: string | null;
+  desc?: string | null;
+  url?: string | null;
+}
+
+interface DownloadCategory {
+  key?: string;
+  title: string;
+  icon: LucideIcon;
+  color: string;
+  bg: string;
+  files: DownloadFile[];
+}
+
+/** How each portal category looks on the page, in display order. */
+const CATEGORY_STYLES: Record<string, Omit<DownloadCategory, "files" | "key">> = {
+  registration_accreditation_forms: { title: "Registration & Accreditation Forms", icon: FilePen, color: "var(--primary)", bg: "var(--primary-lighter)" },
+  foia_forms: { title: "Freedom of Information Act Forms", icon: Scale, color: "var(--red)", bg: "var(--red-light)" },
+  organizational_documents: { title: "Organizational Documents", icon: Users, color: "var(--blue)", bg: "var(--blue-light)" },
+  policies_guidelines: { title: "Policies & Guidelines", icon: FileText, color: "var(--primary)", bg: "var(--primary-lighter)" },
+  legislation: { title: "Legislation", icon: Shield, color: "var(--accent-dark)", bg: "var(--accent-soft)" },
+  statutory_instruments: { title: "Statutory Instruments", icon: Coins, color: "var(--orange)", bg: "var(--orange-light)" },
+};
+const OTHER_STYLE = { icon: FolderOpen, color: "var(--primary)", bg: "var(--primary-lighter)" };
+
+/** Group the portal's documents by category, keeping the portal's order inside each group. */
+const groupDocuments = (documents: any[]): DownloadCategory[] => {
+  const groups = new Map<string, DownloadCategory>();
+  for (const doc of documents) {
+    const key = String(doc.category || "other");
+    let group = groups.get(key);
+    if (!group) {
+      const style = CATEGORY_STYLES[key];
+      group = style
+        ? { key, ...style, files: [] }
+        : { key, title: doc.category_label || "Other Documents", ...OTHER_STYLE, files: [] };
+      groups.set(key, group);
+    }
+    group.files.push({
+      name: doc.title,
+      format: doc.format,
+      size: doc.size_label,
+      desc: doc.description,
+      url: doc.file_url,
+    });
+  }
+  const order = Object.keys(CATEGORY_STYLES);
+  return Array.from(groups.values()).sort((a, b) => {
+    const ai = order.indexOf(a.key ?? "");
+    const bi = order.indexOf(b.key ?? "");
+    return (ai === -1 ? order.length : ai) - (bi === -1 ? order.length : bi);
+  });
+};
+
+/**
+ * Shown only if the portal can't be reached. Normally the page lists what the PR officer
+ * manages in the portal (these documents were imported there, so they can be edited or removed).
+ */
+const BUILT_IN_CATEGORIES: DownloadCategory[] = [
     {
       title: "Registration & Accreditation Forms",
       icon: FilePen,
@@ -68,7 +130,28 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
         { name: "SI 10 of 2004 - AIPPA Amendment Regulations", format: "PDF", size: "1.9 MB", desc: "Amendment to the Registration, Accreditation and Levy Regulations", url: "/documents/si-10-of-2004.pdf" },
       ],
     },
-  ];
+];
+
+export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
+  const { t } = useLanguage();
+  const [categories, setCategories] = useState<DownloadCategory[] | null>(null);
+
+  useEffect(() => {
+    let active = true;
+    portalApi
+      .getDownloads()
+      .then((response: any) => {
+        if (!active) return;
+        const documents = Array.isArray(response?.data) ? response.data : Array.isArray(response) ? response : [];
+        setCategories(groupDocuments(documents));
+      })
+      .catch(() => {
+        if (active) setCategories(BUILT_IN_CATEGORIES);
+      });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const handleDownload = (fileName: string) => {
     alert(`This document is coming soon: ${fileName}`);
@@ -84,6 +167,26 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
 
       <div className="py-12 md:py-16 px-4 md:px-8">
         <div className="max-w-[1200px] mx-auto">
+          {categories === null ? (
+            <div aria-busy="true" data-testid="downloads-loading">
+              <LoadingStatus label="Loading documents" />
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {[0, 1].map((item) => (
+                  <div key={item} className="h-64 rounded-[20px] animate-pulse" style={{ background: "var(--neutral-100)" }} />
+                ))}
+              </div>
+            </div>
+          ) : categories.length === 0 ? (
+            <div
+              className="text-center rounded-[20px] p-10"
+              style={{ background: "white", boxShadow: "var(--shadow-sm)", border: "1px solid var(--neutral-100)" }}
+              data-testid="downloads-empty"
+            >
+              <FolderOpen className="w-12 h-12 mx-auto mb-4" style={{ color: "var(--primary)" }} />
+              <h3 className="mb-2" style={{ color: "var(--primary-dark)" }}>No documents available yet</h3>
+              <p style={{ color: "var(--neutral-600)" }}>Documents will appear here once they are published.</p>
+            </div>
+          ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
             {categories.map((category, index) => (
               <div
@@ -105,7 +208,7 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
                 </div>
                 <div className="p-4">
                   {category.files.map((file, fileIndex) => {
-                    const fileUrl = (file as { url?: string }).url;
+                    const fileUrl = file.url;
                     const isPageAnchor = !!fileUrl && fileUrl.includes("#");
                     const rowClass = "flex items-center justify-between p-4 rounded-xl mb-2 cursor-pointer transition-all group hover:bg-[var(--neutral-50)] no-underline";
                     const rowStyle = { border: "1px solid var(--neutral-100)" };
@@ -115,8 +218,14 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
                           <FileText className="w-5 h-5 flex-shrink-0" style={{ color: category.color }} />
                           <div className="min-w-0">
                             <p className="text-[0.95rem] font-medium m-0 truncate" style={{ color: "var(--neutral-700)" }}>{file.name}</p>
-                            <p className="text-xs m-0 mt-0.5 line-clamp-1" style={{ color: "var(--neutral-500)" }}>{file.desc}</p>
-                            <span className="text-xs whitespace-nowrap" style={{ color: "var(--neutral-400)" }}>{file.format}&nbsp;|&nbsp;{file.size}</span>
+                            {file.desc && (
+                              <p className="text-xs m-0 mt-0.5 line-clamp-1" style={{ color: "var(--neutral-500)" }}>{file.desc}</p>
+                            )}
+                            {(file.format || file.size) && (
+                              <span className="text-xs whitespace-nowrap" style={{ color: "var(--neutral-400)" }}>
+                                {[file.format, file.size].filter(Boolean).join(" | ")}
+                              </span>
+                            )}
                           </div>
                         </div>
                         <span
@@ -157,6 +266,7 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
               </div>
             ))}
           </div>
+          )}
 
           <div
             className="mt-12 rounded-[20px] p-10 text-center"

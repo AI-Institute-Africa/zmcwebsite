@@ -13,6 +13,7 @@ use App\Models\Notice;
 use App\Models\Tender;
 use App\Models\Event;
 use App\Models\WebsiteDownload;
+use App\Models\WebsiteMagazineIssue;
 use App\Models\WebsiteMediaItem;
 use App\Models\RegionalOffice;
 use App\Models\WebsitePagePerson;
@@ -841,8 +842,26 @@ class WebsiteApiController extends Controller
         $limit = $filters['limit'] ?? 15;
         $downloads = WebsiteDownload::where('is_published', true)
             ->when($filters['search'] ?? null, fn ($query, $search) => $query->where(fn ($q) => $q->where('title', 'like', "%{$search}%")->orWhere('description', 'like', "%{$search}%")))
-            ->latest('published_at')
+            ->orderBy('display_order')->orderBy('id')
             ->paginate($limit);
+
+        $downloads->setCollection($downloads->getCollection()->map(fn (WebsiteDownload $download) => [
+            'id' => $download->id,
+            'title' => $download->title,
+            'description' => trim(strip_tags((string) $download->description)),
+            'category' => $download->category,
+            'category_label' => $download->category_label,
+            'subcategory' => $download->subcategory,
+            'version' => $download->version,
+            'language' => $download->language,
+            'effective_date' => $download->effective_date?->toDateString(),
+            'featured' => (bool) $download->featured,
+            'display_order' => $download->display_order,
+            'published_at' => $download->published_at,
+            'file_url' => $download->publicFileUrl(),
+            'format' => $download->fileFormatLabel(),
+            'size_label' => $download->file_size_bytes ? $download->file_size_label : null,
+        ]));
 
         return $this->corsJson($downloads);
     }
@@ -868,6 +887,36 @@ class WebsiteApiController extends Controller
 
         $items->setCollection($items->getCollection()->map(fn (WebsiteMediaItem $item) => $this->formatPublicMedia($item)));
         return $this->corsJson($items);
+    }
+
+    /** Published magazine editions, newest first (the website's Magazine page). */
+    public function magazine(Request $request)
+    {
+        $data = $request->validate([
+            'limit' => ['nullable', 'integer', 'min:1', 'max:100'],
+        ]);
+
+        $issues = WebsiteMagazineIssue::query()
+            ->where('is_published', true)
+            ->whereNotNull('published_at')
+            ->where('published_at', '<=', now())
+            ->orderBy('display_order')->orderByDesc('published_at')->orderByDesc('id')
+            ->paginate($data['limit'] ?? 24);
+
+        $issues->setCollection($issues->getCollection()->map(fn (WebsiteMagazineIssue $issue) => [
+            'id' => $issue->id,
+            'title' => $issue->title,
+            'issue_label' => $issue->issue_label,
+            'description' => $issue->description,
+            'cover_url' => $issue->coverUrl(),
+            'file_url' => $issue->fileUrl(),
+            'external_url' => $issue->external_url,
+            'size_label' => $issue->fileSizeLabel(),
+            'display_order' => $issue->display_order,
+            'published_at' => $issue->published_at,
+        ]));
+
+        return $this->corsJson($issues);
     }
 
     public function mediaItem(string $id)

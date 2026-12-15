@@ -25,7 +25,13 @@
             <h2 class="fw-bold m-0" style="letter-spacing:-0.02em; color:#0f172a;">{{ $pageTitle }}</h2>
             <p class="text-muted m-0 small mt-1">{{ $activeTab ? "Manage " . $pageTitle . " for the ZMC Portal" : "Overview of Public Relations content and activity" }}</p>
         </div>
-        <div class="d-flex gap-2 align-items-center">
+        <div class="d-flex gap-2 align-items-center flex-wrap justify-content-end">
+            <a href="{{ route('staff.pr.gallery') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">
+                <i class="ri-gallery-line me-1"></i> Gallery
+            </a>
+            <a href="{{ route('staff.pr.magazine') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">
+                <i class="ri-book-open-line me-1"></i> Magazine
+            </a>
             <a href="{{ route('staff.pr.website-people.index') }}" class="btn btn-outline-primary btn-sm rounded-pill px-3 fw-semibold">
                 <i class="ri-team-line me-1"></i> Commissioners &amp; Secretariat
             </a>
@@ -41,19 +47,20 @@
         $totalNews    = $news->total();
         $totalTenders = $tenders->total();
         $totalVacancies = $vacancies->total();
-        $staticDocumentCount = 21;
+        $totalDownloads = \App\Models\WebsiteDownload::count();
         $publishedDownloadCount = \App\Models\WebsiteDownload::where('is_published', true)->count();
-        $totalDownloads = $staticDocumentCount + $publishedDownloadCount;
         $publishedNotices = \App\Models\Notice::where('is_published', true)->count();
         $publishedEvents  = \App\Models\Event::where('is_published', true)->count();
         $publishedNews    = \App\Models\News::where('is_published', true)->count();
         $publishedTenders = \App\Models\Tender::where('is_published', true)->count();
         $publishedVacancies = \App\Models\Vacancy::where('is_published', true)->count();
-        $publishedDownloads = $staticDocumentCount + $publishedDownloadCount;
+        $publishedDownloads = $publishedDownloadCount;
         $upcomingEvents   = \App\Models\Event::where('starts_at', '>=', now())->where('is_published', true)->count();
         $openTenders = \App\Models\Tender::where('is_published', true)->where(function($q){ $q->whereNull('closing_at')->orWhere('closing_at', '>=', now()); })->count();
         $openVacancies = \App\Models\Vacancy::where('is_published', true)->where(function($q){ $q->whereNull('closing_at')->orWhere('closing_at', '>=', now()); })->count();
         $totalSubscribers = \App\Models\Subscriber::count();
+        $galleryPictureCount = \App\Models\WebsiteMediaItem::where('type', 'image')->count();
+        $galleryVideoCount = \App\Models\WebsiteMediaItem::where('type', 'video')->count();
         $draftNotices = \App\Models\Notice::where('is_published', false)->count();
         $draftNews = \App\Models\News::where('is_published', false)->count();
         $expiringNotices = \App\Models\Notice::whereNotNull('expires_at')->whereBetween('expires_at', [now(), now()->addDays(14)])->count();
@@ -119,6 +126,18 @@
                     <div class="small text-muted">mailing list</div>
                 </div>
             </div>
+        </div>
+        <div class="col-6 col-lg">
+            <a href="{{ route('staff.pr.gallery') }}" class="bg-white rounded-4 shadow-sm border p-3 h-100 d-flex align-items-center gap-3 text-decoration-none" aria-label="Open the Gallery: add pictures or videos to the website">
+                <div class="d-flex align-items-center justify-content-center rounded-3" style="width:48px;height:48px;background:#cffafe;">
+                    <i class="ri-gallery-line" style="font-size:22px;color:#0891b2;"></i>
+                </div>
+                <div>
+                    <div class="acct-kpi-label text-muted text-uppercase" style="font-size:11px;letter-spacing:.06em;">Gallery</div>
+                    <div class="acct-kpi-value fw-bold" style="font-size:22px;color:#0f172a;">{{ $galleryPictureCount + $galleryVideoCount }}</div>
+                    <div class="small text-muted">{{ $galleryPictureCount }} pictures · {{ $galleryVideoCount }} videos</div>
+                </div>
+            </a>
         </div>
     </div>
 
@@ -619,42 +638,6 @@
                     
                     // Get uploaded documents grouped by category
                     $uploadedDocs = isset($downloads) ? $downloads->groupBy('category') : collect();
-                    
-                    // Static documents for each category
-                    $staticDocs = [
-                        'registration_accreditation_forms' => [
-                            ['title' => 'Registration of a Mass Media Service - Form AP1', 'url' => '/documents/registration-mass-media-service-AP1.doc', 'type' => 'DOC', 'size' => '38 KB'],
-                            ['title' => 'Registration of a News Agency - Form AP2', 'url' => '/documents/registration-news-agency-AP2.doc', 'type' => 'DOC', 'size' => '37 KB'],
-                            ['title' => 'Accreditation of a Journalist (Local) - Form AP3', 'url' => '/documents/accreditation-journalist-local-AP3.doc', 'type' => 'DOC', 'size' => '63 KB'],
-                            ['title' => 'Accreditation of a Journalist (Foreign) - Form AP3', 'url' => '/documents/accreditation-journalist-foreign-AP3.doc', 'type' => 'DOC', 'size' => '48 KB'],
-                            ['title' => 'Foreign Representative Office Permission - Form AP4', 'url' => '/documents/registration-foreign-representative-office-AP4.doc', 'type' => 'DOC', 'size' => '35 KB'],
-                            ['title' => 'Renewal of Registration / Accreditation - Form AP5', 'url' => '/documents/renewal-registration-accreditation-AP5.doc', 'type' => 'DOC', 'size' => '35 KB'],
-                            ['title' => 'Mass Media Levy - Form AP6', 'url' => '/documents/mass-media-levy-AP6.doc', 'type' => 'DOC', 'size' => '35 KB'],
-                        ],
-                        'foia_forms' => [
-                            ['title' => 'Freedom of Information Request Form', 'url' => '/documents/si-229-of-2021-foia-regulations.pdf#page=15', 'type' => 'PDF', 'size' => '538 KB'],
-                            ['title' => 'Form of Acknowledgement by Information Officer', 'url' => '/documents/si-229-of-2021-foia-regulations.pdf#page=19', 'type' => 'PDF', 'size' => '538 KB'],
-                            ['title' => 'FOIA Appeal Form', 'url' => '/documents/si-229-of-2021-foia-regulations.pdf#page=19', 'type' => 'PDF', 'size' => '538 KB'],
-                            ['title' => 'Form of Subpoena', 'url' => '/documents/si-229-of-2021-foia-regulations.pdf#page=20', 'type' => 'PDF', 'size' => '538 KB'],
-                        ],
-                        'organizational_documents' => [
-                            ['title' => 'ZMC Service Charter', 'url' => '/documents/zmc-service-charter.pdf', 'type' => 'PDF', 'size' => '4.8 MB'],
-                            ['title' => 'ZMC Organogram', 'url' => '/documents/zmc-organogram.pdf', 'type' => 'PDF', 'size' => '1.9 MB'],
-                        ],
-                        'policies_guidelines' => [
-                            ['title' => 'Summary of the Freedom of Information Act', 'url' => '/documents/summary-of-freedom-of-information-act.pdf', 'type' => 'PDF', 'size' => '214 KB'],
-                        ],
-                        'legislation' => [
-                            ['title' => 'Zimbabwe Media Commission Act [Chapter 10:35]', 'url' => '/documents/zmc-act-chapter-10-35.pdf', 'type' => 'PDF', 'size' => '623 KB'],
-                            ['title' => 'Freedom of Information Act [Chapter 10:33]', 'url' => '/documents/freedom-of-information-act-2020.pdf', 'type' => 'PDF', 'size' => '1.7 MB'],
-                            ['title' => 'Constitution of Zimbabwe (2023)', 'url' => '/documents/constitution-of-zimbabwe-2023.pdf', 'type' => 'PDF', 'size' => '1.3 MB'],
-                        ],
-                        'statutory_instruments' => [
-                            ['title' => 'SI 229 of 2021 - Freedom of Information (General) Regulations', 'url' => '/documents/si-229-of-2021-foia-regulations.pdf', 'type' => 'PDF', 'size' => '538 KB'],
-                            ['title' => 'SI 169C of 2002 - AIPPA Regulations', 'url' => '/documents/si-169c-of-2002.pdf', 'type' => 'PDF', 'size' => '8.9 MB'],
-                            ['title' => 'SI 10 of 2004 - AIPPA Amendment Regulations', 'url' => '/documents/si-10-of-2004.pdf', 'type' => 'PDF', 'size' => '1.9 MB'],
-                        ],
-                    ];
                 @endphp
                 
                 @foreach($categoriesData as $categoryKey => $categoryInfo)
@@ -671,61 +654,44 @@
                         <div class="card-body p-2">
                             <div class="list-group list-group-flush small">
                                 
-                                {{-- Uploaded Documents for this category --}}
-                                @if($uploadedDocs->has($categoryKey))
-                                    @foreach($uploadedDocs[$categoryKey] as $doc)
-                                        @if($doc->is_published)
-                                        <div class="list-group-item border rounded-3 mb-2" style="background:#f0fdf4;">
-                                            <div class="d-flex align-items-start gap-2">
-                                                <i class="ri-file-text-line mt-1" style="color:{{ $categoryInfo['itemColor'] }};"></i>
-                                                <div class="flex-grow-1 min-w-0">
-                                                    <div class="fw-semibold text-truncate">{{ $doc->title }}</div>
-                                                    <div class="text-muted" style="font-size:11px;">
-                                                        {{ strtoupper(pathinfo($doc->file_original_name ?? '', PATHINFO_EXTENSION)) }}
-                                                        @if($doc->file_size_bytes)
-                                                        | {{ number_format($doc->file_size_bytes / 1024, 0) }} KB
-                                                        @endif
-                                                        <span class="badge bg-success-subtle text-success ms-1" style="font-size:10px;">Uploaded</span>
-                                                    </div>
-                                                </div>
-                                                <div class="d-flex gap-1">
-                                                    @if($doc->file_path)
-                                                    <a href="{{ asset('storage/' . $doc->file_path) }}" class="btn btn-sm btn-link p-0" target="_blank" title="Download">
-                                                        <i class="ri-download-line" style="color:{{ $categoryInfo['itemColor'] }};"></i>
-                                                    </a>
-                                                    @endif
-                                                    <button class="btn btn-sm btn-link p-0" data-bs-toggle="modal" data-bs-target="#editDownload{{ $doc->id }}" title="Edit">
-                                                        <i class="ri-edit-line" style="color:{{ $categoryInfo['itemColor'] }};"></i>
-                                                    </button>
-                                                    <form method="POST" action="{{ route('staff.pr.downloads.destroy', $doc) }}" class="d-inline">
-                                                        @csrf @method('DELETE')
-                                                        <button class="btn btn-sm btn-link p-0" onclick="return confirm('Delete this document?')" title="Delete" type="submit">
-                                                            <i class="ri-delete-bin-line text-danger"></i>
-                                                        </button>
-                                                    </form>
-                                                </div>
-                                            </div>
-                                        </div>
-                                        @endif
-                                    @endforeach
-                                @endif
-                                
-                                {{-- Static Documents --}}
-                                @if(isset($staticDocs[$categoryKey]))
-                                    @foreach($staticDocs[$categoryKey] as $staticDoc)
-                                    <a href="{{ $staticDoc['url'] }}" class="list-group-item list-group-item-action border rounded-3 mb-2" target="_blank">
-                                        <div class="d-flex align-items-center gap-2">
-                                            <i class="ri-file-{{ strtolower($staticDoc['type']) === 'pdf' ? 'pdf' : 'text' }}-line" style="color:{{ $categoryInfo['itemColor'] }};"></i>
+                                {{-- Every document in the portal for this category (includes the ones that were built into the website) --}}
+                                @php($categoryDocs = $uploadedDocs->has($categoryKey) ? $uploadedDocs[$categoryKey]->sortBy([['display_order', 'asc'], ['id', 'asc']]) : collect())
+                                @forelse($categoryDocs as $doc)
+                                    @php($docLink = $doc->file_path ? asset('storage/' . $doc->file_path) : $doc->static_path)
+                                    <div class="list-group-item border rounded-3 mb-2" style="background:{{ $doc->is_published ? '#f0fdf4' : '#f8fafc' }};">
+                                        <div class="d-flex align-items-start gap-2">
+                                            <i class="ri-file-text-line mt-1" style="color:{{ $categoryInfo['itemColor'] }};"></i>
                                             <div class="flex-grow-1 min-w-0">
-                                                <div class="fw-semibold text-truncate">{{ $staticDoc['title'] }}</div>
-                                                <div class="text-muted" style="font-size:11px;">{{ $staticDoc['type'] }} | {{ $staticDoc['size'] }}</div>
+                                                <div class="fw-semibold text-truncate">{{ $doc->title }}</div>
+                                                <div class="text-muted" style="font-size:11px;">
+                                                    {{ strtoupper(pathinfo(parse_url((string) ($doc->file_original_name ?: $doc->static_path), PHP_URL_PATH) ?: '', PATHINFO_EXTENSION)) }}
+                                                    @if($doc->file_size_bytes)
+                                                    | {{ $doc->file_size_label }}
+                                                    @endif
+                                                    @unless($doc->is_published)<span class="badge bg-secondary ms-1" style="font-size:10px;">Hidden from website</span>@endunless
+                                                </div>
                                             </div>
-                                            <i class="ri-download-line" style="color:{{ $categoryInfo['itemColor'] }};"></i>
+                                            <div class="d-flex gap-1">
+                                                @if($docLink)
+                                                <a href="{{ $docLink }}" class="btn btn-sm btn-link p-0" target="_blank" rel="noopener" title="Open file">
+                                                    <i class="ri-download-line" style="color:{{ $categoryInfo['itemColor'] }};"></i>
+                                                </a>
+                                                @endif
+                                                <button class="btn btn-sm btn-link p-0" data-bs-toggle="modal" data-bs-target="#editDownload{{ $doc->id }}" title="Edit, replace the file, or hide">
+                                                    <i class="ri-edit-line" style="color:{{ $categoryInfo['itemColor'] }};"></i>
+                                                </button>
+                                                <form method="POST" action="{{ route('staff.pr.downloads.destroy', $doc) }}" class="d-inline">
+                                                    @csrf @method('DELETE')
+                                                    <button class="btn btn-sm btn-link p-0" onclick="return confirm('Delete this document from the website? This cannot be undone.')" title="Delete" type="submit">
+                                                        <i class="ri-delete-bin-line text-danger"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
                                         </div>
-                                    </a>
-                                    @endforeach
-                                @endif
-                                
+                                    </div>
+                                @empty
+                                    <div class="text-muted small text-center py-3">No documents in this category yet.</div>
+                                @endforelse
                             </div>
                         </div>
                     </div>
@@ -1626,7 +1592,7 @@
                             </select>
                         </div>
                         <div class="col-12 col-md-6"><label class="form-label fw-semibold small">Replace File (optional)</label><input class="form-control rounded-3" type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">
-                            @if($d->file_path) <div class="small text-muted mt-1">Current: <a href="{{ asset('storage/'.$d->file_path) }}" target="_blank">{{ $d->file_original_name }}</a></div> @endif
+                            @if($d->file_path) <div class="small text-muted mt-1">Current: <a href="{{ asset('storage/'.$d->file_path) }}" target="_blank">{{ $d->file_original_name }}</a></div> @elseif($d->static_path) <div class="small text-muted mt-1">Current: built-in file <a href="{{ $d->static_path }}" target="_blank" rel="noopener">{{ $d->file_original_name ?: $d->static_path }}</a>. Choose a new file above to replace it.</div> @endif
                         </div>
                         <div class="col-12">
                             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_published" value="1" {{ $d->is_published ? 'checked' : '' }} id="d_pub_edit_{{ $d->id }}"><label class="form-check-label small" for="d_pub_edit_{{ $d->id }}">Publish to website</label></div>

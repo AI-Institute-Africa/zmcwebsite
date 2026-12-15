@@ -96,10 +96,16 @@ describe("portalApi content feeds", () => {
     expect(fetchMock).toHaveBeenNthCalledWith(4, `${BASE_URL}/tenders?page=1&per_page=20`);
   });
 
-  it("getDownloads hits the downloads endpoint", async () => {
+  it("getDownloads asks for the full list (not just the first page of 15)", async () => {
     const fetchMock = mockFetch(jsonResponse({}));
     await portalApi.getDownloads();
-    expect(fetchMock).toHaveBeenCalledWith(`${BASE_URL}/downloads`);
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE_URL}/downloads?limit=100`);
+  });
+
+  it("getMagazine hits the magazine endpoint", async () => {
+    const fetchMock = mockFetch(jsonResponse({}));
+    await portalApi.getMagazine();
+    expect(fetchMock).toHaveBeenCalledWith(`${BASE_URL}/magazine?limit=50`);
   });
 
   it("getExternalContent hits external-content", async () => {

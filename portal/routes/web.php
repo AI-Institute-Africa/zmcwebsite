@@ -181,6 +181,7 @@ Route::get('/api/v1/events/{id}', [\App\Http\Controllers\Api\PublicContentContro
 // Downloads / Documents & Reports (managed by PR Officer)
 Route::get('/api/v1/media', [\App\Http\Controllers\Api\WebsiteApiController::class, 'media'])->name('api.v1.media');
 Route::get('/api/v1/media/{id}', [\App\Http\Controllers\Api\WebsiteApiController::class, 'mediaItem'])->name('api.v1.media.show');
+Route::get('/api/v1/magazine', [\App\Http\Controllers\Api\WebsiteApiController::class, 'magazine'])->name('api.v1.magazine');
 Route::get('/api/v1/offices', [\App\Http\Controllers\Api\WebsiteApiController::class, 'offices'])->name('api.v1.offices');
 Route::get('/api/v1/services', [\App\Http\Controllers\Api\WebsiteApiController::class, 'services'])->name('api.v1.services');
 Route::get('/api/v1/website-pages/{page}', [\App\Http\Controllers\Api\WebsiteApiController::class, 'peoplePage'])
@@ -1428,6 +1429,12 @@ Route::prefix('portal/accreditation')
             Route::post('/gallery', [\App\Http\Controllers\Staff\PrOfficerController::class, 'storeGalleryItem'])->name('gallery.store');
             Route::put('/gallery/{media}', [\App\Http\Controllers\Staff\PrOfficerController::class, 'updateMedia'])->name('gallery.update');
             Route::delete('/gallery/{media}', [\App\Http\Controllers\Staff\PrOfficerController::class, 'destroyMedia'])->name('gallery.destroy');
+
+            // Magazine editions (public Magazine page)
+            Route::get('/magazine', [\App\Http\Controllers\Staff\WebsiteMagazineController::class, 'index'])->name('magazine');
+            Route::post('/magazine', [\App\Http\Controllers\Staff\WebsiteMagazineController::class, 'store'])->name('magazine.store');
+            Route::put('/magazine/{issue}', [\App\Http\Controllers\Staff\WebsiteMagazineController::class, 'update'])->name('magazine.update');
+            Route::delete('/magazine/{issue}', [\App\Http\Controllers\Staff\WebsiteMagazineController::class, 'destroy'])->name('magazine.destroy');
 
             // Editable public-website text (media menu links, contact tab, chatbot)
             Route::get('/website-settings', [\App\Http\Controllers\Staff\PrOfficerController::class, 'websiteSettings'])->name('website-settings');

@@ -30,6 +30,7 @@ app/Http/Controllers/Staff/ItDashboardController.php
 app/Http/Controllers/Staff/PrOfficerController.php
 app/Http/Controllers/Staff/ResearchTrainingController.php
 app/Http/Controllers/Staff/StaffAuthController.php
+app/Http/Controllers/Staff/WebsiteMagazineController.php
 app/Http/Controllers/Staff/WebsiteMessagesController.php
 app/Http/Controllers/Staff/WebsitePeopleController.php
 app/Http/Controllers/Website/ComplaintsController.php
@@ -42,6 +43,8 @@ app/Models/LevyRecord.php
 app/Models/MediaHouseStaff.php
 app/Models/RenewalApplication.php
 app/Models/User.php
+app/Models/WebsiteDownload.php
+app/Models/WebsiteMagazineIssue.php
 app/Models/WebsitePagePerson.php
 app/Models/WebsitePageSection.php
 app/Models/WebsitePageTitle.php
@@ -367,6 +370,7 @@ resources/views/staff/password-change.blade.php
 resources/views/staff/pr/contact_messages.blade.php
 resources/views/staff/pr/dashboard.blade.php
 resources/views/staff/pr/gallery.blade.php
+resources/views/staff/pr/magazine.blade.php
 resources/views/staff/pr/website_settings.blade.php
 resources/views/staff/pr/messages/index.blade.php
 resources/views/staff/pr/messages/show.blade.php
@@ -413,4 +417,7 @@ resources/views/website/notice-show.blade.php
 routes/console.php
 routes/web.php
 database/migrations/2026_12_13_000001_rename_finance_administration_department.php
+database/migrations/2026_12_15_000001_add_static_path_to_website_downloads.php
+database/migrations/2026_12_15_000002_import_builtin_website_downloads.php
+database/migrations/2026_12_15_000003_create_website_magazine_issues_table.php
 resources/views/admin/partials/sidebar.blade.php

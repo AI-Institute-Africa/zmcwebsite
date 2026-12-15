@@ -84,8 +84,12 @@ export const portalApi = {
     const res = await fetch(`${BASE_URL}/tenders?page=${page}&per_page=${perPage}`);
     return handleResponse(res);
   },
-  getDownloads: async () => {
-    const res = await fetch(`${BASE_URL}/downloads`);
+  getDownloads: async (limit = 100) => {
+    const res = await fetch(`${BASE_URL}/downloads?limit=${limit}`);
+    return handleResponse(res);
+  },
+  getMagazine: async (limit = 50) => {
+    const res = await fetch(`${BASE_URL}/magazine?limit=${limit}`);
     return handleResponse(res);
   },
   getWebsitePeople: async (page: "commissioners" | "secretariat") => {

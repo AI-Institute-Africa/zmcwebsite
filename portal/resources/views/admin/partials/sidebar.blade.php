@@ -142,6 +142,10 @@
     <span class="nav-icon"><i class="ri-gallery-line"></i></span>
     <span>Gallery</span>
   </a>
+  <a class="nav-link {{ $is('staff.pr.magazine') ? 'active' : '' }}" href="{{ Route::has('staff.pr.magazine') ? route('staff.pr.magazine') : '#' }}">
+    <span class="nav-icon"><i class="ri-book-open-line"></i></span>
+    <span>Magazine</span>
+  </a>
   <a class="nav-link {{ $is('staff.pr.website-settings') ? 'active' : '' }}" href="{{ Route::has('staff.pr.website-settings') ? route('staff.pr.website-settings') : '#' }}">
     <span class="nav-icon"><i class="ri-edit-2-line"></i></span>
     <span>Website Text</span>

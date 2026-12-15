@@ -41,11 +41,11 @@ class PrOfficerController extends Controller
             'description' => ['nullable', 'string', 'max:2000'],
             'category' => ['nullable', 'string', 'max:100'],
             'album' => ['nullable', 'string', 'max:100'],
-            'file' => ['nullable', 'file', 'max:102400'],
+            'file' => $this->galleryFileRules((string) $request->input('type')),
             'files' => ['nullable', 'array', 'max:50'],
-            'files.*' => ['file', 'max:102400'],
+            'files.*' => $this->galleryFileRules((string) $request->input('type')),
             'external_url' => ['nullable', 'url', 'max:2048'],
-        ]);
+        ], [], ['file' => 'file', 'files.*' => 'file']);
 
         $uploads = [];
         if ($request->hasFile('files')) {
@@ -74,7 +74,7 @@ class PrOfficerController extends Controller
                 'title' => $data['title'],
                 'description' => $data['description'] ?? null,
                 'category' => $category,
-                'file_path' => $file->store('website/media', 'public'),
+                'file_path' => $this->storePublicUpload($file, 'website/media'),
                 'external_url' => null,
                 'is_published' => true,
                 'published_at' => now(),
@@ -990,7 +990,7 @@ class PrOfficerController extends Controller
             'display_order' => ['nullable', 'integer', 'min:0'],
             'featured'    => ['nullable', 'boolean'],
             'is_published'=> ['nullable', 'boolean'],
-            'file'        => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt'],
+            'file'        => $this->uploadFileRules(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'], 20480),
         ]);
 
         $data['description'] = NewsBodySanitizer::clean($data['description'] ?? null);
@@ -1028,7 +1028,7 @@ class PrOfficerController extends Controller
             'display_order' => ['nullable', 'integer', 'min:0'],
             'featured'    => ['nullable', 'boolean'],
             'is_published'=> ['nullable', 'boolean'],
-            'file'        => ['nullable', 'file', 'max:10240', 'extensions:pdf,doc,docx,xls,xlsx,ppt,pptx,txt'],
+            'file'        => $this->uploadFileRules(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'], 20480),
         ]);
 
         $data['description'] = NewsBodySanitizer::clean($data['description'] ?? null);
@@ -1288,10 +1288,10 @@ class PrOfficerController extends Controller
             'external_url'  => ['nullable', 'url', 'max:2048'],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_published'  => ['nullable', 'boolean'],
-            'file'          => ['nullable', 'file', 'max:102400'],
-            'image_file'    => ['nullable', 'file', 'max:102400'],
-            'video_file'    => ['nullable', 'file', 'max:102400'],
-            'thumbnail'     => ['nullable', 'image', 'max:10240'],
+            'file'          => $this->galleryFileRules((string) $request->input('type')),
+            'image_file'    => $this->galleryFileRules((string) $request->input('type')),
+            'video_file'    => $this->galleryFileRules((string) $request->input('type')),
+            'thumbnail'     => $this->imageUploadRules(10240, ['jpg', 'jpeg', 'png', 'webp']),
         ]);
 
         $upload = $this->resolveMediaFile($request, $data['type']);
@@ -1332,6 +1332,19 @@ class PrOfficerController extends Controller
     /**
      * Resolve the uploaded media file from any of the accepted input names.
      */
+    /**
+     * Gallery uploads are checked against the chosen media type, by extension and
+     * by the file's real contents, so a video can't be uploaded as a picture (or
+     * the other way round) and nothing but images/videos reaches the public disk.
+     * Pictures: JPG, PNG, WebP, GIF up to 10 MB. Videos: MP4, MOV, WebM up to 100 MB.
+     */
+    private function galleryFileRules(string $type): array
+    {
+        return $type === 'video'
+            ? $this->uploadFileRules(['mp4', 'mov', 'webm'], 102400)
+            : $this->imageUploadRules(10240, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+    }
+
     private function resolveMediaFile(Request $request, string $type): ?\Illuminate\Http\UploadedFile
     {
         foreach (['file', 'image_file', 'video_file'] as $name) {
@@ -1355,10 +1368,10 @@ class PrOfficerController extends Controller
             'external_url'  => ['nullable', 'url', 'max:2048'],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
             'is_published'  => ['nullable', 'boolean'],
-            'file'          => ['nullable', 'file', 'max:102400'],
-            'image_file'    => ['nullable', 'file', 'max:102400'],
-            'video_file'    => ['nullable', 'file', 'max:102400'],
-            'thumbnail'     => ['nullable', 'image', 'max:10240'],
+            'file'          => $this->galleryFileRules((string) $request->input('type')),
+            'image_file'    => $this->galleryFileRules((string) $request->input('type')),
+            'video_file'    => $this->galleryFileRules((string) $request->input('type')),
+            'thumbnail'     => $this->imageUploadRules(10240, ['jpg', 'jpeg', 'png', 'webp']),
         ]);
 
         $upload = $this->resolveMediaFile($request, $data['type']);
