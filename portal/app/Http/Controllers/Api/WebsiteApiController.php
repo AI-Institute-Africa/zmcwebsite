@@ -921,6 +921,14 @@ class WebsiteApiController extends Controller
             ->where('is_published', true)
             ->orderBy('sort_order')->orderBy('id')
             ->get()
+            // Sections first (in the order PR sets), then each profile's order inside its section.
+            ->sortBy(fn (WebsitePagePerson $person) => [
+                $person->section?->sort_order ?? PHP_INT_MAX,
+                $person->section_id ?? PHP_INT_MAX,
+                $person->sort_order,
+                $person->id,
+            ])
+            ->values()
             ->map(fn (WebsitePagePerson $person) => [
                 'id' => $person->id,
                 'name' => $person->name,

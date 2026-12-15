@@ -41,7 +41,11 @@ const groupPeople = (people: WebsitePerson[] | null | undefined, fallbackName: s
     }
     group.people.push(person);
     return groups;
-  }, []);
+  }, [])
+    // Follow the section order the PR team sets in the Portal; ungrouped people go last.
+    .map((group, index) => ({ group, index, order: group.people[0]?.section_order ?? Number.MAX_SAFE_INTEGER }))
+    .sort((a, b) => a.order - b.order || a.index - b.index)
+    .map(({ group }) => group);
 
 export default function SecretariatPage({ onNavigate }: SecretariatPageProps) {
   const { t } = useLanguage();

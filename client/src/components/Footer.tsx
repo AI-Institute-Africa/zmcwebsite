@@ -145,7 +145,9 @@ export default function Footer({ onNavigate }: FooterProps) {
               <p className="text-[0.95rem] m-0" style={{ color: "var(--neutral-400)" }}>
                 <span className="block text-[0.7rem] font-semibold uppercase tracking-wider mb-0.5" style={{ color: "var(--neutral-500)" }}>Hotline</span>
                 <a
-                  href="tel:+263719299150"
+                  href="https://wa.me/263719299150"
+                  target="_blank"
+                  rel="noopener noreferrer"
                   className="font-bold no-underline hover:underline"
                   style={{ color: "var(--accent)" }}
                   data-testid="footer-hotline"

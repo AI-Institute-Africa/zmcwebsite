@@ -371,7 +371,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                       <Phone className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--primary)" }} />
                       <div>
                         <p className="font-medium text-[0.9rem] mb-1" style={{ color: "var(--neutral-700)" }}>Hotline</p>
-                        <p className="text-[0.95rem] whitespace-nowrap" style={{ color: "var(--neutral-600)" }} data-testid="text-hotline">{head.hotline}</p>
+                        <p className="text-[0.95rem] whitespace-nowrap" style={{ color: "var(--neutral-600)" }} data-testid="text-hotline"><a href={`https://wa.me/${head.hotline.replace(/\D/g, "").replace(/^0/, "263")}`} target="_blank" rel="noopener noreferrer" className="no-underline hover:underline" style={{ color: "var(--primary)" }}>{head.hotline}</a></p>
                       </div>
                     </div>
                   )}

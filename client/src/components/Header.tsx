@@ -135,7 +135,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
               <Phone className="w-4 h-4 flex-shrink-0" />
               <span>
                 Hotline:{" "}
-                <a href="tel:+263719299150" className="text-white hover:underline font-semibold" data-testid="topbar-hotline">
+                <a href="https://wa.me/263719299150" target="_blank" rel="noopener noreferrer" className="text-white hover:underline font-semibold" data-testid="topbar-hotline">
                   0719 299 150
                 </a>
               </span>
@@ -951,7 +951,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
               <Phone className="w-4 h-4" />
               <span>
                 Hotline:{" "}
-                <a href="tel:+263719299150" className="font-semibold no-underline" style={{ color: "var(--primary)" }} data-testid="menu-hotline">
+                <a href="https://wa.me/263719299150" target="_blank" rel="noopener noreferrer" className="font-semibold no-underline" style={{ color: "var(--primary)" }} data-testid="menu-hotline">
                   0719 299 150
                 </a>
               </span>

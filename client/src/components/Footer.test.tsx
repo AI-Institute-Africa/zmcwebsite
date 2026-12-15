@@ -18,7 +18,7 @@ describe("Footer", () => {
     expect(screen.getByText("Zimbabwe Media Commission House, 108 Swan Drive, Alexandra Park, Harare")).toBeInTheDocument();
     expect(screen.getByText("+263 242 253509/10")).toBeInTheDocument();
     expect(screen.getByTestId("footer-hotline")).toHaveTextContent("0719 299 150");
-    expect(screen.getByTestId("footer-hotline")).toHaveAttribute("href", "tel:+263719299150");
+    expect(screen.getByTestId("footer-hotline")).toHaveAttribute("href", "https://wa.me/263719299150");
     expect(screen.getByText(CONTACT_EMAIL)).toBeInTheDocument();
   });
 
