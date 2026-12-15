@@ -127,10 +127,10 @@ describe("PressReleasesPage", () => {
     expect(screen.queryByText(/Read Full Release/i)).not.toBeInTheDocument();
   });
 
-  it("shows the extra gallery pictures after the first (hero) image", async () => {
+  it("shows the extra press release pictures after the first (hero) image", async () => {
     getSingleRecord.mockResolvedValue({
       id: 6,
-      title: "Gallery Release",
+      title: "Multi-picture Release",
       body: "<p>Text</p>",
       created_at: "2024-02-03T00:00:00Z",
       image_path: "content/news/hero.jpg",
@@ -139,14 +139,14 @@ describe("PressReleasesPage", () => {
 
     renderDetail("/press-releases/6");
 
-    const gallery = await screen.findByTestId("press-release-gallery");
-    const pictures = gallery.querySelectorAll("img");
+    const pictureGrid = await screen.findByTestId("press-release-pictures");
+    const pictures = pictureGrid.querySelectorAll("img");
     expect(pictures).toHaveLength(2);
     expect(pictures[0]).toHaveAttribute("src", "https://portal.test/content/news/two.jpg");
     expect(pictures[1]).toHaveAttribute("src", "https://portal.test/content/news/three.jpg");
   });
 
-  it("shows no gallery when the release has a single picture", async () => {
+  it("shows no extra pictures when the release has a single picture", async () => {
     getSingleRecord.mockResolvedValue({
       id: 8,
       title: "Single Picture",
@@ -157,7 +157,7 @@ describe("PressReleasesPage", () => {
     });
     renderDetail("/press-releases/8");
     expect(await screen.findByText("Single Picture")).toBeInTheDocument();
-    expect(screen.queryByTestId("press-release-gallery")).not.toBeInTheDocument();
+    expect(screen.queryByTestId("press-release-pictures")).not.toBeInTheDocument();
   });
 
   it("shows a not-found message when a release cannot be loaded", async () => {

@@ -593,7 +593,7 @@ class PrOfficerController extends Controller
         return ['image_paths' => $paths, 'image_path' => $paths[0] ?? null];
     }
 
-    /** Pictures placed inside the article text (the gallery of up to 10 is separate). */
+    /** Pictures placed inside the article text (the separate press release pictures, up to 10, are counted apart). */
     private const NEWS_BODY_IMAGE_LIMIT = 5;
 
     private function assertBodyImageLimit(string $cleanBody): void
@@ -601,7 +601,7 @@ class PrOfficerController extends Controller
         $count = preg_match_all('/<img\b/i', $cleanBody);
         if ($count > self::NEWS_BODY_IMAGE_LIMIT) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'body' => 'The article text can contain at most ' . self::NEWS_BODY_IMAGE_LIMIT . ' pictures (it has ' . $count . '). Remove some from the text, or add them to the Article Images gallery instead.',
+                'body' => 'The article text can contain at most ' . self::NEWS_BODY_IMAGE_LIMIT . ' pictures (it has ' . $count . '). Remove some from the text, or add them under Press Release Pictures instead.',
             ]);
         }
     }

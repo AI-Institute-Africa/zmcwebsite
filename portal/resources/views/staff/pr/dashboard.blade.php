@@ -917,8 +917,8 @@
                     <div class="col-md-6"><label class="form-label fw-semibold small">Source / Reference</label><input class="form-control rounded-3" name="source_reference" placeholder="e.g. ZMC Statement, Parliament of Zimbabwe"></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Meta Description</label><textarea class="form-control rounded-3" rows="3" name="meta_description" placeholder="SEO description"></textarea></div>
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold small">Article Images — gallery (up to 10)</label>
-                        <div class="form-text mt-0 mb-1">Shown with the article. You can also place up to 5 pictures inside the text with the editor's image button.</div>
+                        <label class="form-label fw-semibold small">Press Release Pictures (up to 10)</label>
+                        <div class="form-text mt-0 mb-1">Shown with the press release. You can also place up to 5 pictures inside the text with the editor's image button.</div>
                         <input class="form-control rounded-3" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
                     </div>
                     <div class="col-md-6">
@@ -1136,7 +1136,7 @@
                     <div class="col-md-6"><label class="form-label fw-semibold small">Source / Reference</label><input class="form-control rounded-3" name="source_reference" value="{{ $n->source_reference }}" placeholder="e.g. ZMC Statement, Parliament of Zimbabwe"></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Meta Description</label><textarea class="form-control rounded-3" rows="3" name="meta_description" placeholder="SEO description">{{ $n->meta_description }}</textarea></div>
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold small">Add Images — gallery (up to 10 total)</label>
+                        <label class="form-label fw-semibold small">Add Pictures (up to 10 total)</label>
                         <div class="form-text mt-0 mb-1">Up to 5 more pictures can sit inside the article text via the editor's image button.</div>
                         <input class="form-control rounded-3" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
                         @php $newsImages = array_values(array_unique(array_filter(array_merge((array) $n->image_paths, [$n->image_path])))); @endphp
@@ -1738,7 +1738,7 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
         imageButton.addEventListener('mousedown', event => event.preventDefault());
         imageButton.addEventListener('click', function() {
             if (maxImages && editor.querySelectorAll('img').length >= maxImages) {
-                alert('You can place at most ' + maxImages + ' pictures inside the article text. Remove one first, or add more pictures to the Article Images gallery (up to 10 in total).');
+                alert('You can place at most ' + maxImages + ' pictures inside the article text. Remove one first, or add more under Press Release Pictures (up to 10 in total).');
                 return;
             }
             saveRange();
@@ -1801,7 +1801,7 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
         sync();
         if (maxImages && editor.querySelectorAll('img').length > maxImages) {
             event.preventDefault();
-            alert('The article text has more than ' + maxImages + ' pictures. Please remove some, or move them to the Article Images gallery.');
+            alert('The article text has more than ' + maxImages + ' pictures. Please remove some, or move them to Press Release Pictures.');
         }
     });
     updateImageCount();
