@@ -64,6 +64,42 @@ describe("PressReleasesPage", () => {
     expect(screen.queryByText(/Read Full Release/i)).not.toBeInTheDocument();
   });
 
+  it("shows a thumbnail strip on a card when the release has several pictures", async () => {
+    getNews.mockResolvedValue({
+      data: [
+        {
+          id: 3,
+          title: "Many Pictures",
+          image_path: "p/1.jpg",
+          image_paths: ["p/1.jpg", "p/2.jpg", "p/3.jpg"],
+        },
+      ],
+    });
+    renderWithProviders(<PressReleasesPage onNavigate={vi.fn()} />);
+    const strip = await screen.findByTestId("release-pictures-3");
+    const thumbs = strip.querySelectorAll("img");
+    expect(thumbs).toHaveLength(2);
+    expect(thumbs[0]).toHaveAttribute("src", "https://portal.test/p/2.jpg");
+    expect(screen.queryByText(/^\+\d+$/)).not.toBeInTheDocument();
+  });
+
+  it("shows a +N count on the last thumbnail when a card has more pictures than fit", async () => {
+    const paths = Array.from({ length: 10 }, (_, i) => `p/${i + 1}.jpg`);
+    getNews.mockResolvedValue({ data: [{ id: 4, title: "Ten Pictures", image_path: paths[0], image_paths: paths }] });
+    renderWithProviders(<PressReleasesPage onNavigate={vi.fn()} />);
+    const strip = await screen.findByTestId("release-pictures-4");
+    expect(strip.querySelectorAll("img")).toHaveLength(4);
+    // 9 extra pictures, 3 shown plainly, so the 4th thumbnail stands for the remaining 6.
+    expect(screen.getByText("+6")).toBeInTheDocument();
+  });
+
+  it("shows no thumbnail strip for a release with a single picture", async () => {
+    getNews.mockResolvedValue({ data: [{ id: 9, title: "One Picture", image_path: "p/1.jpg", image_paths: ["p/1.jpg"] }] });
+    renderWithProviders(<PressReleasesPage onNavigate={vi.fn()} />);
+    expect(await screen.findByTestId("release-card-9")).toBeInTheDocument();
+    expect(screen.queryByTestId("release-pictures-9")).not.toBeInTheDocument();
+  });
+
   it("derives an excerpt from the body when none is provided", async () => {
     getNews.mockResolvedValue({
       data: [{ id: 2, title: "Body Only", body: "Hello <b>world</b> from ZMC" }],

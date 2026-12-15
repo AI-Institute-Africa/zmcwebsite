@@ -878,7 +878,7 @@
                     <div class="col-12"><label class="form-label fw-semibold small">Title <span class="text-danger">*</span></label><input class="form-control rounded-3" name="title" required></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Slug / URL Alias</label><input class="form-control rounded-3" name="slug" placeholder="Auto-generated from title" maxlength="200"></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Excerpt / Summary</label><input class="form-control rounded-3" name="excerpt" maxlength="160" placeholder="Short preview (max 160 characters)"></div>
-                    <div class="col-12">@include('staff.pr.partials.rich-text-editor', ['id' => 'news_body_new', 'name' => 'body', 'label' => 'Article Body', 'required' => true, 'maxImages' => 5, 'value' => ''])</div>
+                    <div class="col-12">@include('staff.pr.partials.rich-text-editor', ['id' => 'news_body_new', 'name' => 'body', 'label' => 'Article Body', 'required' => true, 'maxImages' => 5, 'totalImages' => 10, 'value' => ''])</div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold small">News Category <span class="text-danger">*</span></label>
                         <select class="form-select rounded-3" name="category" required>
@@ -917,8 +917,8 @@
                     <div class="col-md-6"><label class="form-label fw-semibold small">Source / Reference</label><input class="form-control rounded-3" name="source_reference" placeholder="e.g. ZMC Statement, Parliament of Zimbabwe"></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Meta Description</label><textarea class="form-control rounded-3" rows="3" name="meta_description" placeholder="SEO description"></textarea></div>
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold small">Press Release Pictures (up to 10)</label>
-                        <div class="form-text mt-0 mb-1">Shown with the press release. You can also place up to 5 pictures inside the text with the editor's image button.</div>
+                        <label class="form-label fw-semibold small">Press Release Pictures (up to 10 in total)</label>
+                        <div class="form-text mt-0 mb-1">Shown below the text. The 10 includes up to 5 pictures you place inside the text with the editor's image button.</div>
                         <input class="form-control rounded-3" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
                     </div>
                     <div class="col-md-6">
@@ -1101,7 +1101,7 @@
                     <div class="col-12"><label class="form-label fw-semibold small">Title <span class="text-danger">*</span></label><input class="form-control rounded-3" name="title" value="{{ $n->title }}" required></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Slug / URL Alias</label><input class="form-control rounded-3" name="slug" value="{{ $n->slug }}" maxlength="200"></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Excerpt / Summary</label><input class="form-control rounded-3" name="excerpt" value="{{ $n->excerpt }}" maxlength="160" placeholder="Short preview (max 160 characters)"></div>
-                    <div class="col-12">@include('staff.pr.partials.rich-text-editor', ['id' => 'news_body_' . $n->id, 'name' => 'body', 'label' => 'Article Body', 'required' => true, 'maxImages' => 5, 'value' => $n->body])</div>
+                    <div class="col-12">@include('staff.pr.partials.rich-text-editor', ['id' => 'news_body_' . $n->id, 'name' => 'body', 'label' => 'Article Body', 'required' => true, 'maxImages' => 5, 'totalImages' => 10, 'value' => $n->body])</div>
                     <div class="col-md-6">
                         <label class="form-label fw-semibold small">News Category</label>
                         <select class="form-select rounded-3" name="category">
@@ -1136,8 +1136,8 @@
                     <div class="col-md-6"><label class="form-label fw-semibold small">Source / Reference</label><input class="form-control rounded-3" name="source_reference" value="{{ $n->source_reference }}" placeholder="e.g. ZMC Statement, Parliament of Zimbabwe"></div>
                     <div class="col-12"><label class="form-label fw-semibold small">Meta Description</label><textarea class="form-control rounded-3" rows="3" name="meta_description" placeholder="SEO description">{{ $n->meta_description }}</textarea></div>
                     <div class="col-md-6">
-                        <label class="form-label fw-semibold small">Add Pictures (up to 10 total)</label>
-                        <div class="form-text mt-0 mb-1">Up to 5 more pictures can sit inside the article text via the editor's image button.</div>
+                        <label class="form-label fw-semibold small">Add Pictures (10 in total)</label>
+                        <div class="form-text mt-0 mb-1">The 10 includes up to 5 pictures placed inside the text with the editor's image button.</div>
                         <input class="form-control rounded-3" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple>
                         @php $newsImages = array_values(array_unique(array_filter(array_merge((array) $n->image_paths, [$n->image_path])))); @endphp
                         @if($newsImages)
@@ -1675,14 +1675,36 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
         }
     };
     const maxImages = parseInt(wrapper.dataset.maxImages || '0', 10);
+    const totalImages = parseInt(wrapper.dataset.totalImages || String(maxImages), 10);
+    const form = editor.closest('form');
     const imageCounter = wrapper.querySelector('[data-editor-image-count]');
+    // Pictures attached below the text: existing ones not marked for removal + newly chosen files.
+    const attachedCount = () => {
+        if (!form) return 0;
+        const chosen = (form.querySelector('[name="images[]"]')?.files || []).length;
+        const kept = Array.from(form.querySelectorAll('.pr-existing-image')).filter(function(image) {
+            return !image.closest('label')?.querySelector('input[type="checkbox"]')?.checked;
+        }).length;
+        return chosen + kept;
+    };
+    const textCount = () => editor.querySelectorAll('img').length;
+    const imageProblem = () => {
+        if (!maxImages) return '';
+        const inText = textCount();
+        const attached = attachedCount();
+        if (inText > maxImages) return 'The text has ' + inText + ' pictures; at most ' + maxImages + ' are allowed in the text.';
+        if (inText + attached > totalImages) return 'A press release can have at most ' + totalImages + ' pictures in total (' + inText + ' in the text + ' + attached + ' attached). Remove some first.';
+        return '';
+    };
     const updateImageCount = () => {
         if (!maxImages || !imageCounter) return;
-        const used = editor.querySelectorAll('img').length;
-        imageCounter.textContent = 'Pictures in text: ' + used + ' of ' + maxImages;
-        imageCounter.classList.toggle('text-danger', used > maxImages);
+        const inText = textCount();
+        const attached = attachedCount();
+        imageCounter.textContent = 'Pictures: ' + inText + ' in the text (up to ' + maxImages + ') + ' + attached + ' attached = ' + (inText + attached) + ' of ' + totalImages;
+        imageCounter.classList.toggle('text-danger', Boolean(imageProblem()));
     };
     const sync = () => { output.value = editor.innerHTML; updateImageCount(); };
+    form?.addEventListener('change', updateImageCount);
     ['keyup', 'mouseup', 'focus'].forEach(eventName => editor.addEventListener(eventName, saveRange));
     editor.addEventListener('input', sync);
     editor.addEventListener('paste', function(event) {
@@ -1737,8 +1759,12 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
     if (imageButton && imageInput) {
         imageButton.addEventListener('mousedown', event => event.preventDefault());
         imageButton.addEventListener('click', function() {
-            if (maxImages && editor.querySelectorAll('img').length >= maxImages) {
-                alert('You can place at most ' + maxImages + ' pictures inside the article text. Remove one first, or add more under Press Release Pictures (up to 10 in total).');
+            if (maxImages && textCount() >= maxImages) {
+                alert('You can place at most ' + maxImages + ' pictures inside the text of a press release. Remove one first, or attach more below the text.');
+                return;
+            }
+            if (maxImages && textCount() + attachedCount() >= totalImages) {
+                alert('A press release can have at most ' + totalImages + ' pictures in total, counting attached pictures. Remove one before adding another.');
                 return;
             }
             saveRange();
@@ -1797,11 +1823,12 @@ document.querySelectorAll('[data-pr-rich-editor]').forEach(function(wrapper) {
         });
     }
 
-    editor.closest('form')?.addEventListener('submit', function(event) {
+    form?.addEventListener('submit', function(event) {
         sync();
-        if (maxImages && editor.querySelectorAll('img').length > maxImages) {
+        const problem = imageProblem();
+        if (problem) {
             event.preventDefault();
-            alert('The article text has more than ' + maxImages + ' pictures. Please remove some, or move them to Press Release Pictures.');
+            alert(problem);
         }
     });
     updateImageCount();

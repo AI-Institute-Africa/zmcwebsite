@@ -1,4 +1,4 @@
-<div class="pr-rich-editor" data-pr-rich-editor @if(!empty($maxImages)) data-max-images="{{ (int) $maxImages }}" @endif>
+<div class="pr-rich-editor" data-pr-rich-editor @if(!empty($maxImages)) data-max-images="{{ (int) $maxImages }}" data-total-images="{{ (int) ($totalImages ?? $maxImages) }}" @endif>
     <label class="form-label fw-semibold small" for="{{ $id }}">{{ $label }}@if(!empty($required)) <span class="text-danger">*</span>@endif</label>
     <div class="d-flex flex-wrap align-items-center gap-1 p-2 border rounded-top bg-light" role="toolbar" aria-label="{{ $label }} formatting">
         <button type="button" class="btn btn-sm btn-light border" data-editor-command="bold" title="Bold"><i class="ri-bold"></i></button>
@@ -22,7 +22,7 @@
     </div>
     <div id="{{ $id }}" class="form-control rounded-top-0 pr-rich-content" contenteditable="true" role="textbox" aria-multiline="true" aria-label="{{ $label }} editor" data-editor-content style="min-height:150px;overflow-y:auto;">{!! \App\Support\NewsBodySanitizer::clean($value ?? '') !!}</div>
     @if(!empty($maxImages))
-        <div class="form-text" data-editor-image-count>Pictures in text: 0 of {{ (int) $maxImages }}</div>
+        <div class="form-text" data-editor-image-count>Pictures: 0 in the text (up to {{ (int) $maxImages }}), {{ (int) ($totalImages ?? $maxImages) }} in total with attached pictures</div>
     @endif
     <textarea name="{{ $name }}" class="d-none" data-editor-output @if(!empty($required)) required @endif>{{ $value ?? '' }}</textarea>
 </div>

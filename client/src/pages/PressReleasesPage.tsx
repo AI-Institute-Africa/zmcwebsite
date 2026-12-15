@@ -12,6 +12,17 @@ interface PressReleasesPageProps {
 
 const imageUrl = (item: any) => portalAssetUrl(item.image_path);
 
+const MAX_CARD_THUMBS = 4;
+
+// Every attached picture of a press release (first = main picture), de-duplicated.
+const attachedPictures = (item: any): string[] => {
+  const paths: string[] = Array.isArray(item?.image_paths) ? item.image_paths : [];
+  const all = paths.length ? paths : item?.image_path ? [item.image_path] : [];
+  return Array.from(new Set<string>(all))
+    .map((path) => portalAssetUrl(path))
+    .filter((url): url is string => Boolean(url));
+};
+
 const excerptOf = (item: any) => {
   const raw = item.excerpt || "";
   if (raw) return raw;
@@ -62,12 +73,8 @@ function PressReleaseDetail({ id }: { id: string }) {
 
   const containsHtml = /<[a-zA-Z][\s\S]*>/.test(release?.body || "");
   const img = release ? imageUrl(release) : "";
-  // The first image is the hero above; any further press release pictures (up to 10 in total) follow the article text.
-  const extraPictures: string[] = release
-    ? Array.from(new Set<string>((Array.isArray(release.image_paths) ? release.image_paths : []).slice(1)))
-        .map((path) => portalAssetUrl(path))
-        .filter((url): url is string => Boolean(url))
-    : [];
+  // The first picture is the main one above; any further pictures (10 in total, counting those inside the text) follow the text.
+  const extraPictures: string[] = release ? attachedPictures(release).slice(1) : [];
 
   return (
     <div className="py-12 md:py-16 px-4 md:px-8">
@@ -229,6 +236,7 @@ function PressReleaseList({ onNavigate }: PressReleasesPageProps) {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             {releases.map((item) => {
               const img = imageUrl(item);
+              const morePictures = attachedPictures(item).slice(1);
               return (
                 <div
                   key={item.id}
@@ -244,6 +252,24 @@ function PressReleaseList({ onNavigate }: PressReleasesPageProps) {
                   ) : (
                     <div className="h-44 w-full flex items-center justify-center" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}>
                       <Newspaper className="w-12 h-12 text-white/80" />
+                    </div>
+                  )}
+                  {morePictures.length > 0 && (
+                    <div className="flex gap-1 p-1" style={{ background: "#0f172a" }} data-testid={`release-pictures-${item.id}`}>
+                      {morePictures.slice(0, MAX_CARD_THUMBS).map((src, index) => {
+                        const hidden = morePictures.length - MAX_CARD_THUMBS;
+                        const showCount = index === MAX_CARD_THUMBS - 1 && hidden > 0;
+                        return (
+                          <div key={src} className="relative h-12 flex-1 overflow-hidden rounded">
+                            <img src={src} alt="" loading="lazy" className="w-full h-full object-cover" />
+                            {showCount && (
+                              <span className="absolute inset-0 flex items-center justify-center bg-black/60 text-white text-xs font-semibold">
+                                +{hidden + 1}
+                              </span>
+                            )}
+                          </div>
+                        );
+                      })}
                     </div>
                   )}
                   <div className="p-6">

@@ -478,13 +478,12 @@ class PrOfficerController extends Controller
 
         $data['category'] = $this->normalizeNewsCategory($data['category']);
         $data['body'] = NewsBodySanitizer::clean($data['body']);
-        $this->assertBodyImageLimit($data['body']);
         $data['slug'] = $data['slug'] ?? News::makeSlug($data['title']);
         $data['is_published'] = (bool)($data['is_published'] ?? true);
         $data['published_at'] = $data['published_at'] ?? ($data['is_published'] ? now() : null);
         $data['created_by'] = Auth::id();
 
-        $this->validateNewsImageCapacity($request, null, false);
+        $this->validateNewsImageCapacity($request, null, false, $data['body']);
         $this->storeUploadedFiles($request, $data, 'content/news');
         $data = array_merge($data, $this->saveNewsImages($request, null, $data['image_path'] ?? null));
 
@@ -525,7 +524,6 @@ class PrOfficerController extends Controller
 
         $data['category'] = $this->normalizeNewsCategory($data['category']);
         $data['body'] = NewsBodySanitizer::clean($data['body']);
-        $this->assertBodyImageLimit($data['body']);
         if (($news->title ?? null) !== $data['title']) {
             $data['slug'] = $data['slug'] ?? News::makeSlug($data['title']);
         }
@@ -533,7 +531,7 @@ class PrOfficerController extends Controller
         $data['is_published'] = (bool)($data['is_published'] ?? false);
         $data['published_at'] = $data['published_at'] ?? ($data['is_published'] ? ($news->published_at ?? now()) : null);
 
-        $this->validateNewsImageCapacity($request, $news, $request->hasFile('image'));
+        $this->validateNewsImageCapacity($request, $news, $request->hasFile('image'), $data['body']);
         $this->storeUploadedFiles($request, $data, 'content/news');
         $imageData = $this->saveNewsImages($request, $news, $data['image_path'] ?? null);
         $this->cleanupOldFiles($news, $data);
@@ -593,7 +591,8 @@ class PrOfficerController extends Controller
         return ['image_paths' => $paths, 'image_path' => $paths[0] ?? null];
     }
 
-    /** Pictures placed inside the article text (the separate press release pictures, up to 10, are counted apart). */
+    /** One press release: 10 pictures in total (attached + in the text), at most 5 of them in the text. */
+    private const NEWS_TOTAL_IMAGE_LIMIT = 10;
     private const NEWS_BODY_IMAGE_LIMIT = 5;
 
     private function assertBodyImageLimit(string $cleanBody): void
@@ -601,23 +600,28 @@ class PrOfficerController extends Controller
         $count = preg_match_all('/<img\b/i', $cleanBody);
         if ($count > self::NEWS_BODY_IMAGE_LIMIT) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'body' => 'The article text can contain at most ' . self::NEWS_BODY_IMAGE_LIMIT . ' pictures (it has ' . $count . '). Remove some from the text, or add them under Press Release Pictures instead.',
+                'body' => 'The text of a press release can contain at most ' . self::NEWS_BODY_IMAGE_LIMIT . ' pictures (it has ' . $count . '). Remove some from the text, or attach them below the text instead.',
             ]);
         }
     }
 
-    private function validateNewsImageCapacity(Request $request, ?News $news, bool $replacingPrimary): void
+    private function validateNewsImageCapacity(Request $request, ?News $news, bool $replacingPrimary, string $cleanBody): void
     {
+        $this->assertBodyImageLimit($cleanBody);
+
         $existing = $news ? array_values(array_unique(array_filter(array_merge((array) $news->image_paths, [$news->image_path])))) : [];
         $removed = array_intersect($existing, array_map('strval', $request->input('remove_image_paths', [])));
-        $remainingCount = count(array_diff($existing, $removed));
+        $attached = count(array_diff($existing, $removed));
         if ($replacingPrimary && $news?->image_path && in_array($news->image_path, $existing, true) && !in_array($news->image_path, $removed, true)) {
-            $remainingCount--;
+            $attached--;
         }
+        $attached += ($request->hasFile('image') ? 1 : 0) + count((array) $request->file('images', []));
+        $inText = (int) preg_match_all('/<img\b/i', $cleanBody);
 
-        if ($remainingCount + count((array) $request->file('images', [])) > 10) {
+        if ($attached + $inText > self::NEWS_TOTAL_IMAGE_LIMIT) {
             throw \Illuminate\Validation\ValidationException::withMessages([
-                'images' => 'An article can have at most 10 images. Remove an existing image before adding more.',
+                'images' => 'A press release can have at most ' . self::NEWS_TOTAL_IMAGE_LIMIT . ' pictures in total, counting the ones inside the text '
+                    . '(' . $inText . ' in the text + ' . $attached . ' attached = ' . ($attached + $inText) . '). Remove some before saving.',
             ]);
         }
     }
