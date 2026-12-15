@@ -517,18 +517,33 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                     onTouchEnd={onSwipeEnd}
                     style={{ touchAction: "pan-y" }}
                   >
+                    {/* The small copy is already loaded (it is in the grid below), so something shows instantly while the full picture arrives. */}
+                    {currentPhoto.thumb && (
+                      <img
+                        key={`placeholder-${currentPhoto.id}`}
+                        src={currentPhoto.thumb}
+                        alt=""
+                        aria-hidden="true"
+                        draggable={false}
+                        className="absolute inset-0 w-full h-full object-contain pointer-events-none"
+                        data-testid="photo-placeholder"
+                      />
+                    )}
                     <img
                       key={currentPhoto.id}
                       src={currentPhoto.url}
                       alt={currentPhoto.caption || activeAlbum.title}
                       draggable={false}
-                      className="w-full h-full object-contain cursor-zoom-in"
+                      decoding="async"
+                      fetchPriority="high"
+                      className="relative w-full h-full object-contain cursor-zoom-in"
                       onClick={() => setFullscreen(true)}
+                      data-testid="photo-main"
                     />
                     <button
                       type="button"
                       onClick={() => setFullscreen(true)}
-                      className="absolute top-3 left-3 w-9 h-9 rounded-full flex items-center justify-center text-white bg-black/55 hover:bg-black/75 border-none cursor-pointer touch-manipulation"
+                      className="btn-static absolute top-3 left-3 w-9 h-9 rounded-full flex items-center justify-center text-white bg-black/55 hover:bg-black/75 border-none cursor-pointer touch-manipulation"
                       aria-label="View picture full screen"
                       data-testid="button-fullscreen"
                     >
@@ -545,7 +560,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                         <button
                           type="button"
                           onClick={() => navigatePhoto(-1)}
-                          className="absolute left-2 md:left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-white bg-black/55 hover:bg-black/75 active:bg-black/80 border-none cursor-pointer touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                          className="btn-static absolute left-2 md:left-3 inset-y-0 my-auto w-11 h-11 rounded-full flex items-center justify-center text-white bg-black/60 hover:bg-black/75 ring-1 ring-white/50 border-none cursor-pointer touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                           aria-label="Previous photo"
                           data-testid="button-lightbox-prev"
                         >
@@ -554,7 +569,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                         <button
                           type="button"
                           onClick={() => navigatePhoto(1)}
-                          className="absolute right-2 md:right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full flex items-center justify-center text-white bg-black/55 hover:bg-black/75 active:bg-black/80 border-none cursor-pointer touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
+                          className="btn-static absolute right-2 md:right-3 inset-y-0 my-auto w-11 h-11 rounded-full flex items-center justify-center text-white bg-black/60 hover:bg-black/75 ring-1 ring-white/50 border-none cursor-pointer touch-manipulation focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
                           aria-label="Next photo"
                           data-testid="button-lightbox-next"
                         >

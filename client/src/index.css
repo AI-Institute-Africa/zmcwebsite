@@ -418,10 +418,22 @@ a:hover {
 }
 
 /* Global button active states */
-button:active,
+button:active:not(.btn-static),
 a.active,
 [role="button"]:active {
   transform: scale(0.97);
+}
+
+/* Buttons that must never move or animate: picture-viewer arrows and controls.
+   A press must not shift them (a shifted button can slip out from under the pointer, and the click is lost),
+   so they are positioned without any transform and opt out of the press effect above. */
+button.btn-static,
+button.btn-static:hover,
+button.btn-static:active,
+button.btn-static:focus-visible {
+  transform: none !important;
+  transition: none !important;
+  animation: none !important;
 }
 
 /* Active/selected state for navigation */

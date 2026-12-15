@@ -178,7 +178,7 @@ describe("PhotosPage", () => {
 
     it("moves with the arrow buttons and the keyboard arrows, wrapping around", async () => {
       const user = await openAlbum([pic(1), pic(2), pic(3)]);
-      const shown = () => screen.getByTestId("inline-photo-viewer").querySelector("img")!.getAttribute("src");
+      const shown = () => screen.getByTestId("photo-main").getAttribute("src");
       expect(shown()).toBe("/storage/1.jpg");
       await user.click(screen.getByTestId("button-lightbox-prev"));
       expect(shown()).toBe("/storage/3.jpg");
@@ -234,8 +234,30 @@ describe("PhotosPage", () => {
 
       await user.click(card);
       const viewer = await screen.findByTestId("inline-photo-viewer");
-      expect(viewer.querySelector("img")).toHaveAttribute("src", "/storage/1.jpg"); // the full picture
+      expect(screen.getByTestId("photo-main")).toHaveAttribute("src", "/storage/1.jpg"); // the full picture
       expect(screen.getByTestId("photo-2").querySelector("img")).toHaveAttribute("src", "/storage/thumbs/2.jpg"); // grid uses the small copy
+    });
+
+    it("shows the small copy under the full picture so the viewer is never blank while the full picture loads", async () => {
+      getMediaMock.mockResolvedValue({ data: [pic(1), pic(2)] });
+      const user = userEvent.setup();
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+      await user.click(await screen.findByTestId("album-card-Kadoma"));
+
+      expect(await screen.findByTestId("photo-placeholder")).toHaveAttribute("src", "/storage/thumbs/1.jpg");
+      expect(screen.getByTestId("photo-main")).toHaveAttribute("src", "/storage/1.jpg");
+      await user.click(screen.getByTestId("button-lightbox-next"));
+      expect(screen.getByTestId("photo-placeholder")).toHaveAttribute("src", "/storage/thumbs/2.jpg");
+      expect(screen.getByTestId("photo-main")).toHaveAttribute("src", "/storage/2.jpg");
+    });
+
+    it("has no placeholder layer when a picture has no small copy", async () => {
+      getMediaMock.mockResolvedValue({ data: [pic(1, { thumbnail_url: null })] });
+      const user = userEvent.setup();
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+      await user.click(await screen.findByTestId("album-card-Kadoma"));
+      expect(await screen.findByTestId("photo-main")).toBeInTheDocument();
+      expect(screen.queryByTestId("photo-placeholder")).toBeNull();
     });
 
     it("falls back to the full picture when there is no small copy", async () => {
@@ -278,8 +300,36 @@ describe("PhotosPage", () => {
       const user = userEvent.setup();
       renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
       await user.click(await screen.findByTestId("album-card-Kadoma"));
-      await user.click((await screen.findByTestId("inline-photo-viewer")).querySelector("img")!);
+      await user.click((await screen.findByTestId("photo-main")));
       expect(await screen.findByTestId("picture-lightbox")).toBeInTheDocument();
+    });
+  });
+
+  describe("static viewer controls", () => {
+    beforeEach(() => {
+      window.scrollTo = vi.fn() as unknown as typeof window.scrollTo;
+    });
+
+    it("gives the arrows and full-screen button no transform centring and no animation, so a press cannot move them", async () => {
+      getMediaMock.mockResolvedValue({
+        data: [1, 2].map((id) => ({ id, type: "image", title: "Kadoma", category: "Kadoma", file_url: `/storage/${id}.jpg`, published_at: "2026-12-01T08:00:00Z" })),
+      });
+      const user = userEvent.setup();
+      renderWithProviders(<PhotosPage onNavigate={vi.fn()} />);
+      await user.click(await screen.findByTestId("album-card-Kadoma"));
+
+      for (const id of ["button-lightbox-prev", "button-lightbox-next", "button-fullscreen"]) {
+        const button = await screen.findByTestId(id);
+        expect(button.className, id).toContain("btn-static");
+        expect(button.className, id).not.toMatch(/translate|transition|animate/);
+      }
+
+      await user.click(screen.getByTestId("button-fullscreen"));
+      for (const id of ["lightbox-prev", "lightbox-next", "lightbox-close"]) {
+        const button = await screen.findByTestId(id);
+        expect(button.className, id).toContain("btn-static");
+        expect(button.className, id).not.toMatch(/translate|transition|animate/);
+      }
     });
   });
 

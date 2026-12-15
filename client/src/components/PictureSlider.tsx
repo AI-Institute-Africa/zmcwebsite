@@ -51,7 +51,7 @@ export default function PictureSlider({ pictures, alt, testId = "press-release-p
   if (count === 0) return null;
 
   const arrowClass =
-    "absolute top-1/2 -translate-y-1/2 z-10 flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-full border-0 cursor-pointer text-white transition-opacity hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-0 disabled:pointer-events-none";
+    "btn-static touch-manipulation absolute inset-y-0 my-auto z-10 flex items-center justify-center w-10 h-10 md:w-11 md:h-11 rounded-full border-0 cursor-pointer text-white hover:bg-black/80 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white disabled:opacity-0 disabled:pointer-events-none";
 
   return (
     <div className="relative h-[240px] md:h-[360px] w-full group" style={{ background: "#0f172a" }} data-testid={testId}>
@@ -170,7 +170,7 @@ export function PictureLightbox({ pictures, index, alt, caption, onIndexChange, 
       />
       <button
         type="button"
-        className="absolute top-4 right-4 flex items-center justify-center w-11 h-11 rounded-full border-0 cursor-pointer text-white"
+        className="btn-static touch-manipulation absolute top-4 right-4 flex items-center justify-center w-11 h-11 rounded-full border-0 cursor-pointer text-white"
         style={{ background: "rgba(255,255,255,0.15)" }}
         onClick={(event) => { event.stopPropagation(); onClose(); }}
         aria-label="Close picture viewer"
@@ -183,7 +183,7 @@ export function PictureLightbox({ pictures, index, alt, caption, onIndexChange, 
         <>
           <button
             type="button"
-            className="absolute left-3 md:left-6 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full border-0 cursor-pointer text-white disabled:opacity-0 disabled:pointer-events-none"
+            className="btn-static touch-manipulation absolute left-3 md:left-6 inset-y-0 my-auto flex items-center justify-center w-12 h-12 rounded-full border-0 cursor-pointer text-white disabled:opacity-0 disabled:pointer-events-none"
             style={{ background: "rgba(255,255,255,0.15)" }}
             onClick={(event) => { event.stopPropagation(); onIndexChange(Math.max(0, index - 1)); }}
             disabled={index === 0}
@@ -194,7 +194,7 @@ export function PictureLightbox({ pictures, index, alt, caption, onIndexChange, 
           </button>
           <button
             type="button"
-            className="absolute right-3 md:right-6 top-1/2 -translate-y-1/2 flex items-center justify-center w-12 h-12 rounded-full border-0 cursor-pointer text-white disabled:opacity-0 disabled:pointer-events-none"
+            className="btn-static touch-manipulation absolute right-3 md:right-6 inset-y-0 my-auto flex items-center justify-center w-12 h-12 rounded-full border-0 cursor-pointer text-white disabled:opacity-0 disabled:pointer-events-none"
             style={{ background: "rgba(255,255,255,0.15)" }}
             onClick={(event) => { event.stopPropagation(); onIndexChange(Math.min(count - 1, index + 1)); }}
             disabled={index === count - 1}
