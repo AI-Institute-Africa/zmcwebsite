@@ -304,6 +304,13 @@ class MediaHousePortalController extends Controller
             'status' => Application::SUBMITTED,
             'submitted_at' => now(),
             'media_house_category_code' => $scope === 'foreign' ? 'MF' : ($formData['mass_media_activity'] ?? null),
+            'last_action_at' => now(),
+            'last_action_by' => $userId,
+            // Unfreeze and release the file after the applicant's correction.
+            'locked_by' => null,
+            'locked_at' => null,
+            'assigned_officer_id' => null,
+            'assigned_at' => null,
         ]);
 
         $this->mergeIntoProfile([

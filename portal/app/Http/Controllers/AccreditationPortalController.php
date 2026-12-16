@@ -280,8 +280,17 @@ class AccreditationPortalController extends Controller
             'form_data'         => $formData,
             'is_draft'          => false,
             'status'            => Application::AWAITING_ACCOUNTS_VERIFICATION,
+            'current_stage'     => 'accounts_verification',
             'submitted_at'      => now(),
             'accreditation_category_code' => $this->calculateAccreditationCategoryCode($scope, $formData, $hasEducationalCert),
+            'last_action_at'    => now(),
+            'last_action_by'    => $userId,
+            // Unfreeze: the applicant has responded. Release the file back to
+            // the pool instead of returning it to the same officer.
+            'locked_by'         => null,
+            'locked_at'         => null,
+            'assigned_officer_id' => null,
+            'assigned_at'       => null,
         ]);
 
         if (Schema::hasColumn('applications', 'correction_fields')) {

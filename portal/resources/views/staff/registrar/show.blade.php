@@ -281,7 +281,8 @@
                                     @endif
                                     <small class="text-muted">
                                         <i class="ri-user-line me-1"></i>
-                                        Forwarded by: {{ $application->assignedOfficer?->name ?? 'Officer' }} on {{ $application->last_action_at?->format('d M Y H:i') }}
+                                        @php $handler = \App\Support\ApplicationHandler::person($application); @endphp
+                                        Forwarded by: {{ $handler['name'] }} ({{ $handler['summary'] }}) on {{ $application->last_action_at?->format('d M Y H:i') }}
                                     </small>
                                 </div>
                             </div>

@@ -84,18 +84,21 @@
         </div>
 
         @php
+          $handler = \App\Support\ApplicationHandler::person($application);
           $people = [
-            'Assigned officer' => $application->assignedOfficer?->name,
-            'Accounts verifier' => $latestSubmission?->verifier?->name,
-            'Marked paid by' => $latestPaid?->recorder?->name,
-            'ID processed by' => $application->printedBy?->name,
-            'ID issued by' => $application->issuedBy?->name,
+            'Currently handled by' => $handler['name'],
+            'Workflow stage' => $handler['summary'],
+            'Assigned officer' => $application->assignedOfficer?->name ?: 'Unassigned',
+            'Accounts verifier' => $latestSubmission?->verifier?->name ?: 'Not verified yet',
+            'Marked paid by' => $latestPaid?->recorder?->name ?: 'Not marked paid',
+            'ID processed by' => $application->printedBy?->name ?: 'Not processed',
+            'ID issued by' => $application->issuedBy?->name ?: 'Not issued',
           ];
         @endphp
         @foreach($people as $label => $value)
           <div class="d-flex justify-content-between py-1 border-bottom">
             <span class="text-muted">{{ $label }}</span>
-            <span class="fw-semibold text-end">{{ $value ?: '—' }}</span>
+            <span class="fw-semibold text-end">{{ $value ?: 'Not recorded' }}</span>
           </div>
         @endforeach
         @if($latestPaid?->confirmed_at)

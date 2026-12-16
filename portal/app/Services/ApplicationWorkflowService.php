@@ -3,14 +3,36 @@
 namespace App\Services;
 
 use App\Models\Application;
+use App\Models\ApplicationComment;
 use App\Models\User;
 use App\Services\StatusTransitionValidator;
 use App\Services\ActivityLogger;
+use App\Support\ApplicationStatus;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Validation\ValidationException;
 
 class ApplicationWorkflowService
 {
+    /**
+     * Block staff actions while the file is frozen with the applicant for
+     * correction/feedback. Prevents the officer-registrar-applicant loop from
+     * being re-entered until the applicant resubmits.
+     */
+    public static function assertNotFrozen(Application $application, string $action = 'act on'): void
+    {
+        if (!$application->isHeldByApplicant()) {
+            return;
+        }
+
+        $holder = $application->heldBy()?->name ?? 'the applicant';
+
+        throw ValidationException::withMessages([
+            'status' => "Application {$application->reference} is frozen with {$holder} for feedback. "
+                . "Staff cannot {$action} it until the applicant resubmits.",
+        ]);
+    }
+
     public static function submitApplication(Application $application, array $data = []): Application
     {
         return DB::transaction(function () use ($application, $data) {
@@ -47,6 +69,8 @@ class ApplicationWorkflowService
 
     public static function approveApplication(Application $application, array $data = []): Application
     {
+        self::assertNotFrozen($application, 'approve');
+
         return DB::transaction(function () use ($application, $data) {
             $fromStatus = $application->status;
 
@@ -103,6 +127,8 @@ class ApplicationWorkflowService
 
     public static function returnToApplicant(Application $application, string $reason, array $data = []): Application
     {
+        self::assertNotFrozen($application, 'return');
+
         return DB::transaction(function () use ($application, $reason, $data) {
             $fromStatus = $application->status;
             
@@ -111,12 +137,18 @@ class ApplicationWorkflowService
                 Application::CORRECTION_REQUESTED
             );
             
+            $applicantId = $application->applicant_user_id ?? $application->user_id ?? null;
+
             $update = [
                 'status' => Application::CORRECTION_REQUESTED,
                 'current_stage' => 'applicant_correction',
                 'correction_notes' => $reason,
                 'last_action_at' => now(),
                 'last_action_by' => Auth::id(),
+                // Freeze the loop: the file is held by the applicant until they
+                // resubmit. Staff action guards and queues check this status.
+                'locked_by' => $applicantId,
+                'locked_at' => now(),
             ];
             // Fields the officer flagged for the applicant to fix (cleared when none are given).
             if (\Illuminate\Support\Facades\Schema::hasColumn('applications', 'correction_fields')) {
@@ -124,6 +156,21 @@ class ApplicationWorkflowService
                 $update['correction_fields'] = $flagged ?: null;
             }
             $application->update($update);
+
+            // Durable applicant-visible feedback: reason AND the status it was
+            // returned at. The details modal and edit-correction screen read this.
+            ApplicationComment::create([
+                'application_id'             => $application->id,
+                'user_id'                    => Auth::id(),
+                'user_role'                  => session('active_staff_role') ?: (Auth::user()?->role ?: 'accreditation_officer'),
+                'visibility'                 => ApplicationComment::VISIBILITY_APPLICANT,
+                'comment_type'               => 'correction_requested',
+                'body'                       => 'Returned for correction. Status: '
+                    . ApplicationStatus::label(Application::CORRECTION_REQUESTED)
+                    . '. Reason: ' . $reason,
+                'application_status_at_time' => Application::CORRECTION_REQUESTED,
+                'ip_address'                 => request()->ip(),
+            ]);
             
             ActivityLogger::log(
                 'officer_request_correction',
@@ -143,6 +190,8 @@ class ApplicationWorkflowService
 
     public static function forwardWithoutApproval(Application $application, array $data = []): Application
     {
+        self::assertNotFrozen($application, 'forward');
+
         return DB::transaction(function () use ($application, $data) {
             $fromStatus = $application->status;
             
@@ -185,6 +234,8 @@ class ApplicationWorkflowService
 
     public static function registrarRaiseFixRequest(Application $application, string $reason, array $data = []): Application
     {
+        self::assertNotFrozen($application, 'return');
+
         return DB::transaction(function () use ($application, $reason, $data) {
             $fromStatus = $application->status;
             
@@ -225,6 +276,8 @@ class ApplicationWorkflowService
 
     public static function registrarApprove(Application $application, array $data = []): Application
     {
+        self::assertNotFrozen($application, 'approve');
+
         return DB::transaction(function () use ($application, $data) {
             // Auto-promote pre-review statuses to REGISTRAR_REVIEW first.
             // The transition map only allows REGISTRAR_REVIEW (or PAID_CONFIRMED)
@@ -395,6 +448,8 @@ class ApplicationWorkflowService
 
     public static function registrarPushToAccounts(Application $application, array $data = []): Application
     {
+        self::assertNotFrozen($application, 'forward');
+
         return DB::transaction(function () use ($application, $data) {
             $fromStatus = $application->status;
             
@@ -433,6 +488,8 @@ class ApplicationWorkflowService
 
     public static function sendToProduction(Application $application, array $data = []): Application
     {
+        self::assertNotFrozen($application, 'send to production');
+
         return DB::transaction(function () use ($application, $data) {
             $fromStatus = $application->status;
             

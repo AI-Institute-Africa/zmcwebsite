@@ -10,7 +10,7 @@
     <th>Status</th>
     <th>Payment Status</th>
     <th>Category</th>
-    <th>Assigned Officer</th>
+    <th>Handled by / Stage</th>
     <th class="text-end" style="min-width:140px;">Actions</th>
   </tr>
 </thead>

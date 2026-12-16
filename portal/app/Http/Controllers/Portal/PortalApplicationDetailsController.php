@@ -291,6 +291,8 @@ class PortalApplicationDetailsController extends Controller
         return response()->json([
             'ok' => true,
             'application' => $app,
+            'handler' => \App\Support\ApplicationHandler::person($application),
+            'status_label' => \App\Support\ApplicationStatus::label($application->status),
             'form_data' => $fd,
             'labels' => $labels,
             'directors' => $directors,

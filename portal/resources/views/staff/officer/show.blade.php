@@ -109,12 +109,15 @@
     @php
       $lastVerified = $application->paymentSubmissions->whereNotNull('verified_by')->sortByDesc('verified_at')->first();
       $lastPaid = $application->payments->where('status', 'paid')->sortByDesc('confirmed_at')->first();
+      $handler = \App\Support\ApplicationHandler::person($application);
       $people = [
-        'Assigned officer' => $application->assignedOfficer?->name,
-        'Accounts verifier' => $lastVerified?->verifier?->name,
-        'Marked paid by' => $lastPaid?->recorder?->name,
-        'ID processed by' => $application->printedBy?->name,
-        'ID issued by' => $application->issuedBy?->name,
+        'Currently handled by' => $handler['name'],
+        'Workflow stage' => $handler['summary'],
+        'Assigned officer' => $application->assignedOfficer?->name ?: 'Unassigned',
+        'Accounts verifier' => $lastVerified?->verifier?->name ?: 'Not verified yet',
+        'Marked paid by' => $lastPaid?->recorder?->name ?: 'Not marked paid',
+        'ID processed by' => $application->printedBy?->name ?: 'Not processed',
+        'ID issued by' => $application->issuedBy?->name ?: 'Not issued',
       ];
     @endphp
     <div class="card border-0 shadow-sm mb-4">
@@ -123,7 +126,7 @@
         @foreach($people as $label => $value)
           <div class="d-flex justify-content-between py-1 border-bottom">
             <span class="text-muted">{{ $label }}</span>
-            <span class="fw-semibold text-end">{{ $value ?: '—' }}</span>
+            <span class="fw-semibold text-end">{{ $value ?: 'Not recorded' }}</span>
           </div>
         @endforeach
         @if($lastPaid?->confirmed_at)
@@ -144,7 +147,7 @@
           $actionableStatuses = [
             'submitted', 'submitted_with_app_fee', 'officer_review',
             'needs_correction', 'returned_from_payments', 'returned_from_registrar',
-            'returned_to_officer', 'registrar_fix_request', 'correction_requested',
+            'returned_to_officer', 'registrar_fix_request',
           ];
           $isRegistrarReturn = in_array($application->status, [
               \App\Models\Application::REGISTRAR_FIX_REQUEST,

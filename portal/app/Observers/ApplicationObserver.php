@@ -17,10 +17,20 @@ class ApplicationObserver
         if ($application->wasChanged('status')) {
             $status = $application->status;
 
+            $returnReason = trim((string) $application->correction_notes);
+            $returnSuffix = $returnReason !== ''
+                ? ' Reason: ' . \Illuminate\Support\Str::limit($returnReason, 240)
+                : ' Check the details on your dashboard for the reason.';
+
             $message = match ($status) {
                 Application::SUBMITTED => 'Your application has been submitted successfully.',
                 Application::OFFICER_REVIEW => 'Your application is now under review.',
-                Application::CORRECTION_REQUESTED => 'Corrections are required for your application. Please check Notices.',
+                Application::CORRECTION_REQUESTED => 'Your application was returned for correction. Status: '
+                    . Application::statusLabel($status) . '.' . $returnSuffix,
+                Application::RETURNED_TO_APPLICANT => 'Your application was returned to you. Status: '
+                    . Application::statusLabel($status) . '.' . $returnSuffix,
+                Application::PAYMENT_REJECTED => 'Your payment was returned. Status: '
+                    . Application::statusLabel($status) . '.' . $returnSuffix,
                 Application::OFFICER_REJECTED, Application::REGISTRAR_REJECTED => 'Your application has been rejected. Please check the details and reason on the portal.',
                 Application::REGISTRAR_APPROVED => 'Your application has been approved. Payment may be required depending on your application type.',
                 Application::ACCOUNTS_REVIEW => 'Your application is being processed by Accounts/Payments.',

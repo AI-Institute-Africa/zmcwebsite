@@ -35,14 +35,18 @@
             <div class="col-6 text-muted mt-2">Decided</div>
             <div class="col-6 mt-2">{{ optional($application->decided_at ?? $application->approved_at ?? $application->rejected_at)->format('Y-m-d H:i') ?? '—' }}</div>
 
-            <div class="col-6 text-muted mt-2">Assigned officer</div>
-            <div class="col-6 mt-2">{{ $application->assignedOfficer?->name ?? '—' }}</div>
+            @php $handler = \App\Support\ApplicationHandler::person($application); @endphp
+            <div class="col-6 text-muted mt-2">Handled by</div>
+            <div class="col-6 mt-2">
+              <div class="fw-semibold">{{ $handler['name'] }}</div>
+              <div class="small text-muted">{{ $handler['summary'] }}</div>
+            </div>
 
             <div class="col-6 text-muted mt-2">Locked</div>
             <div class="col-6 mt-2">
               @if($application->locked_at)
                 <span class="badge bg-warning text-dark">Yes</span>
-                <span class="small text-muted">by {{ $application->lockedBy?->name ?? 'N/A' }}</span>
+                <span class="small text-muted">by {{ $application->lockedBy?->name ?? 'unknown user' }}</span>
               @else
                 <span class="badge bg-success">No</span>
               @endif

@@ -388,6 +388,43 @@ class Application extends Model
         return $this->locked_at->gt(now()->subHours(2));
     }
 
+    /**
+     * Statuses where the file is back with the applicant and staff must not
+     * action, reassign or re-forward it until the applicant resubmits.
+     */
+    public static function applicantHeldStatuses(): array
+    {
+        return [
+            self::CORRECTION_REQUESTED,
+            self::RETURNED_TO_APPLICANT,
+            self::PAYMENT_REJECTED,
+        ];
+    }
+
+    /**
+     * True while the application is frozen for applicant feedback/correction.
+     */
+    public function isHeldByApplicant(): bool
+    {
+        return in_array((string) $this->status, self::applicantHeldStatuses(), true);
+    }
+
+    /** The applicant who currently holds a frozen application. */
+    public function heldBy(): ?User
+    {
+        if (!$this->isHeldByApplicant()) {
+            return null;
+        }
+
+        return $this->applicant
+            ?: User::find($this->applicant_user_id ?? $this->user_id ?? null);
+    }
+
+    public function scopeNotHeldByApplicant($query)
+    {
+        return $query->whereNotIn('status', self::applicantHeldStatuses());
+    }
+
     public function scopeAvailable($query)
     {
         return $query->where(function ($q) {

@@ -669,20 +669,24 @@
                 $arType = $ar->request_type === 'new'
                   ? 'New Accreditation'
                   : ($ar->request_type === 'renewal' ? 'Renewal' : 'Replacement');
-                $statusLabel = ucwords(str_replace('_',' ', $arStatus));
+                $statusLabel = \App\Support\ApplicationStatus::label($ar->status);
                 $stage = match(true) {
                   in_array($arStatus, ['correction_requested','returned_to_applicant','officer_rejected'], true) => 'Officer',
                   $arStatus === 'registrar_rejected' => 'Registrar',
                   $arStatus === 'payment_rejected' => 'Accounts',
                   default => 'ZMC',
                 };
+                $arHandler = \App\Support\ApplicationHandler::person($ar);
               @endphp
               <tr>
                 <td><span class="zd-ref">{{ $ar->reference }}</span></td>
                 <td><span class="zd-tag">{{ $arType }}</span></td>
                 <td>
                   <span class="zd-pill zd-pill-warn">{{ $statusLabel }}</span>
-                  <div class="zd-muted zd-xs mt-1">by {{ $stage }}</div>
+                  <div class="zd-muted zd-xs mt-1">Returned by {{ $ar->lastActionBy?->name ?? $stage }}</div>
+                  <div class="zd-muted zd-xs">
+                    Now with {{ $arHandler['name'] }} · {{ $arHandler['department'] }} (level {{ $arHandler['level'] }} of {{ $arHandler['total_levels'] }})
+                  </div>
                   @if(filled($ar->correction_notes))
                     <div class="zd-fixnote"><b>ZMC says:</b> {{ \Illuminate\Support\Str::limit($ar->correction_notes, 160) }}</div>
                   @endif
@@ -1335,13 +1339,26 @@
       const app = data.application || {};
       const formCode = String(app.form_code || '').toUpperCase();
       const ref = app.reference || app.application_number || ('APP-' + (app.id || appId));
-      const status = app.status || '—';
+      const status = data.status_label || app.status || '—';
 
       if (meta) {
-        meta.innerHTML = `<span class="badge me-2">${zmcFmt(formCode || 'Form')}</span>Ref: <span class="fw-bold">${zmcFmt(ref)}</span> • Status: <span class="fw-bold" style="color:var(--zmc-accent-dark)">${zmcFmt(status)}</span>`;
+        meta.innerHTML = `<span class="badge me-2">${zmcEsc(formCode || 'Form')}</span>Ref: <span class="fw-bold">${zmcEsc(ref)}</span> • Status: <span class="fw-bold" style="color:var(--zmc-accent-dark)">${zmcEsc(status)}</span>`;
       }
 
       let html = '';
+
+      const handler = data.handler || null;
+      if (handler) {
+        const handlerPath = Array.isArray(handler.path) ? handler.path.join(' › ') : (handler.department || '');
+        html += zmcBlock('<i class="ri-route-line"></i> Handling &amp; stage',
+          `<div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+             <div>
+               <div class="fw-bold">${zmcEsc(handler.name || 'Unassigned')}</div>
+               <div class="small text-muted">${zmcEsc(handlerPath)}</div>
+             </div>
+             <span class="badge rounded-pill text-bg-light border">${zmcEsc(handler.department || 'ZMC')} · level ${Number(handler.level || 1)} of ${Number(handler.total_levels || 6)}</span>
+           </div>`);
+      }
 
       const correctionComments = Array.isArray(data.correction_comments) ? data.correction_comments : [];
       if (correctionComments.length) {

@@ -577,7 +577,7 @@ class AccountsPaymentsController extends Controller
         ];
 
         $query = Application::query()
-            ->with(['applicant', 'documents', 'assignedOfficer', 'lockedBy', 'paymentSubmissions.verifier', 'payments.recorder']);
+            ->with(['applicant', 'documents', 'assignedOfficer', 'lockedBy', 'lastActionBy', 'paymentSubmissions.verifier', 'payments.recorder']);
 
         if ($request->input('view') === 'returned') {
             $query->whereIn('status', [Application::RETURNED_TO_ACCOUNTS, Application::CORRECTION_REQUESTED]);
@@ -755,6 +755,8 @@ class AccountsPaymentsController extends Controller
     /** Approve a payment proof */
     public function approveProof(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'approve payment for');
+
         $data = $request->validate([
             'proof_review_notes' => ['nullable', 'string', 'max:5000'],
             'paynow_reference'   => ['nullable', 'string', 'max:200'],
@@ -916,6 +918,8 @@ class AccountsPaymentsController extends Controller
     /** Reject a payment proof — returns application to applicant for payment correction */
     public function rejectProof(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'return');
+
         $data = $request->validate([
             'proof_review_notes' => ['required', 'string', 'max:5000'],
         ]);
@@ -928,12 +932,32 @@ class AccountsPaymentsController extends Controller
                 'proof_reviewed_by' => Auth::id(),
                 'proof_reviewed_at' => now(),
                 'proof_review_notes' => $data['proof_review_notes'],
+                'correction_notes' => $data['proof_review_notes'],
                 'payment_status' => 'rejected',
             ]);
 
             ApplicationWorkflow::transition($application, Application::RETURNED_TO_APPLICANT, 'accounts_reject_payment', [
                 'notes' => $data['proof_review_notes'],
                 'reason' => 'Payment proof rejected by Accounts',
+            ]);
+
+            // Freeze with the applicant until they correct and resubmit.
+            $application->forceFill([
+                'current_stage' => 'applicant_correction',
+                'locked_by' => $application->applicant_user_id,
+                'locked_at' => now(),
+            ])->save();
+
+            \App\Models\ApplicationComment::create([
+                'application_id' => $application->id,
+                'user_id' => Auth::id(),
+                'user_role' => 'accounts_payments',
+                'visibility' => \App\Models\ApplicationComment::VISIBILITY_APPLICANT,
+                'comment_type' => 'payment_rejected',
+                'body' => 'Payment returned. Status: ' . Application::statusLabel(Application::RETURNED_TO_APPLICANT)
+                    . '. Reason: ' . $data['proof_review_notes'],
+                'application_status_at_time' => Application::RETURNED_TO_APPLICANT,
+                'ip_address' => request()->ip(),
             ]);
 
             ActivityLogger::log('accounts_reject_payment_to_applicant', $application, $from, Application::RETURNED_TO_APPLICANT, [
@@ -1886,6 +1910,7 @@ class AccountsPaymentsController extends Controller
 
     public function returnToOfficer(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'return');
         $data = $request->validate([
             'decision_notes' => ['required', 'string', 'max:5000'],
         ]);
@@ -1933,6 +1958,8 @@ class AccountsPaymentsController extends Controller
      */
     public function verifyPaymentSubmission(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'verify payment for');
+
         $data = $request->validate([
             'action' => ['required', 'in:verify,reject'],
             'notes' => ['nullable', 'string', 'max:5000'],

@@ -456,13 +456,26 @@
       const app = data.application || {};
       const formCode = String(app.form_code || '').toUpperCase();
       const ref = app.reference || app.application_number || ('APP-' + (app.id || appId));
-      const status = app.status || '—';
+      const status = data.status_label || app.status || '—';
 
       if (meta) {
         meta.innerHTML = `<span class="badge bg-light text-dark border me-2">${zmcFmt(formCode || 'Form')}</span>Ref: <span class="fw-bold">${zmcFmt(ref)}</span> • Status: <span class="fw-bold" style="color:var(--zmc-accent-dark)">${zmcFmt(status)}</span>`;
       }
 
       let html = '';
+
+      const handler = data.handler || null;
+      if (handler) {
+        const handlerPath = Array.isArray(handler.path) ? handler.path.join(' › ') : (handler.department || '');
+        html += zmcBlock('<i class="ri-route-line"></i> Handling &amp; stage',
+          `<div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+             <div>
+               <div class="fw-bold">${zmcFmt(handler.name || 'Unassigned')}</div>
+               <div class="small text-muted">${zmcFmt(handlerPath)}</div>
+             </div>
+             <span class="badge rounded-pill text-bg-light border">${zmcFmt(handler.department || 'ZMC')} · level ${Number(handler.level || 1)} of ${Number(handler.total_levels || 6)}</span>
+           </div>`);
+      }
 
       const correctionComments = Array.isArray(data.correction_comments) ? data.correction_comments : [];
       if (correctionComments.length) {

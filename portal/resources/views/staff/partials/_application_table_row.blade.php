@@ -36,7 +36,7 @@
   $category = ($app->application_type === 'registration') 
     ? ($app->media_house_category_code ?? '—')
     : ($app->accreditation_category_code ?? '—');
-  $officer = $app->assignedOfficer?->name ?? '—';
+  $handler = \App\Support\ApplicationHandler::person($app);
 @endphp
 <td class="text-muted small">{{ $rowNo }}</td>
 <td class="fw-bold small">{{ $ref }}</td>
@@ -48,4 +48,12 @@
 <td class="small">@include('staff.partials.status-chip', ['status' => $app->status ?? ''])</td>
 <td class="small">{{ $payStatus }}</td>
 <td class="small">{{ $category }}</td>
-<td class="small text-muted">{{ $officer }}</td>
+<td class="small">
+  <div class="fw-semibold text-dark">
+    {{ $handler['name'] }}
+    @if($handler['is_applicant_hold'])
+      <span class="badge bg-warning text-dark ms-1" title="Frozen with the applicant until they resubmit">Frozen</span>
+    @endif
+  </div>
+  <div class="text-muted" style="font-size:11px;">{{ $handler['summary'] }}</div>
+</td>

@@ -139,7 +139,7 @@ class AccreditationOfficerController extends Controller
         ];
 
         $applications = Application::query()
-            ->with(['applicant', 'documents'])
+            ->with(['applicant', 'documents', 'assignedOfficer', 'lockedBy', 'lastActionBy'])
             ->withCount('documents')
             ->whereIn('status', $statuses)
             ->when($isScopedUser, function ($q) use ($user, $assignedRegions) {
@@ -486,6 +486,7 @@ class AccreditationOfficerController extends Controller
     public function requestCorrection(Request $request, Application $application)
     {
         $this->ensureCanAccessRegion($application);
+        ApplicationWorkflowService::assertNotFrozen($application, 'return');
         $data = $request->validate([
             'notes' => ['required', 'string', 'max:5000'],
             'correction_fields' => ['nullable', 'array'],

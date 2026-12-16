@@ -378,9 +378,13 @@
                     <td class="text-nowrap">{{ optional($r->issued_at)->format('d/m/Y') ?? '—' }}</td>
                   @endif
 
-                  <td class="text-nowrap text-muted">{{ $r->application?->assignedOfficer?->name ?? '—' }}</td>
+                  @php $rHandler = $r->application ? \App\Support\ApplicationHandler::person($r->application) : null; @endphp
                   <td class="text-nowrap text-muted">
-                    {{ $r->application?->registrarApprover?->name ?? $r->application?->registrar_reviewed_by ?? '—' }}</td>
+                    <div class="fw-semibold text-dark">{{ $rHandler['name'] ?? 'Unassigned' }}</div>
+                    <div style="font-size:11px;">{{ $rHandler['summary'] ?? '' }}</div>
+                  </td>
+                  <td class="text-nowrap text-muted">
+                    {{ $r->application?->registrarApprover?->name ?? $r->application?->registrar_reviewed_by ?? 'Not reviewed' }}</td>
                   <td class="pe-3 text-center">
                     <button class="btn btn-sm btn-outline-primary btn-edit-journalist px-2 py-1" 
                       style="font-size: 10px;"
@@ -431,8 +435,9 @@
 
                   $accNum = $app->card_number ?? $app->certificate_number ?? 'Pending';
                   $accDate = $app->approved_at ? $app->approved_at->format('d/m/Y') : '—';
-                  $officer = $app->assignedOfficer?->name ?? '—';
-                  $approver = $app->registrarApprover?->name ?? $app->registrar_reviewed_by ?? '—';
+                  $handler = \App\Support\ApplicationHandler::person($app);
+                  $officer = $handler['name'];
+                  $approver = $app->registrarApprover?->name ?? $app->registrar_reviewed_by ?? 'Not reviewed';
 
                   $validFrom = $app->approved_at ? $app->approved_at->format('d/m/Y') : '—';
                   $validTo = $app->expiry_date ? \Carbon\Carbon::parse($app->expiry_date)->format('d/m/Y') : '—';
@@ -485,7 +490,10 @@
                     <td class="text-nowrap">{{ $accDate }}</td>
                   @endif
 
-                  <td class="text-nowrap text-muted">{{ $officer }}</td>
+                  <td class="text-nowrap text-muted">
+                    <div class="fw-semibold text-dark">{{ $officer }}</div>
+                    <div style="font-size:11px;">{{ $handler['summary'] }}</div>
+                  </td>
                   <td class="text-nowrap text-muted">{{ $approver }}</td>
                   <td class="pe-3 text-center">
                     <button class="btn btn-sm btn-outline-primary btn-edit-journalist px-2 py-1" 

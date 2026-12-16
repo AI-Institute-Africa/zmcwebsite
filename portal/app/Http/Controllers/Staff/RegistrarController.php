@@ -569,6 +569,7 @@ class RegistrarController extends Controller
      */
     public function approveForPayment(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'approve');
         $data = $request->validate([
             'decision_notes' => ['nullable', 'string', 'max:5000'],
         ]);
@@ -691,6 +692,7 @@ class RegistrarController extends Controller
      */
     public function approve(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'approve');
         $data = $request->validate([
             'decision_notes' => ['nullable', 'string', 'max:5000'],
             'category_code' => ['required', 'string', 'max:10'],
@@ -761,6 +763,7 @@ class RegistrarController extends Controller
 
     public function reject(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'return');
         $data = $request->validate([
             'decision_notes' => ['required', 'string', 'max:5000'],
         ]);
@@ -787,6 +790,7 @@ class RegistrarController extends Controller
 
     public function returnToOfficer(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'return');
         $data = $request->validate([
             'decision_notes' => ['required', 'string', 'max:5000'],
         ]);
@@ -836,6 +840,7 @@ class RegistrarController extends Controller
     /** Alias for backward compatibility / cached routes */
     public function returnToAccounts(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'return');
         return $this->returnToOfficer($request, $application);
     }
 
@@ -1113,6 +1118,7 @@ class RegistrarController extends Controller
      */
     public function sendFixRequest(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'return');
         $data = $request->validate([
             'request_type' => ['required', 'in:data_correction,category_change,document_issue'],
             'description' => ['required', 'string', 'max:5000'],
@@ -1177,6 +1183,7 @@ class RegistrarController extends Controller
      */
     public function approveSpecialCase(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'approve');
         $data = $request->validate([
             'decision_notes' => ['nullable', 'string', 'max:5000'],
         ]);
@@ -1216,6 +1223,7 @@ class RegistrarController extends Controller
      */
     public function approveWithOfficialLetter(Request $request, Application $application)
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'approve');
         $data = $request->validate([
             'official_letter' => ['required', 'file', 'extensions:pdf,jpg,jpeg,png', 'max:5120'], // 5MB max
             'decision_notes' => ['nullable', 'string', 'max:5000'],

@@ -78,7 +78,8 @@
             @php
               $hasProof = $app->payment_proof_path
                 || $app->documents->contains(fn($d) => in_array($d->doc_type ?? $d->document_type ?? '', ['proof_of_payment', 'payment_proof'], true));
-              $isCorrection = in_array($app->status, ['correction_requested', 'returned_to_applicant'], true);
+              $isCorrection = $app->isHeldByApplicant();
+              $handler = \App\Support\ApplicationHandler::person($app);
             @endphp
             <tr>
               <td class="fw-bold">{{ $app->reference }}</td>
@@ -95,10 +96,19 @@
                   <span class="text-muted">—</span>
                 @endif
               </td>
-              <td>{{ $app->assignedOfficer?->name ?? '—' }}</td>
-              <td>{{ $app->locked_by ? ($app->lockedBy?->name ?? '#'.$app->locked_by) : '—' }}</td>
+              <td>
+                <div class="fw-semibold">{{ $handler['name'] }}</div>
+                <div class="text-muted small">{{ $handler['summary'] }}</div>
+              </td>
+              <td>{{ $app->locked_by ? ($app->lockedBy?->name ?? '#'.$app->locked_by) : 'Not locked' }}</td>
               <td class="text-end">
-                <a class="btn btn-sm zmc-icon-btn btn-outline-primary" href="{{ route('staff.accounts.applications.show', $app->id) }}" title="Open"><i class="ri-arrow-right-up-line"></i></a>
+                @if($isCorrection)
+                  <span class="badge bg-warning text-dark" title="Frozen with the applicant until they resubmit">
+                    <i class="ri-lock-line me-1"></i>Frozen with applicant
+                  </span>
+                @else
+                  <a class="btn btn-sm zmc-icon-btn btn-outline-primary" href="{{ route('staff.accounts.applications.show', $app->id) }}" title="Open"><i class="ri-arrow-right-up-line"></i></a>
+                @endif
               </td>
             </tr>
           @empty
