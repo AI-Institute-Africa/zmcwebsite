@@ -433,7 +433,7 @@ class ProductionController extends Controller
         $payload['reg_no'] = $application->accreditationRecord->certificate_no ?? ($payload['ref'] ?? '—');
 
         // Add passport photo URL to payload
-        $passportPhoto = $application->documents->where('doc_type', 'passport_photo')->first();
+        $passportPhoto = \App\Support\PractitionerCard::photoDocument($application) ?? $application->documents->where('doc_type', 'passport_photo')->first();
         if ($passportPhoto) {
             $payload['photo_url'] = $passportPhoto->url;
         }
@@ -540,7 +540,7 @@ class ProductionController extends Controller
         $payload['designation'] = $payload['designation'] ?? data_get($application->form_data, 'designation', 'Media Practitioner');
         $payload['year'] = $payload['year'] ?? now()->year;
 
-        $passportPhoto = $application->documents->where('doc_type', 'passport_photo')->first();
+        $passportPhoto = \App\Support\PractitionerCard::photoDocument($application) ?? $application->documents->where('doc_type', 'passport_photo')->first();
         if ($passportPhoto) {
             $payload['photo_url'] = $passportPhoto->url;
         }

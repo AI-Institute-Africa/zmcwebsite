@@ -7,7 +7,7 @@
   $fullName = trim(($fd['first_name'] ?? '') . ' ' . ($fd['surname'] ?? ''));
   if ($fullName === '') $fullName = $application->applicant?->name ?? '—';
 
-  $passportPhoto = $application->documents->where('doc_type', 'passport_photo')->first();
+  $passportPhoto = \App\Support\PractitionerCard::photoDocument($application) ?? $application->documents->where('doc_type', 'passport_photo')->first();
   $photoUrl = $passportPhoto ? $passportPhoto->url : null;
 
   /**

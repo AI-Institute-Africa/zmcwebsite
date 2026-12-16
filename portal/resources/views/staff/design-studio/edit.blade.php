@@ -810,6 +810,15 @@ const SAMPLE_CARD = {
   verification_qr: 'QR',
 };
 
+// Neutral stand-in portrait so a photo field previews as a picture, not a grey box.
+const SAMPLE_PHOTO = 'data:image/svg+xml;utf8,' + encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="220" height="260" viewBox="0 0 220 260">' +
+  '<rect width="220" height="260" fill="#cddcea"/>' +
+  '<ellipse cx="110" cy="290" rx="120" ry="100" fill="#283c6e"/>' +
+  '<rect x="92" y="160" width="36" height="50" fill="#a06e50"/>' +
+  '<ellipse cx="110" cy="112" rx="46" ry="56" fill="#a06e50"/>' +
+  '<path d="M62 104a48 52 0 0 1 96 0z" fill="#191414"/></svg>');
+
 const SAMPLE_CERT = {
   media_house_name: 'Sample Media Services (Pvt) Ltd',
   registration_number: '2305MN00126',
@@ -1873,7 +1882,25 @@ function previewWithData(data, title) {
   const c = new fabric.StaticCanvas('previewCanvas', { width: CANVAS_W, height: CANVAS_H, backgroundColor: '#fff' });
   const renderObjects = () => {
     c.loadFromJSON(serializeLayout(), function () {
-      c.getObjects().forEach(o => {
+      c.getObjects().slice().forEach(o => {
+        if (o.fieldKey && o.fieldType === 'photo' && o.type === 'group') {
+          // Draw the picture (the applicant's photo when supplied, else the sample portrait) inside the saved frame.
+          const given = data[o.fieldKey];
+          const src = (typeof given === 'string' && /^(data:image\/|https?:\/\/|\/)/.test(given)) ? given : SAMPLE_PHOTO;
+          const frame = { left: o.left || 0, top: o.top || 0, width: o.getScaledWidth(), height: o.getScaledHeight() };
+          c.remove(o);
+          fabric.Image.fromURL(src, function (photo) {
+            const fit = Math.min(frame.width / (photo.width || frame.width), frame.height / (photo.height || frame.height));
+            photo.set({
+              scaleX: fit, scaleY: fit, selectable: false,
+              left: frame.left + (frame.width - (photo.width || frame.width) * fit) / 2,
+              top: frame.top + (frame.height - (photo.height || frame.height) * fit) / 2,
+            });
+            c.add(photo);
+            c.renderAll();
+          }, { crossOrigin: 'anonymous' });
+          return;
+        }
         if (o.fieldKey) {
           const displayText = (data[o.fieldKey] ?? o.fieldLabel ?? '');
           if (o.type === 'i-text' || o.type === 'text' || o.type === 'textbox') {
