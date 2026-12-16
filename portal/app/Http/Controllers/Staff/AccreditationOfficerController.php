@@ -483,12 +483,15 @@ class AccreditationOfficerController extends Controller
         $this->ensureCanAccessRegion($application);
         $data = $request->validate([
             'notes' => ['required', 'string', 'max:5000'],
+            'correction_fields' => ['nullable', 'array'],
+            'correction_fields.*' => ['string', 'max:60'],
         ]);
 
         // Use new workflow service - enforces strict transitions
         try {
             $application = ApplicationWorkflowService::returnToApplicant($application, $data['notes'], [
                 'actor_role' => session('active_staff_role', 'accreditation_officer'),
+                'correction_fields' => $data['correction_fields'] ?? [],
             ]);
 
             $this->persistMessageIfAvailable($application, $data['notes']);

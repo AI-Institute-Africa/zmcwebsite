@@ -97,9 +97,7 @@
     <div class="auth-field">
         <label style="display:flex;gap:10px;align-items:flex-start;font-size:13px;line-height:1.5;">
             <input type="checkbox" name="accept_policies" value="1" required style="margin-top:3px;" {{ old('accept_policies') ? 'checked' : '' }}>
-            <span>I have read and agree to the
-                <a href="{{ rtrim(config('app.website_url'), '/') }}/data-protection" target="_blank" rel="noopener">Data Protection Policy</a> and
-                <a href="{{ rtrim(config('app.website_url'), '/') }}/cybersecurity" target="_blank" rel="noopener">Cybersecurity Policy</a>.</span>
+            <span>I confirm that the details I provide are true and correct, and I understand that false information may lead to my application being rejected.</span>
         </label>
         @error('accept_policies')<div class="auth-error" role="alert">{{ $message }}</div>@enderror
     </div>

@@ -28,7 +28,7 @@ class ComplaintStatusNotification extends Notification
         return [
             'title' => 'Complaint update',
             'message' => "Your complaint {$this->complaint->reference_number} is now: {$this->label()}.",
-            'url' => route('accreditation.complaints'),
+            'url' => \App\Support\WebsiteContent::websiteUrl('complaints'),
         ];
     }
 
@@ -38,7 +38,7 @@ class ComplaintStatusNotification extends Notification
             ->subject('Update on your complaint ' . $this->complaint->reference_number)
             ->greeting('Hello ' . ($notifiable->name ?: '') . ',')
             ->line("The status of your complaint {$this->complaint->reference_number} is now: {$this->label()}.")
-            ->action('View my complaints', route('accreditation.complaints'))
+            ->action('View my complaints', \App\Support\WebsiteContent::websiteUrl('complaints'))
             ->line('Zimbabwe Media Commission');
     }
 }

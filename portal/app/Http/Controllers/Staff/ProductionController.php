@@ -1226,16 +1226,23 @@ class ProductionController extends Controller
                 // Accreditation expires on December 31st of the current year
                 $expiryDate = now()->endOfYear()->startOfDay()->setTime(23, 59, 59);
                 
-                AccreditationRecord::create([
-                    'holder_user_id' => $application->applicant_user_id,
-                    'application_id' => $application->id,
-                    'certificate_no' => $number,
-                    'record_number' => $number,
-                    'status' => 'active',
-                    'issued_at' => now(),
-                    'expires_at' => $expiryDate, // Expires December 31st of current year
-                    'qr_token' => $token,
-                ]);
+                // Carry the practitioner's details and passport photo onto the record so the
+                // Digital ID / media card (and the public verification page) are complete.
+                AccreditationRecord::create(array_merge(
+                    \App\Support\PractitionerCard::recordAttributes($application),
+                    [
+                        'holder_user_id' => $application->applicant_user_id,
+                        'application_id' => $application->id,
+                        'certificate_no' => $number,
+                        'record_number' => $number,
+                        'accreditation_number' => $number,
+                        'status' => 'active',
+                        'issued_at' => now(),
+                        'expires_at' => $expiryDate, // Expires December 31st of current year
+                        'accreditation_year' => (int) now()->format('Y'),
+                        'qr_token' => $token,
+                    ]
+                ));
             }
         }
     }

@@ -1,0 +1,193 @@
+<?php
+
+namespace App\Support;
+
+use App\Models\AccreditationRecord;
+use App\Models\Application;
+use App\Models\ApplicationDocument;
+use Carbon\Carbon;
+use Endroid\QrCode\ErrorCorrectionLevel;
+use Endroid\QrCode\QrCode;
+use Endroid\QrCode\Writer\PngWriter;
+use Illuminate\Support\Facades\Storage;
+
+/**
+ * Everything a practitioner's Digital ID / media card needs, in one place.
+ *
+ * - recordAttributes(): the columns an AccreditationRecord should carry, taken from the
+ *   submitted application (used when the record is created and by the backfill command).
+ * - viewData(): what the Digital ID page and dashboard preview render.
+ */
+class PractitionerCard
+{
+    /** Columns for an AccreditationRecord, derived from the application's form data. */
+    public static function recordAttributes(Application $application): array
+    {
+        $fd = is_array($application->form_data) ? $application->form_data : (json_decode((string) $application->form_data, true) ?: []);
+        $scope = strtolower((string) ($application->journalist_scope ?? ($fd['journalist_scope'] ?? 'local')));
+        $dob = null;
+        try {
+            $dob = !empty($fd['dob']) ? Carbon::parse($fd['dob'])->toDateString() : null;
+        } catch (\Throwable $e) {
+            $dob = null;
+        }
+
+        $phone = trim(($fd['phone_country_code'] ?? '') . ' ' . ($fd['phone'] ?? ''));
+        $attrs = [
+            'first_name' => self::clean($fd['first_name'] ?? null),
+            'surname' => self::clean($fd['surname'] ?? ($fd['last_name'] ?? null)),
+            'other_names' => self::clean($fd['other_names'] ?? null),
+            'organisation' => self::clean($fd['media_org'] ?? ($fd['employer'] ?? ($fd['organisation_name'] ?? null))),
+            'category' => $scope === 'foreign' ? 'Foreign' : 'Local',
+            'id_number' => self::clean($fd['national_reg_no'] ?? ($fd['national_id'] ?? ($fd['id_number'] ?? null))),
+            'passport_number' => self::clean($fd['passport_no'] ?? ($fd['passport_number'] ?? null)),
+            'marital_status' => self::clean($fd['marital_status'] ?? null),
+            'sex' => self::clean($fd['gender'] ?? null),
+            'date_of_birth' => $dob,
+            'birth_place' => self::clean($fd['birth_place'] ?? null),
+            'nationality' => self::clean($fd['nationality'] ?? null),
+            'physical_address' => self::clean($fd['address'] ?? null),
+            'province' => self::clean($fd['province'] ?? null),
+            'phone' => self::clean($phone),
+            'cell' => self::clean($fd['cell'] ?? null),
+            'email' => self::clean($fd['email'] ?? null),
+            'medium' => self::clean($fd['medium_type'] ?? null),
+            'designation' => self::clean(($fd['designation'] ?? null) === 'other' ? ($fd['designation_other'] ?? null) : ($fd['designation'] ?? null)),
+        ];
+
+        $photo = self::photoDocument($application);
+        if ($photo && $photo->file_path) {
+            $attrs['photo_path'] = $photo->file_path;
+        }
+
+        return array_filter($attrs, fn ($v) => $v !== null && $v !== '');
+    }
+
+    /** The applicant's current passport photo document, if any. */
+    public static function photoDocument(Application $application): ?ApplicationDocument
+    {
+        return ApplicationDocument::where('application_id', $application->id)
+            ->where('doc_type', 'passport_photo')
+            ->where(fn ($q) => $q->where('is_current', true)->orWhereNull('is_current'))
+            ->latest('id')
+            ->first();
+    }
+
+    /** The card photo as an embeddable data URI (the files live in private storage). */
+    public static function photoDataUri(AccreditationRecord $record): ?string
+    {
+        $candidates = [];
+        if ($record->photo_path) {
+            $candidates[] = $record->photo_path;
+        }
+        $doc = $record->application ? self::photoDocument($record->application) : null;
+        if ($doc && $doc->file_path) {
+            $candidates[] = $doc->file_path;
+        }
+
+        foreach (array_unique($candidates) as $path) {
+            foreach (['public', 'local'] as $diskName) {
+                try {
+                    $disk = Storage::disk($diskName);
+                    if (!$disk->exists($path) || $disk->size($path) > 8 * 1024 * 1024) {
+                        continue;
+                    }
+                    $mime = $disk->mimeType($path) ?: 'image/jpeg';
+                    if (str_starts_with($mime, 'image/')) {
+                        return 'data:' . $mime . ';base64,' . base64_encode($disk->get($path));
+                    }
+                } catch (\Throwable $e) {
+                    // try the next disk
+                }
+            }
+        }
+
+        // Last resort: bytes backed up in the database.
+        if ($doc && $doc->id) {
+            try {
+                $bytes = \DB::table($doc->getTable())->where('id', $doc->id)->value('file_data');
+                if (is_resource($bytes)) {
+                    $bytes = stream_get_contents($bytes);
+                }
+                if (is_string($bytes) && $bytes !== '' && strlen($bytes) <= 8 * 1024 * 1024) {
+                    $mime = $doc->mime && str_starts_with($doc->mime, 'image/') ? $doc->mime : 'image/jpeg';
+
+                    return 'data:' . $mime . ';base64,' . base64_encode($bytes);
+                }
+            } catch (\Throwable $e) {
+                // no photo
+            }
+        }
+
+        return null;
+    }
+
+    public static function verifyUrl(AccreditationRecord $record): string
+    {
+        $number = $record->accreditation_number ?: ($record->certificate_no ?: $record->record_number);
+
+        return WebsiteContent::websiteUrl('verify-accreditation') . '?number=' . rawurlencode((string) $number);
+    }
+
+    public static function qrDataUri(string $data, int $size = 260): string
+    {
+        $png = (new PngWriter())->write(new QrCode(
+            data: $data,
+            errorCorrectionLevel: ErrorCorrectionLevel::High,
+            size: $size,
+            margin: 4,
+        ))->getString();
+
+        return 'data:image/png;base64,' . base64_encode($png);
+    }
+
+    /** Short tamper-evident code printed on the card (an HMAC of the card's key facts). */
+    public static function securityCode(AccreditationRecord $record): string
+    {
+        $number = (string) ($record->accreditation_number ?: $record->certificate_no);
+        $raw = hash_hmac('sha256', $number . '|' . optional($record->expires_at)->format('Y-m-d') . '|' . $record->id, (string) config('app.key'));
+
+        return strtoupper(implode('-', str_split(substr($raw, 0, 12), 4)));
+    }
+
+    /** @return array<string,mixed> */
+    public static function viewData(AccreditationRecord $record, bool $withQr = true): array
+    {
+        $record->loadMissing('application', 'holder');
+        $app = $record->application;
+        $fallback = $app ? self::recordAttributes($app) : [];
+        $get = fn (string $k) => $record->{$k} ?: ($fallback[$k] ?? null);
+
+        $name = trim(implode(' ', array_filter([$get('first_name'), $get('other_names'), $get('surname')]))) ?: ($record->holder?->name ?? '—');
+        $number = $record->accreditation_number ?: ($record->certificate_no ?: $record->record_number);
+        $expired = $record->expires_at && $record->expires_at->isPast();
+
+        return [
+            'name' => $name,
+            'initials' => strtoupper(mb_substr((string) ($get('first_name') ?: $name), 0, 1) . mb_substr((string) $get('surname'), 0, 1)),
+            'number' => $number,
+            'designation' => $get('designation') ?: 'Media Practitioner',
+            'medium' => $get('medium'),
+            'organisation' => $get('organisation'),
+            'category' => $get('category'),
+            'issued' => optional($record->issued_at)->format('d M Y'),
+            'expires' => optional($record->expires_at)->format('d M Y'),
+            'expired' => $expired,
+            'serial' => $record->record_number ?: $record->certificate_no,
+            'securityCode' => self::securityCode($record),
+            'photoUrl' => self::photoDataUri($record),
+            'verifyUrl' => self::verifyUrl($record),
+            'qr' => $withQr ? self::qrDataUri(self::verifyUrl($record)) : null,
+        ];
+    }
+
+    private static function clean($v): ?string
+    {
+        if ($v === null) {
+            return null;
+        }
+        $v = trim((string) $v);
+
+        return $v === '' ? null : $v;
+    }
+}

@@ -758,7 +758,7 @@
             <div class="form-check mt-2">
               <input class="form-check-input" type="checkbox" id="ap1Agree" name="declaration_agreed" required>
               <label class="form-check-label fw-semibold" for="ap1Agree">
-                I agree to the declaration. I accept the <a href="{{ rtrim(config('app.website_url'), '/') }}/data-protection" target="_blank" rel="noopener">Data Protection Policy</a> and <a href="{{ rtrim(config('app.website_url'), '/') }}/cybersecurity" target="_blank" rel="noopener">Cybersecurity Policy</a>.
+                I agree to the declaration.
               </label>
             </div>
           </div>

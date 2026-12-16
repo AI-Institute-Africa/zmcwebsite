@@ -44,9 +44,6 @@
             <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#tab-appearance" role="tab">
               <i class="ri-palette-line me-2"></i> Appearance
             </a>
-            <a class="list-group-item list-group-item-action" data-bs-toggle="list" href="#tab-integrations" role="tab">
-              <i class="ri-links-line me-2"></i> Integrations
-            </a>
           </div>
         </div>
       </div>
@@ -62,26 +59,25 @@
               <div class="text-muted" style="font-size:12px;">{{ Auth::user()->account_type === 'journalist' ? 'Request a profile update. Changes are recorded and must be reviewed by ZMC.' : 'Full personal details for your ZMC account.' }}</div>
             </div>
             <div class="card-body">
+              {{-- Profile picture: saved straight away (details below go through ZMC review) --}}
+              <form method="POST" action="{{ route('settings.profile-picture') }}" enctype="multipart/form-data" class="zs-avatar-row" id="profilePictureForm">
+                @csrf
+                <div class="zs-avatar">
+                  <img id="profile-photo-preview" src="{{ Auth::user()->profilePhotoUrl(160) }}" alt="Your profile picture">
+                  <label for="profile_pic_input" class="zs-avatar-edit" title="Change picture"><i class="ri-camera-line"></i><span class="visually-hidden">Change picture</span></label>
+                  <input type="file" name="profile_picture" id="profile_pic_input" hidden accept="image/png,image/jpeg,image/webp">
+                </div>
+                <div>
+                  <div class="fw-bold">Profile picture</div>
+                  <div class="text-muted small">JPG, PNG or WebP, up to 2&nbsp;MB. It is saved immediately and shown in your menu and profile.</div>
+                  <button type="submit" class="btn btn-sm btn-dark mt-2 d-none" id="profilePictureSave"><i class="ri-upload-2-line me-1"></i> Save picture</button>
+                </div>
+              </form>
+              <hr class="my-4">
+
               <form method="POST" action="{{ route('settings.profile') }}" enctype="multipart/form-data">
                 @csrf
                 <div class="row g-3">
-                    @if(Auth::user()->account_type !== 'journalist')
-                    <div class="col-md-12 text-center mb-3">
-                        <div class="position-relative d-inline-block">
-                            @php
-                                $pic = (Auth::user()->profile_data['profile_picture'] ?? null) 
-                                    ? asset('storage/' . Auth::user()->profile_data['profile_picture']) 
-                                    : 'https://ui-avatars.com/api/?name=' . urlencode(Auth::user()->name) . '&background=random';
-                            @endphp
-                            <img src="{{ $pic }}" class="rounded-circle border" style="width:100px; height:100px; object-fit:cover;">
-                            <label for="profile_pic_input" class="btn btn-sm btn-light rounded-circle border shadow-sm position-absolute bottom-0 end-0" style="padding:4px 6px;">
-                                <i class="ri-camera-line"></i>
-                            </label>
-                            <input type="file" name="profile_picture" id="profile_pic_input" hidden accept="image/*">
-                        </div>
-                    </div>
-                    @endif
-
                     <div class="col-md-6">
                         <label class="form-label fw-bold">Full Name (as per ID)</label>
                         <input name="name" class="form-control" value="{{ old('name', Auth::user()->name) }}" required>
@@ -241,22 +237,30 @@
           </div>
         </div>
 
-        <div class="tab-pane fade" id="tab-integrations" role="tabpanel">
-          <div class="card border-0 shadow-sm">
-            <div class="card-header bg-white border-0 py-3">
-              <div class="fw-bold">Integrations</div>
-              <div class="text-muted" style="font-size:12px;">(Placeholder) Connect external services.</div>
-            </div>
-            <div class="card-body">
-              <div class="alert alert-info mb-0">Integration settings will be added here (e.g., email provider, SMS gateway, analytics).</div>
-            </div>
-          </div>
-        </div>
-
       </div>
     </div>
   </div>
 </div>
+
+<style>
+  .zs-avatar-row{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+  .zs-avatar{position:relative;width:96px;height:96px;flex:none}
+  .zs-avatar img{width:96px;height:96px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 2px 12px rgba(15,23,42,.15);background:#f1f5f9}
+  .zs-avatar-edit{position:absolute;right:-2px;bottom:-2px;width:34px;height:34px;border-radius:50%;background:#facc15;color:#111;display:flex;align-items:center;justify-content:center;cursor:pointer;border:2px solid #fff;box-shadow:0 1px 6px rgba(0,0,0,.2)}
+  .zs-avatar-edit:hover,.zs-avatar-edit:focus-visible{background:#eab308;outline:2px solid #111;outline-offset:2px}
+  .zs-lock{background:#f8fafc !important}
+</style>
+<script>
+  (function(){
+    var input=document.getElementById('profile_pic_input'),img=document.getElementById('profile-photo-preview'),btn=document.getElementById('profilePictureSave');
+    if(!input)return;
+    input.addEventListener('change',function(){
+      var f=input.files&&input.files[0]; if(!f)return;
+      if(f.size>2*1024*1024){alert('Please choose a picture smaller than 2 MB.');input.value='';return;}
+      img.src=URL.createObjectURL(f); btn.classList.remove('d-none');
+    });
+  })();
+</script>
 
 <script>
   // Handle hash navigation for direct tab access

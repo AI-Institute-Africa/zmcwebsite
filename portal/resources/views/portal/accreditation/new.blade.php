@@ -71,6 +71,16 @@
     .af-btn-sm{padding:9px 14px; font-size:12.5px; border-radius:11px}
 
     /* ---------- Return reasons alert ---------- */
+    /* ---- correction highlighting (fields ZMC staff flagged) ---- */
+    .af-flag{position:relative;border-radius:12px;outline:2px solid #DC2626;outline-offset:4px;background:rgba(220,38,38,.05)}
+    .af-flag .form-control,.af-flag .form-select{border-color:#DC2626 !important;box-shadow:0 0 0 3px rgba(220,38,38,.15)}
+    .af-flag-tag{display:inline-flex;align-items:center;gap:4px;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.03em;color:#fff;background:#DC2626;border-radius:999px;padding:3px 10px;width:max-content}
+    .af-fixbar{position:sticky;top:8px;z-index:30;border:1px solid #FCA5A5;background:#FEF2F2;border-radius:14px;padding:12px 14px;margin:0 0 14px;box-shadow:0 6px 18px rgba(220,38,38,.12)}
+    .af-fixbar h6{margin:0 0 6px;font-weight:800;color:#991B1B;font-size:14px;display:flex;align-items:center;gap:6px}
+    .af-fixbar .af-fixchips{display:flex;flex-wrap:wrap;gap:6px}
+    .af-fixbar button{border:1px solid #FCA5A5;background:#fff;color:#991B1B;border-radius:999px;font-size:12px;font-weight:700;padding:5px 12px;min-height:34px}
+    .af-fixbar button:hover,.af-fixbar button:focus-visible{background:#DC2626;color:#fff;outline:none}
+    .af-step.af-step-flagged .af-step-dot{box-shadow:0 0 0 3px #FCA5A5;background:#DC2626;color:#fff}
     .af-return{
       position:relative; overflow:hidden;
       background:linear-gradient(180deg,#FFFCF3,#fff);
@@ -680,6 +690,16 @@
     </div>
   @endif
 
+  @if(isset($returnReasons))
+    <script>window.ZMC_CORRECTION_MODE = true; window.ZMC_CORRECTION_FIELDS = @json($correctionFields ?? []);</script>
+  @endif
+  @if(!empty($correctionFields))
+    <div class="af-fixbar" id="afFixBar" role="region" aria-label="Corrections requested by ZMC">
+      <h6><i class="ri-error-warning-fill"></i> ZMC asked you to correct {{ count($correctionFields) }} {{ count($correctionFields) === 1 ? 'item' : 'items' }}</h6>
+      <div class="af-fixchips" id="afFixChips"></div>
+    </div>
+  @endif
+
   {{-- ============================ FORM SHELL ============================ --}}
   <div class="af-shell">
     <a href="{{ route('accreditation.portal') }}" style="display:inline-flex;align-items:center;gap:4px;margin-bottom:10px;font-size:13px;font-weight:700;text-decoration:none;color:inherit;"><i class="ri-arrow-left-line" aria-hidden="true"></i> Back to dashboard</a>
@@ -728,13 +748,6 @@
         {{-- ===================== STEP 1: TYPE ===================== --}}
         <div class="step-content af-step-content active" id="ap3-step-1">
           <h2 class="af-step-title">Select Applicant Type</h2>
-          <div class="af-info">
-            <i class="ri-list-check-2"></i>
-            <div>
-              <strong>Instructions (Form AP 3):</strong> attach annexures wherever necessary and a certified copy of a national identity card. Do not leave any question blank: use "Not applicable" (N/A) where appropriate. The completed original with annexures goes to The Executive Secretary, Zimbabwe Media Commission, {{ config('organization.registered_address') }}. Processing takes up to 14 working days for local media, 21 for foreign media and 7 for temporary applicants.
-            </div>
-          </div>
-
           <div class="af-info">
             <i class="ri-information-line"></i>
             <div>Select whether you are a Local or Foreign media practitioner. Different requirements apply.</div>
@@ -806,15 +819,6 @@
             <div class="af-field">
               <label class="af-lbl required">Place and Country of Birth</label>
               <input type="text" class="form-control" name="birth_place" placeholder="e.g. Harare, Zimbabwe" required>
-            </div>
-          </div>
-
-          <div class="scope-local">
-            <div class="af-row single">
-              <div class="af-field">
-                <label class="af-lbl">Previous Media Card No. (if any)</label>
-                <input type="text" class="form-control" name="previous_media_card_no">
-              </div>
             </div>
           </div>
 
@@ -951,7 +955,6 @@
                   <label class="af-check"><input type="radio" name="applicant_term" value="standard" data-req="1"><span>Foreign (standard)</span></label>
                   <label class="af-check"><input type="radio" name="applicant_term" value="temporary" data-req="1"><span>Temporary (short assignment)</span></label>
                 </div>
-                <div class="form-hint"><i class="ri-time-line"></i> Processing: foreign 21 working days; temporary 7 working days.</div>
               </div>
             </div>
           </div>
@@ -1413,9 +1416,7 @@
             <div class="af-field">
               <label class="af-check" style="align-self:flex-start;">
                 <input type="checkbox" id="ap3DeclarationConfirm" name="declaration_confirmed" value="1" required>
-                <span>I confirm that I have read and agree to this declaration, and I accept the
-                  <a href="{{ rtrim(config('app.website_url'), '/') }}/data-protection" target="_blank" rel="noopener">Data Protection Policy</a> and
-                  <a href="{{ rtrim(config('app.website_url'), '/') }}/cybersecurity" target="_blank" rel="noopener">Cybersecurity Policy</a>.</span>
+                <span>I confirm that I have read and agree to this declaration.</span>
               </label>
               <input type="hidden" name="declaration_date" value="{{ date('Y-m-d') }}">
             </div>
@@ -2444,7 +2445,6 @@
             <div class="col-6"><p><strong>Sex:</strong> ${formData.gender || '-'}</p></div>
             <div class="col-6"><p><strong>Nationality:</strong> ${formData.nationality || '-'}</p></div>
             <div class="col-6"><p><strong>Place and Country of Birth:</strong> ${formData.birth_place || '-'}</p></div>
-            <div class="col-6"><p><strong>Previous Media Card No:</strong> ${formData.previous_media_card_no || '-'}</p></div>
             ${personalExtra}
             <div class="col-12"><p><strong>Residential Address:</strong> ${formData.address || '-'}</p></div>
             <div class="col-6"><p><strong>Phone:</strong> ${(formData.phone_country_code || '') + ' ' + (formData.phone || '-')}</p></div>
@@ -3026,6 +3026,7 @@
     const savedMaxStep = localStorage.getItem(ap3MaxStepStorageKey);
     const parsedMaxStep = parseInt(savedMaxStep || String(initialStep), 10);
     ap3MaxStepReached = Math.min(5, Math.max(initialStep, Number.isFinite(parsedMaxStep) ? parsedMaxStep : initialStep));
+    if (window.ZMC_CORRECTION_MODE) ap3MaxStepReached = 5;
     
     ap3ShowStep(initialStep);
     ap3CurrentStep = initialStep;
@@ -3038,7 +3039,7 @@
       stepEl.style.cursor = 'pointer';
       stepEl.addEventListener('click', () => {
         const targetStep = parseInt(stepEl.dataset.step, 10);
-        if (targetStep <= ap3MaxStepReached) {
+        if (targetStep <= ap3MaxStepReached || window.ZMC_CORRECTION_MODE) {
           ap3CurrentStep = targetStep;
           ap3ShowStep(ap3CurrentStep);
           localStorage.setItem(ap3CurrentStepStorageKey, ap3CurrentStep);
@@ -3395,5 +3396,57 @@
     });
 
   }); // end DOMContentLoaded
+</script>
+<script>
+  // Mark the fields/documents ZMC staff asked to be corrected.
+  document.addEventListener('DOMContentLoaded', function () {
+    var fields = window.ZMC_CORRECTION_FIELDS || {};
+    var names = Object.keys(fields);
+    var chips = document.getElementById('afFixChips');
+    if (!names.length || !chips) return;
+    var form = document.getElementById('ap3Form') || document;
+    var firstTarget = null, firstStep = null, flaggedSteps = {};
+
+    names.forEach(function (name) {
+      var els = form.querySelectorAll('[name="' + name + '"]');
+      if (!els.length) return;
+      var el = els[0];
+      var holder = el.closest('.af-field') || el.closest('.af-upload') || el.parentElement;
+      var stepEl = el.closest('.af-step-content');
+      var stepNo = stepEl ? parseInt(stepEl.id.replace('ap3-step-', ''), 10) : null;
+      if (holder && !holder.classList.contains('af-flag')) {
+        holder.classList.add('af-flag');
+        var tag = document.createElement('span');
+        tag.className = 'af-flag-tag';
+        tag.innerHTML = '<i class="ri-error-warning-line"></i> Correction requested';
+        holder.appendChild(tag);
+      }
+      if (stepNo) flaggedSteps[stepNo] = true;
+      if (!firstTarget) { firstTarget = holder; firstStep = stepNo; }
+
+      var chip = document.createElement('button');
+      chip.type = 'button';
+      chip.textContent = fields[name];
+      chip.addEventListener('click', function () { goTo(holder, stepNo, el); });
+      chips.appendChild(chip);
+    });
+
+    Object.keys(flaggedSteps).forEach(function (n) {
+      var st = document.querySelector('.af-step[data-step="' + n + '"]');
+      if (st) st.classList.add('af-step-flagged');
+    });
+
+    function goTo(holder, stepNo, el) {
+      if (stepNo) {
+        var st = document.querySelector('.af-step[data-step="' + stepNo + '"]');
+        if (st) st.click();
+      }
+      setTimeout(function () {
+        holder.scrollIntoView({ behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block: 'center' });
+        if (el && el.focus && el.type !== 'file') { try { el.focus({ preventScroll: true }); } catch (e) {} }
+      }, 60);
+    }
+    if (firstTarget) setTimeout(function () { goTo(firstTarget, firstStep, null); }, 250);
+  });
 </script>
 @endpush

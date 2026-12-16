@@ -46,9 +46,7 @@
     <div class="form-check mt-2">
       <input class="form-check-input" type="checkbox" id="{{ $p }}_declare" name="declaration_confirmed" value="1" required>
       <label class="form-check-label" for="{{ $p }}_declare">
-        I confirm this declaration and sign it as the applicant. I accept the
-        <a href="{{ rtrim(config('app.website_url'), '/') }}/data-protection" target="_blank" rel="noopener">Data Protection Policy</a> and
-        <a href="{{ rtrim(config('app.website_url'), '/') }}/cybersecurity" target="_blank" rel="noopener">Cybersecurity Policy</a>.
+        I confirm this declaration and sign it as the applicant.
       </label>
     </div>
 

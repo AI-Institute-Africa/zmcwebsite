@@ -398,7 +398,7 @@
             <div class="form-check mb-3">
               <input class="form-check-input" type="checkbox" name="declaration_agreed" id="ap2_declaration" value="1">
               <label class="form-check-label fw-bold" for="ap2_declaration">
-                I confirm that the information provided is true and accurate. I accept the <a href="{{ rtrim(config('app.website_url'), '/') }}/data-protection" target="_blank" rel="noopener">Data Protection Policy</a> and <a href="{{ rtrim(config('app.website_url'), '/') }}/cybersecurity" target="_blank" rel="noopener">Cybersecurity Policy</a>.
+                I confirm that the information provided is true and accurate.
               </label>
             </div>
           </div>

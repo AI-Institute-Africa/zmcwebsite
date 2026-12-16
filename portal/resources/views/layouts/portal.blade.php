@@ -2317,7 +2317,6 @@
       });
     </script>
   @endif
-@include('partials.legal-links')
 </body>
 
 </html>

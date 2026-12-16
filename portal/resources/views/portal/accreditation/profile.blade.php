@@ -28,8 +28,7 @@
       @csrf
       <div class="form-steps-container">
         <div class="text-center mb-4">
-          <img src="https://ui-avatars.com/api/?name={{ urlencode($user->name ?? 'User') }}&size=120&background=facc15&color=000&bold=true"
-               class="rounded-circle" alt="Profile" width="120" height="120">
+          <img src="{{ $user->profilePhotoUrl(240) }}" class="rounded-circle" alt="Profile" width="120" height="120" style="object-fit:cover;">
           <h3 class="mt-3 mb-1">{{ $user->name ?? 'User' }}</h3>
           <p class="text-muted">Accredited Media Practitioner</p>
         </div>

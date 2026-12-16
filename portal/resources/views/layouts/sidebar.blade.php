@@ -32,6 +32,8 @@
   <ul class="sidebar-menu">
 
     @if($isAccred)
+      <li class="menu-title">Apply</li>
+
       <li class="{{ request()->routeIs('accreditation.home') ? 'active' : '' }}">
         <a href="{{ route('accreditation.home') }}">
           <i class="ri-home-4-line"></i><span>Dashboard</span>
@@ -56,6 +58,8 @@
         </a>
       </li>
 
+      <li class="menu-title">My records</li>
+
       <li class="{{ request()->routeIs('accreditation.my-accreditation') ? 'active' : '' }}">
         <a href="{{ route('accreditation.my-accreditation') }}">
           <i class="ri-shield-user-line"></i><span>My Accreditation</span>
@@ -68,27 +72,23 @@
         </a>
       </li>
 
-      <li class="{{ request()->routeIs('accreditation.complaints') ? 'active' : '' }}">
-        <a href="{{ route('accreditation.complaints') }}">
-          <i class="ri-chat-1-line"></i><span>Complaints</span>
-        </a>
-      </li>
-
       <li class="{{ request()->routeIs('accreditation.payments') ? 'active' : '' }}">
         <a href="{{ route('accreditation.payments') }}">
           <i class="ri-bank-card-line"></i><span>Payment History</span>
         </a>
       </li>
 
-      <li class="{{ request()->routeIs('accreditation.notices') ? 'active' : '' }}">
-        <a href="{{ route('accreditation.notices') }}">
-          <i class="ri-megaphone-line"></i><span>Notices & Events</span>
-        </a>
-      </li>
-
       <li class="{{ request()->routeIs('accreditation.downloads*') ? 'active' : '' }}">
         <a href="{{ route('accreditation.downloads') }}">
           <i class="ri-download-2-line"></i><span>Downloads</span>
+        </a>
+      </li>
+
+      <li class="menu-title">Help</li>
+
+      <li class="{{ request()->routeIs('accreditation.notices') ? 'active' : '' }}">
+        <a href="{{ route('accreditation.notices') }}">
+          <i class="ri-megaphone-line"></i><span>Notices & Events</span>
         </a>
       </li>
 
@@ -188,7 +188,7 @@
   </ul>
 
   <div class="sidebar-user">
-    <img src="https://ui-avatars.com/api/?name={{ urlencode(Auth::user()->name ?? 'User') }}&background=facc15&color=000" alt="user">
+    <img src="{{ Auth::user()->profilePhotoUrl(64) }}" alt="{{ Auth::user()->name ?? 'User' }}" style="object-fit:cover;">
     <div style="line-height:1.1;">
       <div style="font-weight:700;font-size:11px;color:#fff;">
         {{ Auth::user()->name ?? 'User' }}

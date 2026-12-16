@@ -223,7 +223,7 @@
         </div>
         <label class="d-flex gap-2 align-items-start mt-2" style="font-size:13px;">
           <input type="checkbox" name="declaration_confirmed" value="1" id="ap6Declaration" required class="mt-1">
-          <span>I confirm this declaration and sign it as owner or authorised representative. I accept the <a href="{{ rtrim(config('app.website_url'), '/') }}/data-protection" target="_blank" rel="noopener">Data Protection Policy</a> and <a href="{{ rtrim(config('app.website_url'), '/') }}/cybersecurity" target="_blank" rel="noopener">Cybersecurity Policy</a>.</span>
+          <span>I confirm this declaration and sign it as owner or authorised representative.</span>
         </label>
       </div>
 

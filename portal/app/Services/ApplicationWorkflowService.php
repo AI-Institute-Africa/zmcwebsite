@@ -111,13 +111,19 @@ class ApplicationWorkflowService
                 Application::CORRECTION_REQUESTED
             );
             
-            $application->update([
+            $update = [
                 'status' => Application::CORRECTION_REQUESTED,
                 'current_stage' => 'applicant_correction',
                 'correction_notes' => $reason,
                 'last_action_at' => now(),
                 'last_action_by' => Auth::id(),
-            ]);
+            ];
+            // Fields the officer flagged for the applicant to fix (cleared when none are given).
+            if (\Illuminate\Support\Facades\Schema::hasColumn('applications', 'correction_fields')) {
+                $flagged = \App\Support\CorrectionFields::sanitize($data['correction_fields'] ?? []);
+                $update['correction_fields'] = $flagged ?: null;
+            }
+            $application->update($update);
             
             ActivityLogger::log(
                 'officer_request_correction',

@@ -102,6 +102,39 @@ class SettingsController extends Controller
         return back()->with('success', 'Profile updated successfully.');
     }
 
+    /**
+     * Change only the profile picture. Unlike name / ID details (which practitioners must request
+     * through ZMC review), a picture is saved straight away so it shows everywhere immediately.
+     */
+    public function updateProfilePicture(Request $request)
+    {
+        $user = Auth::user();
+        abort_unless($user, 403);
+
+        $request->validate([
+            'profile_picture' => $this->imageUploadRules(2048, ['jpg', 'jpeg', 'png', 'webp'], 'required'),
+        ]);
+
+        $file = $request->file('profile_picture');
+        $profile = $user->profile_data ?? [];
+        $old = $profile['profile_picture'] ?? null;
+
+        $profile['profile_picture'] = $this->storePublicFile($file, 'profiles/' . $user->id, FileType::safeHashName($file));
+        $user->update(['profile_data' => $profile]);
+
+        if (is_string($old) && $old !== '' && $old !== $profile['profile_picture'] && str_starts_with($old, 'profiles/' . $user->id . '/')) {
+            foreach (['local', 'public'] as $diskName) {
+                try {
+                    Storage::disk($diskName)->delete($old);
+                } catch (\Throwable $e) {
+                    // old file already gone
+                }
+            }
+        }
+
+        return back()->with('success', 'Profile picture updated.');
+    }
+
     public function updateSecurity(Request $request)
     {
         $user = Auth::user();
@@ -191,7 +224,8 @@ class SettingsController extends Controller
         $expectedPrefix = 'profiles/' . $user->id . '/';
         abort_unless(is_string($path) && str_starts_with($path, $expectedPrefix), 404);
 
-        $disk = Storage::disk('public');
+        // Pictures are stored on the private disk (older ones on the public disk).
+        $disk = Storage::disk('local')->exists($path) ? Storage::disk('local') : Storage::disk('public');
         abort_unless($disk->exists($path), 404);
 
         return $disk->response($path, null, [

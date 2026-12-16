@@ -40,6 +40,41 @@
       ], true)) return 'info';
       return 'warn';
   };
+
+  /** Progress stage (0 Submitted, 1 Review, 2 Payment, 3 Production, 4 Issued) for an application status. */
+  $stageFor = function ($status) {
+      $status = strtolower((string) $status);
+      if (in_array($status, ['issued'], true)) return 4;
+      if (in_array($status, ['paid_confirmed', 'production_queue', 'card_generated', 'cert_generated', 'produced_ready', 'printed'], true)) return 3;
+      if (str_contains($status, 'awaiting_payment') || in_array($status, ['accounts_review', 'awaiting_accounts_verification', 'payment_verified', 'registrar_approved'], true)) return 2;
+      if (in_array($status, ['submitted', 'submitted_to_accreditation_officer'], true)) return 0;
+      return 1;
+  };
+  $stageLabels = ['Submitted', 'Review', 'Payment', 'Production', 'Issued'];
+
+  // What the practitioner should do next (one clear call to action)
+  $nextApp = collect($recentApplications ?? [])->first();
+  $nextDraft = collect($drafts ?? [])->first();
+  $nextStep = null;
+  if (isset($actionRequired) && $actionRequired->count()) {
+      $nextStep = ['tone' => 'danger', 'icon' => 'ri-error-warning-line', 'title' => 'ZMC asked you to correct your application',
+          'text' => 'Review what was flagged, fix it and resubmit.', 'cta' => 'Fix and resubmit', 'url' => route('accreditation.applications.edit', $actionRequired->first())];
+  } elseif (!empty($digitalIdCard)) {
+      $nextStep = ['tone' => 'ok', 'icon' => 'ri-id-card-line', 'title' => 'Your Digital ID is ready',
+          'text' => 'View, print or download the front and back of your media card.', 'cta' => 'Open Digital ID', 'url' => route('accreditation.digital-id')];
+  } elseif ($nextApp && $stageFor($nextApp->status) === 2) {
+      $nextStep = ['tone' => 'gold', 'icon' => 'ri-bank-card-line', 'title' => 'Your application is approved for payment',
+          'text' => 'Submit your payment so production of your card can start.', 'cta' => 'Go to payments', 'url' => route('accreditation.payments')];
+  } elseif ($nextApp) {
+      $nextStep = ['tone' => 'info', 'icon' => 'ri-time-line', 'title' => 'Your application is being processed',
+          'text' => 'You will be notified here and by email at each stage. No action is needed right now.', 'cta' => null, 'url' => null];
+  } elseif ($nextDraft) {
+      $nextStep = ['tone' => 'gold', 'icon' => 'ri-draft-line', 'title' => 'Continue your application',
+          'text' => 'You have a saved draft. Drafts expire after 14 days.', 'cta' => 'Continue', 'url' => route('accreditation.new', ['draft' => $nextDraft->reference])];
+  } else {
+      $nextStep = ['tone' => 'gold', 'icon' => 'ri-file-add-line', 'title' => 'Start your accreditation',
+          'text' => 'Apply online for your media practitioner accreditation.', 'cta' => 'New application', 'url' => route('accreditation.new')];
+  }
 @endphp
 
 <style>
@@ -508,6 +543,40 @@
     .zd-table tbody td{padding:12px 14px}
     .zd-alert-head{padding:18px 20px 12px}
   }
+  .zd-fixnote{margin-top:6px;font-size:12px;color:#7f1d1d;background:#fef2f2;border-left:3px solid #dc2626;border-radius:6px;padding:6px 8px;max-width:360px;white-space:normal}
+  .zd-fixchips{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px;max-width:360px;white-space:normal}
+  .zd-fixchips span{font-size:11px;font-weight:700;background:#dc2626;color:#fff;border-radius:999px;padding:2px 8px}
+  /* Next-step panel */
+  .zd-next{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:#fff;border:1px solid var(--zd-line);border-left:5px solid var(--zd-gold);border-radius:var(--zd-radius);padding:18px 20px;margin-bottom:20px;box-shadow:0 4px 18px rgba(11,15,23,.05)}
+  .zd-next-danger{border-left-color:#dc2626;background:#fef2f2}.zd-next-ok{border-left-color:#16a34a}.zd-next-info{border-left-color:#3b82f6}
+  .zd-next-icon{width:46px;height:46px;border-radius:14px;background:var(--zd-gold-bg);color:var(--zd-gold);display:flex;align-items:center;justify-content:center;font-size:22px;flex:none}
+  .zd-next-danger .zd-next-icon{background:#fee2e2;color:#dc2626}.zd-next-ok .zd-next-icon{background:#dcfce7;color:#16a34a}.zd-next-info .zd-next-icon{background:#dbeafe;color:#2563eb}
+  .zd-next-body{flex:1;min-width:240px}
+  .zd-next-kicker{font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--zd-muted)}
+  .zd-next-title{font-size:17px;font-weight:800;color:var(--zd-ink)}
+  .zd-next-text{font-size:13px;color:var(--zd-muted);margin-top:2px}
+  .zd-next-cta{min-height:44px;white-space:nowrap}
+  .zd-steps{list-style:none;display:flex;gap:6px;flex-wrap:wrap;padding:0;margin:12px 0 0}
+  .zd-steps li{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#94a3b8}
+  .zd-steps li span{width:22px;height:22px;border-radius:50%;background:#e2e8f0;color:#64748b;display:inline-flex;align-items:center;justify-content:center;font-size:11px}
+  .zd-steps li+li::before{content:'';width:18px;height:2px;background:#e2e8f0;margin-right:2px}
+  .zd-steps li.done{color:#166534}.zd-steps li.done span{background:#16a34a;color:#fff}.zd-steps li.done+li::before,.zd-steps li.now::before{background:#16a34a}
+  .zd-steps li.now{color:var(--zd-ink)}.zd-steps li.now span{background:var(--zd-gold);color:#111;box-shadow:0 0 0 3px rgba(212,160,23,.25)}
+  /* Digital ID mini card (dashboard) */
+  .zd-idmini{display:block;margin:4px 16px 16px;border-radius:16px;overflow:hidden;text-decoration:none;color:inherit;border:1px solid #e2e8f0;background:#fff;box-shadow:0 6px 20px rgba(15,23,42,.08);transition:transform .2s ease,box-shadow .2s ease}
+  .zd-idmini:hover{transform:translateY(-2px);box-shadow:0 10px 28px rgba(15,23,42,.14)}
+  .zd-idmini:focus-visible{outline:2px solid #facc15;outline-offset:3px}
+  .zd-idmini-head{background:#1a1a1a;color:#facc15;display:flex;justify-content:space-between;align-items:center;padding:9px 14px;font-size:11px;letter-spacing:.05em}
+  .zd-idmini-head span{border-radius:999px;padding:2px 9px;font-size:10px;font-weight:800}
+  .zd-idmini-head .ok{background:#dcfce7;color:#166534}.zd-idmini-head .bad{background:#fee2e2;color:#991b1b}
+  .zd-idmini-body{display:flex;gap:12px;align-items:center;padding:14px}
+  .zd-idmini-photo{width:64px;height:80px;border-radius:8px;object-fit:cover;flex:none;border:1px solid #e2e8f0}
+  .zd-idmini-ph{background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:22px;color:#64748b}
+  .zd-idmini-info{min-width:0;flex:1}
+  .zd-idmini-name{font-weight:800;font-size:15px;line-height:1.2;color:#0f172a;overflow-wrap:anywhere}
+  .zd-idmini-sub{font-size:12px;color:#64748b;margin-top:2px;overflow-wrap:anywhere}.zd-idmini-sub b{color:#0f172a}
+  .zd-idmini-qr{width:64px;height:64px;flex:none}
+  @media (prefers-reduced-motion:reduce){.zd-idmini{transition:none}.zd-idmini:hover{transform:none}}
 </style>
 
 <div class="zmc-dashboard-wrapper">
@@ -546,6 +615,27 @@
       </div>
     </div>
   </div>
+
+  {{-- ======================= NEXT STEP ======================= --}}
+  <section class="zd-next zd-next-{{ $nextStep['tone'] }}" aria-label="What to do next">
+    <div class="zd-next-icon"><i class="{{ $nextStep['icon'] }}"></i></div>
+    <div class="zd-next-body">
+      <div class="zd-next-kicker">Next step</div>
+      <div class="zd-next-title">{{ $nextStep['title'] }}</div>
+      <div class="zd-next-text">{{ $nextStep['text'] }}</div>
+      @if($nextApp && !$nextApp->is_draft && $nextStep['tone'] !== 'danger')
+        @php $cur = $stageFor($nextApp->status); @endphp
+        <ol class="zd-steps" aria-label="Application progress">
+          @foreach($stageLabels as $i => $lbl)
+            <li class="{{ $i < $cur || $cur === 4 ? 'done' : ($i === $cur ? 'now' : '') }}"><span>{{ $i < $cur || $cur === 4 ? '✓' : $i + 1 }}</span>{{ $lbl }}</li>
+          @endforeach
+        </ol>
+      @endif
+    </div>
+    @if($nextStep['cta'])
+      <a href="{{ $nextStep['url'] }}" class="zd-btn zd-btn-gold zd-next-cta">{{ $nextStep['cta'] }} <i class="ri-arrow-right-line"></i></a>
+    @endif
+  </section>
 
   {{-- ====================== ACTION REQUIRED ====================== --}}
   @if(isset($actionRequired) && $actionRequired->count())
@@ -593,6 +683,17 @@
                 <td>
                   <span class="zd-pill zd-pill-warn">{{ $statusLabel }}</span>
                   <div class="zd-muted zd-xs mt-1">by {{ $stage }}</div>
+                  @if(filled($ar->correction_notes))
+                    <div class="zd-fixnote"><b>ZMC says:</b> {{ \Illuminate\Support\Str::limit($ar->correction_notes, 160) }}</div>
+                  @endif
+                  @php
+                    $flaggedLabels = collect((array) ($ar->correction_fields ?? []))->map(fn ($f) => \App\Support\CorrectionFields::labels()[$f] ?? null)->filter();
+                  @endphp
+                  @if($flaggedLabels->isNotEmpty())
+                    <div class="zd-fixchips">
+                      @foreach($flaggedLabels as $fl)<span>{{ $fl }}</span>@endforeach
+                    </div>
+                  @endif
                 </td>
                 <td class="zd-muted zd-xs">{{ $ar->updated_at?->diffForHumans() ?? '—' }}</td>
                 <td>
@@ -691,8 +792,8 @@
           <div class="zd-list-item">
             <span class="zd-list-dot"></span>
             <div>
-              <div class="zd-list-title">{{ $n->title }}</div>
-              <div class="zd-list-meta">{{ Str::limit(strip_tags($n->body), 90) }}</div>
+              <div class="zd-list-title"><a href="{{ \App\Support\WebsiteContent::noticeUrl($n) }}" target="_blank" rel="noopener" class="text-reset text-decoration-none">{{ $n->title }}</a></div>
+              <div class="zd-list-meta">{{ \App\Support\WebsiteContent::snippet($n->summary ?: $n->body, 90) }}</div>
             </div>
           </div>
         @empty
@@ -733,63 +834,30 @@
         <h4 class="zd-card-title"><i class="ri-id-card-line"></i> Digital ID</h4>
         <a href="{{ route('accreditation.digital-id') }}" class="zd-link">Open</a>
       </div>
-      <div class="zd-list">
-        @if(!empty($digitalIdRecord))
-          <div class="zd-list-item">
-            <div>
-              <div class="zd-list-title">{{ $digitalIdRecord->accreditation_number }}</div>
-              <div class="zd-list-meta">
-                Valid until {{ optional($digitalIdRecord->expires_at)->format('d M Y') ?? '—' }}
-                @if(($stats['renewals_due'] ?? 0) > 0) &bull; <a href="{{ route('accreditation.renewals.index') }}">Renewal due</a> @endif
-              </div>
+      @if(!empty($digitalIdCard))
+        <a href="{{ route('accreditation.digital-id') }}" class="zd-idmini" aria-label="Open your Digital ID">
+          <div class="zd-idmini-head"><b>ZIMBABWE MEDIA COMMISSION</b><span class="{{ $digitalIdCard['expired'] ? 'bad' : 'ok' }}">{{ $digitalIdCard['expired'] ? 'EXPIRED' : 'VALID' }}</span></div>
+          <div class="zd-idmini-body">
+            @if($digitalIdCard['photoUrl'])
+              <img src="{{ $digitalIdCard['photoUrl'] }}" alt="Photo of {{ $digitalIdCard['name'] }}" class="zd-idmini-photo">
+            @else
+              <div class="zd-idmini-photo zd-idmini-ph" aria-hidden="true">{{ $digitalIdCard['initials'] }}</div>
+            @endif
+            <div class="zd-idmini-info">
+              <div class="zd-idmini-name">{{ $digitalIdCard['name'] }}</div>
+              <div class="zd-idmini-sub">{{ $digitalIdCard['designation'] }}</div>
+              <div class="zd-idmini-sub">No. <b>{{ $digitalIdCard['number'] }}</b></div>
+              <div class="zd-idmini-sub">Expires <b>{{ $digitalIdCard['expires'] ?? '—' }}</b></div>
             </div>
+            <img src="{{ $digitalIdCard['qr'] }}" alt="" class="zd-idmini-qr">
           </div>
-        @else
-          <div class="zd-empty py-4"><h5>No Digital ID yet</h5><p>It appears here once your accreditation is issued.</p></div>
+        </a>
+        @if(($stats['renewals_due'] ?? 0) > 0)
+          <div class="zd-list-meta px-3 pb-3"><i class="ri-error-warning-line"></i> Expiring soon &mdash; <a href="{{ route('accreditation.renewals.index') }}">renew now</a></div>
         @endif
-      </div>
-    </div>
-
-    <div class="zd-card">
-      <div class="zd-card-head">
-        <h4 class="zd-card-title"><i class="ri-chat-1-line"></i> Complaints</h4>
-        <a href="{{ route('accreditation.complaints') }}" class="zd-link">View all</a>
-      </div>
-      <div class="zd-list">
-        @forelse(($myComplaints ?? collect())->take(3) as $c)
-          <div class="zd-list-item">
-            <div>
-              <div class="zd-list-title">{{ \Illuminate\Support\Str::limit($c->subject, 50) }}</div>
-              <div class="zd-list-meta">{{ $c->reference_number }} &bull; {{ ucfirst(str_replace('_', ' ', $c->status)) }}</div>
-            </div>
-          </div>
-        @empty
-          <div class="zd-empty py-4"><h5>No complaints</h5><p>Complaints you lodge appear here.</p></div>
-        @endforelse
-      </div>
-    </div>
-
-    <div class="zd-card">
-      <div class="zd-card-head">
-        <h4 class="zd-card-title"><i class="ri-calendar-event-line"></i> Recommended events &amp; workshops</h4>
-        <a href="{{ route('accreditation.notices') }}" class="zd-link">View all</a>
-      </div>
-      <div class="zd-list">
-        @forelse(($recommendedEvents ?? collect()) as $e)
-          <div class="zd-list-item">
-            <div class="zd-date-chip">
-              <span class="d">{{ optional($e->starts_at)->format('d') ?? '--' }}</span>
-              <span class="m">{{ optional($e->starts_at)->format('M') ?? 'TBA' }}</span>
-            </div>
-            <div>
-              <div class="zd-list-title">{{ $e->title }} @if($e->is_workshop)<span class="badge text-bg-warning">Workshop</span>@endif</div>
-              <div class="zd-list-meta">{{ optional($e->starts_at)->format('d M Y') ?? 'Date to be announced' }}{{ $e->location ? (' • ' . $e->location) : '' }}</div>
-            </div>
-          </div>
-        @empty
-          <div class="zd-empty py-4"><h5>No upcoming events</h5><p>Relevant events and workshops will be listed here.</p></div>
-        @endforelse
-      </div>
+      @else
+        <div class="zd-empty py-4"><h5>Not issued yet</h5><p>Your Digital ID appears here as soon as your card has been processed.</p></div>
+      @endif
     </div>
 
   </div>
@@ -1033,12 +1101,6 @@
                           </a>
                         @endif
 
-                        @if($app->request_type === 'new' && in_array($status, ['submitted','officer_review','registrar_review','accounts_review','payment_verified','production_queue'], true))
-                          <button type="button" class="zd-btn zd-btn-soft zd-btn-xs js-amendment-request" data-app-id="{{ $app->id }}" data-app-ref="{{ $app->reference }}" data-bs-toggle="modal" data-bs-target="#amendmentRequestModal">
-                            <i class="ri-edit-2-line"></i> Request amendment
-                          </button>
-                        @endif
-
                         @php
                           $hasPendingPayment = $app->relationLoaded('paymentSubmissions')
                             ? $app->paymentSubmissions->contains(fn($submission) => in_array(strtolower((string) $submission->status), ['submitted', 'pending'], true))
@@ -1097,29 +1159,6 @@
     </div>
   </div>
 
-</div>
-
-<div class="modal fade" id="amendmentRequestModal" tabindex="-1" aria-labelledby="amendmentRequestTitle" aria-hidden="true">
-  <div class="modal-dialog modal-dialog-centered">
-    <div class="modal-content">
-      <form method="POST" id="amendmentRequestForm">
-        @csrf
-        <div class="modal-header">
-          <h5 class="modal-title fw-bold" id="amendmentRequestTitle">Request an amendment</h5>
-          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-        </div>
-        <div class="modal-body">
-          <p class="text-muted small">Application <strong id="amendmentApplicationRef"></strong> stays unchanged while ZMC reviews your request.</p>
-          <label class="form-label fw-bold" for="amendmentReason">Explain the change you need and why</label>
-          <textarea class="form-control" id="amendmentReason" name="reason" rows="4" minlength="{{ config('portal.limits.reason_min_length') }}" maxlength="{{ config('portal.limits.reason_max_length') }}" required></textarea>
-        </div>
-        <div class="modal-footer">
-          <button type="button" class="btn btn-light" data-bs-dismiss="modal">Cancel</button>
-          <button class="btn btn-primary" type="submit">Submit request</button>
-        </div>
-      </form>
-    </div>
-  </div>
 </div>
 
 {{-- ==================== GLOBAL DETAILS MODAL ==================== --}}
@@ -1242,15 +1281,6 @@
 
 @push('scripts')
 <script>
-  document.querySelectorAll('.js-amendment-request').forEach(button => {
-    button.addEventListener('click', () => {
-      const form = document.getElementById('amendmentRequestForm');
-      form.action = `/portal/accreditation/applications/${button.dataset.appId}/amendment-request`;
-      document.getElementById('amendmentApplicationRef').textContent = button.dataset.appRef || '';
-      document.getElementById('amendmentReason').value = '';
-    });
-  });
-
   const ZMC_DETAILS_URL = @json($detailsUrlTemplate);
 
   function zmcFmt(v){

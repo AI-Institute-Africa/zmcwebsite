@@ -9,7 +9,7 @@ use Tests\TestCase;
 
 class PractitionerPagesTest extends TestCase
 {
-    public function test_dashboard_renders_with_the_new_cards(): void
+    public function test_dashboard_renders_with_the_digital_id_card_and_without_complaints_or_recommendations(): void
     {
         $user = $this->makeUser();
         $record = $this->makeRecord($user, ['expires_at' => now()->addDays(20)->toDateString()]);
@@ -22,11 +22,12 @@ class PractitionerPagesTest extends TestCase
             ->assertOk()
             ->assertSee('Digital ID')
             ->assertSee($record->accreditation_number)
-            ->assertSee('Late reply')
-            ->assertSee('Print journalism workshop')
-            ->assertSee('Workshop')
             ->assertSee('Organisation requests')
-            ->assertSee('Daily News Ltd');
+            ->assertSee('Daily News Ltd')
+            ->assertSee('Next step')
+            ->assertDontSee('Late reply')
+            ->assertDontSee('Recommended events')
+            ->assertDontSee('Request amendment');
     }
 
     public function test_digital_id_shows_details_and_a_qr_code(): void
@@ -44,7 +45,7 @@ class PractitionerPagesTest extends TestCase
     public function test_digital_id_without_an_accreditation_explains_why(): void
     {
         $this->actingAs($this->makeUser())->get('/portal/accreditation/digital-id')
-            ->assertOk()->assertSee('do not have an active accreditation');
+            ->assertOk()->assertSee('Digital ID is not available yet');
     }
 
     public function test_my_accreditation_page_shows_status_and_renewal_state(): void
@@ -65,14 +66,43 @@ class PractitionerPagesTest extends TestCase
             ->assertOk()->assertSee("don't have an accreditation record", false);
     }
 
-    public function test_complaints_page_lists_only_the_users_own_complaints(): void
+    public function test_practitioners_no_longer_have_a_complaints_page_or_sidebar_link(): void
     {
         $user = $this->makeUser();
-        Complaint::create(['full_name' => 'Me', 'email' => strtoupper($user->email), 'type' => 'complaint', 'subject' => 'Mine one', 'message' => 'Detailed complaint text here', 'status' => 'in_progress', 'reference_number' => 'COMP-A']);
-        Complaint::create(['full_name' => 'Other', 'email' => 'someone-else@test.dev', 'type' => 'complaint', 'subject' => 'Not mine', 'message' => 'Detailed complaint text here', 'status' => 'open', 'reference_number' => 'COMP-B']);
 
-        $this->actingAs($user)->get('/portal/accreditation/complaints')
-            ->assertOk()->assertSee('Mine one')->assertDontSee('Not mine');
+        $this->actingAs($user)->get('/portal/accreditation/complaints')->assertNotFound();
+        $this->actingAs($user)->get('/portal/accreditation/dashboard')
+            ->assertOk()
+            ->assertDontSee('accreditation/complaints', false);
+    }
+
+    public function test_settings_has_no_integrations_tab_and_notices_link_to_the_website(): void
+    {
+        $user = $this->makeUser();
+        \App\Models\Notice::create(['title' => 'Window open', 'body' => '<p>Apply now</p>', 'is_published' => true, 'published_at' => now()->subHour()]);
+
+        $this->actingAs($user)->get('/portal/accreditation/settings')->assertOk()->assertDontSee('Integrations');
+        $this->actingAs($user)->get('/portal/accreditation/notices')
+            ->assertOk()
+            ->assertSee('Window open')
+            ->assertSee(rtrim((string) config('app.website_url'), '/') . '/notices/', false);
+    }
+
+    public function test_digital_id_is_filled_from_the_application_when_the_record_is_blank(): void
+    {
+        $user = $this->makeUser();
+        $app = $this->makeApplication($user, ['form_data' => ['first_name' => 'Chipo', 'surname' => 'Ncube', 'media_org' => 'Daily News']]);
+        $record = \App\Models\AccreditationRecord::create([
+            'holder_user_id' => $user->id, 'application_id' => $app->id, 'certificate_no' => 'J0101000126S', 'record_number' => 'J0101000126S',
+            'status' => 'active', 'issued_at' => now(), 'expires_at' => now()->endOfYear(), 'qr_token' => 'tok',
+        ]);
+
+        $this->actingAs($user)->get('/portal/accreditation/digital-id')
+            ->assertOk()
+            ->assertSee('Chipo Ncube')
+            ->assertSee('Daily News')
+            ->assertSee('J0101000126S')
+            ->assertSee('Download PDF');
     }
 
     public function test_renewal_form_is_prefilled_from_the_accreditation_record(): void

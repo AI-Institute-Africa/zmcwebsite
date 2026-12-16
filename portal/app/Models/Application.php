@@ -188,6 +188,7 @@ class Application extends Model
         'last_action_at',
         'last_action_by',
         'correction_notes',
+        'correction_fields',
         'rejection_reason',
 
         // optional stub fields (safe even if null)
@@ -259,6 +260,7 @@ class Application extends Model
     ];
 
     protected $casts = [
+        'correction_fields' => 'array',
         'assigned_at'    => 'datetime',
         'approved_at'    => 'datetime',
         'rejected_at'    => 'datetime',

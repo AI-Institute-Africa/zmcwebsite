@@ -65,6 +65,27 @@ class User extends Authenticatable
     }
 
     /**
+     * URL of the user's profile picture (served privately by SettingsController::profilePhoto),
+     * or a generated initials avatar when none has been uploaded.
+     */
+    public function profilePhotoUrl(int $size = 96): string
+    {
+        $path = is_array($this->profile_data) ? ($this->profile_data['profile_picture'] ?? null) : null;
+        if (is_string($path) && $path !== '' && str_starts_with($path, 'profiles/' . $this->id . '/')) {
+            return route('settings.profile-photo', ['v' => substr(md5($path), 0, 8)]);
+        }
+
+        return 'https://ui-avatars.com/api/?name=' . urlencode($this->name ?: 'User') . '&size=' . $size . '&background=facc15&color=000&bold=true';
+    }
+
+    public function hasProfilePhoto(): bool
+    {
+        $path = is_array($this->profile_data) ? ($this->profile_data['profile_picture'] ?? null) : null;
+
+        return is_string($path) && $path !== '' && str_starts_with($path, 'profiles/' . $this->id . '/');
+    }
+
+    /**
      * Get the role attribute - fallback to first Spatie role if role field is null
      */
     public function getRoleAttribute($value)

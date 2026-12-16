@@ -400,6 +400,7 @@ Route::middleware('auth')->group(function () {
     // Unified Settings (staff + public)
     Route::get('/settings', [\App\Http\Controllers\SettingsController::class, 'edit'])->name('settings');
     Route::post('/settings/profile', [\App\Http\Controllers\SettingsController::class, 'updateProfile'])->name('settings.profile');
+    Route::post('/settings/profile-picture', [\App\Http\Controllers\SettingsController::class, 'updateProfilePicture'])->name('settings.profile-picture');
     Route::post('/settings/password', [\App\Http\Controllers\SettingsController::class, 'updatePassword'])->name('settings.password');
     Route::post('/settings/theme', [\App\Http\Controllers\SettingsController::class, 'updateTheme'])->name('settings.theme');
     Route::post('/settings/theme/ajax', [\App\Http\Controllers\SettingsController::class, 'updateThemeAjax'])->name('settings.theme.ajax');
@@ -479,8 +480,6 @@ Route::prefix('portal/accreditation')
                 ->name('applications.edit');
             Route::post('/applications/{application}/resubmit', [AccreditationPortalController::class, 'resubmitCorrection'])
                 ->name('applications.resubmit');
-            Route::post('/applications/{application}/amendment-request', [AccreditationPortalController::class, 'requestAmendment'])
-                ->name('applications.amendment-request');
             Route::post('/save-draft', [AccreditationPortalController::class, 'saveDraft'])->name('saveDraft');
             Route::post('/submit', [AccreditationPortalController::class, 'submit'])->name('submit');
             Route::delete('/applications/{application}', [AccreditationPortalController::class, 'deleteDraft'])->name('delete_draft');
@@ -508,7 +507,6 @@ Route::prefix('portal/accreditation')
 
             Route::get('/my-accreditation', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'myAccreditation'])->name('my-accreditation');
             Route::get('/digital-id', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'digitalId'])->name('digital-id');
-            Route::get('/complaints', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'complaints'])->name('complaints');
             Route::post('/org-links/{staff}/respond', [\App\Http\Controllers\Portal\IndividualDashboardController::class, 'respondOrgLink'])->name('org-links.respond');
             Route::get('/payments', [AccreditationPortalController::class, 'payments'])->name('payments');
             Route::get('/notices', [AccreditationPortalController::class, 'notices'])->name('notices');

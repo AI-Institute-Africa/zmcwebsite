@@ -146,12 +146,10 @@ resources/views/layouts/staff.blade.php
 resources/views/layouts/topbar.blade.php
 resources/views/messages/index.blade.php
 resources/views/messages/thread.blade.php
-resources/views/partials/legal-links.blade.php
 resources/views/payment/failed.blade.php
 resources/views/payment/mobile-instructions.blade.php
 resources/views/payment/success.blade.php
 resources/views/portal/accreditation/communication.blade.php
-resources/views/portal/accreditation/complaints.blade.php
 resources/views/portal/accreditation/dashboard.blade.php
 resources/views/portal/accreditation/digital-id.blade.php
 resources/views/portal/accreditation/howto.blade.php
@@ -428,3 +426,9 @@ database/migrations/2026_12_15_000004_add_location_to_website_media_items.php
 database/migrations/2026_12_15_000005_add_caption_and_cover_to_website_media_items.php
 database/migrations/2026_12_15_000006_add_event_date_to_website_media_items.php
 resources/views/admin/partials/sidebar.blade.php
+app/Support/WebsiteContent.php
+app/Support/PractitionerCard.php
+app/Support/CorrectionFields.php
+app/Console/Commands/BackfillAccreditationRecords.php
+database/migrations/2026_12_16_000001_add_correction_fields_to_applications.php
+public/vendor/zmc/html2canvas/html2canvas.min.js

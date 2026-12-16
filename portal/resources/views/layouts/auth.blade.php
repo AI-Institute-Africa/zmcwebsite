@@ -139,7 +139,6 @@
             @yield('content')
         </section>
         <footer class="auth-copyright">&copy; {{ date('Y') }} Zimbabwe Media Commission</footer>
-    @include('partials.legal-links')
     </main>
     @stack('scripts')
 </body>

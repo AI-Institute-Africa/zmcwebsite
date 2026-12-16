@@ -311,9 +311,13 @@
       });
       menu.insertBefore(frag, menu.firstChild);
     }
-    var recentShown = recent.filter(function (r) { return r.p !== here && !pins.some(function (p) { return p.p === r.p; }); }).slice(0, 3);
-    group('Recent', recentShown, 'zmc-recent');
-    group('Pinned', pins, 'zmc-pinned');
+    // Recent/Pinned are staff shortcuts. Never show them to applicants (a staff member
+    // testing on the same browser would otherwise leak staff pages into the applicant menu).
+    if (/^\/staff\//.test(here)) {
+      var recentShown = recent.filter(function (r) { return r.p !== here && !pins.some(function (p) { return p.p === r.p; }); }).slice(0, 3);
+      group('Recent', recentShown, 'zmc-recent');
+      group('Pinned', pins, 'zmc-pinned');
+    }
 
     // pin buttons on regular links
     $$('li:not(.menu-title):not(.zmc-extra)', menu).forEach(function (li) {

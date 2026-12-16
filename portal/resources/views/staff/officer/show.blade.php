@@ -164,6 +164,25 @@
             @csrf
             <label class="form-label fw-semibold">Return to applicant — reason (required)</label>
             <textarea class="form-control mb-2" name="notes" rows="3" required></textarea>
+            @if(($application->application_type ?? '') === 'accreditation')
+              <details class="mb-2 border rounded p-2 bg-light">
+                <summary class="fw-semibold" style="cursor:pointer">Highlight what needs correcting <span class="text-muted fw-normal">(optional, recommended)</span></summary>
+                <div class="small text-muted mt-1 mb-2">Ticked items are marked in red on the applicant's form so they know exactly what to fix.</div>
+                @foreach(\App\Support\CorrectionFields::groups() as $groupLabel => $groupFields)
+                  <div class="fw-semibold small mt-2">{{ $groupLabel }}</div>
+                  <div class="row row-cols-1 row-cols-sm-2 g-0">
+                    @foreach($groupFields as $fieldName => $fieldLabel)
+                      <div class="col">
+                        <label class="form-check small mb-0 d-flex align-items-start gap-2">
+                          <input class="form-check-input mt-1" type="checkbox" name="correction_fields[]" value="{{ $fieldName }}">
+                          <span>{{ $fieldLabel }}</span>
+                        </label>
+                      </div>
+                    @endforeach
+                  </div>
+                @endforeach
+              </details>
+            @endif
             <button class="btn btn-warning w-100">Return to Applicant</button>
           </form>
 

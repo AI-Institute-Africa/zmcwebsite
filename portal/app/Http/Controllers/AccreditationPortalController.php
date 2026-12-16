@@ -122,17 +122,9 @@ class AccreditationPortalController extends Controller
             ->orderBy('updated_at', 'desc')
             ->get();
 
-        $notices = \App\Models\Notice::where('is_published', true)
-            ->whereIn('target_portal', ['journalist', 'both'])
-            ->orderByDesc('published_at')
-            ->limit(5)
-            ->get();
-
-        $events = \App\Models\Event::where('is_published', true)
-            ->whereIn('target_portal', ['journalist', 'both'])
-            ->orderBy('starts_at')
-            ->limit(5)
-            ->get();
+        // Same notices/events the public website shows.
+        $notices = \App\Support\WebsiteContent::notices(5);
+        $events = \App\Support\WebsiteContent::events(5);
 
         $reminders = collect();
         if (Schema::hasTable('reminders')) {
@@ -147,15 +139,14 @@ class AccreditationPortalController extends Controller
         }
 
         $digitalIdRecord = \App\Http\Controllers\Portal\IndividualDashboardController::currentRecord($user);
-        $myComplaints = \App\Http\Controllers\Portal\IndividualDashboardController::complaintsFor($user);
-        $recommendedEvents = \App\Http\Controllers\Portal\IndividualDashboardController::recommendedEvents($user);
         $orgLinkRequests = \App\Http\Controllers\Portal\IndividualDashboardController::pendingOrgLinks($user);
+        $digitalIdCard = $digitalIdRecord ? \App\Support\PractitionerCard::viewData($digitalIdRecord) : null;
 
         if ($digitalIdRecord && $digitalIdRecord->expires_at) {
             $stats['renewals_due'] = $digitalIdRecord->expires_at->lte(now()->addDays(60)) ? 1 : 0;
         }
 
-        return view('portal.accreditation.dashboard', compact('stats', 'recentApplications', 'actionRequired', 'drafts', 'notices', 'events', 'reminders', 'digitalIdRecord', 'myComplaints', 'recommendedEvents', 'orgLinkRequests'));
+        return view('portal.accreditation.dashboard', compact('stats', 'recentApplications', 'actionRequired', 'drafts', 'notices', 'events', 'reminders', 'digitalIdRecord', 'digitalIdCard', 'orgLinkRequests'));
     }
 
     public function new()
@@ -163,7 +154,7 @@ class AccreditationPortalController extends Controller
         $userId = Auth::id();
 
         // A practitioner may submit only one new AP3 application. Follow-up
-        // changes use that application's amendment or correction workflow.
+        // changes happen only when ZMC staff return the application for correction.
 
         $activeApp = Application::where('applicant_user_id', $userId)
             ->where('application_type', 'accreditation')
@@ -175,7 +166,7 @@ class AccreditationPortalController extends Controller
         if ($activeApp) {
             return redirect()
                 ->route('accreditation.home')
-                ->with('error', "You already submitted accreditation application ({$activeApp->reference}). Use its amendment or correction request workflow instead of creating another new application.");
+                ->with('error', "You already submitted accreditation application ({$activeApp->reference}). It cannot be edited unless ZMC staff request a correction.");
         }
 
         $draftQuery = Application::where('applicant_user_id', $userId)
@@ -227,35 +218,14 @@ class AccreditationPortalController extends Controller
             ->limit(5)
             ->get();
 
-        return view('portal.accreditation.new', compact('draft', 'returnReasons'));
-    }
+        // Fields ZMC staff flagged for correction (field name => label), highlighted on the form.
+        $labels = \App\Support\CorrectionFields::labels();
+        $correctionFields = collect((array) ($application->correction_fields ?? []))
+            ->filter(fn ($f) => isset($labels[$f]))
+            ->mapWithKeys(fn ($f) => [$f => $labels[$f]])
+            ->all();
 
-    public function requestAmendment(Request $request, Application $application)
-    {
-        abort_unless($application->applicant_user_id === Auth::id(), 403);
-        abort_if($application->is_draft, 422, 'Save or submit the application before requesting an amendment.');
-
-        $data = $request->validate([
-            'reason' => [
-                'required',
-                'string',
-                'min:' . config('portal.limits.reason_min_length'),
-                'max:' . config('portal.limits.reason_max_length'),
-            ],
-        ]);
-
-        ApplicationComment::create([
-            'application_id' => $application->id,
-            'user_id' => Auth::id(),
-            'user_role' => 'applicant',
-            'visibility' => ApplicationComment::VISIBILITY_APPLICANT,
-            'comment_type' => 'amendment_request',
-            'body' => $data['reason'],
-            'application_status_at_time' => $application->status,
-            'ip_address' => $request->ip(),
-        ]);
-
-        return back()->with('success', 'Your amendment request and reason have been recorded for ZMC review. The submitted application remains unchanged until it is reviewed.');
+        return view('portal.accreditation.new', compact('draft', 'returnReasons', 'correctionFields'));
     }
 
     public function resubmitCorrection(Request $request, Application $application)
@@ -314,6 +284,10 @@ class AccreditationPortalController extends Controller
             'accreditation_category_code' => $this->calculateAccreditationCategoryCode($scope, $formData, $hasEducationalCert),
         ]);
 
+        if (Schema::hasColumn('applications', 'correction_fields')) {
+            $application->forceFill(['correction_fields' => null])->save();
+        }
+
         $this->mergeIntoProfile([
             'title' => $formData['title'] ?? null,
             'first_name' => $formData['first_name'] ?? null,
@@ -335,6 +309,16 @@ class AccreditationPortalController extends Controller
     {
         $user = Auth::user();
         abort_unless($user, 403);
+
+        // Once an application is submitted (or a card issued) the details are locked.
+        // ZMC staff must return the application for correction before anything can change.
+        $hasSubmitted = Application::where('applicant_user_id', $user->id)
+            ->where('application_type', 'accreditation')
+            ->where('is_draft', false)
+            ->exists();
+        if ($hasSubmitted) {
+            return back()->with('error', 'Your details are locked because you have submitted an application. They can only be changed if ZMC staff return it to you for correction.');
+        }
 
         $data = $request->validate([
             'id_number' => ['nullable', 'string', 'regex:/^\d{2}-\d+[A-Z]\d{2}$/i'],
@@ -939,7 +923,7 @@ class AccreditationPortalController extends Controller
         if ($hasActive) {
             return response()->json([
                 'success' => false,
-                'message' => 'You have already submitted a new application. Use its amendment or correction request workflow from your dashboard.',
+                'message' => 'You have already submitted a new application. It cannot be edited unless ZMC staff request a correction.',
             ], 422);
         }
 
@@ -1081,7 +1065,6 @@ class AccreditationPortalController extends Controller
             'passport_expiry' => $formData['passport_expiry'] ?? null,
             'passport_issued_at' => $formData['passport_issued_at'] ?? null,
             'nationality' => $formData['nationality'] ?? null,
-            'previous_media_card_no' => $formData['previous_media_card_no'] ?? null,
             'cell' => $formData['cell'] ?? null,
             'residential_address' => $formData['address'] ?? null,
             'phone' => ($formData['phone_country_code'] ?? '') . ($formData['phone'] ?? ''),
@@ -1582,17 +1565,9 @@ class AccreditationPortalController extends Controller
 
     public function notices()
     {
-        $notices = \App\Models\Notice::where('is_published', true)
-            ->whereIn('target_portal', ['journalist', 'both'])
-            ->orderByDesc('published_at')
-            ->limit(20)
-            ->get();
-
-        $events = \App\Models\Event::where('is_published', true)
-            ->whereIn('target_portal', ['journalist', 'both'])
-            ->orderBy('starts_at')
-            ->limit(20)
-            ->get();
+        // Same content (and visibility rules) as the public website.
+        $notices = \App\Support\WebsiteContent::notices(30);
+        $events = \App\Support\WebsiteContent::events(30);
 
         return view('portal.accreditation.notices', compact('notices', 'events'));
     }
