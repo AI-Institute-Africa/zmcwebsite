@@ -1171,7 +1171,9 @@ Route::prefix('portal/accreditation')
         ->group(function () {
             Route::get('/rbz-rate', [AccountsPaymentsController::class, 'rbzRate'])->name('rbz-rate');
             Route::post('/rbz-rate', [AccountsPaymentsController::class, 'updateRbzRate'])->name('rbz-rate.update');
+            Route::post('/rbz-rate/sync', [AccountsPaymentsController::class, 'syncRbzRate'])->name('rbz-rate.sync');
             Route::get('/', [AccountsPaymentsController::class, 'dashboard'])->name('dashboard');
+            Route::get('/queue', [AccountsPaymentsController::class, 'queue'])->name('queue');
 
             // --- ACCOUNTS DASHBOARD - New Core Modules ---
             Route::get('/payments', [AccountsPaymentsController::class, 'index'])->name('payments.index');
@@ -1188,6 +1190,7 @@ Route::prefix('portal/accreditation')
 
             // 1) Payments dashboard (PayNow feed)
             Route::get('/paynow-transactions', [AccountsPaymentsController::class, 'paynowTransactions'])->name('paynow.transactions');
+            Route::get('/paid-via-upload', [AccountsPaymentsController::class, 'uploadsPaid'])->name('uploads.paid');
 
             // 2) Payment proofs
             Route::get('/payment-proofs/pending', [AccountsPaymentsController::class, 'proofsPending'])->name('proofs.pending');
@@ -1207,6 +1210,7 @@ Route::prefix('portal/accreditation')
             Route::get('/waivers/rejected', [AccountsPaymentsController::class, 'waiversRejected'])->name('waivers.rejected');
             Route::post('/applications/{application}/waiver/approve', [AccountsPaymentsController::class, 'approveWaiver'])->name('waivers.approve');
             Route::post('/applications/{application}/waiver/reject', [AccountsPaymentsController::class, 'rejectWaiver'])->name('waivers.reject');
+            Route::post('/applications/{application}/waiver/forward', [AccountsPaymentsController::class, 'forwardWaiver'])->name('waivers.forward');
 
             // 4) Reconciliation
             Route::get('/reconciliation', [AccountsPaymentsController::class, 'reconciliation'])->name('reconciliation');

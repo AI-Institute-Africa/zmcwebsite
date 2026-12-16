@@ -59,6 +59,51 @@
       </div>
     </div>
 
+    @php
+      $latestSubmission = $application->paymentSubmissions->sortByDesc('created_at')->first();
+      $latestPaid = $application->payments->where('status', 'paid')->sortByDesc('confirmed_at')->first();
+      $proofDoc = $application->documents->first(fn($d) => in_array($d->doc_type ?? $d->document_type ?? '', ['proof_of_payment', 'payment_proof'], true));
+      $waiverDoc = $application->documents->first(fn($d) => in_array($d->doc_type ?? $d->document_type ?? '', ['payment_waiver', 'waiver'], true));
+      $hasProof = $application->payment_proof_path || $proofDoc;
+      $hasWaiver = $application->waiver_path || $waiverDoc;
+    @endphp
+
+    <div class="card mt-3">
+      <div class="card-header fw-bold"><i class="ri-team-line me-1"></i> Documents &amp; People</div>
+      <div class="card-body small">
+        <div class="d-flex flex-wrap gap-2 mb-3">
+          @if($hasProof)
+            <a class="btn btn-sm btn-outline-info" href="{{ route('staff.applications.file', ['application' => $application->id, 'kind' => 'proof']) }}" target="_blank" rel="noopener"><i class="ri-attachment-2 me-1"></i> Payment proof</a>
+          @endif
+          @if($hasWaiver)
+            <a class="btn btn-sm btn-outline-info" href="{{ route('staff.applications.file', ['application' => $application->id, 'kind' => 'waiver']) }}" target="_blank" rel="noopener"><i class="ri-file-paper-2-line me-1"></i> Waiver letter</a>
+          @endif
+          @if(!$hasProof && !$hasWaiver)
+            <span class="text-muted">No payment proof or waiver attached.</span>
+          @endif
+        </div>
+
+        @php
+          $people = [
+            'Assigned officer' => $application->assignedOfficer?->name,
+            'Accounts verifier' => $latestSubmission?->verifier?->name,
+            'Marked paid by' => $latestPaid?->recorder?->name,
+            'ID processed by' => $application->printedBy?->name,
+            'ID issued by' => $application->issuedBy?->name,
+          ];
+        @endphp
+        @foreach($people as $label => $value)
+          <div class="d-flex justify-content-between py-1 border-bottom">
+            <span class="text-muted">{{ $label }}</span>
+            <span class="fw-semibold text-end">{{ $value ?: '—' }}</span>
+          </div>
+        @endforeach
+        @if($latestPaid?->confirmed_at)
+          <div class="text-muted mt-2">Payment confirmed {{ $latestPaid->confirmed_at->format('d M Y H:i') }}</div>
+        @endif
+      </div>
+    </div>
+
     <div class="card mt-3">
       <div class="card-header fw-bold bg-light d-flex justify-content-between align-items-center">
         <span><i class="ri-history-line me-1"></i> Payment History for this Applicant</span>
@@ -246,7 +291,7 @@
           Confirm payment proof / waiver. When approved, the application is sent to the Registrar.
         </div>
 
-        @if(in_array($application->status, ['approved_pending_payment','payment_proof_uploaded','waiver_uploaded','returned_from_payments']))
+        @if(in_array($application->status, ['accounts_review','awaiting_accounts_verification','returned_to_accounts','registrar_approved','registrar_approved_pending_reg_fee','pending_accounts_from_registrar']))
           <form method="POST" action="{{ route('staff.accounts.applications.paid', $application) }}" class="mb-3">
             @csrf
             <label class="form-label fw-semibold">Decision notes (optional)</label>

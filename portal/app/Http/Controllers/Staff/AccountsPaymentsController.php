@@ -57,6 +57,18 @@ class AccountsPaymentsController extends Controller
         return back()->with('success', 'RBZ exchange rate saved and will apply to new ZWG payments.');
     }
 
+    /** Pull the RBZ mid rate now (the scheduled command does the same daily). */
+    public function syncRbzRate()
+    {
+        $exitCode = \Illuminate\Support\Facades\Artisan::call('rbz:sync-rate');
+        $output = trim(\Illuminate\Support\Facades\Artisan::output());
+
+        return back()->with(
+            $exitCode === 0 ? 'success' : 'error',
+            $output !== '' ? $output : 'RBZ rate sync finished.'
+        );
+    }
+
     /**
      * 1) Payments Listing & Verification
      */
@@ -415,6 +427,12 @@ class AccountsPaymentsController extends Controller
             'no_submission' => Application::whereIn('status', $pendingStatuses)->whereNull('payment_submission_method')->count(),
             'verified_today' => Application::where('status', Application::PAYMENT_VERIFIED)->where('last_action_at', '>=', now()->startOfDay())->count(),
             'rejected_today' => Application::where('status', Application::PAYMENT_REJECTED)->where('last_action_at', '>=', now()->startOfDay())->count(),
+            // Counted across the whole table, not just the current page, so a
+            // correction requested from another screen updates this card.
+            'returned_count' => Application::whereIn('status', [
+                Application::RETURNED_TO_ACCOUNTS,
+                Application::CORRECTION_REQUESTED,
+            ])->count(),
         ];
 
         $currentYear = (int)now()->year;
@@ -544,6 +562,79 @@ class AccountsPaymentsController extends Controller
             ->withQueryString();
 
         return view('staff.accounts.paynow_transactions', compact('applications'));
+    }
+
+    /** Stand-alone Accounts payment queue with filters. */
+    public function queue(Request $request)
+    {
+        $queueStatuses = [
+            Application::ACCOUNTS_REVIEW,
+            Application::AWAITING_ACCOUNTS_VERIFICATION,
+            Application::RETURNED_TO_ACCOUNTS,
+            Application::PENDING_ACCOUNTS_FROM_REGISTRAR,
+            Application::REGISTRAR_APPROVED,
+            Application::REGISTRAR_APPROVED_PENDING_REG_FEE,
+        ];
+
+        $query = Application::query()
+            ->with(['applicant', 'documents', 'assignedOfficer', 'lockedBy', 'paymentSubmissions.verifier', 'payments.recorder']);
+
+        if ($request->input('view') === 'returned') {
+            $query->whereIn('status', [Application::RETURNED_TO_ACCOUNTS, Application::CORRECTION_REQUESTED]);
+        } else {
+            $query->whereIn('status', $queueStatuses);
+        }
+
+        if ($request->filled('status')) { $query->where('status', $request->string('status')); }
+        if ($request->filled('method')) { $query->where('payment_submission_method', $request->string('method')); }
+        if ($request->filled('from')) { $query->whereDate('created_at', '>=', $request->date('from')); }
+        if ($request->filled('to')) { $query->whereDate('created_at', '<=', $request->date('to')); }
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('reference', 'like', "%{$s}%")
+                  ->orWhereHas('applicant', fn ($aq) => $aq->where('name', 'like', "%{$s}%"));
+            });
+        }
+        if ($request->input('lock') === 'available') { $query->available(); }
+        if ($request->input('lock') === 'locked') {
+            $query->whereNotNull('locked_by')->where('locked_at', '>', now()->subHours(2));
+        }
+
+        $applications = $query->latest()->paginate(25)->withQueryString();
+
+        $queueCounts = [
+            'all' => Application::whereIn('status', $queueStatuses)->count(),
+            'returned' => Application::whereIn('status', [Application::RETURNED_TO_ACCOUNTS, Application::CORRECTION_REQUESTED])->count(),
+        ];
+
+        return view('staff.accounts.queue', compact('applications', 'queueCounts', 'queueStatuses'));
+    }
+
+    /** Payments made by uploading proof, for audit (parallel to Paid via PayNow). */
+    public function uploadsPaid(Request $request)
+    {
+        $query = Application::query()
+            ->with(['applicant', 'documents', 'paymentSubmissions.verifier', 'payments.recorder'])
+            ->where(function ($q) {
+                $q->whereNotNull('payment_proof_path')
+                  ->orWhereHas('documents', fn ($d) => $d->whereIn('doc_type', ['proof_of_payment', 'payment_proof']));
+            });
+
+        if ($request->filled('status')) { $query->where('payment_status', $request->string('status')); }
+        if ($request->filled('from')) { $query->whereDate('payment_proof_uploaded_at', '>=', $request->date('from')); }
+        if ($request->filled('to')) { $query->whereDate('payment_proof_uploaded_at', '<=', $request->date('to')); }
+        if ($request->filled('search')) {
+            $s = $request->search;
+            $query->where(function ($q) use ($s) {
+                $q->where('reference', 'like', "%{$s}%")
+                  ->orWhereHas('applicant', fn ($aq) => $aq->where('name', 'like', "%{$s}%"));
+            });
+        }
+
+        $applications = $query->latest('payment_proof_uploaded_at')->paginate(25)->withQueryString();
+
+        return view('staff.accounts.uploads_paid', compact('applications'));
     }
 
     /** 2) Payment Proofs: Pending */
@@ -959,6 +1050,40 @@ class AccountsPaymentsController extends Controller
         ]);
 
         return back()->with('success', 'Waiver rejected.');
+    }
+
+    /**
+     * Finance does not approve ministry waivers: it forwards the letter to an
+     * Accreditation Officer, who confirms eligibility and processes the file.
+     */
+    public function forwardWaiver(Request $request, Application $application)
+    {
+        $data = $request->validate([
+            'notes' => ['required', 'string', 'max:5000'],
+        ]);
+
+        $from = $application->status;
+
+        try {
+            ApplicationWorkflow::transition($application, Application::RETURNED_TO_OFFICER, 'accounts_forward_waiver', [
+                'notes' => $data['notes'],
+            ]);
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', 'Waiver could not be forwarded: ' . $e->getMessage());
+        }
+
+        $this->safeSet($application, [
+            'waiver_review_notes' => $data['notes'],
+            'locked_at' => null,
+            'locked_by' => null,
+        ]);
+        $application->refresh();
+
+        $this->audit('accounts_forward_waiver', $application, $from, $application->status, [
+            'notes' => $data['notes'],
+        ]);
+
+        return back()->with('success', 'Waiver forwarded to the Accreditation Officer for confirmation.');
     }
 
     /** 4) Reconciliation (basic placeholder built from application fields) */
@@ -1392,7 +1517,8 @@ class AccountsPaymentsController extends Controller
             return redirect()->back()->with('error', "This application is currently being worked on by {$lockerName}.");
         }
 
-        $application->load(['applicant', 'documents', 'messages', 'workflowLogs', 'lockedBy', 'comments.user']);
+        $application->load(['applicant', 'documents', 'messages', 'workflowLogs', 'lockedBy', 'comments.user',
+            'assignedOfficer', 'paymentSubmissions.verifier', 'payments.recorder', 'printedBy', 'issuedBy']);
 
         // Get all payments for this user (includes PayNow payments via gateway field)
         $userPayments = Payment::where('payer_user_id', $application->user_id)
@@ -1592,8 +1718,10 @@ class AccountsPaymentsController extends Controller
 
         $from = $application->status;
         $processed = false;
+        $blockedReason = null;
 
-        DB::transaction(function() use ($application, $data, &$from, &$processed) {
+        try {
+        DB::transaction(function() use ($application, $data, &$from, &$processed, &$blockedReason) {
             // Row-level lock + idempotency guard. Two Accounts users can race
             // on Mark Paid from the shared dashboard; without this guard the
             // workflow could double-process (duplicate Payment rows, duplicate
@@ -1614,7 +1742,11 @@ class AccountsPaymentsController extends Controller
                 Application::PENDING_ACCOUNTS_FROM_REGISTRAR,
             ];
             if (!in_array($application->status, $accountsActionable, true)) {
-                // Already processed by another Accounts user — exit silently.
+                // A correction requested by the officer freezes the payment:
+                // Accounts must not approve it until the applicant resubmits.
+                $blockedReason = in_array($application->status, [Application::CORRECTION_REQUESTED, Application::RETURNED_TO_APPLICANT], true)
+                    ? 'The applicant has a pending correction request, so this payment cannot be approved.'
+                    : 'This payment was already confirmed by another officer.';
                 return;
             }
             $processed = true;
@@ -1680,7 +1812,20 @@ class AccountsPaymentsController extends Controller
 
             $isPreSubmission = ($from === Application::AWAITING_ACCOUNTS_VERIFICATION &&
                 !$application->approved_at);
-            $nextStatus = $isPreSubmission ? Application::SUBMITTED : Application::PAID_CONFIRMED;
+
+            // RETURNED_TO_ACCOUNTS can only reopen to ACCOUNTS_REVIEW; it cannot
+            // jump straight to PAID_CONFIRMED.
+            if ($application->status === Application::RETURNED_TO_ACCOUNTS) {
+                ApplicationWorkflow::transition($application, Application::ACCOUNTS_REVIEW, 'accounts_reopen_review', $data);
+            }
+
+            // PENDING_ACCOUNTS_FROM_REGISTRAR can only move to PAYMENT_VERIFIED
+            // (which then goes to production), not directly to PAID_CONFIRMED.
+            $nextStatus = match (true) {
+                $application->status === Application::PENDING_ACCOUNTS_FROM_REGISTRAR => Application::PAYMENT_VERIFIED,
+                $isPreSubmission => Application::SUBMITTED,
+                default => Application::PAID_CONFIRMED,
+            };
 
             ApplicationWorkflow::transition($application, $nextStatus, 'accounts_confirm_paid', $data);
 
@@ -1717,6 +1862,13 @@ class AccountsPaymentsController extends Controller
                 'receipt_number' => $receiptNumber,
             ]);
         });
+        } catch (\InvalidArgumentException $e) {
+            return back()->with('error', 'Payment could not be confirmed: ' . $e->getMessage());
+        }
+
+        if ($blockedReason) {
+            return back()->with('error', $blockedReason);
+        }
 
         if (!$processed) {
             return back()->with('info', 'This payment was already confirmed by another officer.');
@@ -1737,6 +1889,17 @@ class AccountsPaymentsController extends Controller
         $data = $request->validate([
             'decision_notes' => ['required', 'string', 'max:5000'],
         ]);
+
+        $application->refresh();
+        if (in_array($application->status, [
+                Application::PAID_CONFIRMED,
+                Application::PAYMENT_VERIFIED,
+                Application::PRODUCTION_QUEUE,
+            ], true)
+            || $application->proof_status === 'approved'
+            || $application->waiver_status === 'approved') {
+            return back()->with('error', 'This payment is already approved. Accounts can only return an application when the proof of payment is not acceptable.');
+        }
 
         $from = $application->status;
 

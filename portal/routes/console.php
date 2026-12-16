@@ -16,3 +16,6 @@ Schedule::command('audit:archive-old-logs')->yearlyOn(1, 1, '01:30');
 Schedule::command('levy:send-reminders')->yearlyOn(3, 1, '08:00');
 Schedule::command('portal:intake-automation --commit')->everyTenMinutes();
 Schedule::command('system:monitor')->everyMinute()->withoutOverlapping(2);
+
+// Keep the ZWG payment rate on the RBZ's daily mid rate.
+Schedule::command('rbz:sync-rate')->dailyAt('09:30')->timezone('Africa/Harare')->withoutOverlapping();

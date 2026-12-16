@@ -90,4 +90,9 @@ return [
         'secret_key' => env('QR_SECRET_KEY', env('APP_KEY')),
     ],
 
+    'rbz' => [
+        // Official RBZ page that publishes the USD/ZWG interbank rates.
+        'rates_url' => env('RBZ_RATES_URL', 'https://www.rbz.co.zw/index.php'),
+    ],
+
 ];

@@ -2,6 +2,7 @@ app/Console/Commands/CleanExpiredDrafts.php
 app/Console/Commands/ProcessAccreditationExpiries.php
 app/Console/Commands/PublishContentStorage.php
 app/Console/Commands/SystemSmokeTest.php
+app/Console/Commands/SyncRbzExchangeRate.php
 app/Http/Controllers/AccreditationPortalController.php
 app/Http/Controllers/Admin/ContentController.php
 app/Http/Controllers/Admin/NewsController.php
@@ -69,6 +70,7 @@ app/Support/ApplicationStatus.php
 app/Support/NewsBodySanitizer.php
 app/Support/PaymentProofMirror.php
 app/Support/ReferenceSequence.php
+app/Support/RbzExchangeRate.php
 app/Support/StaffQueue.php
 app/Support/WebsiteSettings.php
 bootstrap/app.php
@@ -225,6 +227,7 @@ resources/views/staff/accounts/paynow_settings.blade.php
 resources/views/staff/accounts/paynow_transactions.blade.php
 resources/views/staff/accounts/proofs_approved.blade.php
 resources/views/staff/accounts/proofs_pending.blade.php
+resources/views/staff/accounts/queue.blade.php
 resources/views/staff/accounts/rbz_rate.blade.php
 resources/views/staff/accounts/reconciliation.blade.php
 resources/views/staff/accounts/reg_fee_verifications.blade.php
@@ -236,6 +239,7 @@ resources/views/staff/accounts/reports_exceptions.blade.php
 resources/views/staff/accounts/reports_revenue.blade.php
 resources/views/staff/accounts/show.blade.php
 resources/views/staff/accounts/user_action_logs.blade.php
+resources/views/staff/accounts/uploads_paid.blade.php
 resources/views/staff/accounts/waivers_approved.blade.php
 resources/views/staff/accounts/waivers_rejected.blade.php
 resources/views/staff/accounts/waivers_requests.blade.php

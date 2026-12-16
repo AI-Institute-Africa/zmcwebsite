@@ -60,7 +60,7 @@
     ], true))->count();
 
     $summaryPaid = $items->filter(fn($x) => strtolower((string)($x->status ?? '')) === 'paid_confirmed')->count();
-    $summaryReturned = $items->filter(fn($x) => strtolower((string)($x->status ?? '')) === 'returned_to_accounts')->count();
+    $summaryReturned = (int) ($kpis['returned_count'] ?? 0);
 
     $detailsUrlTemplate = route('staff.applications.details', ['application' => '__ID__']);
     $commentUrlTemplate = url('/staff/applications/__ID__/comment');
@@ -164,6 +164,7 @@
     </div>
 
     <div class="col-6 col-lg">
+      <a href="{{ route('staff.accounts.queue', ['view' => 'returned']) }}" class="text-decoration-none text-reset">
       <div class="zmc-card h-100">
         <div class="d-flex justify-content-between align-items-start gap-2">
           <div>
@@ -173,6 +174,7 @@
           <div class="acct-kpi-icon text-warning"><i class="ri-arrow-go-back-line"></i></div>
         </div>
       </div>
+      </a>
     </div>
   </div>
 
@@ -272,13 +274,21 @@
 
             $ref = $app->reference ?? ('APP-' . str_pad((int)$app->id, 5, '0', STR_PAD_LEFT));
 
-            // Resolve uploaded payment proof (column on applications, or attached document)
-            $proofPath = $app->payment_proof_path ?? null;
-            if (!$proofPath) {
-              $proofDoc = $app->documents?->firstWhere('doc_type', 'proof_of_payment');
-              $proofPath = $proofDoc?->file_path;
+            // Resolve uploaded payment proof (column on applications, or attached document).
+            // Proofs live on the private disk, so never link to public /storage.
+            $proofDoc = $app->documents?->first(fn($d) => in_array($d->doc_type ?? $d->document_type ?? '', ['proof_of_payment', 'payment_proof'], true));
+            $proofPath = $app->payment_proof_path ?? $proofDoc?->file_path;
+            $proofUrl = null;
+            if ($proofPath) {
+              if (preg_match('#^https?://#i', (string) $proofPath)) {
+                $proofUrl = $proofPath;
+              } elseif ($proofDoc) {
+                try { $proofUrl = $proofDoc->url; } catch (\Throwable $e) { $proofUrl = null; }
+              }
+              if (!$proofUrl) {
+                $proofUrl = route('staff.applications.file', ['application' => $app->id, 'kind' => 'proof']);
+              }
             }
-            $proofUrl = $proofPath ? asset('storage/' . ltrim($proofPath, '/')) : null;
           @endphp
 
           <tr>

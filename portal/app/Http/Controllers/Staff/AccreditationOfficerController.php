@@ -384,6 +384,11 @@ class AccreditationOfficerController extends Controller
             'lockedBy',
             'paymentSubmissions',
             'payments',
+            'paymentSubmissions.verifier',
+            'payments.recorder',
+            'assignedOfficer',
+            'printedBy',
+            'issuedBy',
             'comments.user',
         ]);
 

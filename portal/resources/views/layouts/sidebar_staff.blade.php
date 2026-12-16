@@ -154,6 +154,11 @@
           <i class="ri-dashboard-3-line"></i> <span>Overview</span>
         </a>
       </li>
+      <li class="{{ request()->routeIs('staff.accounts.queue') ? 'active' : '' }}">
+        <a href="{{ route('staff.accounts.queue') }}">
+          <i class="ri-list-check-2"></i> <span>Payment Queue</span>
+        </a>
+      </li>
 
       <li class="menu-title">
         Payments
@@ -161,6 +166,11 @@
       <li class="{{ request()->routeIs('staff.accounts.paynow.transactions') ? 'active' : '' }}">
         <a href="{{ route('staff.accounts.paynow.transactions') }}">
           <i class="ri-bank-card-line"></i> <span>Paid via PayNow</span>
+        </a>
+      </li>
+      <li class="{{ request()->routeIs('staff.accounts.uploads.paid') ? 'active' : '' }}">
+        <a href="{{ route('staff.accounts.uploads.paid') }}">
+          <i class="ri-upload-2-line"></i> <span>Paid via Upload</span>
         </a>
       </li>
       <li class="{{ request()->routeIs('staff.accounts.reconciliation') ? 'active' : '' }}">
