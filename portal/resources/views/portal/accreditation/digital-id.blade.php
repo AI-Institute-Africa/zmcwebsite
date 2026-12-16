@@ -74,7 +74,13 @@
   .did-back-text p b{color:#0f172a}
   .did-back-qr{position:absolute;right:0;top:0;width:calc(var(--u)*14);height:calc(var(--u)*14);background:#fff;padding:calc(var(--u)*.55);border-radius:calc(var(--u)*.8);border:calc(var(--u)*.25) solid #14532d}
   .did-back-qr img{width:100%;height:100%;display:block}
-  .did-holo{position:absolute;right:0;top:calc(var(--u)*16.2);width:calc(var(--u)*14);height:calc(var(--u)*5);border-radius:calc(var(--u)*.8);background:linear-gradient(115deg,#fde68a,#a7f3d0,#bfdbfe,#fbcfe8,#fde68a);background-size:200% 100%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*1.25);font-weight:900;color:rgba(15,23,42,.65);letter-spacing:.08em;text-align:center;line-height:1.15;border:calc(var(--u)*.22) solid rgba(15,23,42,.25)}
+  .did-scan-label{position:absolute;right:0;top:calc(var(--u)*14.7);width:calc(var(--u)*14);text-align:center;font-size:calc(var(--u)*1.05);letter-spacing:.12em;font-weight:800;color:#14532d;text-transform:uppercase}
+  .did-cat-chip{position:absolute;right:calc(var(--u)*2.8);top:calc(var(--u)*11.4);display:inline-flex;align-items:center;gap:calc(var(--u)*.7);font-size:calc(var(--u)*1.45);font-weight:800;letter-spacing:.07em;padding:calc(var(--u)*.35) calc(var(--u)*1.25);border-radius:999px;background:#14532d;color:#fff;border:calc(var(--u)*.2) solid #c9a227;text-transform:uppercase;line-height:1}
+  .did-cat-chip i{color:#f5d76e;font-size:calc(var(--u)*1.7)}
+  .did-sign{position:absolute;left:0;bottom:calc(var(--u)*-.3);width:calc(var(--u)*24);color:#475569}
+  .did-sign-line{border-bottom:calc(var(--u)*.2) solid #94a3b8;height:calc(var(--u)*3.4)}
+  .did-sign span{display:block;margin-top:calc(var(--u)*.35);font-size:calc(var(--u)*1.02);font-weight:700;letter-spacing:.1em;text-transform:uppercase}
+  .did-holo{position:absolute;right:0;top:calc(var(--u)*17.4);width:calc(var(--u)*14);height:calc(var(--u)*5.4);border-radius:calc(var(--u)*.8);background:linear-gradient(115deg,#fde68a,#a7f3d0,#bfdbfe,#fbcfe8,#fde68a);background-size:200% 100%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*1.25);font-weight:900;color:rgba(15,23,42,.65);letter-spacing:.08em;text-align:center;line-height:1.15;border:calc(var(--u)*.22) solid rgba(15,23,42,.25)}
 
   .did-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
   .did-actions .btn{min-height:44px;display:inline-flex;align-items:center;gap:6px}
@@ -240,6 +246,7 @@
                 <polygon points="7,6.3 8,9.2 10.9,9.4 8.6,11.1 9.6,14 7,12.4 4.4,14 5.4,11.1 3.1,9.4 6,9.2" fill="#d21034"/>
               </svg>
             </div>
+            <span class="did-cat-chip"><i class="{{ $groupIcon }}" aria-hidden="true"></i>{{ $groupLabel }}</span>
           </div>
 
           <div class="did-back-body">
@@ -248,8 +255,10 @@
               <p>Property of the Zimbabwe Media Commission. Valid only for the named holder until the expiry date shown. Carry it while on duty and show it on request. Alteration or misuse is an offence.</p>
               <p><b>If found, return to:</b><br>{{ config('organization.registered_address') }}</p>
               <p>Verify: <b>{{ preg_replace('#^https?://#', '', \App\Support\WebsiteContent::websiteUrl('verify-accreditation')) }}</b></p>
+              <div class="did-sign" aria-hidden="true"><div class="did-sign-line"></div><span>Holder's signature</span></div>
             </div>
             <div class="did-back-qr"><img src="{{ $card['qr'] }}" alt="QR code to verify accreditation {{ $card['number'] }}"></div>
+            <div class="did-scan-label">Scan to verify</div>
             <div class="did-holo" aria-hidden="true">ZMC<br>GENUINE</div>
           </div>
 
