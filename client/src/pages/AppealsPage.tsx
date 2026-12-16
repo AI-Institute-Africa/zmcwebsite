@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
-import { Scale, CheckCircle, Download, CreditCard, ExternalLink, Loader2, AlertCircle, Upload, X } from "lucide-react";
+import { Scale, CheckCircle, Download, CreditCard, Loader2, AlertCircle, Upload, X } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import BackLink from "../components/BackLink";
@@ -32,7 +32,6 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
   const [proofRef, setProofRef] = useState("");
   const [proofError, setProofError] = useState("");
   const [isUploadingProof, setIsUploadingProof] = useState(false);
-  const [proofSubmitted, setProofSubmitted] = useState(false);
 
   const [appeal, setAppeal] = useState<{ id: string; fee: number; reference?: string } | null>(null);
   const [file, setFile] = useState<File | null>(null);
@@ -96,7 +95,6 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
     setProofFile(null);
     setProofRef("");
     setProofError("");
-    setProofSubmitted(false);
   };
 
   const closeModal = () => {
@@ -158,7 +156,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
       }
       if (uploadedFormError) return;
       if (!uploadedForm) {
-        setFormError("Please attach the FOIA Appeal Form you filled in and stamped.");
+        setFormError("Please attach the FOIA form you filled in.");
         return;
       }
       setFormError("");
@@ -201,7 +199,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
       if (mode === "upload") {
         message = [
           "FOIA appeal (Fourth Schedule) submitted through the ZMC website.",
-          "The applicant uploaded a FOIA Appeal Form that they filled in, signed and stamped.",
+          "The applicant uploaded the FOIA form that they filled in and signed.",
           "1. APPLICANT'S DETAILS",
           `Name: ${form.fullName.trim()}`,
           `Surname: ${form.surname.trim()}`,
@@ -242,7 +240,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
       const data = res?.data ?? res;
       const id = data?.appeal_id ?? data?.id;
       const reference = data?.reference ? String(data.reference) : undefined;
-      const fee = Number(data?.amount ?? data?.fee ?? data?.appeal_fee) || 10;
+      const fee = Number(data?.amount ?? data?.fee ?? data?.appeal_fee) || 1;
       setAppeal({ id: String(id), fee, reference });
       setReviewing(false);
       setStep("payment");
@@ -313,7 +311,6 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
       if (data?.status === "error") {
         throw new Error(data?.message || "We could not record your proof of payment.");
       }
-      setProofSubmitted(true);
       setStep("done");
     } catch (err: any) {
       setProofError(err.message || "Unable to upload your proof of payment. Please try again.");
@@ -391,7 +388,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
             <ol className="list-decimal pl-5 space-y-1.5 mb-5 text-white/90 text-sm md:text-base">
               <li>Download the FOIA Appeal Form using the button below</li>
               <li>Fill in the form with details of your request and the entity's response</li>
-              <li>Click <strong>"Submit Your Appeal"</strong> and provide your details, or upload the form you filled in and stamped</li>
+              <li>Click <strong>"Submit Your Appeal"</strong> and provide your details, or upload the FOIA form you filled in</li>
               <li>Pay the appeal fee securely via <strong>Paynow</strong> or upload your proof of payment</li>
             </ol>
             <div className="flex flex-col sm:flex-row gap-3 justify-center items-center">
@@ -432,9 +429,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                 </div>
                 <h3 className="mb-4 text-lg md:text-xl" style={{ color: "var(--primary)" }}>Appeal Submitted!</h3>
                 <p className="text-sm md:text-base mb-2" style={{ color: "var(--neutral-600)" }}>
-                  {proofSubmitted
-                    ? "Your proof of payment has been received. Our accounts team will verify it before your appeal is processed."
-                    : "Your FOIA appeal has been received. We will review and contact you within 7–14 business days."}
+                  Your proof of payment has been received. Our accounts team will verify it before your appeal is processed.
                 </p>
                 {appeal?.reference && (
                   <p className="text-sm md:text-base mb-6" style={{ color: "var(--neutral-700)" }} data-testid="text-done-reference">
@@ -460,7 +455,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                       <p className="text-white/80 text-xs md:text-sm m-0 mt-1">
                         {step === "details"
                           ? "Provide your details so we can process your appeal"
-                          : `Complete payment of US$${appeal?.fee?.toFixed(2) ?? "10.00"} to lodge your appeal`}
+                          : `Complete payment of US$${appeal?.fee?.toFixed(2) ?? "1.00"} to lodge your appeal`}
                       </p>
                     </div>
                     <button
@@ -486,7 +481,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                           <div><dt className="font-semibold">Name and surname</dt><dd data-testid="review-appeal-name">{form.fullName} {form.surname}</dd></div>
                           <div><dt className="font-semibold">Email address</dt><dd data-testid="review-appeal-email">{form.email}</dd></div>
                           <div><dt className="font-semibold">Telephone</dt><dd data-testid="review-appeal-phone">{form.phone || "-"}</dd></div>
-                          <div><dt className="font-semibold">Completed and stamped form</dt><dd data-testid="review-appeal-uploaded-form">{uploadedForm?.name ?? "-"}</dd></div>
+                          <div><dt className="font-semibold">Completed form</dt><dd data-testid="review-appeal-uploaded-form">{uploadedForm?.name ?? "-"}</dd></div>
                         </dl>
                       ) : (
                       <dl className="text-sm space-y-3">
@@ -547,7 +542,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                           style={mode === "upload" ? { background: "white", color: "var(--primary)", boxShadow: "var(--shadow-sm)" } : { background: "transparent", color: "var(--neutral-600)" }}
                           data-testid="button-appeal-mode-upload"
                         >
-                          Upload stamped form
+                          Upload completed form
                         </button>
                       </div>
                       {mode === "online" && (
@@ -634,11 +629,11 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                               <input type="tel" value={form.phone} onChange={update("phone")} placeholder="+263..." className="w-full py-2.5 px-4 rounded-xl text-sm outline-none" style={inputStyle} data-testid="input-appeal-phone" />
                             </div>
                           </div>
-                          <h4 className="font-bold text-sm mb-3 mt-2" style={{ color: "var(--neutral-800)" }}>2. Completed and stamped form</h4>
+                          <h4 className="font-bold text-sm mb-3 mt-2" style={{ color: "var(--neutral-800)" }}>2. Completed form</h4>
                           <div className="mb-4">
-                            <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>FOIA Appeal Form you filled in and stamped *</label>
+                            <label className="block mb-1.5 font-medium text-sm" style={{ color: "var(--neutral-700)" }}>FOIA form you filled in *</label>
                             <input type="file" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png" onChange={handleUploadedFormChange} className="w-full py-2.5 px-4 rounded-xl text-sm file:mr-4 file:py-2 file:px-4 file:rounded-lg file:border-0 file:text-sm file:font-semibold file:cursor-pointer" style={inputStyle} data-testid="input-appeal-uploaded-form" />
-                            <p className="text-xs mt-1" style={{ color: "var(--neutral-500)" }}>Download the form above, fill it in, sign and stamp it, then upload a scan or photo. Accepted: PDF, DOC, DOCX, JPG, PNG (max 10MB). You may also email documents to {CONTACT_EMAIL}.</p>
+                            <p className="text-xs mt-1" style={{ color: "var(--neutral-500)" }}>Download the form above, fill it in and sign it, then upload a scan or photo. Accepted: PDF, DOC, DOCX, JPG, PNG (max 10MB). You may also email documents to {CONTACT_EMAIL}.</p>
                             {uploadedFormError && <p className="text-xs mt-1" style={{ color: "#dc2626" }} data-testid="text-file-error-uploaded-form">{uploadedFormError}</p>}
                           </div>
                         </fieldset>
@@ -662,7 +657,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                       <div className="p-4 rounded-xl mb-4" style={{ background: "var(--primary-lighter)", border: "1px solid var(--primary-light)" }}>
                         <div className="flex items-center justify-between flex-wrap gap-2">
                           <span className="text-sm font-medium" style={{ color: "var(--neutral-700)" }}>Appeal Fee</span>
-                          <span className="text-2xl font-bold" style={{ color: "var(--primary)" }}>US${appeal?.fee?.toFixed(2) ?? "10.00"}</span>
+                          <span className="text-2xl font-bold" style={{ color: "var(--primary)" }}>US${appeal?.fee?.toFixed(2) ?? "1.00"}</span>
                         </div>
                         {appeal?.reference ? (
                           <p className="text-xs mt-2 mb-0" style={{ color: "var(--neutral-500)" }} data-testid="text-appeal-reference">
@@ -686,7 +681,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                         data-testid="button-pay-paynow"
                       >
                         {isPaying ? <Loader2 className="w-5 h-5 animate-spin" /> : <CreditCard className="w-5 h-5" />}
-                        {isPaying ? "Starting payment..." : `Pay US$${appeal?.fee?.toFixed(2) ?? "10.00"} with Paynow`}
+                        {isPaying ? "Starting payment..." : `Pay US$${appeal?.fee?.toFixed(2) ?? "1.00"} with Paynow`}
                       </button>
 
                       {paymentError && (
@@ -739,25 +734,10 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                           {isUploadingProof ? "Uploading..." : "Submit Proof of Payment"}
                         </button>
                       </div>
-
-                      <div className="mt-6 pt-4 border-t" style={{ borderColor: "var(--neutral-100)" }}>
-                        <p className="text-xs" style={{ color: "var(--neutral-500)" }}>
-                          Prefer to pay later? You can continue and we will contact you with payment options. Your appeal will be
-                          held until payment is received.
-                        </p>
-                        <button
-                          onClick={() => setStep("done")}
-                          className="mt-3 text-sm font-semibold bg-transparent border-none cursor-pointer flex items-center gap-1.5"
-                          style={{ color: "var(--primary)" }}
-                          data-testid="button-skip-payment"
-                        >
-                          Continue without paying now <ExternalLink className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
                     </div>
                     <div className="flex gap-3 justify-end flex-wrap p-4 md:px-8 md:py-4 border-t flex-shrink-0" style={{ borderColor: "var(--neutral-200)", background: "var(--neutral-50)", borderRadius: "0 0 1rem 1rem" }}>
                       <BackLink label="Back" onClick={() => setStep("details")} testId="button-back-to-details" className="mr-auto" />
-                      <button type="button" onClick={() => setStep("done")} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-400)" }} data-testid="button-close-appeal">Close</button>
+                      <button type="button" onClick={closeModal} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-400)" }} data-testid="button-close-appeal">Close</button>
                     </div>
                   </div>
                 )}

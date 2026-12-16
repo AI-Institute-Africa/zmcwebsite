@@ -101,4 +101,5 @@ These changes were written without a runnable Laravel install (no `vendor/`), so
 - [ ] AP3: instruction block with processing times; local form has Training and Awards (Driver's Licence stays removed by earlier change request); both show on the review.
 - [ ] AP5 (media house): instruction block above the "any changes?" choice.
 - [ ] FOIA appeal follows the Fourth Schedule (S.I. 229 of 2021): name, surname, address, telephone, fax, e-mail; entity, officer designation and address, date of decision; grounds and relief; declaration; copy of the decision attached. All sent in the appeal message.
-- [ ] Open: the regulations set the appeal fee at ZWL$5 000; the page shows whatever fee the portal returns (default 10). Confirm the intended fee with ZMC.
+- [ ] Appeal fee is US$1.00 (confirmed by ZMC). Payment is required: there is no "continue without paying" path, and the success screen only appears after proof of payment is submitted.
+- [ ] FOIA appeal reference numbers follow `ZMC/FOIA/<year>/<sequential number>` (e.g. `ZMC/FOIA/2026/001`), starting at 001 and resetting each year.

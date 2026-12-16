@@ -101,4 +101,28 @@ class PublicApiTest extends TestCase
             ->assertStatus(422)
             ->assertJsonValidationErrors(['full_name', 'email', 'message']);
     }
+
+    public function test_appeal_reference_is_sequential_for_the_year_and_fee_is_one_dollar(): void
+    {
+        \Illuminate\Support\Facades\Mail::fake();
+
+        $base = [
+            'full_name' => 'Jane Doe',
+            'email' => 'jane@test.dev',
+            'message' => 'Appeal against the refusal to release the requested minutes.',
+        ];
+
+        $first = $this->postJson('/api/v1/appeals', $base)->assertCreated();
+        $this->assertSame(1.0, (float) $first->json('amount'));
+        $second = $this->postJson('/api/v1/appeals', array_merge($base, [
+            'message' => 'Appeal against the refusal to release the second document.',
+        ]))->assertCreated();
+
+        $year = now()->format('Y');
+        $this->assertMatchesRegularExpression('#^ZMC/FOIA/' . $year . '/\d{3,}$#', $first->json('reference'));
+        $this->assertSame(
+            (int) substr($first->json('reference'), strrpos($first->json('reference'), '/') + 1) + 1,
+            (int) substr($second->json('reference'), strrpos($second->json('reference'), '/') + 1),
+        );
+    }
 }

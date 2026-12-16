@@ -53,6 +53,6 @@ return [
     ],
 
     'foia' => [
-        'appeal_fee' => (float) env('FEE_FOIA_APPEAL', 10.00),
+        'appeal_fee' => (float) env('FEE_FOIA_APPEAL', 1.00),
     ],
 ];

@@ -254,9 +254,9 @@ class PublicContentController extends Controller
 
     /**
      * POST /api/v1/appeals
-     * Receives FOIA appeal from website (without payment).
-     * Creates appeal with status 'pending_payment' and returns appeal reference.
-     * User must then pay via PayNow using the appeal ID.
+     * Receives a FOIA appeal from the website.
+     * Creates the appeal with a sequential reference (ZMC/FOIA/YYYY/NNN)
+     * and returns it. The appeal is only processed once payment is received.
      */
     public function submitAppeal(Request $request)
     {
@@ -302,7 +302,7 @@ class PublicContentController extends Controller
         try {
             $appeal = DB::transaction(function () use ($validated, $attachmentPath, $attachmentName, $attachmentMime, $idempotencyKey) {
                 $appeal = Complaint::create([
-                    'reference_number' => 'AP-' . now()->format('Y') . '-' . Str::upper(Str::random(12)),
+                    'reference_number' => $this->generateAppealReference(),
                     'category_id' => $validated['category_id'] ?? null,
                     'idempotency_key' => $idempotencyKey,
                     'type' => 'appeal',
@@ -317,10 +317,6 @@ class PublicContentController extends Controller
                     'status' => 'open',
                     'payment_status' => 'pending',
                 ]);
-
-                if (!$appeal->reference_number) {
-                    $appeal->update(['reference_number' => 'AP-' . now()->format('Y') . '-' . str_pad((string) $appeal->id, 8, '0', STR_PAD_LEFT)]);
-                }
 
                 return $appeal;
             });
@@ -446,6 +442,40 @@ class PublicContentController extends Controller
             'payment_status' => $appeal->payment_status,
             'amount' => (float) config('fees.foia.appeal_fee'),
         ], $httpStatus);
+    }
+
+    /**
+     * Sequential FOIA appeal reference, e.g. ZMC/FOIA/2026/001.
+     * The counter resets each year and must be generated inside a
+     * database transaction so concurrent submissions cannot collide.
+     */
+    private function generateAppealReference(): string
+    {
+        $prefix = 'ZMC/FOIA';
+        $year = now()->format('Y');
+
+        DB::table('receipt_sequences')->insertOrIgnore([
+            'prefix' => $prefix,
+            'year' => $year,
+            'last_number' => 0,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        $sequence = (int) DB::table('receipt_sequences')
+            ->where('prefix', $prefix)
+            ->where('year', $year)
+            ->lockForUpdate()
+            ->value('last_number');
+
+        $sequence++;
+
+        DB::table('receipt_sequences')
+            ->where('prefix', $prefix)
+            ->where('year', $year)
+            ->update(['last_number' => $sequence, 'updated_at' => now()]);
+
+        return $prefix . '/' . $year . '/' . str_pad((string) $sequence, 3, '0', STR_PAD_LEFT);
     }
 
     // ─── Single record endpoints ──────────────────────────────────────────────

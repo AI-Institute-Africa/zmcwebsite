@@ -1577,11 +1577,11 @@ class PaynowController extends Controller
                     'payment_ref' => $appeal->payment_ref,
                 ]);
 
-                return redirect()->to(config('app.website_url') . '/appeals/success?ref=' . urlencode($appeal->reference_number));
+                return redirect()->to(config('app.website_url') . '/appeals?payment=paid&ref=' . urlencode($appeal->reference_number));
             }
 
             // Payment not confirmed
-            return redirect()->to(config('app.website_url') . '/appeals/payment?appeal_id=' . $appeal->id)
+            return redirect()->to(config('app.website_url') . '/appeals?payment=error&appeal_id=' . $appeal->id)
                 ->with('error', 'Payment was not confirmed. Please try again.');
 
         } catch (\Exception $e) {
@@ -1590,7 +1590,7 @@ class PaynowController extends Controller
                 'error' => $e->getMessage(),
             ]);
 
-            return redirect()->to(config('app.website_url') . '/appeals/payment?appeal_id=' . $appeal->id)
+            return redirect()->to(config('app.website_url') . '/appeals?payment=error&appeal_id=' . $appeal->id)
                 ->with('error', 'Payment verification failed. Please try again.');
         }
     }

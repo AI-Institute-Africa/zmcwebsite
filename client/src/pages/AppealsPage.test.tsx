@@ -53,7 +53,7 @@ async function submitDetails() {
 
 describe("AppealsPage", () => {
   beforeEach(() => {
-    submitAppeal.mockReset().mockResolvedValue({ data: { appeal_id: 42, reference: "ZMC-42", amount: 10 } });
+    submitAppeal.mockReset().mockResolvedValue({ data: { appeal_id: 42, reference: "ZMC/FOIA/2026/001", amount: 1 } });
     initiateAppealPayment.mockReset();
     uploadAppealPaymentProof.mockReset();
     window.history.replaceState({}, "", "/appeals");
@@ -115,7 +115,7 @@ describe("AppealsPage", () => {
     expect(String(payload.get("subject"))).toContain("FOIA Appeal - Ministry of Info");
     expect(payload.get("attachment")).toBeInstanceOf(File);
 
-    expect(await screen.findByTestId("text-appeal-reference")).toHaveTextContent("ZMC-42");
+    expect(await screen.findByTestId("text-appeal-reference")).toHaveTextContent("ZMC/FOIA/2026/001");
     expect(screen.getByTestId("button-pay-paynow")).toBeInTheDocument();
   });
 
@@ -201,11 +201,11 @@ describe("AppealsPage", () => {
     expect(payload.get("payment_proof")).toBeInstanceOf(File);
 
     expect(await screen.findByText("Appeal Submitted!")).toBeInTheDocument();
-    expect(screen.getByTestId("text-done-reference")).toHaveTextContent("ZMC-42");
+    expect(screen.getByTestId("text-done-reference")).toHaveTextContent("ZMC/FOIA/2026/001");
     expect(screen.getByText(/proof of payment has been received/i)).toBeInTheDocument();
   });
 
-  it("requires a proof file before uploading", async () => {
+  it("does not let the applicant complete the appeal without payment or proof", async () => {
     const user = userEvent.setup();
     setup();
     await user.click(screen.getByTestId("button-lodge-appeal-top"));
@@ -214,13 +214,12 @@ describe("AppealsPage", () => {
     await screen.findByTestId("button-upload-proof");
 
     expect(screen.getByTestId("button-upload-proof")).toBeDisabled();
-    await user.click(screen.getByTestId("button-skip-payment"));
-    expect(screen.getByText("Appeal Submitted!")).toBeInTheDocument();
-    expect(screen.getByText(/FOIA appeal has been received/i)).toBeInTheDocument();
-    expect(screen.queryByText(/proof of payment has been received/i)).not.toBeInTheDocument();
+    expect(screen.queryByTestId("button-skip-payment")).not.toBeInTheDocument();
+    await user.click(screen.getByTestId("button-close-appeal"));
+    expect(screen.queryByText("Appeal Submitted!")).not.toBeInTheDocument();
   });
 
-  it("submits a completed and stamped form uploaded by the applicant", async () => {
+  it("submits a completed form uploaded by the applicant", async () => {
     const user = userEvent.setup();
     setup();
     await user.click(screen.getByTestId("button-lodge-appeal-top"));
@@ -230,23 +229,23 @@ describe("AppealsPage", () => {
     fireEvent.change(screen.getByTestId("input-appeal-surname"), { target: { value: "Moyo" } });
     fireEvent.change(screen.getByTestId("input-appeal-email"), { target: { value: "tendai@example.com" } });
 
-    const stamped = new File(["form"], "stamped-appeal.pdf", { type: "application/pdf" });
-    await user.upload(screen.getByTestId("input-appeal-uploaded-form"), stamped);
+    const completed = new File(["form"], "completed-appeal.pdf", { type: "application/pdf" });
+    await user.upload(screen.getByTestId("input-appeal-uploaded-form"), completed);
 
     submitDetailsOnly();
     expect(await screen.findByTestId("appeal-review")).toBeInTheDocument();
-    expect(screen.getByTestId("review-appeal-uploaded-form")).toHaveTextContent("stamped-appeal.pdf");
+    expect(screen.getByTestId("review-appeal-uploaded-form")).toHaveTextContent("completed-appeal.pdf");
 
     await user.click(screen.getByTestId("button-confirm-appeal"));
     await waitFor(() => expect(submitAppeal).toHaveBeenCalledOnce());
     const payload = submitAppeal.mock.calls[0][0] as FormData;
     expect(payload.get("full_name")).toBe("Tendai Moyo");
     expect(payload.get("email")).toBe("tendai@example.com");
-    expect(payload.get("attachment")).toBe(stamped);
-    expect(String(payload.get("message"))).toContain("filled in, signed and stamped");
+    expect(payload.get("attachment")).toBe(completed);
+    expect(String(payload.get("message"))).toContain("filled in and signed");
   });
 
-  it("requires the stamped form when uploading a completed appeal", async () => {
+  it("requires the completed form when uploading a filled-in appeal", async () => {
     const user = userEvent.setup();
     setup();
     await user.click(screen.getByTestId("button-lodge-appeal-top"));
@@ -257,7 +256,7 @@ describe("AppealsPage", () => {
     fireEvent.change(screen.getByTestId("input-appeal-email"), { target: { value: "tendai@example.com" } });
 
     submitDetailsOnly();
-    expect(await screen.findByText("Please attach the FOIA Appeal Form you filled in and stamped.")).toBeInTheDocument();
+    expect(await screen.findByText("Please attach the FOIA form you filled in.")).toBeInTheDocument();
     expect(submitAppeal).not.toHaveBeenCalled();
   });
 
