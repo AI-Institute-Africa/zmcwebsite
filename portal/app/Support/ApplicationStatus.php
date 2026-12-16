@@ -118,4 +118,75 @@ class ApplicationStatus
         $g = self::group($status);
         return $g ? self::GROUPS[$g][2] : 'ri-information-line';
     }
+
+    /** Applicant-facing progress steps, in order. */
+    public const TRACK_STEPS = [
+        ['Submitted',        'ri-send-plane-line'],
+        ['Under review',     'ri-search-eye-line'],
+        ['Approval & fees',  'ri-bank-card-line'],
+        ['Card production',  'ri-printer-line'],
+        ['Issued',           'ri-medal-line'],
+    ];
+
+    /**
+     * Index into TRACK_STEPS the application is currently at, or -1 for a draft
+     * (not yet submitted). Returned-for-correction applications stay on the review
+     * step; use isReturned() to show the correction branch.
+     */
+    public static function stage(?string $status): int
+    {
+        $status = strtolower(trim((string) $status));
+        if ($status === '' || $status === Application::DRAFT) {
+            return -1;
+        }
+        // A plain "submitted" application is still waiting for its application fee.
+        if ($status === Application::SUBMITTED) {
+            return 0;
+        }
+        return match (self::group($status)) {
+            'submitted', 'review', 'returned' => 1,
+            'approved', 'payment'             => 2,
+            'production'                      => 3,
+            'issued'                          => 4,
+            default                           => 0,
+        };
+    }
+
+    public static function isReturned(?string $status): bool
+    {
+        return self::group($status) === 'returned';
+    }
+
+    public static function isClosed(?string $status): bool
+    {
+        return in_array(self::group($status), ['rejected', 'withdrawn'], true);
+    }
+
+    /** Statuses the applicant may still edit: not yet submitted, or sent back by ZMC. */
+    public static function applicantCanEdit(?string $status): bool
+    {
+        return self::stage($status) === -1 || self::isReturned($status);
+    }
+
+    /** One plain-language sentence telling the applicant what happens next. */
+    public static function nextStep(?string $status): string
+    {
+        $status = strtolower(trim((string) $status));
+        if ($status === Application::SUBMITTED) {
+            return 'Pay the application fee so ZMC can start reviewing your application.';
+        }
+        return match (self::group($status)) {
+            'draft'      => 'Finish the form and submit it. Your draft is saved as you go.',
+            'submitted'  => 'ZMC has your application and fee. An officer will pick it up for review.',
+            'review'     => 'ZMC is checking your details and documents. You do not need to do anything.',
+            'returned'   => 'ZMC asked for a correction. Fix the highlighted items and resubmit.',
+            'payment'    => 'Your application is approved. Pay the fee shown to move to card production.',
+            'approved'   => 'Your application is approved. ZMC is preparing your card.',
+            'production' => 'Your card is being produced. You will be told when it is ready.',
+            'issued'     => 'Done. Your accreditation is issued and your Digital ID is available.',
+            'rejected'   => 'This application was not approved. See the reason in your messages.',
+            'withdrawn'  => 'This application was withdrawn. You can start a new one at any time.',
+            default      => 'ZMC is processing your application.',
+        };
+    }
 }

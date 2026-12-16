@@ -1947,6 +1947,9 @@
 </style>
 <link rel="stylesheet" href="{{ asset('css/zmc-ux.css') }}?v={{ @filemtime(public_path('css/zmc-ux.css')) }}">
 <link rel="stylesheet" href="{{ asset('css/zmc-dark.css') }}?v={{ @filemtime(public_path('css/zmc-dark.css')) }}">
+@unless(request()->is('staff/*') || request()->routeIs('staff.*') || request()->is('admin/*') || request()->routeIs('admin.*'))
+<link rel="stylesheet" href="{{ asset('css/zmc-applicant.css') }}?v={{ @filemtime(public_path('css/zmc-applicant.css')) }}">
+@endunless
 <style id="zmc-uiux-2026">
   /* UI/UX quick wins (2026-11-19): visible scrollbars, readable type, focus rings, tabs */
   :root { --font-size-xs: 11px; --font-size-sm: 12px; --font-size-base: 14px; }
@@ -2278,6 +2281,9 @@
   </script>
   <script>window.ZMC_BADGES = @json($queue_badges ?? []);</script>
   <script defer src="{{ asset('js/zmc-ux.js') }}?v={{ @filemtime(public_path('js/zmc-ux.js')) }}"></script>
+  @unless($isStaffRoute ?? false)
+  <script defer src="{{ asset('js/zmc-wizard.js') }}?v={{ @filemtime(public_path('js/zmc-wizard.js')) }}"></script>
+  @endunless
   @stack('scripts')
   @if($formBuilderPreview ?? false)
     <script>

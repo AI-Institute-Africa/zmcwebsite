@@ -274,6 +274,8 @@
                 <span class="zd-pill {{ $pillClass }}">
                   {{ ucwords(str_replace('_',' ', $status ?: ($app->is_draft ? 'draft' : 'processing'))) }}
                 </span>
+                <div class="mt-2"><x-applicant.status-tracker :status="$status" :compact="true" /></div>
+                <div class="zd-muted zd-xs mt-1" style="max-width:320px;white-space:normal">{{ \App\Support\ApplicationStatus::nextStep($status) }}</div>
               </td>
               <td class="text-end">
                 <div class="zmc-action-strip">
