@@ -3,16 +3,9 @@
 @section('title', 'Notices & Events')
 
 @section('content')
-<div id="notices-page" class="zmc-dashboard-wrapper" style="font-family:'Roboto', sans-serif; color:#334155;">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <div>
-      <h1 class="fw-bold m-0" style="font-size:22px; color:#1e293b;">Notices & Events</h1>
-      <div class="text-muted mt-1" style="font-size:13px;">
-        <i class="ri-information-line me-1"></i>
-        Stay updated with the latest announcements from ZMC.
-      </div>
-    </div>
-  </div>
+<div id="notices-page" class="zmc-dashboard-wrapper">
+  <x-applicant.page-header title="Notices &amp; Events" subtitle="Stay updated with the latest announcements from ZMC." icon="ri-megaphone-line"
+    :crumbs="['Dashboard' => route('mediahouse.portal'), 'Notices & Events' => null]" />
 
   <div class="row g-3">
     <div class="col-12 col-lg-7">

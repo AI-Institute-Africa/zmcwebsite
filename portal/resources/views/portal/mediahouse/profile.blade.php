@@ -4,17 +4,15 @@
 @section('content')
 
 <div id="org-profile-page">
-  <div class="d-flex justify-content-between align-items-center mb-4">
-    <h1 class="fw-bold text-dark m-0" style="font-size:18px;">Organization Profile</h1>
-    <button class="btn btn-primary" id="editOrgProfileBtn">
-      <i class="ri-edit-line me-2"></i>Edit Profile
-    </button>
-  </div>
+  <x-applicant.page-header title="Organization Profile" subtitle="Maintain your organisation details." icon="ri-building-2-line"
+    :crumbs="['Dashboard' => route('mediahouse.portal'), 'Organization Profile' => null]">
+    <button class="btn btn-primary" id="editOrgProfileBtn"><i class="ri-edit-line me-2" aria-hidden="true"></i>Edit Profile</button>
+  </x-applicant.page-header>
 
   <div class="form-container">
     <div class="form-header" style="background: transparent !important; border-bottom: 1px solid #e2e8f0;">
       <h2 class="m-0" style="color: #334155;"><i class="ri-building-2-line me-2"></i>Registered Entity Information</h2>
-      <p class="mt-2" style="color: #64748b;">Maintain your organization details. (In production this should sync from your database.)</p>
+      <p class="mt-2" style="color: #64748b;">Maintain your organization details.</p>
     </div>
 
     <div class="form-steps-container">

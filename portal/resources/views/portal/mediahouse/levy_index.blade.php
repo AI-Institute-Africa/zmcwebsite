@@ -3,25 +3,12 @@
 @section('title', 'Annual Levy (AP6)')
 
 @section('content')
-<div style="font-family:'Roboto', sans-serif; color:#334155;">
-
-  <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
-    <div>
-      <h1 class="fw-bold m-0" style="font-size:22px; color:#1e293b;">Annual Levy Declarations (AP6)</h1>
-      <div class="text-muted mt-1" style="font-size:13px;">
-        <i class="ri-information-line me-1"></i>
-        Submit your annual levy declaration. The levy is calculated at 0.5% of gross annual turnover.
-      </div>
-    </div>
-    <div class="d-flex gap-2">
-      <a href="{{ route('mediahouse.portal') }}" class="btn btn-outline-secondary btn-sm px-3">
-        <i class="ri-arrow-left-line me-1"></i> Dashboard
-      </a>
-      <a href="{{ route('mediahouse.levy.create') }}" class="btn btn-dark btn-sm px-3">
-        <i class="ri-file-add-line me-1"></i> New AP6 Declaration
-      </a>
-    </div>
-  </div>
+<div>
+  <x-applicant.page-header title="Annual Levy Declarations (AP6)" icon="ri-percent-line"
+    :subtitle="'Submit your annual levy declaration. The levy is calculated at ' . rtrim(rtrim(number_format((float) config('fees.media_house.levy_rate', 0) * 100, 2), '0'), '.') . '% of gross annual turnover.'"
+    :crumbs="['Dashboard' => route('mediahouse.portal'), 'Annual Levy (AP6)' => null]">
+    <a href="{{ route('mediahouse.levy.create') }}" class="btn btn-dark btn-sm"><i class="ri-file-add-line me-1" aria-hidden="true"></i> New AP6 Declaration</a>
+  </x-applicant.page-header>
 
   <div class="row g-3 mb-4">
     <div class="col-6 col-lg-3">

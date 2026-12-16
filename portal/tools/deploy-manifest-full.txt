@@ -128,6 +128,7 @@ resources/views/auth/otp-verify.blade.php
 resources/views/auth/register.blade.php
 resources/views/auth/verify-email.blade.php
 resources/views/components/payment-form.blade.php
+resources/views/components/applicant/page-header.blade.php
 resources/views/emails/levy_payment_rejected.blade.php
 resources/views/emails/levy_payment_reminder.blade.php
 resources/views/emails/levy_payment_verified.blade.php
