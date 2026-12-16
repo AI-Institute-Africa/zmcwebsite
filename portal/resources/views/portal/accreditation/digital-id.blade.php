@@ -19,7 +19,7 @@
   .did-wm{position:absolute;right:calc(var(--u)*-4);bottom:calc(var(--u)*6);font-size:calc(var(--u)*26);font-weight:900;color:rgba(250,204,21,.18);letter-spacing:calc(var(--u)*1);transform:rotate(-12deg);pointer-events:none;white-space:nowrap}
   .did-head{position:relative;background:#111;color:#facc15;height:calc(var(--u)*12);display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*4)}
   .did-head strong{font-size:calc(var(--u)*3.3);letter-spacing:.06em;line-height:1.1}
-  .did-head small{display:block;font-size:calc(var(--u)*1.9);letter-spacing:.14em;color:#e5e7eb;font-weight:500;margin-top:calc(var(--u)*.5)}
+  .did-head .did-sub{display:block;font-size:calc(var(--u)*1.9);letter-spacing:.14em;color:#e5e7eb;font-weight:500;margin-top:calc(var(--u)*.5)}
   .did-status{font-size:calc(var(--u)*2.2);font-weight:800;padding:calc(var(--u)*.6) calc(var(--u)*2.2);border-radius:999px}
   .did-ok{background:#dcfce7;color:#166534}.did-bad{background:#fee2e2;color:#991b1b}
   .did-gold{position:absolute;left:0;right:0;top:calc(var(--u)*12);height:calc(var(--u)*1);background:linear-gradient(90deg,#b8860b,#facc15,#b8860b)}
@@ -37,13 +37,14 @@
   .did-dates div{font-size:calc(var(--u)*1.9);color:#64748b;text-transform:uppercase;letter-spacing:.06em}
   .did-dates b{display:block;font-size:calc(var(--u)*2.8);color:#0f172a;letter-spacing:0}
   .did-foot{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*6);background:#111;color:#facc15;display:flex;align-items:center;justify-content:space-between;padding:0 calc(var(--u)*4);font-size:calc(var(--u)*1.9);letter-spacing:.1em}
+  .did-foot span{font-size:inherit}
   .did-foot code{font-family:'Courier New',monospace;color:#fff;font-size:calc(var(--u)*2);letter-spacing:.12em}
   .did-micro{position:absolute;left:0;right:0;bottom:calc(var(--u)*6);height:calc(var(--u)*1.4);overflow:hidden;background:#facc15;color:#111;font-size:calc(var(--u)*1.05);line-height:calc(var(--u)*1.4);letter-spacing:.02em;white-space:nowrap;font-weight:700}
   /* back */
   .did-back-body{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*29);top:calc(var(--u)*15.5);display:flex}
   .did-back-text{flex:1;font-size:calc(var(--u)*2.2);line-height:1.45;color:#334155;min-width:0}
-  .did-back-text h4{font-size:calc(var(--u)*2.5);font-weight:800;margin:0 0 calc(var(--u)*.8);color:#0f172a;text-transform:uppercase;letter-spacing:.05em}
-  .did-back-text p{margin:0 0 calc(var(--u)*1.3)}
+  .did-back-text .did-back-title{font-size:calc(var(--u)*2.5);font-weight:800;margin:0 0 calc(var(--u)*.8);color:#0f172a;text-transform:uppercase;letter-spacing:.05em}
+  .did-back-text p{margin:0 0 calc(var(--u)*1.3);font-size:inherit}
   .did-holo{position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*30.5);width:calc(var(--u)*19);height:calc(var(--u)*8);border-radius:calc(var(--u)*1);background:linear-gradient(115deg,#fde68a,#a7f3d0,#bfdbfe,#fbcfe8,#fde68a);background-size:200% 100%;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*1.7);font-weight:900;color:rgba(15,23,42,.65);letter-spacing:.1em;text-align:center;line-height:1.2;border:calc(var(--u)*.25) solid rgba(15,23,42,.25)}
   .did-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
   .did-actions .btn{min-height:44px;display:inline-flex;align-items:center;gap:6px}
@@ -83,9 +84,9 @@
       <div class="did-side">
         <p class="did-label no-print">Front</p>
         <div class="did-face" id="didFront" data-name="front">
-          <div class="did-guil"></div><div class="did-wm" aria-hidden="true">ZMC</div>
+          <div class="did-guil"></div><div class="did-wm" aria-hidden="true" data-zmc-nocg>ZMC</div>
           <div class="did-head">
-            <div><strong>ZIMBABWE MEDIA COMMISSION</strong><small>MEDIA PRACTITIONER ACCREDITATION</small></div>
+            <div><strong>ZIMBABWE MEDIA COMMISSION</strong><span class="did-sub">MEDIA PRACTITIONER ACCREDITATION</span></div>
             <span class="did-status {{ $card['expired'] ? 'did-bad' : 'did-ok' }}">{{ $card['expired'] ? 'EXPIRED' : 'VALID' }}</span>
           </div>
           <div class="did-gold"></div>
@@ -96,7 +97,7 @@
               <div class="did-photo" aria-hidden="true">{{ $card['initials'] }}</div>
             @endif
             <div class="did-info">
-              <h2 class="did-name">{{ $card['name'] }}</h2>
+              <div class="did-name">{{ $card['name'] }}</div>
               <div class="did-role">{{ $card['designation'] }}@if($card['medium']) &middot; {{ $card['medium'] }}@endif</div>
               @if($card['organisation'])<div class="did-line">{{ $card['organisation'] }}</div>@endif
               <div class="did-line">Accreditation No: <b class="did-num">{{ $card['number'] }}</b></div>
@@ -117,14 +118,14 @@
       <div class="did-side">
         <p class="did-label no-print">Back</p>
         <div class="did-face" id="didBack" data-name="back">
-          <div class="did-guil"></div><div class="did-wm" aria-hidden="true">ZMC</div>
+          <div class="did-guil"></div><div class="did-wm" aria-hidden="true" data-zmc-nocg>ZMC</div>
           <div class="did-head">
-            <div><strong>ZIMBABWE MEDIA COMMISSION</strong><small>MEDIA PRACTITIONER ACCREDITATION</small></div>
+            <div><strong>ZIMBABWE MEDIA COMMISSION</strong><span class="did-sub">MEDIA PRACTITIONER ACCREDITATION</span></div>
           </div>
           <div class="did-gold"></div>
           <div class="did-back-body">
             <div class="did-back-text">
-              <h4>Conditions</h4>
+              <div class="did-back-title">Conditions</div>
               <p>Property of the Zimbabwe Media Commission. Valid only for the named holder until the expiry date shown. Carry it while on duty and show it on request. Alteration or misuse is an offence.</p>
               <p><b>If found, return to:</b><br>{{ config('organization.registered_address') }}</p>
               <p>Verify: <b>{{ preg_replace('#^https?://#', '', \App\Support\WebsiteContent::websiteUrl('verify-accreditation')) }}</b></p>
