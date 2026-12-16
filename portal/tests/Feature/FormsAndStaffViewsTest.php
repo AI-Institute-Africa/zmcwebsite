@@ -19,11 +19,11 @@ class FormsAndStaffViewsTest extends TestCase
         $this->makeRecord($user);
 
         $new = $this->actingAs($user)->get('/portal/accreditation/new')->assertOk();
-        foreach (['Place and Country of Birth', 'Previous Media Card No.', 'Highest Academic Qualifications', 'Have you ever been convicted of a crime?',
-                  'Telephone in Zimbabwe', 'Editor/Publisher', 'Letters of Accreditation', 'Online Work Links', 'Type of accreditation sought'] as $text) {
+        foreach (['Place and Country of Birth', 'Highest Academic Qualifications', 'Have you ever been convicted of a crime?',
+                  'Telephone in Zimbabwe', 'Editor/Publisher', 'Reference Letter / Testimonial Letter', 'Online Work Links', 'Type of accreditation sought'] as $text) {
             $new->assertSee($text, false);
         }
-        $new->assertDontSee('Driver', false)->assertDontSee('past_work_link_desc', false);
+        $new->assertDontSee('Letters of Accreditation', false)->assertDontSee('Driver', false)->assertDontSee('past_work_link_desc', false);
 
         $this->actingAs($user)->get('/portal/accreditation/renewal')->assertOk()->assertSee('Contact person');
         $this->actingAs($user)->get('/portal/accreditation/replacement')->assertOk();

@@ -668,7 +668,7 @@ class AccreditationPortalController extends Controller
             }
         }
 
-        foreach (['past_work_samples' => 'past_work_sample_', 'accreditation_letters' => 'accreditation_letter_'] as $sampleField => $sampleDocPrefix) {
+        foreach (['past_work_samples' => 'past_work_sample_'] as $sampleField => $sampleDocPrefix) {
           if ($request->hasFile($sampleField)) {
             $samples = $request->file($sampleField);
             if (is_array($samples)) {
@@ -816,8 +816,6 @@ class AccreditationPortalController extends Controller
             // Past work evidence: documents, images, audio and video
             'past_work_samples'     => 'nullable|array|max:10',
             'past_work_samples.*'   => 'file|extensions:' . $anyExt . '|max:' . $maxMediaKb,
-            'accreditation_letters'   => 'nullable|array|max:5',
-            'accreditation_letters.*' => 'file|extensions:' . $docImg . '|max:' . $maxKb,
         ]);
 
         // Decode form_data safely

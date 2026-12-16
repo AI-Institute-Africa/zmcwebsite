@@ -1282,19 +1282,6 @@
             </div>
           </div>
 
-          <div class="af-subhead"><i class="ri-mail-line"></i> Letters of Accreditation</div>
-          <div class="af-row single">
-            <div class="af-field">
-              <div class="upload-area af-upload">
-                <div class="af-upload-icon"><i class="ri-file-paper-2-line"></i></div>
-                <h5>Upload Letters of Accreditation</h5>
-                <p>PDF / DOC / DOCX / JPG / PNG &mdash; Max {{ (int) (config('portal.uploads.max_kb') / 1024) }}MB each</p>
-                <input type="file" name="accreditation_letters[]" id="accreditation_letters" accept=".pdf,.doc,.docx,.jpg,.jpeg,.png,.webp" multiple style="display:none;">
-                <label for="accreditation_letters" class="af-btn af-btn-ink af-btn-sm">Choose Files</label>
-              </div>
-              <div id="accreditationLettersList" class="uploaded-files-list mt-2"></div>
-            </div>
-          </div>
         </div>
 
         {{-- ===================== CUSTOM FIELDS (Injected by IT Admin) ===================== --}}
@@ -1393,10 +1380,10 @@
             </div>
 
             <div class="af-field freelancer-only" style="display:none;">
-              <label class="af-lbl required">Reference Letter / Affidavit (Freelancer)</label>
+              <label class="af-lbl required">Reference Letter / Testimonial Letter</label>
               <div class="upload-area af-upload">
                 <div class="af-upload-icon"><i class="ri-file-paper-2-line"></i></div>
-                <h5>Upload Reference / Testimonial / Affidavit</h5>
+                <h5>Upload Reference Letter / Testimonial Letter</h5>
                 <p>Required for Freelancers</p>
                 <input type="file" name="reference_letter" id="ref_letter" accept=".pdf,.jpg,.jpeg,.png" style="display:none;">
                 <label for="ref_letter" class="af-btn af-btn-ink af-btn-sm">Choose File</label>
@@ -2900,6 +2887,7 @@
     // ===== Camera capture =====
     let ap3Stream = null;
     let ap3CapturedBlob = null;
+    let ap3PreviewUrl = null;
 
     async function startCamera(){
       const video = document.getElementById('ap3CamVideo');
@@ -2907,7 +2895,25 @@
 
       try {
         ap3Stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user' }, audio: false });
+        video.muted = true;
         video.srcObject = ap3Stream;
+        try { await video.play(); } catch (e) { /* autoplay may resolve on the first frame */ }
+        // Wait briefly for the first frame so Capture does not draw a blank canvas.
+        if (!video.videoWidth) {
+          await new Promise(resolve => {
+            let done = false;
+            const finish = () => {
+              if (done) return;
+              done = true;
+              video.removeEventListener('loadedmetadata', finish);
+              video.removeEventListener('playing', finish);
+              resolve();
+            };
+            video.addEventListener('loadedmetadata', finish);
+            video.addEventListener('playing', finish);
+            setTimeout(finish, 4000);
+          });
+        }
       } catch (e) {
         alert('Camera access failed. Please allow camera permission or upload a photo instead.');
         throw e;
@@ -3108,17 +3114,26 @@
     });
 
     captureBtn?.addEventListener('click', () => {
-      const w = video.videoWidth || 640;
-      const h = video.videoHeight || 480;
+      const w = video.videoWidth;
+      const h = video.videoHeight;
+      if (!w || !h) {
+        alert('The camera is still starting. Wait a moment, then press Capture again.');
+        return;
+      }
       canvas.width = w;
       canvas.height = h;
       const ctx = canvas.getContext('2d');
       ctx.drawImage(video, 0, 0, w, h);
 
       canvas.toBlob((blob) => {
-        if (!blob) return;
+        if (!blob) {
+          alert('Could not capture the photo. Please retake.');
+          return;
+        }
         ap3CapturedBlob = blob;
-        previewImg.src = URL.createObjectURL(blob);
+        if (ap3PreviewUrl) URL.revokeObjectURL(ap3PreviewUrl);
+        ap3PreviewUrl = URL.createObjectURL(blob);
+        previewImg.src = ap3PreviewUrl;
         previewWrap.style.display = '';
         retakeBtn.style.display = '';
         captureBtn.style.display = 'none';
@@ -3130,6 +3145,8 @@
       retakeBtn.style.display = 'none';
       captureBtn.style.display = '';
       ap3CapturedBlob = null;
+      if (ap3PreviewUrl) { URL.revokeObjectURL(ap3PreviewUrl); ap3PreviewUrl = null; }
+      previewImg.removeAttribute('src');
     });
 
     useBtn?.addEventListener('click', () => {
