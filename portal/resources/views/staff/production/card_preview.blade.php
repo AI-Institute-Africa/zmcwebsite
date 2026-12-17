@@ -290,6 +290,7 @@
                 <div class="nb-top">
                   <div class="nb-brand">ZIMBABWE <span>MEDIA</span><br>COMMISSION</div>
                   <div class="nb-tagline">ZMC - promoting ethical and<br>professional conduct by all media practitioner</div>
+                  <div class="nb-type">{{ $isForeign ? 'FOREIGN MEDIA' : 'LOCAL MEDIA' }}</div>
                 </div>
                 <div class="nb-body-wrap">
                   <div class="nb-copy">
@@ -675,9 +676,9 @@
     background: url('{{ asset($isForeign ? 'card_foreign_2027.jpg' : 'card_local_2027.jpg') }}') center center / 100% 100% no-repeat !important;
   }
   .zmc-tpl-front .tpl-serial { display: none; }
-  .zmc-tpl-front .tpl-photo { left: 4.5%; right: auto; top: 53%; width: 22%; height: 38%; border: 1px solid rgba(0,0,0,.22); border-radius: 2px; box-shadow: none; }
-  .zmc-tpl-front .tpl-details { left: 29%; right: 4%; bottom: 22%; width: 66%; color: #111; text-shadow: none; }
-  .zmc-tpl-front .tpl-row { font-size: 12px; line-height: 1.2; margin-bottom: 3px; }
+  .zmc-tpl-front .tpl-photo { left: 4.5%; right: auto; top: 42.5%; width: 21.5%; height: 38%; border: 1px solid rgba(0,0,0,.32); border-radius: 4px; box-shadow: 0 3px 7px rgba(0,0,0,.12); }
+  .zmc-tpl-front .tpl-details { left: 28.5%; right: 4%; bottom: 20.5%; width: 66%; color: #111; text-shadow: none; background: rgba(255,255,255,.82); border-radius: 4px; padding: 4px 5px; }
+  .zmc-tpl-front .tpl-row { font-size: 12px; line-height: 1.16; margin-bottom: 2px; }
   .zmc-tpl-front .tpl-lbl { min-width: 58px; color: #111; }
   .zmc-tpl-front .tpl-val { color: #111; }
   .zmc-tpl-front .tpl-name-row .tpl-val { font-size: 12px; }
@@ -1058,6 +1059,14 @@
     max-width: 205px; text-align: right; color: #f4cd44;
     font-size: 10px; line-height: 1.14; font-weight: 800;
   }
+  .zmc-new-back .nb-type {
+    position: absolute; left: 22px; bottom: 7px;
+    color: #fff; background: #12335b; border: 1px solid #e0b500;
+    border-radius: 5px; padding: 3px 9px;
+    font-size: 8px; line-height: 1; font-weight: 900;
+    letter-spacing: .8px;
+  }
+  .zmc-new-back.is-foreign .nb-type { background: #1f6f43; }
   .zmc-new-back .nb-body-wrap {
     position: relative; height: 72%; padding: 10px 22px 8px;
   }

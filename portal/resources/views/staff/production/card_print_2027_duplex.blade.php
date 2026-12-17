@@ -28,21 +28,23 @@
     .card-page{position:relative;width:85.6mm;height:53.98mm;min-width:85.6mm;min-height:53.98mm;overflow:hidden;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;background:#fff}
     .card-page:last-child{page-break-after:avoid;break-after:auto}
     .card-front{background:url('{{ $bgImage }}') center center/100% 100% no-repeat}
-    .front-photo{position:absolute;left:4.5%;top:43%;width:22%;height:38%;background:#fff;border:0.3mm solid rgba(0,0,0,.2);overflow:hidden;z-index:3}
+    .front-photo{position:absolute;left:4.5%;top:42.5%;width:21.5%;height:38%;background:#fff;border:0.3mm solid rgba(0,0,0,.32);border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 1mm 2mm rgba(0,0,0,.12)}
     .front-photo img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
     .photo-placeholder{height:100%;display:flex;align-items:center;justify-content:center;font-size:2.2mm;color:#777;font-weight:700;text-align:center}
-    .front-details{position:absolute;left:29%;bottom:22%;width:66%;color:#101010;z-index:3;font-size:2.45mm;line-height:1.18;font-weight:700}
-    .front-row{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:1.15mm}
+    .front-details{position:absolute;left:28.5%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-size:2.35mm;line-height:1.16;font-weight:700;background:rgba(255,255,255,.82);border-radius:1mm;padding:1mm 1.2mm}
+    .front-row{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:.85mm}
     .front-label{min-width:14mm;font-weight:900}
-    .front-value{font-weight:800;max-width:37mm;overflow:hidden;text-overflow:ellipsis}
-    .front-row.name .front-value{font-size:2.6mm}
-    .front-valid{margin-top:.5mm;font-size:2.25mm;font-weight:800;white-space:nowrap}
+    .front-value{font-weight:800;max-width:43mm;overflow:hidden;text-overflow:ellipsis}
+    .front-row.name .front-value{font-size:2.55mm}
+    .front-valid{margin-top:.3mm;font-size:2.15mm;font-weight:800;white-space:nowrap}
     .front-valid strong{font-weight:900}
     /* Keep the accreditation number clear of the LOCAL/FOREIGN MEDIA badge. */
     .front-serial{position:absolute;left:45%;right:auto;bottom:4.7%;color:#111;font-size:2.15mm;font-weight:900;letter-spacing:.12mm;z-index:4;text-shadow:none;white-space:nowrap}
 
     .card-back{background:#f7fafc;border:0.35mm solid #12335b;padding:0}
-    .back-top{height:15mm;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:2.4mm 5mm 2.1mm 5mm;border-bottom:1mm solid #e0b500}
+    .back-top{position:relative;height:15mm;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:2.4mm 5mm 2.1mm 5mm;border-bottom:1mm solid #e0b500}
+    .back-top.is-foreign{border-bottom-color:#1f6f43}
+    .back-type{position:absolute;left:5mm;bottom:1.4mm;color:#fff;background:{{ $isForeign ? '#1f6f43' : '#12335b' }};border:0.25mm solid #e0b500;border-radius:1.2mm;padding:.6mm 2.2mm;font-size:2.15mm;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:.25mm}
     .back-brand{font-size:4.2mm;line-height:1.08;font-weight:900;letter-spacing:.2mm;white-space:nowrap}.back-brand span{color:#f1c40f;font-size:inherit;line-height:inherit;font-weight:inherit;letter-spacing:inherit}
     .back-tagline{max-width:43mm;text-align:right;color:#f4cd44;font-size:2.35mm;line-height:1.12;font-weight:800}
     .back-body{position:relative;height:38.6mm;padding:3.6mm 5mm;color:#16345b}
@@ -71,7 +73,7 @@
       <div class="front-serial">{{ $cardNumber }}</div>
     </div>
     <div class="card-page card-back">
-      <div class="back-top"><div class="back-brand">ZIMBABWE <span>MEDIA</span><br>COMMISSION</div><div class="back-tagline">ZMC - promoting ethical and professional conduct<br>by all media practitioner</div></div>
+      <div class="back-top {{ $isForeign ? 'is-foreign' : 'is-local' }}"><div class="back-brand">ZIMBABWE <span>MEDIA</span><br>COMMISSION</div><div class="back-tagline">ZMC - promoting ethical and professional conduct<br>by all media practitioner</div><div class="back-type">{{ $isForeign ? 'FOREIGN MEDIA' : 'LOCAL MEDIA' }}</div></div>
       <div class="back-body">
         <div class="back-copy"><p>{{ config('organization.registered_address') }}</p><p>Tel: {{ config('organization.public_phone', '253509/10 or 253572/5/6') }}</p><p>Fax: 253639</p><p>Email: info@zmc.org.zw</p></div>
         <div class="back-legal"><div class="concern">To Whom it May Concern</div><p>The holder of this card is accredited with the Zimbabwe Media Commission for the duration shown. Please accord him/her every assistance in the discharge of his/her duties.</p></div>

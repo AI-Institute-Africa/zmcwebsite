@@ -115,6 +115,8 @@ database/migrations/2026_12_16_000001_add_correction_fields_to_applications.php
 database/migrations/2026_12_16_000002_add_case_ownership_signature_and_response_fields.php
 database/migrations/2026_12_17_000001_add_media_house_email_markers_to_applications.php
 public/apple-touch-icon.png
+public/card_foreign_2027.jpg
+public/card_local_2027.jpg
 public/css/zmc-dark.css
 public/css/zmc-ux.css
 public/favicon-32.png
@@ -436,6 +438,7 @@ resources/views/staff/pr/subscribers.blade.php
 resources/views/staff/pr/website_people.blade.php
 resources/views/staff/pr/website_settings.blade.php
 resources/views/staff/production/card_preview.blade.php
+resources/views/staff/production/card_print_2027_duplex.blade.php
 resources/views/staff/production/certificate_mass_media_dust_pink.blade.php
 resources/views/staff/production/certificate_preview.blade.php
 resources/views/staff/production/dashboard.blade.php
