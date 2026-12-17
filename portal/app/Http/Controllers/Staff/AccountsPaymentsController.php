@@ -207,11 +207,57 @@ class AccountsPaymentsController extends Controller
 
             $this->logPaymentAction($payment, 'reversed', $oldStatus, 'reversed', $request->reason);
 
-            // If it was linked to an application that was confirmed, maybe move it back?
-            // This depends on business logic.
+            // Put the application back in front of Accounts when this was the
+            // only paid record and production has not generated anything yet.
+            // This is what lets Accounts see and revert an auto-approved
+            // PayNow payment.
+            $application = $payment->application;
+            if (!$application) {
+                return;
+            }
+
+            $otherPaid = Payment::where('application_id', $application->id)
+                ->where('id', '!=', $payment->id)
+                ->where('status', 'paid')
+                ->exists();
+
+            $reversibleStatuses = [
+                Application::PRODUCTION_QUEUE,
+                Application::PAID_CONFIRMED,
+                Application::PAYMENT_VERIFIED,
+                Application::REGISTRAR_APPROVED,
+                Application::REGISTRAR_APPROVED_PENDING_REG_FEE,
+                Application::AWAITING_REG_FEE,
+                Application::REG_FEE_PROOF_UPLOADED,
+                Application::PENDING_ACCOUNTS_FROM_REGISTRAR,
+                Application::ACCOUNTS_REVIEW,
+                Application::AWAITING_ACCOUNTS_VERIFICATION,
+            ];
+
+            if ($otherPaid || !in_array($application->status, $reversibleStatuses, true)) {
+                return;
+            }
+
+            $from = $application->status;
+            $application->update([
+                'status' => Application::ACCOUNTS_REVIEW,
+                'current_stage' => 'accounts_verification',
+                'payment_status' => 'rejected',
+                'locked_at' => null,
+                'locked_by' => null,
+                'last_action_at' => now(),
+                'last_action_by' => Auth::id(),
+            ]);
+
+            ActivityLogger::log('accounts_payment_reversed', $application, $from, Application::ACCOUNTS_REVIEW, [
+                'payment_id' => $payment->id,
+                'reason' => $request->reason,
+                'actor_role' => 'accounts_payments',
+                'actor_user_id' => Auth::id(),
+            ]);
         });
 
-        return back()->with('success', 'Payment reversed.');
+        return back()->with('success', 'Payment reversed and the application returned to Accounts review.');
     }
 
     public function initiateRefund(Request $request, Payment $payment)

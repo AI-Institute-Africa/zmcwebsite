@@ -24,19 +24,13 @@ class RoleMiddleware
             $allowedRoles = array_merge($allowedRoles, explode('|', $role));
         }
 
-        $userRole = $user->role;
-        $sessionRole = session('active_staff_role');
+        // Only the role the user actually logged in with (active session role)
+        // grants access. Having extra Spatie roles on the same email/account
+        // must not open every dashboard.
+        $sessionRole = session('active_staff_role') ?: $user->role;
 
-        // Check direct role field
-        if (in_array($userRole, $allowedRoles, true) || in_array($sessionRole, $allowedRoles, true)) {
+        if ($sessionRole && in_array($sessionRole, $allowedRoles, true)) {
             return $next($request);
-        }
-
-        // Check Spatie roles if HasRoles trait is used
-        if (method_exists($user, 'hasAnyRole')) {
-            if ($user->hasAnyRole($allowedRoles)) {
-                return $next($request);
-            }
         }
 
         abort(403, 'USER DOES NOT HAVE THE RIGHT ROLES.');

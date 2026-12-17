@@ -45,8 +45,10 @@ return Application::configure(basePath: dirname(__DIR__))
         });
         
         $middleware->alias([
-            // ✅ Correct Spatie namespaces
-            'role' => \Spatie\Permission\Middleware\RoleMiddleware::class,
+            // Use the active logged-in staff role, not every Spatie role on
+            // the account. A user with several roles must not see all
+            // dashboards at once.
+            'role' => \App\Http\Middleware\RoleMiddleware::class,
             'permission' => \Spatie\Permission\Middleware\PermissionMiddleware::class,
 
             // Sanctum token abilities used by the PR API routes.

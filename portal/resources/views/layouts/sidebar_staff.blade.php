@@ -963,14 +963,9 @@
       </li>
     @endif
 
-    {{-- Let staff switch only between dashboards assigned to their account. --}}
-    @if(!$user?->hasRole('super_admin') && count($user?->getRoleNames() ?? []) > 1)
-      <li class="{{ request()->routeIs('staff.roles.switch') ? 'active' : '' }}">
-        <a href="{{ route('staff.roles.switch') }}">
-          <i class="ri-shuffle-line"></i> <span>Switch Dashboard</span>
-        </a>
-      </li>
-    @endif
+    {{-- Dashboards are fixed to the role used at login. Switching is not
+         offered from the sidebar so one account cannot browse every dashboard
+         its email happens to have rights to. --}}
   </ul>
 
   <div class="sidebar-user">

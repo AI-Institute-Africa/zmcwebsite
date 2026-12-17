@@ -109,6 +109,11 @@ class RoleSelectController extends Controller
         abort_unless($user, 401);
 
         $data = $request->validate(['role' => ['required', 'string', 'max:64']]);
+        abort_if(
+            $request->session()->has('active_staff_role'),
+            403,
+            'Dashboard switching is disabled. Sign out and sign in with the role you need.'
+        );
         abort_unless($user->hasRole($data['role']), 403, 'That dashboard is not assigned to your account.');
         abort_if($user->hasRole('super_admin') && $data['role'] !== 'super_admin', 403, 'Super Admin cannot switch into another staff role.');
 

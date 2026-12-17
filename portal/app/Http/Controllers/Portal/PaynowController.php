@@ -413,7 +413,19 @@ class PaynowController extends Controller
     {
         $registrarAlreadyApproved = !empty($application->registrar_reviewed_at) || !empty($application->registrar_reviewed_by);
 
-        if ($application->status === Application::REGISTRAR_APPROVED
+        // Registration fee paid after the Registrar set the category. PayNow has
+        // already verified the amount, so no second Accounts approval is needed.
+        $isRegistrationFeeStage = in_array($application->status, [
+                Application::REGISTRAR_APPROVED_PENDING_REG_FEE,
+                Application::AWAITING_REG_FEE,
+                Application::REG_FEE_PROOF_UPLOADED,
+                Application::PENDING_ACCOUNTS_FROM_REGISTRAR,
+            ], true)
+            || $application->current_stage === 'accounts_verification_reg_fee'
+            || ($application->application_type === 'registration' && $registrarAlreadyApproved);
+
+        if ($isRegistrationFeeStage
+            || $application->status === Application::REGISTRAR_APPROVED
             || ($registrarAlreadyApproved && in_array($application->status, [
                 Application::ACCOUNTS_REVIEW,
                 Application::AWAITING_ACCOUNTS_VERIFICATION,
@@ -428,7 +440,16 @@ class PaynowController extends Controller
             ];
         }
 
-        if (in_array($application->status, [Application::APPROVED_AWAITING_PAYMENT, Application::AWAITING_ACCOUNTS_VERIFICATION])) {
+        // The initial application fee: put the file in the officer pool rather
+        // than skipping review.
+        if ($application->status === Application::AWAITING_ACCOUNTS_VERIFICATION && !$application->approved_at) {
+            return [
+                'status' => Application::SUBMITTED,
+                'current_stage' => 'officer_queue',
+            ];
+        }
+
+        if ($application->status === Application::APPROVED_AWAITING_PAYMENT) {
             return ['status' => Application::PAID_CONFIRMED];
         }
 
