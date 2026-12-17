@@ -52,6 +52,19 @@ class AutomationAndChecksTest extends TestCase
         $this->assertSame(6, Application::whereIn('applicant_user_id', array_map(fn ($c) => $c[0]->id, $cases))->where('request_type', 'renewal')->count());
     }
 
+    public function test_expiry_reminder_is_signed_by_the_right_desk(): void
+    {
+        $user = $this->makeUser();
+
+        $accreditation = (new ExpiryReminderNotification('Accreditation', 'J1911370126P', '2026-12-31', 14))->toMail($user);
+        $this->assertStringContainsString('Accreditation desk', $accreditation->salutation);
+        $this->assertStringNotContainsString('Registration desk', $accreditation->salutation);
+
+        $registration = (new ExpiryReminderNotification('Registration', 'REG-001', '2026-12-31', 14))->toMail($user);
+        $this->assertStringContainsString('Registration desk', $registration->salutation);
+        $this->assertStringNotContainsString('Accreditation desk', $registration->salutation);
+    }
+
     public function test_auto_drafts_are_prefilled_and_flagged(): void
     {
         $holder = $this->makeUser();
