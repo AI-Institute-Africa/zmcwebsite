@@ -17,11 +17,13 @@ class AppealCommunication extends Model
         'delivery_status',
         'sent_at',
         'attachments',
+        'signature',
     ];
 
     protected $casts = [
         'sent_at' => 'datetime',
         'attachments' => 'array',
+        'signature' => 'array',
     ];
 
     public function complaint()

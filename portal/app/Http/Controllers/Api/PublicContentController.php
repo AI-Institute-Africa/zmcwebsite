@@ -358,6 +358,8 @@ class PublicContentController extends Controller
         } catch (\Throwable $mailException) {
             report($mailException);
         }
+
+        \App\Support\CaseNotifier::notifyStaffReceived($appeal);
         }
 
         return $this->appealSubmissionResponse($appeal, 201);
@@ -551,6 +553,8 @@ class PublicContentController extends Controller
 
         $reference = 'COMP-' . now()->format('Ymd') . '-' . str_pad($complaint->id, 6, '0', STR_PAD_LEFT);
         $complaint->update(['reference_number' => $reference]);
+
+        \App\Support\CaseNotifier::notifyStaffReceived($complaint);
 
         try {
             $contactEmail = 'info@zmc.org.zw';

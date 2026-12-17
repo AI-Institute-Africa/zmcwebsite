@@ -5,11 +5,17 @@ namespace App\Http\Controllers\Staff\Appeals;
 use App\Http\Controllers\Controller;
 use App\Models\Complaint;
 use App\Models\User;
+use App\Support\CaseNotifier;
+use App\Support\CaseSignature;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 
 class AppealController extends Controller
 {
+    private const CLAIM_ROLES = ['public_info_compliance'];
+    private const ADMIN_ROLES = ['super_admin', 'director'];
+
     public function __construct()
     {
         $this->middleware(['auth', 'role:public_info_compliance|super_admin|director']);
@@ -45,17 +51,22 @@ class AppealController extends Controller
         return view('staff.appeals.index', compact('appeals'));
     }
 
-    public function show(Complaint $appeal)
+    public function show(Request $request, Complaint $appeal)
     {
         if ($appeal->type !== 'appeal') {
             abort(404, 'Not a FOIA appeal');
         }
 
-        $appeal->load(['category', 'handler', 'communications.sender', 'appealPayments']);
-        
-        $officers = User::role('public_info_compliance')->get();
+        // First eligible officer to open the appeal claims it; nobody can be
+        // assigned in their place afterwards.
+        $user = $request->user();
+        if (!$appeal->handled_by && $user->hasAnyRole(self::CLAIM_ROLES)) {
+            $appeal->claimBy($user);
+        }
 
-        return view('staff.appeals.show', compact('appeal', 'officers'));
+        $appeal->load(['category', 'handler', 'communications.sender', 'appealPayments']);
+
+        return view('staff.appeals.show', compact('appeal'));
     }
 
     public function updateStatus(Request $request, Complaint $appeal)
@@ -63,6 +74,7 @@ class AppealController extends Controller
         if ($appeal->type !== 'appeal') {
             return back()->with('error', 'Invalid request.');
         }
+        abort_unless($this->canManage($appeal, $request->user()), 403, 'This appeal is being handled by another officer.');
 
         $validated = $request->validate([
             'status' => 'required|in:open,in_progress,under_review,awaiting_information,response_sent,resolved,rejected,closed',
@@ -70,7 +82,9 @@ class AppealController extends Controller
 
         $oldStatus = $appeal->status;
         $appeal->update([
-            'status' => $validated['status']
+            'status' => $validated['status'],
+            'handled_at' => in_array($validated['status'], ['response_sent', 'resolved', 'rejected', 'closed'], true)
+                ? ($appeal->handled_at ?: now()) : $appeal->handled_at,
         ]);
 
         \App\Support\AuditTrail::log('appeal_status_changed', $appeal, [
@@ -81,39 +95,13 @@ class AppealController extends Controller
             'new_status' => $validated['status']
         ]);
 
-        return back()->with('success', 'Appeal status updated successfully.');
-    }
-
-    public function assignOfficer(Request $request, Complaint $appeal)
-    {
-        if ($appeal->type !== 'appeal') {
-            return back()->with('error', 'Invalid request.');
+        // Automated "reviewed" message to the submitter.
+        if (in_array($oldStatus, ['open', 'pending_payment', 'paid'], true)
+            && in_array($validated['status'], ['in_progress', 'under_review'], true)) {
+            CaseNotifier::emailReviewed($appeal->fresh());
         }
 
-        $validated = $request->validate([
-            'officer_id' => [
-                'nullable',
-                function ($attribute, $value, $fail) {
-                    if ($value && !User::role('public_info_compliance')->whereKey($value)->exists()) {
-                        $fail('The selected user is not an appeals officer.');
-                    }
-                },
-            ],
-        ]);
-
-        $previousOfficerId = $appeal->handled_by;
-        $appeal->update([
-            'handled_by' => $validated['officer_id']
-        ]);
-
-        \App\Support\AuditTrail::log('appeal_officer_assigned', $appeal, [
-            'appeal_id' => $appeal->id,
-            'reference' => $appeal->reference_number,
-            'old_value' => ['handled_by' => $previousOfficerId],
-            'new_value' => ['handled_by' => $validated['officer_id']],
-        ]);
-
-        return back()->with('success', 'Officer assigned successfully.');
+        return back()->with('success', 'Appeal status updated successfully.');
     }
 
     public function addNote(Request $request, Complaint $appeal)
@@ -121,6 +109,7 @@ class AppealController extends Controller
         if ($appeal->type !== 'appeal') {
             return back()->with('error', 'Invalid request.');
         }
+        abort_unless($this->canManage($appeal, $request->user()), 403, 'This appeal is being handled by another officer.');
 
         $validated = $request->validate([
             'internal_notes' => 'required|string|max:10000',
@@ -138,5 +127,46 @@ class AppealController extends Controller
         ]);
 
         return back()->with('success', 'Internal notes updated.');
+    }
+
+    /** Download the submitted appeal form as a PDF. */
+    public function pdf(Request $request, Complaint $appeal)
+    {
+        abort_unless($appeal->type === 'appeal', 404);
+        abort_unless($this->canManage($appeal, $request->user()), 403);
+
+        $owner = $appeal->handler;
+        $pdf = Pdf::loadView('staff.appeals.appeal_pdf', [
+            'appeal' => $appeal,
+            'owner' => $owner,
+            'signature' => CaseSignature::imageDataUri($owner?->signature_path),
+            'logo' => $this->logoDataUri(),
+        ])->setPaper('a4');
+
+        return $pdf->download('appeal-' . $this->safeFilename($appeal->reference()) . '.pdf');
+    }
+
+    private function canManage(Complaint $appeal, ?User $user): bool
+    {
+        if (!$user) return false;
+        if ($appeal->isOwnedBy($user)) return true;
+        if (!$appeal->handled_by) return $user->hasAnyRole(array_merge(self::CLAIM_ROLES, self::ADMIN_ROLES));
+
+        return $user->hasAnyRole(self::ADMIN_ROLES);
+    }
+
+    private function logoDataUri(): ?string
+    {
+        $path = public_path('zmc_logo.png');
+        if (!is_file($path)) {
+            $path = public_path('images/zmc_logo.png');
+        }
+
+        return is_file($path) ? 'data:image/png;base64,' . base64_encode(file_get_contents($path)) : null;
+    }
+
+    private function safeFilename(string $reference): string
+    {
+        return trim((string) preg_replace('/[^A-Za-z0-9\-_.]+/', '-', $reference), '-');
     }
 }

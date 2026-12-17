@@ -43,6 +43,8 @@ class ComplaintsController extends Controller
         $reference = 'COMP-' . now()->format('Ymd') . '-' . str_pad($complaint->id, 6, '0', STR_PAD_LEFT);
         $complaint->update(['reference_number' => $reference]);
 
+        \App\Support\CaseNotifier::notifyStaffReceived($complaint);
+
         if (filter_var($complaint->email, FILTER_VALIDATE_EMAIL)
             && (SystemConfig::getValue('complaints.workflow', ['acknowledgement_enabled' => true])['acknowledgement_enabled'] ?? true)) {
             try {

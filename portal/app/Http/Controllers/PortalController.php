@@ -18,13 +18,28 @@ class PortalController extends Controller
         return view('portal.welcome');
     }
 
-    public function markNotificationsRead()
+    public function markNotificationsRead(Request $request)
     {
         $user = auth()->user();
         if ($user) {
             $user->unreadNotifications->markAsRead();
         }
-        return response()->json(['success' => true]);
+        return $request->expectsJson() ? response()->json(['success' => true]) : back();
+    }
+
+    /** Mark a notification read and follow its link. */
+    public function openNotification(string $id)
+    {
+        $user = auth()->user();
+        $notification = $user?->notifications()->find($id);
+        if ($notification) {
+            $notification->markAsRead();
+            $url = $notification->data['url'] ?? null;
+            if (is_string($url) && $url !== '') {
+                return redirect()->to($url);
+            }
+        }
+        return back();
     }
 
     public function markNotificationRead($id)

@@ -62,6 +62,51 @@
         </form>
       @endif
 
+      <!-- NOTIFICATIONS (in-portal only) -->
+      @if($u)
+        @php
+          $unreadNotifs = $u->unreadNotifications()->latest()->take(5)->get();
+          $unreadNotifCount = $u->unreadNotifications()->count();
+        @endphp
+        <div class="dropdown">
+          <button class="icon-btn dropdown-toggle hide-caret" type="button" id="notificationDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Notifications">
+            <i class="ri-notification-3-line"></i>
+            @if($unreadNotifCount > 0)
+              <span class="icon-badge badge-blue">{{ $unreadNotifCount }}</span>
+            @endif
+          </button>
+          <div class="dropdown-menu dropdown-menu-end p-0 shadow-lg border-0 mt-2" aria-labelledby="notificationDropdown" style="width: min(340px, calc(100vw - 24px)); border-radius: 12px; overflow: hidden;">
+            <div class="p-3 bg-light border-bottom d-flex justify-content-between align-items-center">
+              <h1 class="m-0 fw-bold" style="font-size: var(--font-size-xs);">Notifications</h1>
+              @if($unreadNotifCount > 0)
+                <form method="POST" action="{{ route('notifications.markRead') }}" class="m-0">@csrf<button class="btn btn-link p-0 small text-decoration-none">Mark all read</button></form>
+              @else
+                <span class="badge bg-primary-subtle text-primary small">Up to date</span>
+              @endif
+            </div>
+            <div style="max-height: 280px; overflow-y: auto;">
+              @forelse($unreadNotifs as $notification)
+                @php $nd = $notification->data ?? []; @endphp
+                <a href="{{ !empty($nd['url']) ? route('notifications.open', $notification->id) : '#' }}" class="dropdown-item p-3 border-bottom d-flex align-items-start gap-3">
+                  <div class="flex-shrink-0 bg-primary-subtle text-primary p-2 rounded-circle" style="width: 35px; height: 35px; display: flex; align-items: center; justify-content: center;">
+                    <i class="ri-notification-2-line"></i>
+                  </div>
+                  <div class="flex-grow-1">
+                    <p class="mb-0 fw-bold small text-dark">{{ $nd['title'] ?? 'Notification' }}</p>
+                    <p class="mb-0 text-muted small">{{ $nd['message'] ?? '' }}</p>
+                    @if(!empty($nd['reference']))
+                      <span class="text-muted" style="font-size: var(--font-size-xs);">{{ $nd['reference'] }}</span>
+                    @endif
+                  </div>
+                </a>
+              @empty
+                <div class="p-3 text-muted small">No new notifications.</div>
+              @endforelse
+            </div>
+          </div>
+        </div>
+      @endif
+
       <!-- MESSAGES DROPDOWN -->
       <div class="dropdown">
         <button class="icon-btn dropdown-toggle hide-caret" type="button" id="messageDropdown" data-bs-toggle="dropdown" aria-expanded="false" title="Messages">

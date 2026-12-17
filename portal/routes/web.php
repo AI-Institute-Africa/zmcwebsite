@@ -459,6 +459,7 @@ Route::middleware('auth')->group(function () {
 */
 Route::get('/portal', [PortalController::class, 'index'])->name('portal');
 Route::post('/notifications/mark-read', [PortalController::class, 'markNotificationsRead'])->name('notifications.markRead');
+Route::get('/notifications/{id}/open', [PortalController::class, 'openNotification'])->name('notifications.open');
 Route::post('/notifications/{id}/mark-read', [PortalController::class, 'markNotificationRead'])->name('notifications.markOne');
 
 /*
@@ -1468,9 +1469,9 @@ Route::prefix('portal/accreditation')
             
             // Appeals List & Details
             Route::get('/list', [\App\Http\Controllers\Staff\Appeals\AppealController::class, 'index'])->name('index');
+            Route::get('/{appeal}/pdf', [\App\Http\Controllers\Staff\Appeals\AppealController::class, 'pdf'])->name('pdf');
             Route::get('/{appeal}', [\App\Http\Controllers\Staff\Appeals\AppealController::class, 'show'])->name('show');
             Route::patch('/{appeal}/status', [\App\Http\Controllers\Staff\Appeals\AppealController::class, 'updateStatus'])->name('update_status');
-            Route::patch('/{appeal}/assign', [\App\Http\Controllers\Staff\Appeals\AppealController::class, 'assignOfficer'])->name('assign');
             Route::post('/{appeal}/notes', [\App\Http\Controllers\Staff\Appeals\AppealController::class, 'addNote'])->name('add_note');
             
             // Communications
@@ -1556,6 +1557,8 @@ Route::prefix('portal/accreditation')
             Route::get('/downloads/{complaint}', [\App\Http\Controllers\Staff\ResearchTrainingController::class, 'downloadAttachment'])->name('download');
             Route::get('/settings', [\App\Http\Controllers\Staff\ResearchTrainingController::class, 'settings'])->name('settings');
             Route::post('/settings', [\App\Http\Controllers\Staff\ResearchTrainingController::class, 'saveSettings'])->name('settings.save');
+            Route::get('/complaints/{complaint}/pdf', [\App\Http\Controllers\Staff\ResearchTrainingController::class, 'pdf'])->name('pdf');
+            Route::post('/complaints/{complaint}/claim', [\App\Http\Controllers\Staff\ResearchTrainingController::class, 'claim'])->name('claim');
             Route::patch('/complaints/{complaint}', [\App\Http\Controllers\Staff\ResearchTrainingController::class, 'update'])->name('update');
             Route::post('/complaints/{complaint}/reply', [\App\Http\Controllers\Staff\ResearchTrainingController::class, 'reply'])->name('reply');
         });

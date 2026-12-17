@@ -41,6 +41,7 @@ class User extends Authenticatable
         'policies_version',
         'email_verification_token',
         'email_verification_sent_at',
+        'signature_path',
     ];
 
     protected $hidden = [
