@@ -647,7 +647,7 @@ export default function AppealsPage({ onNavigate }: AppealsPageProps) {
                     <div className="flex gap-3 justify-end flex-wrap p-4 md:px-8 md:py-4 border-t flex-shrink-0" style={{ borderColor: "var(--neutral-200)", background: "var(--neutral-50)", borderRadius: "0 0 1rem 1rem" }}>
                       <button type="button" onClick={closeModal} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none transition-all text-sm md:text-base cursor-pointer" style={{ background: "var(--neutral-200)" }} data-testid="button-cancel-appeal">Cancel</button>
                       <button type="submit" disabled={isSubmitting} className="py-2.5 md:py-3 px-5 md:px-6 rounded-xl font-semibold border-none text-white transition-all text-sm md:text-base cursor-pointer flex items-center gap-2 disabled:opacity-60" style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }} data-testid="button-continue-payment">
-                        {appeal ? "Back to Payment" : "Review & Continue"}
+                        {appeal ? "Back to Payment" : "Review and Submit"}
                       </button>
                     </div>
                   </form>
