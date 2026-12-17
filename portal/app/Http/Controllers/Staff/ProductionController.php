@@ -1209,7 +1209,7 @@ class ProductionController extends Controller
 
         if ($application->application_type === 'registration') {
             if (!$application->registrationRecord) {
-                RegistrationRecord::create([
+                $record = RegistrationRecord::create([
                     'contact_user_id' => $application->applicant_user_id,
                     'application_id' => $application->id,
                     'entity_name' => $application->form_data['media_house_name'] ?? ($application->applicant->name ?? 'ZMC Media House'),
@@ -1220,6 +1220,9 @@ class ProductionController extends Controller
                     'expires_at' => now()->addYears(5), // Certificate valid for 5 years
                     'qr_token' => $token,
                 ]);
+                // Keep the in-memory relation in sync: a later print step re-reads
+                // it and would otherwise create a second record.
+                $application->setRelation('registrationRecord', $record);
             }
         } else {
             if (!$application->accreditationRecord) {
@@ -1228,7 +1231,7 @@ class ProductionController extends Controller
                 
                 // Carry the practitioner's details and passport photo onto the record so the
                 // Digital ID / media card (and the public verification page) are complete.
-                AccreditationRecord::create(array_merge(
+                $record = AccreditationRecord::create(array_merge(
                     \App\Support\PractitionerCard::recordAttributes($application),
                     [
                         'holder_user_id' => $application->applicant_user_id,
@@ -1243,6 +1246,8 @@ class ProductionController extends Controller
                         'qr_token' => $token,
                     ]
                 ));
+                // Same as above: prevent a duplicate record on the print step.
+                $application->setRelation('accreditationRecord', $record);
             }
         }
     }
