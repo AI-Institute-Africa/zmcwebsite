@@ -656,17 +656,26 @@ class ApplicationWorkflowService
     public static function sendCollectionEmail(Application $application): void
     {
         $application->update(['collection_email_sent_at' => now()]);
-        
+
         $applicantEmail = $application->applicantUser->email ?? null;
-        if ($applicantEmail) {
-            \Illuminate\Support\Facades\Mail::send(
-                'emails.collection_ready',
-                ['application' => $application],
-                function ($message) use ($applicantEmail) {
-                    $message->to($applicantEmail)->subject('ZMC Registration Certificate Ready for Collection');
-                }
-            );
+        if (!$applicantEmail) {
+            return;
         }
+
+        // Attach the applicant's Digital ID (front and back) when they have one.
+        $record = \App\Support\DigitalIdCard::recordForApplication($application);
+        $digitalId = \App\Support\DigitalIdCard::attachment($record);
+
+        \Illuminate\Support\Facades\Mail::send(
+            'emails.collection_ready',
+            ['application' => $application, 'hasDigitalId' => $digitalId !== null],
+            function ($message) use ($applicantEmail, $digitalId) {
+                $message->to($applicantEmail)->subject('ZMC Registration Certificate Ready for Collection');
+                if ($digitalId) {
+                    $message->attachData($digitalId['data'], $digitalId['name'], ['mime' => 'application/pdf']);
+                }
+            }
+        );
     }
 
     public static function sendRegistrationFeeRequiredEmail(Application $application): void

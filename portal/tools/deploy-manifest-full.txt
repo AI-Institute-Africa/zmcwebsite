@@ -76,6 +76,7 @@ app/Services/AI/MediaAuthenticityService.php
 app/Services/ApplicationRiskSummary.php
 app/Services/ApplicationWorkflowService.php
 app/Services/DocumentSecurityService.php
+app/Services/NotificationService.php
 app/Services/PaymentWorkflowService.php
 app/Services/PortalIntakeAutomationService.php
 app/Services/RenewalDraftService.php
@@ -84,6 +85,7 @@ app/Support/ApplicationStatus.php
 app/Support/CaseNotifier.php
 app/Support/CaseSignature.php
 app/Support/CorrectionFields.php
+app/Support/DigitalIdCard.php
 app/Support/GalleryAlbums.php
 app/Support/GalleryThumbnail.php
 app/Support/NewsBodySanitizer.php
@@ -167,6 +169,8 @@ resources/views/components/applicant/page-header.blade.php
 resources/views/components/applicant/status-chip.blade.php
 resources/views/components/applicant/status-tracker.blade.php
 resources/views/components/payment-form.blade.php
+resources/views/emails/collection_ready.blade.php
+resources/views/emails/collection_reminder.blade.php
 resources/views/emails/levy_payment_rejected.blade.php
 resources/views/emails/levy_payment_reminder.blade.php
 resources/views/emails/levy_payment_verified.blade.php
@@ -192,6 +196,7 @@ resources/views/payment/mobile-instructions.blade.php
 resources/views/payment/success.blade.php
 resources/views/portal/accreditation/communication.blade.php
 resources/views/portal/accreditation/dashboard.blade.php
+resources/views/portal/accreditation/digital_id_pdf.blade.php
 resources/views/portal/accreditation/digital-id.blade.php
 resources/views/portal/accreditation/howto.blade.php
 resources/views/portal/accreditation/my-accreditation.blade.php

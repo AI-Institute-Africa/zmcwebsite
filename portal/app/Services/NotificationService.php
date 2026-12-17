@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
 use Twilio\Rest\Client;
 
 class NotificationService
@@ -121,28 +122,63 @@ class NotificationService
     public function sendCollectionReminder($record, string $type = 'accreditation'): bool
     {
         $user = $type === 'accreditation' ? $record->holder : $record->contact;
-        
-        if (!$user || !$user->phone_number) {
+
+        if (!$user) {
             return false;
         }
 
-        $phoneNumber = $this->formatPhoneNumber($user->phone_country_code, $user->phone_number);
-        
         $documentType = $type === 'accreditation' ? 'accreditation card' : 'registration certificate';
-        $number = $type === 'accreditation' ? $record->certificate_no : $record->registration_no;
-        
+        $number = $type === 'accreditation'
+            ? ($record->certificate_no ?: $record->accreditation_number)
+            : $record->registration_no;
+
         $message = "Dear {$user->name}, your {$documentType} (No: {$number}) is ready for collection at the ZMC offices. Please bring your ID for verification. Contact us for more information.";
 
-        // Send via WhatsApp (preferred) or SMS as fallback
-        $whatsappSent = $this->sendWhatsApp($phoneNumber, $message);
-        
-        if (!$whatsappSent) {
-            // Fallback to SMS if WhatsApp fails
-            $smsSent = $this->sendSMS($phoneNumber, $message);
-            return $smsSent;
+        $sent = false;
+        if ($user->phone_number) {
+            $phoneNumber = $this->formatPhoneNumber($user->phone_country_code, $user->phone_number);
+            // WhatsApp preferred, SMS as fallback.
+            $sent = $this->sendWhatsApp($phoneNumber, $message) ?: $this->sendSMS($phoneNumber, $message);
         }
 
-        return true;
+        // Email the notice too, with the Digital ID PDF attached for cards.
+        $emailed = $this->sendCollectionEmailForRecord($record, $type, $documentType, $number);
+
+        return $emailed || $sent;
+    }
+
+    /**
+     * Email the collection notice and attach the practitioner's Digital ID.
+     */
+    private function sendCollectionEmailForRecord($record, string $type, string $documentType, ?string $number): bool
+    {
+        $user = $type === 'accreditation' ? $record->holder : $record->contact;
+        if (!$user || !filter_var((string) $user->email, FILTER_VALIDATE_EMAIL)) {
+            return false;
+        }
+
+        $cardRecord = ($type === 'accreditation' && $record instanceof \App\Models\AccreditationRecord) ? $record : null;
+        $digitalId = $cardRecord ? \App\Support\DigitalIdCard::attachment($cardRecord) : null;
+
+        try {
+            Mail::send('emails.collection_reminder', [
+                'user' => $user,
+                'documentType' => $documentType,
+                'number' => $number,
+                'hasDigitalId' => $digitalId !== null,
+            ], function ($message) use ($user, $digitalId, $documentType) {
+                $message->to($user->email)->subject('ZMC ' . ucfirst($documentType) . ' ready for collection');
+                if ($digitalId) {
+                    $message->attachData($digitalId['data'], $digitalId['name'], ['mime' => 'application/pdf']);
+                }
+            });
+
+            return true;
+        } catch (\Throwable $exception) {
+            report($exception);
+
+            return false;
+        }
     }
 
     /**
