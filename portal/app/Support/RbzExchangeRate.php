@@ -53,7 +53,7 @@ class RbzExchangeRate
     /** @return array{rate:float,bid:float,ask:float,effective_date:string} */
     public static function fetch(): array
     {
-        $response = Http::timeout(20)->withHeaders(['Accept' => 'text/html'])->get(self::url());
+        $response = Http::retry(3, 500)->timeout(20)->withHeaders(['Accept' => 'text/html'])->get(self::url());
         if (!$response->ok()) {
             throw new \RuntimeException('RBZ returned HTTP ' . $response->status() . '.');
         }
