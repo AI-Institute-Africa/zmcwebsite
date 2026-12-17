@@ -20,11 +20,22 @@ use Illuminate\Support\Facades\Schema;
  */
 class ReferenceSequence
 {
+    /** In-process counters used when the reference_sequences table is absent. */
+    private static array $fallbackCounters = [];
+
     public static function next(string $prefix, string $table = 'applications', string $column = 'reference', int $pad = 4): string
     {
         if (!Schema::hasTable('reference_sequences')) {
-            // Migration not run yet: fall back to the old behaviour rather than failing.
-            return $prefix . str_pad((string) (self::highestInUse($prefix, $table, $column) + 1), $pad, '0', STR_PAD_LEFT);
+            // Migration not run yet: fall back to the highest reference in the
+            // data, but remember what this process already handed out so two
+            // submissions before either row is saved still get different numbers.
+            $next = max(
+                self::highestInUse($prefix, $table, $column),
+                self::$fallbackCounters[$prefix] ?? 0
+            ) + 1;
+            self::$fallbackCounters[$prefix] = $next;
+
+            return self::format($prefix, $next, $pad);
         }
 
         return DB::transaction(function () use ($prefix, $table, $column, $pad) {
