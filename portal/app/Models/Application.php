@@ -425,6 +425,12 @@ class Application extends Model
         return $query->whereNotIn('status', self::applicantHeldStatuses());
     }
 
+    /** Eager-load the relations used by ApplicationHandler in list tables. */
+    public function scopeWithHandler($query)
+    {
+        return $query->with(['assignedOfficer', 'lockedBy', 'lastActionBy']);
+    }
+
     public function scopeAvailable($query)
     {
         return $query->where(function ($q) {

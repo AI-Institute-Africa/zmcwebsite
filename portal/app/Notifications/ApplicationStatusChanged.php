@@ -4,6 +4,7 @@ namespace App\Notifications;
 
 use App\Models\Application;
 use Illuminate\Bus\Queueable;
+use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class ApplicationStatusChanged extends Notification
@@ -16,7 +17,18 @@ class ApplicationStatusChanged extends Notification
 
     public function via($notifiable): array
     {
-        return ['database'];
+        $channels = ['database'];
+
+        // Returned applications also go out by email so the applicant is
+        // notified of the reason without having to log in.
+        if (
+            in_array($this->application->status, Application::applicantHeldStatuses(), true)
+            && filled($notifiable->email ?? null)
+        ) {
+            $channels[] = 'mail';
+        }
+
+        return $channels;
     }
 
     public function toArray($notifiable): array
@@ -29,5 +41,23 @@ class ApplicationStatusChanged extends Notification
             'status' => $this->application->status,
             'message' => $this->message,
         ];
+    }
+
+    public function toMail($notifiable): MailMessage
+    {
+        $status = Application::statusLabel($this->application->status);
+        $reason = trim((string) $this->application->correction_notes) ?: 'See the portal for the full details.';
+        $url = $this->application->application_type === 'registration'
+            ? route('mediahouse.portal')
+            : route('accreditation.portal');
+
+        return (new MailMessage)
+            ->subject("ZMC application {$this->application->reference} returned - {$status}")
+            ->greeting('Hello ' . ($notifiable->name ?? 'Applicant') . ',')
+            ->line("Your application {$this->application->reference} has been returned to you.")
+            ->line("Status: {$status}")
+            ->line("Reason: {$reason}")
+            ->action('Open the portal', $url)
+            ->line('Correct the highlighted items and resubmit.');
     }
 }

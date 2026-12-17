@@ -379,7 +379,7 @@ class AccountsPaymentsController extends Controller
         // Filtering by it would hide every application the officer claimed, even after
         // the Registrar approved & forwarded to Accounts.
         $query = Application::query()
-            ->with('applicant', 'paymentSubmissions', 'documents')
+            ->with('applicant', 'paymentSubmissions', 'documents')->withHandler()
             ->whereIn('status', [
                 Application::ACCOUNTS_REVIEW,
                 Application::AWAITING_ACCOUNTS_VERIFICATION,
@@ -530,7 +530,7 @@ class AccountsPaymentsController extends Controller
      */
     public function paynowTransactions(Request $request)
     {
-        $q = Application::query()->with('applicant');
+        $q = Application::query()->with('applicant')->withHandler();
 
         // show applicants who have paid using paynow
         $q->where('payment_status', 'paid');

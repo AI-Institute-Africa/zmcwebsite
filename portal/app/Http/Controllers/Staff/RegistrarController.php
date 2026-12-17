@@ -92,7 +92,7 @@ class RegistrarController extends Controller
         ];
 
         $query = Application::query()
-            ->with(['applicant', 'lastActionBy'])
+            ->with(['applicant'])->withHandler()
             ->withCount('printLogs');
 
         $year = $request->input('year', now()->year);
@@ -301,7 +301,7 @@ class RegistrarController extends Controller
         ];
 
         $query = Application::query()
-            ->with(['applicant', 'assignedOfficer', 'accreditationRecord', 'registrationRecord'])
+            ->with(['applicant', 'accreditationRecord', 'registrationRecord'])->withHandler()
             ->whereIn('status', $processedStatuses);
 
         // Search (Ref, Applicant, Email, Phone, Company)
@@ -453,7 +453,7 @@ class RegistrarController extends Controller
         // legitimately-approved applications whose timestamp was not back-
         // filled (e.g. apps approved before that column was added).
         $query = Application::query()
-            ->with(['applicant', 'assignedOfficer', 'accreditationRecord', 'registrationRecord'])
+            ->with(['applicant', 'accreditationRecord', 'registrationRecord'])->withHandler()
             ->whereIn('status', $approvedStatuses);
 
         // Search (Ref, Applicant, Email, Phone, Company)
@@ -1468,7 +1468,7 @@ class RegistrarController extends Controller
         $tabStatuses = $bucketStatuses[$bucket] ?? $bucketStatuses['under-review'];
 
         $query = Application::query()
-            ->with(['applicant', 'assignedOfficer', 'payments', 'accreditationRecord', 'registrationRecord'])
+            ->with(['applicant', 'payments', 'accreditationRecord', 'registrationRecord'])->withHandler()
             ->latest('last_action_at');
 
         // 1. Tab-based status filtering (Base filter)

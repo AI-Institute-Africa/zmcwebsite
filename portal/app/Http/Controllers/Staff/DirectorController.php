@@ -772,7 +772,7 @@ class DirectorController extends Controller
     public function applications(Request $request)
     {
         $query = Application::query()
-            ->with(['applicant'])
+            ->with(['applicant'])->withHandler()
             ->where('status', Application::DIRECTOR_REVIEW);
 
         if ($request->filled('search')) {

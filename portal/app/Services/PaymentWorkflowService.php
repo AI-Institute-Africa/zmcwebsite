@@ -358,6 +358,8 @@ class PaymentWorkflowService
      */
     public static function rejectPayment(Application $application, string $reason, array $data = []): Application
     {
+        ApplicationWorkflowService::assertNotFrozen($application, 'reject payment for');
+
         return DB::transaction(function () use ($application, $reason, $data) {
             $fromStatus = $application->status;
             
@@ -380,12 +382,29 @@ class PaymentWorkflowService
                 }
             }
             
-            // Update application
+            // Update application. Freeze with the applicant and record the
+            // reason so the status notification can quote it.
             $application->update([
                 'status' => Application::PAYMENT_REJECTED,
                 'current_stage' => 'payment_rejected',
                 'last_action_at' => now(),
                 'last_action_by' => Auth::id(),
+                'correction_notes' => $reason,
+                'locked_by' => $application->applicant_user_id,
+                'locked_at' => now(),
+            ]);
+
+            // Durable applicant-visible feedback with status + reason.
+            \App\Models\ApplicationComment::create([
+                'application_id' => $application->id,
+                'user_id' => Auth::id(),
+                'user_role' => session('active_staff_role') ?: 'accounts_payments',
+                'visibility' => \App\Models\ApplicationComment::VISIBILITY_APPLICANT,
+                'comment_type' => 'payment_rejected',
+                'body' => 'Payment returned. Status: ' . Application::statusLabel(Application::PAYMENT_REJECTED)
+                    . '. Reason: ' . $reason,
+                'application_status_at_time' => Application::PAYMENT_REJECTED,
+                'ip_address' => request()->ip(),
             ]);
             
             // Update proof/waiver status if applicable

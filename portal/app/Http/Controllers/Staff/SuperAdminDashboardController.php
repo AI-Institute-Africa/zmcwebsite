@@ -20,7 +20,7 @@ class SuperAdminDashboardController extends Controller
         $isSuperOversight = $user && $user->hasAnyRole(['super_admin', 'director']);
 
         $query = Application::query()
-            ->with(['applicant']);
+            ->with(['applicant'])->withHandler();
 
         if ($isSuperOversight) {
             $query->where('status', '!=', 'draft');

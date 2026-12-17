@@ -520,7 +520,7 @@ class AccreditationOfficerController extends Controller
         ];
 
         $query = Application::query()
-            ->with(['applicant'])
+            ->with(['applicant'])->withHandler()
             ->whereIn('status', $processedStatuses)
             ->latest('updated_at');
 
@@ -716,7 +716,7 @@ class AccreditationOfficerController extends Controller
                 )->unique()->sort()->values()->toArray(),
             ];
         } else {
-            $appQuery = (clone $baseAppQuery)->with(['applicant', 'assignedOfficer', 'registrarApprover'])->orderBy('submitted_at', 'desc');
+            $appQuery = (clone $baseAppQuery)->with(['applicant', 'registrarApprover'])->withHandler()->orderBy('submitted_at', 'desc');
 
             $appQuery->addSelect([
                 'extensions_count' => Application::selectRaw('count(*)')
@@ -2331,7 +2331,7 @@ class AccreditationOfficerController extends Controller
     public function applicationsBulk(Request $request)
     {
         $query = Application::query()
-            ->with(['applicant'])
+            ->with(['applicant'])->withHandler()
             ->whereIn('status', [
                 Application::SUBMITTED,
                 Application::OFFICER_REVIEW,
@@ -3827,7 +3827,7 @@ class AccreditationOfficerController extends Controller
     private function applicationsBaseQuery(string $list, Request $request)
     {
         $user = Auth::user();
-        $q = Application::query()->with(['applicant', 'assignedOfficer'])->latest();
+        $q = Application::query()->with(['applicant'])->withHandler()->latest();
 
         // Region scoping: officers see only their assigned region(s).
         // Super admin / unscoped roles see all.

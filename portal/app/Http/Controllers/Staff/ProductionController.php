@@ -28,7 +28,7 @@ class ProductionController extends Controller
     {
         $user = Auth::user();
         $q = Application::query()
-            ->with(['applicant'])
+            ->with(['applicant'])->withHandler()
             ->withCount('documents')
             ->whereIn('status', $statuses)
             ->latest();
