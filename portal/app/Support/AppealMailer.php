@@ -13,29 +13,24 @@ use Illuminate\Support\Facades\Mail;
  */
 class AppealMailer
 {
+    private const CONTACT = "Hotline: 0719 299 150\n+263 242 253509/10\ninfo@zmc.org.zw";
+
     public static function acknowledgement(Complaint $appeal, string $paymentLine = 'Payment received.'): void
     {
-        $telephone = (string) config('organization.foia_phone', '+263 (4) 700 991-5');
-        $contactEmail = 'info@zmc.org.zw';
-
         self::send(
             $appeal,
-            'ZMC FOIA appeal received — ' . $appeal->reference_number,
+            'ZMC FOIA appeal received',
             "Dear {$appeal->full_name},\n\n"
             . "Your appeal has been received and registered by the Zimbabwe Media Commission (ZMC).\n"
-            . "Reference number: {$appeal->reference_number}\n"
             . "{$paymentLine}\n"
-            . "Please keep this number for follow-up. An officer will contact you in due course regarding your appeal.\n\n"
-            . "For enquiries, call {$telephone} or email {$contactEmail}, quoting your reference number.\n\n"
+            . "Please keep this email for follow-up. An officer will contact you in due course regarding your appeal.\n\n"
+            . "For enquiries, contact us:\n" . self::CONTACT . "\n\n"
             . "Regards,\nAppeals Desk\nZimbabwe Media Commission"
         );
     }
 
     public static function paymentRejected(Complaint $appeal, string $reason): void
     {
-        $telephone = (string) config('organization.foia_phone', '+263 (4) 700 991-5');
-        $contactEmail = 'info@zmc.org.zw';
-
         self::send(
             $appeal,
             'ZMC FOIA appeal payment not verified — ' . $appeal->reference_number,
@@ -43,7 +38,7 @@ class AppealMailer
             . "We could not verify the payment for your FOIA appeal ({$appeal->reference_number}).\n"
             . "Reason: {$reason}\n\n"
             . "Please correct the payment details or upload a valid proof of payment, then submit again.\n\n"
-            . "For enquiries, call {$telephone} or email {$contactEmail}, quoting your reference number.\n\n"
+            . "For enquiries, contact us:\n" . self::CONTACT . "\n\n"
             . "Regards,\nAppeals Desk\nZimbabwe Media Commission"
         );
     }
