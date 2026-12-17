@@ -79,6 +79,41 @@ class ApplicationHandlerAndFreezeTest extends TestCase
         ]);
     }
 
+    public function test_registrar_approval_sends_accreditation_straight_to_production(): void
+    {
+        $applicant = $this->makeUser();
+        $registrar = $this->makeStaff('registrar');
+        $application = $this->makeApplication($applicant, [
+            'application_type' => 'accreditation',
+            'status' => Application::REGISTRAR_REVIEW,
+        ]);
+
+        $this->actingAs($registrar);
+
+        ApplicationWorkflowService::registrarApprove($application);
+        $application->refresh();
+
+        $this->assertSame(Application::PRODUCTION_QUEUE, $application->status, 'no second Accounts gate for accreditation');
+    }
+
+    public function test_media_house_registration_still_awaits_its_registration_fee(): void
+    {
+        $applicant = $this->makeOrg();
+        $registrar = $this->makeStaff('registrar');
+        $application = $this->makeApplication($applicant, [
+            'application_type' => 'registration',
+            'form_type' => 'AP1',
+            'status' => Application::REGISTRAR_REVIEW,
+        ]);
+
+        $this->actingAs($registrar);
+
+        ApplicationWorkflowService::registrarApprove($application);
+        $application->refresh();
+
+        $this->assertSame(Application::AWAITING_REG_FEE, $application->status);
+    }
+
     public function test_staff_cannot_act_while_the_application_is_frozen(): void
     {
         $applicant = $this->makeUser();

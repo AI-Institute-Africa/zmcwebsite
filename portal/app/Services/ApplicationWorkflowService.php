@@ -323,15 +323,24 @@ class ApplicationWorkflowService
             $isMediaHouseRegistration = ($application->application_type === 'registration' && 
                                        ($application->applicant_type === 'media_house' || $application->form_type === 'AP1'));
 
+            // The application fee was already verified by Accounts before the
+            // officer review, so accreditation files do not need a second
+            // Accounts gate after the Registrar's decision. Media-house
+            // registration still collects and verifies its separate
+            // registration fee after approval.
+            $skipSecondAccountsGate = $hasPaynowPaid || $application->application_type === 'accreditation';
+
             if ($isMediaHouseRegistration) {
                 $newStatus = Application::AWAITING_REG_FEE;
                 $stage = 'applicant_payment';
                 $action = 'registrar_approved_awaiting_reg_fee';
                 // Trigger email in a separate job/helper if necessary
-            } elseif ($hasPaynowPaid) {
+            } elseif ($skipSecondAccountsGate) {
                 $newStatus = Application::PAID_CONFIRMED;
                 $stage = 'production';
-                $action = 'registrar_approved_paynow_autopaid';
+                $action = $hasPaynowPaid
+                    ? 'registrar_approved_paynow_autopaid'
+                    : 'registrar_approved_payment_already_verified';
             } else {
                 $newStatus = Application::ACCOUNTS_REVIEW;
                 $stage = 'accounts_verification';
@@ -370,7 +379,7 @@ class ApplicationWorkflowService
                 ], $data)
             );
 
-            if ($hasPaynowPaid) {
+            if ($skipSecondAccountsGate) {
                 $application->refresh();
                 StatusTransitionValidator::validateOrFail($application, Application::PRODUCTION_QUEUE);
                 $application->update([
@@ -390,7 +399,9 @@ class ApplicationWorkflowService
                     Application::PAID_CONFIRMED,
                     Application::PRODUCTION_QUEUE,
                     [
-                        'reason' => 'PayNow payment already confirmed; bypassing manual accounts approval.',
+                        'reason' => $hasPaynowPaid
+                            ? 'PayNow payment already confirmed; bypassing manual accounts approval.'
+                            : 'Application fee already verified by Accounts; bypassing the second accounts gate.',
                         'actor_role' => session('active_staff_role', 'registrar'),
                         'actor_user_id' => Auth::id(),
                     ]
