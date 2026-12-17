@@ -2555,6 +2555,11 @@ class AccountsPaymentsController extends Controller
             'verified_by' => Auth::id(),
         ]);
 
+        \App\Support\AppealMailer::acknowledgement(
+            $appeal,
+            'Your payment has been verified and your appeal is now registered.'
+        );
+
         return back()->with('success', 'Payment approved for Appeal #' . str_pad($appeal->id, 6, '0', STR_PAD_LEFT));
     }
 
@@ -2585,8 +2590,8 @@ class AccountsPaymentsController extends Controller
             'verified_by' => Auth::id(),
         ]);
 
-        // TODO: Send email to appellant notifying them of rejection
-        
+        \App\Support\AppealMailer::paymentRejected($appeal, $validated['reason']);
+
         return back()->with('success', 'Payment rejected for Appeal #' . str_pad($appeal->id, 6, '0', STR_PAD_LEFT));
     }
 

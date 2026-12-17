@@ -337,28 +337,8 @@ class PublicContentController extends Controller
             ], 500);
         }
 
-        // Send the acknowledgement only after the appeal has been committed.
-        // A mail failure must never make a successfully submitted appeal look
-        // like it failed; it is logged for the communications team to retry.
-        try {
-            $telephone = (string) config('organization.foia_phone', '+263 (4) 700 991-5');
-            $contactEmail = 'info@zmc.org.zw';
-            Mail::raw(
-                "Dear {$appeal->full_name},\n\n"
-                . "Your appeal has been received and registered by the Zimbabwe Media Commission (ZMC).\n"
-                . "Reference number: {$appeal->reference_number}\n"
-                . "Please keep this number for follow-up. An officer will contact you in due course regarding your appeal.\n\n"
-                . "For enquiries, call {$telephone} or email {$contactEmail}, quoting your reference number.\n\n"
-                . "Regards,\nAppeals Desk\nZimbabwe Media Commission",
-                function ($message) use ($appeal) {
-                    $message->to($appeal->email)
-                        ->subject('ZMC FOIA appeal received — ' . $appeal->reference_number);
-                }
-            );
-        } catch (\Throwable $mailException) {
-            report($mailException);
-        }
-
+        // The appellant acknowledgement is sent after payment is received
+        // (see AppealMailer), because the appeal is only processed once paid.
         \App\Support\CaseNotifier::notifyStaffReceived($appeal);
         }
 

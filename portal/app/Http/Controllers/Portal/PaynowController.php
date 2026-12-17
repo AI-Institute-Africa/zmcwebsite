@@ -362,13 +362,17 @@ class PaynowController extends Controller
             return false;
         }
 
-        DB::transaction(function () use ($appeal, $payment, $status) {
+        $newlyPaid = false;
+
+        DB::transaction(function () use ($appeal, $payment, $status, &$newlyPaid) {
             $lockedAppeal = Complaint::whereKey($appeal->id)->lockForUpdate()->firstOrFail();
             $lockedPayment = AppealPayment::whereKey($payment->id)->lockForUpdate()->firstOrFail();
 
             if ($lockedPayment->status === 'paid' || $lockedAppeal->payment_status === 'paid') {
                 return;
             }
+
+            $newlyPaid = true;
 
             $gatewayData = $this->paynowResponseData($status);
             $lockedPayment->update([
@@ -394,6 +398,13 @@ class PaynowController extends Controller
                 'is_system_generated' => true,
             ]);
         });
+
+        if ($newlyPaid) {
+            \App\Support\AppealMailer::acknowledgement(
+                $appeal,
+                'Your payment has been received and your appeal is now registered.'
+            );
+        }
 
         return true;
     }
