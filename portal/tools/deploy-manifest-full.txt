@@ -88,6 +88,7 @@ app/Support/CorrectionFields.php
 app/Support/DigitalIdCard.php
 app/Support/GalleryAlbums.php
 app/Support/GalleryThumbnail.php
+app/Support/MediaHouseNotifier.php
 app/Support/NewsBodySanitizer.php
 app/Support/PaymentProofMirror.php
 app/Support/PractitionerCard.php
@@ -112,6 +113,7 @@ database/migrations/2026_12_15_000005_add_caption_and_cover_to_website_media_ite
 database/migrations/2026_12_15_000006_add_event_date_to_website_media_items.php
 database/migrations/2026_12_16_000001_add_correction_fields_to_applications.php
 database/migrations/2026_12_16_000002_add_case_ownership_signature_and_response_fields.php
+database/migrations/2026_12_17_000001_add_media_house_email_markers_to_applications.php
 public/apple-touch-icon.png
 public/css/zmc-dark.css
 public/css/zmc-ux.css
@@ -174,6 +176,8 @@ resources/views/emails/collection_reminder.blade.php
 resources/views/emails/levy_payment_rejected.blade.php
 resources/views/emails/levy_payment_reminder.blade.php
 resources/views/emails/levy_payment_verified.blade.php
+resources/views/emails/media_house_certificate.blade.php
+resources/views/emails/media_house_payment_confirmed.blade.php
 resources/views/emails/registrar_notification.blade.php
 resources/views/errors/document_missing.blade.php
 resources/views/errors/ip-blocked.blade.php
@@ -432,6 +436,7 @@ resources/views/staff/pr/subscribers.blade.php
 resources/views/staff/pr/website_people.blade.php
 resources/views/staff/pr/website_settings.blade.php
 resources/views/staff/production/card_preview.blade.php
+resources/views/staff/production/certificate_mass_media_dust_pink.blade.php
 resources/views/staff/production/certificate_preview.blade.php
 resources/views/staff/production/dashboard.blade.php
 resources/views/staff/production/designer.blade.php

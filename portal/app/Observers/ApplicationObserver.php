@@ -9,6 +9,14 @@ class ApplicationObserver
 {
     public function updated(Application $application): void
     {
+        // Media houses get a payment confirmation by email once the
+        // registration fee is confirmed (sent once).
+        if ($application->wasChanged('status')
+            && $application->application_type === 'registration'
+            && $application->status === Application::PAID_CONFIRMED) {
+            \App\Support\MediaHouseNotifier::sendPaymentConfirmation($application);
+        }
+
         $applicant = $application->applicant;
         if (!$applicant) {
             return;

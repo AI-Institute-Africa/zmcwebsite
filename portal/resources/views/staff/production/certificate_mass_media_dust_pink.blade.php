@@ -563,7 +563,11 @@
         </div>
 
         <div class="certificate-qr" aria-label="Certificate verification QR code">
-            <div id="certQr"></div>
+            @if(!empty($payload['qr_image']))
+                <img src="{{ $payload['qr_image'] }}" alt="QR code to verify this certificate" style="width:80px;height:80px;display:block;margin:0 auto;">
+            @else
+                <div id="certQr"></div>
+            @endif
             <span>SCAN TO VERIFY</span>
         </div>
 

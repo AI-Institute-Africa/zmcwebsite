@@ -774,6 +774,9 @@ class ProductionController extends Controller
             'generated_document_id' => $generatedDocument->id,
         ]);
 
+        // Email the certificate soft copy to the media house contact person.
+        \App\Support\MediaHouseNotifier::sendCertificateSoftCopy($application);
+
         return back()->with('success', 'Certificate generated and record created.');
     }
 
@@ -821,6 +824,9 @@ class ProductionController extends Controller
         $view        = 'staff.production.certificate_mass_media_dust_pink';
         $template_data = [];
         $orientation   = 'portrait';
+
+        // Email the certificate soft copy to the media house contact person.
+        \App\Support\MediaHouseNotifier::sendCertificateSoftCopy($application);
 
         return view($view, compact('application', 'payload', 'template_data', 'orientation'));
     }
@@ -913,6 +919,8 @@ class ProductionController extends Controller
             'generated_document_id' => $generatedDocument->id,
         ]);
 
+        \App\Support\MediaHouseNotifier::sendCertificateSoftCopy($application);
+
         return back()->with('success', 'Print recorded. The item is now available in Issuance & Collection.');
     }
 
@@ -978,6 +986,8 @@ class ProductionController extends Controller
                     'batch_size' => count($apps),
                     'generated_document_id' => $generatedDocument->id,
                 ]);
+
+                \App\Support\MediaHouseNotifier::sendCertificateSoftCopy($app);
 
                 $processed++;
             }
