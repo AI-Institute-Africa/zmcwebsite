@@ -52,6 +52,10 @@ class ApplicationStatusChanged extends Notification
             : route('accreditation.portal');
 
         return (new MailMessage)
+            ->from(
+                config('mail.from.address') ?: 'no-reply@zmc.co.zw',
+                config('mail.from.name') ?: 'Zimbabwe Media Commission'
+            )
             ->subject("ZMC application {$this->application->reference} returned - {$status}")
             ->greeting('Hello ' . ($notifiable->name ?? 'Applicant') . ',')
             ->line("Your application {$this->application->reference} has been returned to you.")
