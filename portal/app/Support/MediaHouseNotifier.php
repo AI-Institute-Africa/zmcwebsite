@@ -169,12 +169,13 @@ class MediaHouseNotifier
 
         try {
             $payload = self::certificatePayload($application);
-            $pdf = Pdf::loadView('staff.production.certificate_mass_media_dust_pink', [
+            $pdf = Pdf::loadView('staff.production.registration_certificate_pdf', [
                 'application' => $application,
+                'record' => $application->registrationRecord,
                 'payload' => $payload,
-                'template_data' => [],
-                'orientation' => 'portrait',
-            ])->setPaper('a4', 'portrait')->setOptions(['isRemoteEnabled' => true]);
+                'logo' => extension_loaded('gd') ? self::logoDataUri() : null,
+                'generatedAt' => now(),
+            ])->setPaper('a4', 'portrait');
 
             $output = $pdf->output();
             $reference = trim((string) preg_replace('/[^A-Za-z0-9\-_]+/', '-', (string) $application->reference), '-');
@@ -196,5 +197,15 @@ class MediaHouseNotifier
 
             return false;
         }
+    }
+
+    private static function logoDataUri(): ?string
+    {
+        $path = public_path('zmc_logo.png');
+        if (!is_file($path)) {
+            $path = public_path('images/zmc_logo.png');
+        }
+
+        return is_file($path) ? 'data:image/png;base64,' . base64_encode(file_get_contents($path)) : null;
     }
 }

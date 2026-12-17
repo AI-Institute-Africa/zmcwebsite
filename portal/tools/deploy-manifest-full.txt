@@ -441,6 +441,7 @@ resources/views/staff/production/certificate_preview.blade.php
 resources/views/staff/production/dashboard.blade.php
 resources/views/staff/production/designer.blade.php
 resources/views/staff/production/list.blade.php
+resources/views/staff/production/registration_certificate_pdf.blade.php
 resources/views/staff/production/reports.blade.php
 resources/views/staff/production/show.blade.php
 resources/views/staff/production/templates.blade.php

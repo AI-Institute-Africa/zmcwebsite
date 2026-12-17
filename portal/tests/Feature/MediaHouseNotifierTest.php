@@ -57,4 +57,13 @@ class MediaHouseNotifierTest extends TestCase
         $this->assertNotEmpty($payload['reg_no']);
         $this->assertArrayHasKey('qr_value', $payload);
     }
+
+    public function test_certificate_soft_copy_is_emailed_once(): void
+    {
+        $application = $this->mediaHouseApplication();
+
+        $this->assertTrue(MediaHouseNotifier::sendCertificateSoftCopy($application));
+        $this->assertNotNull($application->fresh()->certificate_email_sent_at);
+        $this->assertFalse(MediaHouseNotifier::sendCertificateSoftCopy($application->fresh()));
+    }
 }
