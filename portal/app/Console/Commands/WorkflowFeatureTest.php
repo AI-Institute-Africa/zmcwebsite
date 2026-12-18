@@ -136,21 +136,11 @@ class WorkflowFeatureTest extends Command
             if (!($a->fresh()->status === Application::REGISTRAR_REVIEW)) { throw new \RuntimeException("assertion failed"); }
         });
 
-        $this->step('Registrar approves (proof path) → ACCOUNTS_REVIEW', function () use ($app) {
+        // Accreditation has a single Accounts gate (before officer review), so
+        // the Registrar's approval hands the file straight to Production.
+        $this->step('Registrar approves (proof path) → PRODUCTION_QUEUE', function () use ($app) {
             $r = ApplicationWorkflowService::registrarApprove($app->fresh());
-            if (!($r->status === Application::ACCOUNTS_REVIEW)) { throw new \RuntimeException("expected accounts_review, got {$r->status}"); }
-        });
-
-        $this->step('Accounts approves proof → PAID_CONFIRMED', function () use ($app) {
-            $a = $app->fresh();
-            ApplicationWorkflow::transition($a, Application::PAID_CONFIRMED, 'accounts_approve_proof');
-            if (!($a->fresh()->status === Application::PAID_CONFIRMED)) { throw new \RuntimeException("assertion failed"); }
-        });
-
-        $this->step('Send to production → PRODUCTION_QUEUE', function () use ($app) {
-            $a = $app->fresh();
-            ApplicationWorkflow::transition($a, Application::PRODUCTION_QUEUE, 'send_to_production');
-            if (!($a->fresh()->status === Application::PRODUCTION_QUEUE)) { throw new \RuntimeException("assertion failed"); }
+            if (!($r->status === Application::PRODUCTION_QUEUE)) { throw new \RuntimeException("expected production_queue, got {$r->status}"); }
         });
     }
 

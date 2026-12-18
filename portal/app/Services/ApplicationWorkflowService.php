@@ -335,7 +335,15 @@ class ApplicationWorkflowService
                 || $application->waiver_status === 'approved'
                 || $application->payments()->whereIn('status', ['paid', 'completed', 'success'])->exists();
 
-            $skipSecondAccountsGate = $paymentAlreadyVerified && !$isMediaHouseRegistration;
+            // An unverified PayNow reference must never bypass Accounts, even
+            // though accreditation normally only has one Accounts gate.
+            $hasPaynowAttempt = $application->payment_submission_method === 'paynow_reference'
+                || $application->payments()->where('method', 'paynow')->exists();
+            $unverifiedPaynow = $hasPaynowAttempt && !$paymentAlreadyVerified;
+
+            $skipSecondAccountsGate = !$unverifiedPaynow
+                && ($paymentAlreadyVerified || $application->application_type === 'accreditation')
+                && !$isMediaHouseRegistration;
 
             if ($isMediaHouseRegistration) {
                 $newStatus = Application::AWAITING_REG_FEE;
