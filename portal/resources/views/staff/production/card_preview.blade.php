@@ -676,7 +676,6 @@
   .zmc-tpl-front .tpl-row { font-size: 15.5px; line-height: 1.12; margin-bottom: 2px; }
   .zmc-tpl-front .tpl-lbl { min-width: 58px; color: #111; font-weight: 1000; }
   .zmc-tpl-front .tpl-val { color: #111; font-weight: 1000; }
-  .zmc-tpl-front .tpl-name-row .tpl-val { font-size: 19px; font-weight: 1000; line-height: 1.05; letter-spacing: .2px; }
   .zmc-tpl-front .tpl-validity { margin-top: 3px; font-size: 14.5px; font-weight: 1000; color: #111; }
   .zmc-tpl-front [contenteditable="true"]:focus {
     outline: 2px solid rgba(255,193,7,0.85);
@@ -749,12 +748,6 @@
   .zmc-tpl-front .tpl-name-row {
     padding-bottom: 2px;
     border-bottom: 1px solid rgba(17,17,17,.12);
-  }
-  .zmc-tpl-front .tpl-name-row .tpl-val {
-    font-size: 15.4px;
-    font-weight: 1000;
-    line-height: 1.05;
-    letter-spacing: .2px;
   }
   .zmc-tpl-front .tpl-validity {
     margin-top: 2px; font-size: 12.1px; font-weight: 1000;
@@ -1163,10 +1156,10 @@
   .zmc-tpl-front .tpl-lbl{font-size:2.45cqw;letter-spacing:.06em;text-transform:uppercase;color:#14532d;font-weight:900}
   .zmc-tpl-front .tpl-val{font-size:2.45cqw;font-weight:900;color:#0f172a}
   .zmc-tpl-front .tpl-name-row{padding-bottom:.3cqw;margin-bottom:.7cqw}
-  .zmc-tpl-front .tpl-name-row .tpl-lbl,
-  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:2.45cqw;font-weight:900;line-height:1.12}
+  .zmc-tpl-front .tpl-name-row .tpl-lbl{font-size:2.45cqw;font-weight:900;line-height:1.12}
+  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:3.675cqw;font-weight:900;line-height:1.12}
   .zmc-tpl-front .tpl-validity{font-size:2.45cqw;font-weight:900;color:#111;line-height:1.12;white-space:nowrap}
-  .zmc-tpl-front .tpl-validity-label{color:#14532d}
+  .zmc-tpl-front .tpl-validity-label{display:inline-block;width:16.36cqw;min-width:16.36cqw;color:#14532d}
   .zmc-tpl-front .tpl-validity-range{color:#111}
   .zmc-tpl-front .tpl-serial{bottom:6.2%}
   .zmc-new-back .nb-qr-overlay #cardBackQr{box-sizing:border-box;padding:5%}

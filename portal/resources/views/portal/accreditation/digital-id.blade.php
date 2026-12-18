@@ -154,7 +154,7 @@
     z-index: 3;
   }
   .did-art-front .did-art-name {
-    font-size: 13px;
+    font-size: 19.5px;
     line-height: 1.05;
     font-weight: 1000;
     padding-bottom: 3px;
@@ -218,7 +218,7 @@
       box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12);
     }
     .did-art-front .did-art-name {
-      font-size:2.1mm;
+      font-size:3.15mm;
       line-height:1.05;
       padding-bottom:.3mm;
       margin-bottom:.5mm;

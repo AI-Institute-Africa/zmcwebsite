@@ -39,7 +39,9 @@ class CardProductionPreviewTest extends TestCase
             ->assertOk()
             ->assertSee('Save changes')
             ->assertSee('card_payload[category]', false)
-            ->assertSee(route('staff.production.applications.card.print_duplex', $application), false);
+            ->assertSee(route('staff.production.applications.card.print_duplex', $application), false)
+            ->assertSee('.zmc-tpl-front .tpl-name-row .tpl-val{font-size:3.675cqw;font-weight:900;line-height:1.12}', false)
+            ->assertDontSee('.zmc-tpl-front .tpl-name-row .tpl-val{font-size:6.4cqw', false);
 
         $response = $this->post(route('staff.production.applications.card.save', $application), [
             'template' => 'zmc_2027',
@@ -98,6 +100,7 @@ class CardProductionPreviewTest extends TestCase
             ->assertDontSee('CARD NO.')
             ->assertSee('class="front-valid-label">Valid:</strong>', false)
             ->assertSee('class="front-valid-range">', false)
+            ->assertSee('.front-row.name .front-value{font-size:3.15mm;font-weight:900;line-height:1.12}', false)
             ->assertSee('OFFICIAL-CARD-123')
             ->assertDontSee('NOT-OFFICIAL')
             ->assertDontSee('2099-12-31');

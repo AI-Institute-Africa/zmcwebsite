@@ -71,9 +71,10 @@
     .front-category-label{text-transform:none}
     .front-value{font-size:2.1mm;font-weight:900;color:#0f172a}
     .front-row.name{padding-bottom:.2mm;margin-bottom:.6mm}
-    .front-row.name .front-label,.front-row.name .front-value{font-size:2.1mm;font-weight:900;line-height:1.12}
+    .front-row.name .front-label{font-size:2.1mm;font-weight:900;line-height:1.12}
+    .front-row.name .front-value{font-size:3.15mm;font-weight:900;line-height:1.12}
     .front-valid{font-size:2.1mm;font-weight:900;color:#111;white-space:nowrap;line-height:1.12}
-    .front-valid-label{color:#14532d}
+    .front-valid-label{display:inline-block;width:13mm;min-width:13mm;color:#14532d}
     .front-valid-range{color:#111}
     .front-serial{left:45%;bottom:6.2%;width:51%;height:7%;display:flex;align-items:center;justify-content:center;font-size:2.1mm}
   </style>

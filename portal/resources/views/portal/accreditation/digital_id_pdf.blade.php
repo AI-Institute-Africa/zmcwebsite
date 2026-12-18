@@ -76,7 +76,7 @@
       font-weight:900;
     }
     .card-art-front-name {
-      font-size:2.1mm;
+      font-size:3.15mm;
       font-weight:1000;
       border-bottom:.12mm solid rgba(17,17,17,.14);
       margin-bottom:.5mm;
