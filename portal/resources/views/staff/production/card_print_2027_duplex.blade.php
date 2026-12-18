@@ -72,7 +72,7 @@
     .front-value{font-size:2.1mm;font-weight:900;color:#0f172a}
     .front-row.name{padding-bottom:.2mm;margin-bottom:.6mm}
     .front-row.name .front-label{font-size:2.1mm;font-weight:900;line-height:1.12}
-    .front-row.name .front-value{font-size:3.15mm;font-weight:900;line-height:1.12}
+    .front-row.name .front-value{font-size:2.1mm;font-weight:900;line-height:1.12}
     .front-valid{font-size:2.1mm;font-weight:900;color:#111;white-space:nowrap;line-height:1.12}
     .front-valid-label{display:inline-block;font-size:80%;color:#14532d}
     .front-valid-label:first-child{width:13mm;min-width:13mm}

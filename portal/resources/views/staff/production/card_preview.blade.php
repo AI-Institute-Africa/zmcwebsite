@@ -1159,7 +1159,7 @@
   .zmc-tpl-front .tpl-val{font-size:2.45cqw;font-weight:900;color:#0f172a}
   .zmc-tpl-front .tpl-name-row{padding-bottom:.3cqw;margin-bottom:.7cqw}
   .zmc-tpl-front .tpl-name-row .tpl-lbl{font-size:2.45cqw;font-weight:900;line-height:1.12}
-  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:3.675cqw;font-weight:900;line-height:1.12}
+  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:2.45cqw;font-weight:900;line-height:1.12}
   .zmc-tpl-front .tpl-validity{font-size:2.45cqw;font-weight:900;color:#111;line-height:1.12;white-space:nowrap}
   .zmc-tpl-front .tpl-validity-label{display:inline-block;font-size:80%;color:#14532d}
   .zmc-tpl-front .tpl-validity-label:first-child{width:16.36cqw;min-width:16.36cqw}
