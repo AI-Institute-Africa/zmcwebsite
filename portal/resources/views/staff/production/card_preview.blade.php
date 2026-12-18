@@ -215,6 +215,9 @@
             <button type="submit" class="btn btn-warning fw-bold px-4 py-2" formaction="{{ route('staff.production.applications.card.print_duplex', $application) }}" formtarget="_blank" title="Open one print job containing page 1 (front) and page 2 (back)">
               <i class="ri-printer-cloud-line me-1"></i> Print both sides (duplex)
             </button>
+            <button type="button" class="btn btn-outline-dark fw-bold" id="btnDownloadCard">
+              <i class="ri-download-2-line me-1"></i> Download card (PNG)
+            </button>
             <button type="button" class="btn btn-light fw-bold" id="btnReset">Reset</button>
           </div>
         </form>
@@ -1142,6 +1145,7 @@
 @push('scripts')
 @if($designTemplate)
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
+<script src="{{ asset('vendor/zmc/html2canvas/html2canvas.min.js') }}"></script>
 @endif
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
@@ -1357,6 +1361,45 @@
 
     updateScopeBanner(document.querySelector('[data-bind="scope"]')?.value || 'LOCAL');
     updateCardTemplate('{{ $template }}');
+
+    // Download the front and back of the card as PNG images.
+    var cardExportNumber = @json(preg_replace('/[^A-Za-z0-9_-]/', '', (string) ($payload['accreditation_id'] ?? $payload['reg_no'] ?? $application->reference ?? 'card')));
+    function saveCardFace(el, name) {
+      return html2canvas(el, { scale: 2, backgroundColor: '#ffffff', useCORS: true }).then(function (canvas) {
+        var a = document.createElement('a');
+        a.download = 'zmc-card-' + cardExportNumber + '-' + name + '.png';
+        a.href = canvas.toDataURL('image/png');
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+      });
+    }
+    async function downloadCardFaces() {
+      var btn = document.getElementById('btnDownloadCard');
+      if (typeof html2canvas !== 'function') {
+        alert('Image export is not available. Use "Print both sides" and save as PDF.');
+        return;
+      }
+      var card3d = document.getElementById('mainCard3D');
+      var front = document.getElementById('cardPreview');
+      var back = document.getElementById('cardBackPreview');
+      var wait = function () { return new Promise(function (r) { setTimeout(r, 120); }); };
+      btn.disabled = true;
+      try {
+        card3d.classList.remove('is-flipped');
+        await wait();
+        await saveCardFace(front, 'front');
+        card3d.classList.add('is-flipped');
+        await wait();
+        await saveCardFace(back, 'back');
+      } catch (e) {
+        alert('Could not create the card images. Please use "Print both sides" and save as PDF.');
+      } finally {
+        card3d.classList.remove('is-flipped');
+        btn.disabled = false;
+      }
+    }
+    document.getElementById('btnDownloadCard')?.addEventListener('click', downloadCardFaces);
   })();
 </script>
 @endpush
