@@ -143,7 +143,7 @@
 <div class="card-art" style="@if($frontPdfData)background-image:url('{{ $frontPdfData }}');@else background:linear-gradient(135deg,#f8fafc,#eef7f2);border:.35mm solid #c9a86c;@endif">
   <div class="card-art-front-photo">
     @if($card['photoUrl'])
-      <img src="{{ $card['photoUrl'] }}" alt="Photo">
+      <img src="{{ $card['photoUrl'] }}" alt="Photo" style="object-position:{{ $card['photoPositionX'] }}% {{ $card['photoPositionY'] }}%;transform:scale({{ $card['photoZoom'] / 100 }});">
     @else
       <div style="padding-top:12mm;text-align:center;color:#777;font-weight:bold;">PHOTO</div>
     @endif

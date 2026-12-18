@@ -13,6 +13,9 @@
   $cardNumber = strtoupper((string)($payload['reg_no'] ?? $payload['accreditation_id'] ?? $payload['ref'] ?? $application->reference ?? '—'));
   $validFrom = !empty($payload['valid_from']) ? \Carbon\Carbon::parse($payload['valid_from'])->format('d M. Y') : '—';
   $validTo = !empty($payload['valid_to']) ? \Carbon\Carbon::parse($payload['valid_to'])->format('d M. Y') : '—';
+  $photoPositionX = max(0, min(100, (int) ($payload['photo_position_x'] ?? 50)));
+  $photoPositionY = max(0, min(100, (int) ($payload['photo_position_y'] ?? 50)));
+  $photoZoom = max(100, min(200, (int) ($payload['photo_zoom'] ?? 100)));
   $qrImage = extension_loaded('gd') && !empty($payload['qr_value'])
     ? \App\Support\PractitionerCard::qrDataUri((string) $payload['qr_value'])
     : null;
@@ -34,6 +37,7 @@
     .card-front{background:url('{{ $bgImage }}') center center/100% 100% no-repeat;box-shadow:inset 0 0 0 .25mm #c9a86c,inset 0 0 0 .65mm rgba(255,255,255,.92),inset 0 0 0 .9mm #c9a86c}
     .front-photo{position:absolute;left:5%;top:44.5%;width:21.5%;height:34%;background:#fff;border:.55mm solid #c9a86c;border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 .45mm 0 -.15mm #f4d37a,0 1mm 2mm rgba(0,0,0,.12)}
     .front-photo img{display:block;width:100%;height:100%;object-fit:cover;background:#fff}
+    .print-instructions{margin:0 auto 12px;max-width:85.6mm;color:#fff;font:14px/1.45 Arial,sans-serif;text-align:center}
     .photo-placeholder{height:100%;display:flex;align-items:center;justify-content:center;font-size:2.2mm;color:#777;font-weight:700;text-align:center}
     .front-details{position:absolute;left:29%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-family:Georgia,"Times New Roman",serif;font-size:2.5mm;line-height:1.12;font-weight:900;background:rgba(255,255,255,.94);border:0.18mm solid rgba(17,17,17,.12);border-radius:1mm;padding:1.1mm 1.35mm;box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12)}
     .front-row{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:.7mm}
@@ -63,6 +67,7 @@
       html,body{width:85.6mm;height:auto;margin:0;padding:0;background:#fff;overflow:visible}
       .print-container{width:85.6mm;margin:0;padding:0}
       .card-page{box-shadow:none}
+      .print-instructions{display:none}
     }
     /* ---- Front face polish ---- */
     .front-details{font-family:'Montserrat','Segoe UI',Arial,sans-serif;background:rgba(255,255,255,.86);border:.18mm solid rgba(201,168,108,.85);padding:1mm 1.3mm;box-shadow:0 .35mm 1mm rgba(15,23,42,.10)}
@@ -92,9 +97,10 @@
   </style>
 </head>
 <body>
+  <div class="print-instructions">For a back-to-back card, choose double-sided printing, flip on short edge, and print at 100% / actual size.</div>
   <div class="print-container">
     <div class="card-page card-front">
-      <div class="front-photo">@if(!empty($payload['photo_url']))<img src="{{ $payload['photo_url'] }}" alt="Photo">@else<div class="photo-placeholder">PASSPORT<br>PHOTO</div>@endif</div>
+      <div class="front-photo">@if(!empty($payload['photo_url']))<img src="{{ $payload['photo_url'] }}" alt="Photo" style="object-position:{{ $photoPositionX }}% {{ $photoPositionY }}%;transform:scale({{ $photoZoom / 100 }});">@else<div class="photo-placeholder">PASSPORT<br>PHOTO</div>@endif</div>
       <div class="front-details">
         <div class="front-row name"><span class="front-label">NAME:</span><span class="front-value">{{ $fullName }}</span></div>
         <div class="front-row"><span class="front-label">I.D:</span><span class="front-value">{{ $idNumber }}</span></div>

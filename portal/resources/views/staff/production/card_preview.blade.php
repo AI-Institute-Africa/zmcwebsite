@@ -78,6 +78,9 @@
   ];
 
   $payload = array_merge($defaults, $edits ?? []);
+  $payload['photo_position_x'] = max(0, min(100, (int) ($payload['photo_position_x'] ?? 50)));
+  $payload['photo_position_y'] = max(0, min(100, (int) ($payload['photo_position_y'] ?? 50)));
+  $payload['photo_zoom'] = max(100, min(200, (int) ($payload['photo_zoom'] ?? 100)));
   // Always use the official record number; an old saved card edit must not
   // replace the number shown to officers or encoded in QR verification.
   $payload['accreditation_id'] = $generatedAccreditationId;
@@ -149,7 +152,7 @@
       <div class="zmc-card">
         <h2 class="fw-bold mb-3"><i class="ri-edit-2-line me-2" style="color:var(--zmc-accent-dark)"></i> Edit fields</h2>
 
-        <form method="POST" action="{{ route('staff.production.applications.card.print_duplex', $application) }}" target="_blank" id="cardForm">
+        <form method="POST" enctype="multipart/form-data" action="{{ route('staff.production.applications.card.print_duplex', $application) }}" target="_blank" id="cardForm" data-save-url="{{ route('staff.production.applications.card.save', $application) }}">
           @csrf
 
           <input type="hidden" name="card_payload[ref]" id="p_ref" value="{{ e($payload['ref']) }}">
@@ -200,6 +203,27 @@
               <input class="form-control zmc-input" value="{{ $payload['category'] }}" data-bind="category" name="card_payload[category]">
             </div>
 
+            <div class="col-12">
+              <label class="form-label zmc-lbl" for="cardPhotoUpload">Passport photo</label>
+              <input type="file" class="form-control zmc-input" id="cardPhotoUpload" name="card_photo" accept="image/jpeg,image/png,image/webp">
+              <div class="form-text">Upload a JPEG, PNG, or WebP image up to 5 MB. Saving replaces the application's current passport photo.</div>
+              @error('card_photo')<div class="text-danger small">{{ $message }}</div>@enderror
+            </div>
+
+            <div class="col-12">
+              <label class="form-label zmc-lbl" for="photoPositionX">Photo horizontal position</label>
+              <input type="range" class="form-range" id="photoPositionX" name="card_payload[photo_position_x]" min="0" max="100" step="1" value="{{ $payload['photo_position_x'] }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label zmc-lbl" for="photoPositionY">Photo vertical position</label>
+              <input type="range" class="form-range" id="photoPositionY" name="card_payload[photo_position_y]" min="0" max="100" step="1" value="{{ $payload['photo_position_y'] }}">
+            </div>
+            <div class="col-12">
+              <label class="form-label zmc-lbl" for="photoZoom">Photo zoom</label>
+              <input type="range" class="form-range" id="photoZoom" name="card_payload[photo_zoom]" min="100" max="200" step="1" value="{{ $payload['photo_zoom'] }}">
+            </div>
+            <div class="col-12 text-warning small" id="photoSaveNotice" role="status" hidden>Save changes before printing to apply the selected replacement photo.</div>
+
             <div class="col-12 col-md-6">
               <label class="form-label zmc-lbl">Valid from</label>
               <input type="date" class="form-control zmc-input" value="{{ $payload['valid_from'] }}" data-bind="valid_from" name="card_payload[valid_from]" readonly title="Automatically set to the card generation date">
@@ -225,6 +249,7 @@
             </button>
             <button type="button" class="btn btn-light fw-bold" id="btnReset">Reset</button>
           </div>
+          <div class="form-text mt-2">For a back-to-back card, choose double-sided printing, flip on short edge, and print at 100% / actual size.</div>
         </form>
       </div>
     </div>
@@ -257,11 +282,8 @@
 
                 {{-- Photo (right side) --}}
                 <div class="tpl-photo">
-                  @if($photoUrl)
-                    <img src="{{ $photoUrl }}" alt="Photo">
-                  @else
-                    <div class="tpl-photo-ph">PASSPORT<br>PHOTO</div>
-                  @endif
+                  <img id="cardPhotoPreview" src="{{ $photoUrl ?? '' }}" alt="Photo" style="{{ $photoUrl ? '' : 'display:none;' }} object-position: {{ $payload['photo_position_x'] }}% {{ $payload['photo_position_y'] }}%; transform:scale({{ $payload['photo_zoom'] / 100 }});">
+                  <div class="tpl-photo-ph" id="cardPhotoPlaceholder" style="{{ $photoUrl ? 'display:none;' : '' }}">PASSPORT<br>PHOTO</div>
                 </div>
 
                 {{-- Applicant details (lower-left) --}}
@@ -1384,6 +1406,48 @@
         const inp = document.querySelector('[data-bind="'+key+'"]');
         if(inp && inp.value !== sp.textContent) inp.value = sp.textContent;
       });
+    });
+
+    const photoPreview = document.getElementById('cardPhotoPreview');
+    const photoPlaceholder = document.getElementById('cardPhotoPlaceholder');
+    const photoUpload = document.getElementById('cardPhotoUpload');
+    const photoPositionX = document.getElementById('photoPositionX');
+    const photoPositionY = document.getElementById('photoPositionY');
+    const photoZoom = document.getElementById('photoZoom');
+    const photoSaveNotice = document.getElementById('photoSaveNotice');
+    let photoPreviewUrl = null;
+
+    function updatePhotoCrop() {
+      if (!photoPreview) return;
+      photoPreview.style.objectPosition = `${photoPositionX.value}% ${photoPositionY.value}%`;
+      photoPreview.style.transform = `scale(${Number(photoZoom.value) / 100})`;
+    }
+
+    [photoPositionX, photoPositionY, photoZoom].forEach(control => {
+      control?.addEventListener('input', updatePhotoCrop);
+    });
+
+    photoUpload?.addEventListener('change', () => {
+      const file = photoUpload.files?.[0];
+      if (!file) return;
+      if (photoPreviewUrl) URL.revokeObjectURL(photoPreviewUrl);
+      photoPreviewUrl = URL.createObjectURL(file);
+      photoPreview.src = photoPreviewUrl;
+      photoPreview.style.display = 'block';
+      if (photoPlaceholder) photoPlaceholder.style.display = 'none';
+      if (photoSaveNotice) photoSaveNotice.hidden = false;
+    });
+
+    document.getElementById('cardForm')?.addEventListener('submit', event => {
+      const fileSelected = photoUpload?.files?.length > 0;
+      const saveUrl = event.currentTarget.dataset.saveUrl;
+      if (fileSelected && event.submitter?.formAction !== saveUrl) {
+        event.preventDefault();
+        if (photoSaveNotice) {
+          photoSaveNotice.textContent = 'Save changes before printing to apply the selected replacement photo.';
+          photoSaveNotice.hidden = false;
+        }
+      }
     });
 
     document.getElementById('btnReset')?.addEventListener('click', () => {

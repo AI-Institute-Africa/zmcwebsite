@@ -3,7 +3,10 @@
 namespace Tests\Feature;
 
 use App\Models\Application;
+use App\Models\ApplicationDocument;
 use App\Models\Region;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
 
 class CardProductionPreviewTest extends TestCase
@@ -111,5 +114,80 @@ class CardProductionPreviewTest extends TestCase
             ->assertSee('OFFICIAL-CARD-123')
             ->assertDontSee('NOT-OFFICIAL')
             ->assertDontSee('2099-12-31');
+    }
+
+    public function test_production_staff_can_replace_passport_photo_and_save_crop_settings(): void
+    {
+        Storage::fake('public');
+
+        $applicant = $this->makeUser();
+        $production = $this->makeStaff('production');
+        $region = Region::create([
+            'name' => 'Harare',
+            'code' => 'harare',
+            'is_active' => true,
+        ]);
+        $production->assignedRegions()->attach($region->id);
+
+        $application = $this->makeApplication($applicant, [
+            'status' => Application::CARD_GENERATED,
+            'collection_region' => 'harare',
+            'form_data' => ['first_name' => 'Tendai', 'surname' => 'Moyo'],
+        ]);
+        $this->makeRecord($applicant, [
+            'application_id' => $application->id,
+            'accreditation_number' => 'OFFICIAL-CARD-456',
+        ]);
+        $originalPhoto = ApplicationDocument::create([
+            'application_id' => $application->id,
+            'owner_id' => $applicant->id,
+            'doc_type' => 'passport_photo',
+            'file_path' => "documents/{$application->id}/original.png",
+            'original_name' => 'original.png',
+            'mime' => 'image/png',
+            'size' => 68,
+            'status' => 'accepted',
+            'is_current' => true,
+            'version' => 1,
+        ]);
+
+        $png = base64_decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/r1sAAAAASUVORK5CYII=');
+        $response = $this->actingAs($production)
+            ->withSession(['active_staff_role' => 'production'])
+            ->post(route('staff.production.applications.card.save', $application), [
+                'template' => 'zmc_2027',
+                'card_payload' => [
+                    'name' => 'Tendai Moyo',
+                    'scope' => 'LOCAL',
+                    'designation' => 'Reporter',
+                    'organisation' => 'Daily News',
+                    'category' => 'JE',
+                    'photo_position_x' => 42,
+                    'photo_position_y' => 68,
+                    'photo_zoom' => 135,
+                ],
+                'card_photo' => UploadedFile::fake()->createWithContent('replacement.png', $png),
+            ]);
+
+        $response->assertRedirect(route('staff.production.applications.card.preview', $application));
+        $replacement = ApplicationDocument::where('application_id', $application->id)
+            ->where('doc_type', 'passport_photo')
+            ->where('is_current', true)
+            ->firstOrFail();
+        $this->assertSame(2, $replacement->version);
+        $this->assertSame($originalPhoto->id, $replacement->replaces_id);
+        $this->assertSame('accepted', $replacement->status);
+        $this->assertTrue(Storage::disk('public')->exists($replacement->file_path));
+        $this->assertFalse($originalPhoto->fresh()->is_current);
+        $this->assertSame($replacement->id, $originalPhoto->fresh()->replaced_by_id);
+        $this->assertSame(42, $application->fresh()->form_data['card_edits']['photo_position_x']);
+        $this->assertSame(68, $application->fresh()->form_data['card_edits']['photo_position_y']);
+        $this->assertSame(135, $application->fresh()->form_data['card_edits']['photo_zoom']);
+
+        $this->actingAs($production)
+            ->withSession(['active_staff_role' => 'production'])
+            ->get(route('staff.production.applications.card.preview', $application))
+            ->assertOk()
+            ->assertSee('style="object-position: 42% 68%; transform:scale(1.35);"', false);
     }
 }

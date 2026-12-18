@@ -78,12 +78,12 @@ class PractitionerCard
     public static function photoDataUri(AccreditationRecord $record): ?string
     {
         $candidates = [];
-        if ($record->photo_path) {
-            $candidates[] = $record->photo_path;
-        }
         $doc = $record->application ? self::photoDocument($record->application) : null;
         if ($doc && $doc->file_path) {
             $candidates[] = $doc->file_path;
+        }
+        if ($record->photo_path) {
+            $candidates[] = $record->photo_path;
         }
 
         foreach (array_unique($candidates) as $path) {
@@ -263,6 +263,7 @@ class PractitionerCard
             ?: $app?->media_house_category_code
             ?: ($app && is_array($app->form_data) ? ($app->form_data['category'] ?? null) : null)
             ?: $get('category');
+        $photoEdits = is_array($app?->form_data) ? (array) ($app->form_data['card_edits'] ?? []) : [];
 
         return [
             'name' => $name,
@@ -280,6 +281,9 @@ class PractitionerCard
             'serial' => self::accreditationNumber($app, $record),
             'securityCode' => self::securityCode($record),
             'photoUrl' => self::photoDataUri($record),
+            'photoPositionX' => max(0, min(100, (int) ($photoEdits['photo_position_x'] ?? 50))),
+            'photoPositionY' => max(0, min(100, (int) ($photoEdits['photo_position_y'] ?? 50))),
+            'photoZoom' => max(100, min(200, (int) ($photoEdits['photo_zoom'] ?? 100))),
             'verifyUrl' => self::verifyUrl($record),
             'qr' => $withQr ? self::qrDataUri(self::verifyUrl($record)) : null,
         ];

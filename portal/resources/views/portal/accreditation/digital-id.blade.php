@@ -275,7 +275,7 @@
         <div class="did-face did-art-front" id="didFront" data-name="front"
              style="background-image:url('{{ asset($isForeign ? 'card_foreign_2027.jpg' : 'card_local_2027.jpg') }}');">
           @if($card['photoUrl'])
-            <div class="did-art-photo"><img src="{{ $card['photoUrl'] }}" alt="Photo of {{ $card['name'] }}"></div>
+            <div class="did-art-photo"><img src="{{ $card['photoUrl'] }}" alt="Photo of {{ $card['name'] }}" style="object-position:{{ $card['photoPositionX'] }}% {{ $card['photoPositionY'] }}%;transform:scale({{ $card['photoZoom'] / 100 }});"></div>
           @else
             <div class="did-art-photo" style="display:flex;align-items:center;justify-content:center;color:#777;font-weight:800;">PHOTO</div>
           @endif

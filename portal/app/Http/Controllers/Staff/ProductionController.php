@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Staff;
 use App\Http\Controllers\Controller;
 use App\Models\AccreditationRecord;
 use App\Models\Application;
+use App\Models\ApplicationDocument;
 use App\Models\CardTemplate;
 use App\Models\DesignStudioTemplate;
 use App\Models\GeneratedDocument;
@@ -15,6 +16,7 @@ use App\Services\ApplicationWorkflow;
 use App\Support\FileType;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Storage;
@@ -390,12 +392,22 @@ class ProductionController extends Controller
             'card_payload.designation' => ['nullable', 'string', 'max:120'],
             'card_payload.organisation' => ['nullable', 'string', 'max:160'],
             'card_payload.category' => ['nullable', 'string', 'max:80'],
+            'card_payload.photo_position_x' => ['nullable', 'integer', 'between:0,100'],
+            'card_payload.photo_position_y' => ['nullable', 'integer', 'between:0,100'],
+            'card_payload.photo_zoom' => ['nullable', 'integer', 'between:100,200'],
             'template' => ['nullable', 'string', 'max:100'],
+            'card_photo' => ['nullable', 'image', 'mimes:jpg,jpeg,png,webp', 'max:5120', 'dimensions:max_width=4000,max_height=4000'],
         ]);
+
+        if ($request->hasFile('card_photo') && !FileType::uploadedFileLooksValid($request->file('card_photo'), ['jpg', 'jpeg', 'png', 'webp'])) {
+            return back()
+                ->withErrors(['card_photo' => 'Upload a valid JPEG, PNG, or WebP image.'])
+                ->withInput();
+        }
 
         $form = (array) ($application->form_data ?? []);
         $edits = (array) ($form['card_edits'] ?? []);
-        foreach (['name', 'scope', 'designation', 'organisation', 'category'] as $field) {
+        foreach (['name', 'scope', 'designation', 'organisation', 'category', 'photo_position_x', 'photo_position_y', 'photo_zoom'] as $field) {
             if (array_key_exists($field, $data['card_payload'])) {
                 $edits[$field] = $data['card_payload'][$field];
             }
@@ -404,12 +416,63 @@ class ProductionController extends Controller
         if (array_key_exists('template', $data)) {
             $form['card_template'] = $data['template'];
         }
-        $application->form_data = $form;
-        $application->save();
+        $photoPath = null;
+        if ($request->hasFile('card_photo')) {
+            $photo = $request->file('card_photo');
+            $photoPath = $photo->storeAs(
+                "documents/{$application->id}",
+                FileType::safeHashName($photo),
+                'public'
+            );
+            if (!$photoPath) {
+                throw new \RuntimeException('The replacement passport photo could not be stored.');
+            }
+        }
+
+        try {
+            DB::transaction(function () use ($application, $form, $photoPath, $request) {
+                if ($photoPath !== null) {
+                    $currentPhoto = \App\Support\PractitionerCard::photoDocument($application);
+                    $newPhoto = ApplicationDocument::create([
+                        'application_id' => $application->id,
+                        'owner_id' => Auth::id(),
+                        'doc_type' => 'passport_photo',
+                        'file_path' => $photoPath,
+                        'original_name' => $request->file('card_photo')->getClientOriginalName(),
+                        'mime' => FileType::safeUploadedMime($request->file('card_photo')),
+                        'size' => $request->file('card_photo')->getSize(),
+                        'sha256' => hash_file('sha256', $request->file('card_photo')->getRealPath()),
+                        'status' => 'accepted',
+                        'is_current' => true,
+                        'version' => $currentPhoto ? ((int) ($currentPhoto->version ?? 1)) + 1 : 1,
+                        'replaces_id' => $currentPhoto?->id,
+                    ]);
+                    $newPhoto->storeBinaryDeferredFromPath($photoPath, 'public');
+
+                    if ($currentPhoto) {
+                        $currentPhoto->update([
+                            'is_current' => false,
+                            'replaced_by_id' => $newPhoto->id,
+                            'superseded_reason' => 'Replaced during card production',
+                            'superseded_at' => now(),
+                        ]);
+                    }
+                }
+
+                $application->form_data = $form;
+                $application->save();
+            });
+        } catch (\Throwable $exception) {
+            if ($photoPath !== null) {
+                Storage::disk('public')->delete($photoPath);
+            }
+
+            throw $exception;
+        }
 
         return redirect()
             ->route('staff.production.applications.card.preview', $application)
-            ->with('success', 'Card details saved.');
+            ->with('success', $photoPath ? 'Card details and passport photo saved.' : 'Card details saved.');
     }
 
     public function cardPrint(Request $request, Application $application)
