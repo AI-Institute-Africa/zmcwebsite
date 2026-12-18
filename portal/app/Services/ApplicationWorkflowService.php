@@ -323,12 +323,19 @@ class ApplicationWorkflowService
             $isMediaHouseRegistration = ($application->application_type === 'registration' && 
                                        ($application->applicant_type === 'media_house' || $application->form_type === 'AP1'));
 
-            // The application fee was already verified by Accounts before the
-            // officer review, so accreditation files do not need a second
-            // Accounts gate after the Registrar's decision. Media-house
-            // registration still collects and verifies its separate
-            // registration fee after approval.
-            $skipSecondAccountsGate = $hasPaynowPaid || $application->application_type === 'accreditation';
+            // Media-house registration still collects and verifies its
+            // separate registration fee after approval.
+            // The application fee is only skipped past Accounts when there is
+            // evidence that it was already verified (verified PayNow, approved
+            // proof/waiver, or a paid Payment record). An unverified reference
+            // must still go through Accounts instead of straight to Production.
+            $paymentAlreadyVerified = $hasPaynowPaid
+                || in_array((string) $application->payment_status, ['paid', 'verified', 'waived', 'exempt'], true)
+                || $application->proof_status === 'approved'
+                || $application->waiver_status === 'approved'
+                || $application->payments()->whereIn('status', ['paid', 'completed', 'success'])->exists();
+
+            $skipSecondAccountsGate = $paymentAlreadyVerified && !$isMediaHouseRegistration;
 
             if ($isMediaHouseRegistration) {
                 $newStatus = Application::AWAITING_REG_FEE;
