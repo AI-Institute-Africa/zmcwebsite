@@ -1061,7 +1061,7 @@
   /* ============ NEW LOCAL CARD BACK (preview) ============ */
   /* Real QR over the artwork's decorative one. */
   .zmc-new-back .nb-qr-overlay {
-    position: absolute; left: 72.7%; top: 37.9%; width: 13.15%; height: 20.8%;
+    position: absolute; left: 70.3%; top: 34%; width: 18%; height: 28.6%;
     background: #fff; z-index: 6; display: flex; align-items: center; justify-content: center; overflow: hidden;
   }
   .zmc-new-back .nb-qr-overlay #cardBackQr { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
@@ -1187,7 +1187,7 @@
   .zmc-tpl-front .tpl-validity-label:not(:first-child){margin-left:.5cqw}
   .zmc-tpl-front .tpl-validity-range{color:#111}
   .zmc-tpl-front .tpl-serial{bottom:6.2%}
-  .zmc-new-back .nb-qr-overlay #cardBackQr{box-sizing:border-box;padding:5%}
+  .zmc-new-back .nb-qr-overlay #cardBackQr{box-sizing:border-box;padding:4%}
   .zmc-tpl-front .tpl-row,.zmc-tpl-front .tpl-val,.zmc-tpl-front .tpl-lbl,.zmc-tpl-front .tpl-validity{font-weight:900}
   .zmc-tpl-front .tpl-category-label{text-transform:none}
   /* Keep the same typeface and size across all card details. */
