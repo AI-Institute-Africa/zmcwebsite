@@ -140,6 +140,12 @@ class StaffAuthController extends Controller
                 ->withErrors(['email' => 'Access denied. Not a staff account.']);
         }
 
+        // OTP is only needed on first login with a temporary password. Once
+        // the account is verified, the password alone signs the user in.
+        if (!$usingTempPassword && !$user->password_change_required) {
+            return $this->completeStaffLogin($request, $user, $staffRoles);
+        }
+
         // Password verified: require a one-time code before granting access.
         $otp = str_pad((string) random_int(0, 999999), 6, '0', STR_PAD_LEFT);
         $user->otp_code = $otp;
@@ -168,9 +174,32 @@ class StaffAuthController extends Controller
         ]);
     }
 
-    private function makeOtpToken(User $user, array $staffRoles, bool $usingTempPassword): string
+    /**
+     * Finish a staff login without an OTP (account already verified).
+     */
+    private function completeStaffLogin(Request $request, User $user, array $staffRoles)
     {
-        // Token lives 15 minutes — slightly longer than the 10-min OTP so the
+        $role = $staffRoles[0];
+
+        // Super Admin is oversight-only: never impersonate another staff dashboard.
+        if (in_array('super_admin', $staffRoles, true)) {
+            $role = 'super_admin';
+            $request->session()->forget('staff_selected_role');
+        }
+
+        Auth::login($user);
+        $request->session()->put('active_staff_role', $role);
+
+        $authCookie = \App\Http\Middleware\TokenAuth::makeAuthCookie($user, $role);
+
+        \App\Support\AuditTrail::log('login_staff', $user, ['role' => $role, 'otp' => false]);
+        \App\Support\LoginHistory::record($user, $request, true);
+
+        return $this->redirectToRoleDashboard($role)->withCookie($authCookie);
+    }
+
+    private function makeOtpToken(User $user, array $staffRoles, bool $usingTempPassword): string
+    {        // Token lives 15 minutes — slightly longer than the 10-min OTP so the
         // expiry check in verifyOtp can give a proper "OTP expired" message
         // rather than a confusing "session expired" redirect.
         $tokenExpiry = now()->addMinutes(15)->toIso8601String();

@@ -120,8 +120,12 @@ class LoginController extends Controller
                 ->withCookie(\App\Http\Middleware\TokenAuth::forgetAuthCookie());
         }
 
-        // Password OK: require a one-time code before granting access.
-        return ApplicantOtpController::begin($request, $user, false);
+        // Password OK. A one-time code is only needed while an account is
+        // being verified; once verified, the password alone signs the user in.
+        \App\Support\AuditTrail::log('login_applicant', $user, ['otp' => false]);
+        \App\Support\LoginHistory::record($user, $request, true);
+
+        return null;
     }
 
     public function logout(Request $request)

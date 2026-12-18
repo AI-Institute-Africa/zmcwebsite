@@ -6,18 +6,15 @@ use Tests\TestCase;
 
 class AuthOtpTest extends TestCase
 {
-    public function test_applicant_login_requires_a_one_time_code(): void
+    public function test_verified_applicant_login_does_not_require_a_one_time_code(): void
     {
         $user = $this->makeUser(['email' => 'otp1@test.dev']);
 
         $this->post('/login', ['email' => 'otp1@test.dev', 'password' => 'Password123!'])
-            ->assertRedirect(route('applicant.otp.show'))
-            ->assertSessionHas('applicant_otp_user_id', $user->id);
+            ->assertRedirect('/home');
 
-        $this->assertGuest();
-        $user->refresh();
-        $this->assertNotNull($user->otp_code, 'an OTP is stored (hashed) after the password step');
-        $this->assertSame(64, strlen($user->otp_code), 'stored as a sha256 hash, not plain text');
+        $this->assertAuthenticatedAs($user);
+        $this->assertNull($user->fresh()->otp_code, 'no OTP is issued for a verified account');
     }
 
     public function test_correct_code_signs_the_applicant_in(): void
@@ -83,22 +80,27 @@ class AuthOtpTest extends TestCase
         $this->assertNotNull($fresh->email_verified_at);
     }
 
-    public function test_staff_login_no_longer_bypasses_the_otp(): void
+    public function test_verified_staff_login_does_not_require_a_one_time_code(): void
     {
         $staff = $this->makeStaff('accreditation_officer');
 
         $this->post('/staff/login', ['email' => $staff->email, 'password' => 'Password123!'])
             ->assertRedirect();
 
-        $this->assertGuest();
-        $staff->refresh();
-        $this->assertMatchesRegularExpression('/^\d{6}$/', (string) $staff->otp_code);
-
-        // Completing the OTP step signs them in.
-        $this->withSession(['otp_user_id' => $staff->id, 'otp_staff_roles' => ['accreditation_officer']])
-            ->post('/staff/otp', ['otp' => $staff->otp_code])
-            ->assertRedirect();
         $this->assertAuthenticatedAs($staff);
+        $this->assertNull($staff->fresh()->otp_code, 'no OTP is issued for a verified staff account');
+    }
+
+    public function test_first_staff_login_still_requires_a_one_time_code(): void
+    {
+        $staff = $this->makeStaff('accreditation_officer');
+        $staff->forceFill(['password_change_required' => true])->save();
+
+        $this->post('/staff/login', ['email' => $staff->email, 'password' => 'Password123!'])
+            ->assertRedirect();
+
+        $this->assertGuest();
+        $this->assertMatchesRegularExpression('/^\d{6}$/', (string) $staff->fresh()->otp_code);
     }
 
     public function test_registration_requires_policy_consent_and_records_it(): void
