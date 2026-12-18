@@ -396,7 +396,7 @@
                       data-organisation="{{ $r->organisation }}"
                       data-category="{{ $r->category }}"
                       data-date-of-birth="{{ optional($r->date_of_birth)->format('Y-m-d') ?? '' }}"
-                      data-id-number="{{ $r->id_number }}"
+                      data-id-number="{{ \App\Support\PractitionerCard::idNumber($r) }}"
                       data-passport-number="{{ $r->passport_number }}"
                       data-nationality="{{ $r->nationality }}"
                       data-sex="{{ $r->sex }}"
@@ -419,7 +419,7 @@
                   $fd = is_array($app->form_data) ? $app->form_data : (json_decode($app->form_data ?? '{}', true) ?? []);
                   $category = $app->media_house_category_code ?? $app->accreditation_category_code ?? $fd['category'] ?? $fd['medium_type'] ?? '—';
                   $dob = $fd['dob'] ?? $fd['date_of_birth'] ?? '—';
-                  $idNum = $fd['id_number'] ?? $fd['national_id'] ?? $fd['id_passport_number'] ?? '—';
+                  $idNum = \App\Support\PractitionerCard::idNumberForApplication($app);
                   $passNum = $fd['passport_number'] ?? $fd['passport_no'] ?? $idNum;
                   $nationality = $fd['nationality'] ?? $fd['origin'] ?? '—';
                   $sex = $fd['sex'] ?? $fd['gender'] ?? '—';

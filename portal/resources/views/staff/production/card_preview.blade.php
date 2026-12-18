@@ -85,11 +85,8 @@
   $template = $designTemplate ? 'zmc_2027' : ($application->form_data['card_template'] ?? 'default');
 
   $isForeign = strtoupper((string)($payload['scope'] ?? 'LOCAL')) === 'FOREIGN';
-  // Foreign cards identify the holder with the passport number; local cards
-  // use the national ID captured in the application.
-  $displayId = $isForeign
-    ? ($fd['passport_no'] ?? $fd['passport_number'] ?? $payload['id_number'] ?? '—')
-    : ($fd['national_reg_no'] ?? $fd['national_id'] ?? $fd['id_number'] ?? $payload['id_number'] ?? '—');
+  // Same ID resolution as the practitioner Digital ID and the officer preview.
+  $displayId = \App\Support\PractitionerCard::idNumberForApplication($application, $application->accreditationRecord);
 
   // Use dynamic verification link for QR
   $verificationNumber = $payload['accreditation_id']

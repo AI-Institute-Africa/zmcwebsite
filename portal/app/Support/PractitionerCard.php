@@ -170,6 +170,48 @@ class PractitionerCard
         return strtoupper(implode('-', str_split(substr($raw, 0, 12), 4)));
     }
 
+    /**
+     * The holder's ID exactly as it should appear everywhere (Digital ID, officer
+     * preview, card preview): the record's value, falling back to the submitted
+     * application. Foreign practitioners show their passport first.
+     */
+    public static function idNumber(AccreditationRecord $record): string
+    {
+        $record->loadMissing('application');
+
+        return self::idNumberForApplication($record->application, $record);
+    }
+
+    public static function idNumberForApplication(?Application $application, ?AccreditationRecord $record = null): string
+    {
+        $form = $application?->form_data;
+        if (is_string($form)) {
+            $form = json_decode($form, true);
+        }
+        $form = is_array($form) ? $form : [];
+        if (isset($form['ap1']) && is_array($form['ap1'])) {
+            $form = array_merge($form, $form['ap1']);
+        }
+
+        $scope = strtoupper((string) ($application?->journalist_scope ?? $form['journalist_scope'] ?? ''));
+        $isForeign = str_contains($scope, 'FOREIGN')
+            || str_contains(strtolower((string) ($record?->category ?? '')), 'foreign');
+
+        $candidates = $isForeign
+            ? [$form['passport_no'] ?? null, $form['passport_number'] ?? null, $record?->passport_number,
+               $form['national_reg_no'] ?? null, $form['national_id'] ?? null, $form['id_number'] ?? null, $record?->id_number]
+            : [$form['national_reg_no'] ?? null, $form['national_id'] ?? null, $form['id_number'] ?? null,
+               $record?->id_number, $form['passport_no'] ?? null, $form['passport_number'] ?? null, $record?->passport_number];
+
+        foreach ($candidates as $candidate) {
+            if (is_scalar($candidate) && trim((string) $candidate) !== '') {
+                return strtoupper(trim((string) $candidate));
+            }
+        }
+
+        return '—';
+    }
+
     /** @return array<string,mixed> */
     public static function viewData(AccreditationRecord $record, bool $withQr = true): array
     {
@@ -195,6 +237,7 @@ class PractitionerCard
             'organisation' => $get('organisation'),
             'category' => $get('category'),
             'categoryCode' => $categoryCode,
+            'idNumber' => self::idNumber($record),
             'issued' => optional($record->issued_at)->format('d M Y'),
             'expires' => optional($record->expires_at)->format('d M Y'),
             'expired' => $expired,

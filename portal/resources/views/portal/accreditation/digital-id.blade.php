@@ -123,7 +123,7 @@
       $groupIcon = $isForeign ? 'ri-global-line' : 'ri-movie-2-line';
       $cardYear = \App\Support\MasterSettings::get('card.display_year', $record->accreditation_year ?: (int) date('Y'));
       $holderOrg = $card['organisation'] ?: 'Freelance';
-      $idNumber = $record->id_number ?: ($record->passport_number ?: '');
+      $idNumber = $card['idNumber'] ?? '—';
     @endphp
 
     <div class="did-stage" id="didStage">
