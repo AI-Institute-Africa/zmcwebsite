@@ -24,7 +24,7 @@
         <div class="card-header bg-white border-0 py-3">
             <h2 class="h5 fw-bold mb-1">Upload to Gallery</h2>
             <p class="small text-muted mb-0">Select multiple photos to create one album. The album name groups them together on the website.
-                <strong>Pictures:</strong> JPG, PNG, WebP or GIF, up to 10 MB each. <strong>Video:</strong> MP4, MOV or WebM, up to 100 MB, or paste a YouTube / Vimeo link.</p>
+                <strong>Pictures:</strong> JPG, PNG, WebP or GIF, up to 150 MB each. <strong>Video:</strong> MP4, MOV or WebM, up to 250 MB, or paste a YouTube / Vimeo link.</p>
         </div>
         <div class="card-body">
             <form method="POST" action="{{ route('staff.pr.gallery.store') }}" enctype="multipart/form-data" class="row g-3">
@@ -32,7 +32,7 @@
                 <div class="col-md-2"><label class="form-label">Media type</label><select name="type" class="form-select" id="gallery-type"><option value="image">Pictures</option><option value="video">Video</option></select></div>
                 <div class="col-md-4"><label class="form-label">Album name <span class="text-muted small">(optional)</span></label><input name="album" class="form-control" placeholder="Same as Title if left empty" value="{{ old('album') }}"></div>
                 <div class="col-md-6"><label class="form-label">Title</label><input name="title" required class="form-control" placeholder="e.g. 2026 Media Awards" value="{{ old('title') }}"><div class="form-text">Pictures uploaded together form one album on the website. The album is named after the Album name, or after this Title if you leave that empty.</div></div>
-                <div class="col-md-8"><label class="form-label">Files <span class="text-muted small">(select multiple for an album)</span></label><input name="files[]" type="file" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-max-kb="102400" id="gallery-files"><div class="form-text" id="gallery-files-help">Pictures: JPG, PNG, WebP or GIF, up to 10 MB each (up to 50 at once).</div></div>
+                <div class="col-md-8"><label class="form-label">Files <span class="text-muted small">(select multiple for an album)</span></label><input name="files[]" type="file" class="form-control" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-max-kb="256000" id="gallery-files"><div class="form-text" id="gallery-files-help">Pictures: JPG, PNG, WebP or GIF, up to 150 MB each (up to 50 at once).</div></div>
                 <div class="col-md-4"><label class="form-label">Video URL <span class="text-muted small">(optional)</span></label><input name="external_url" class="form-control" placeholder="YouTube or hosted video URL"></div>
                 <div class="col-12 d-none" id="gallery-caption-box">
                     <label class="form-label mb-1">Caption for each picture <span class="text-muted small">(optional)</span></label>
@@ -192,7 +192,7 @@
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Replace file <span class="text-muted small">(optional)</span></label>
-                                <input name="file" type="file" class="form-control" data-max-kb="102400">
+                                <input name="file" type="file" class="form-control" data-max-kb="256000">
                             </div>
                             <div class="col-md-6">
                                 <label class="form-label">Replace thumbnail <span class="text-muted small">(optional)</span></label>
@@ -282,7 +282,7 @@
             fileInput.value = '';
             fileInput.accept = isImage ? 'image/jpeg,image/png,image/webp,image/gif' : 'video/mp4,video/quicktime,video/webm';
             var help = document.getElementById('gallery-files-help');
-            if (help) help.textContent = isImage ? 'Pictures: JPG, PNG, WebP or GIF, up to 10 MB each (up to 50 at once).' : 'Video: MP4, MOV or WebM, up to 100 MB. Or leave this empty and paste a YouTube / Vimeo link on the right.';
+            if (help) help.textContent = isImage ? 'Pictures: JPG, PNG, WebP or GIF, up to 150 MB each (up to 50 at once).' : 'Video: MP4, MOV or WebM, up to 250 MB. Or leave this empty and paste a YouTube / Vimeo link on the right.';
             clearList();
         });
     })();

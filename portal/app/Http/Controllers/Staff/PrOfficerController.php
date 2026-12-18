@@ -1365,13 +1365,13 @@ class PrOfficerController extends Controller
      * Gallery uploads are checked against the chosen media type, by extension and
      * by the file's real contents, so a video can't be uploaded as a picture (or
      * the other way round) and nothing but images/videos reaches the public disk.
-     * Pictures: JPG, PNG, WebP, GIF up to 10 MB. Videos: MP4, MOV, WebM up to 100 MB.
+     * Pictures: JPG, PNG, WebP, GIF up to 150 MB. Videos: MP4, MOV, WebM up to 250 MB.
      */
     private function galleryFileRules(string $type): array
     {
         return $type === 'video'
-            ? $this->uploadFileRules(['mp4', 'mov', 'webm'], 102400)
-            : $this->imageUploadRules(10240, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
+            ? $this->uploadFileRules(['mp4', 'mov', 'webm'], 256000)
+            : $this->imageUploadRules(153600, ['jpg', 'jpeg', 'png', 'webp', 'gif']);
     }
 
     private function resolveMediaFile(Request $request, string $type): ?\Illuminate\Http\UploadedFile

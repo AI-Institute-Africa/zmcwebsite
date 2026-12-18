@@ -8,6 +8,7 @@ app/Console/Commands/SystemSmokeTest.php
 app/Http/Controllers/AccreditationPortalController.php
 app/Http/Controllers/Admin/ContentController.php
 app/Http/Controllers/Admin/NewsController.php
+app/Http/Controllers/Api/MediaLibraryApiController.php
 app/Http/Controllers/Api/PrOfficerApiController.php
 app/Http/Controllers/Api/PublicContentController.php
 app/Http/Controllers/Api/WebsiteApiController.php
@@ -75,6 +76,7 @@ app/Services/AccreditationFeeService.php
 app/Services/AI/MediaAuthenticityService.php
 app/Services/ApplicationRiskSummary.php
 app/Services/ApplicationWorkflowService.php
+app/Services/Credentials/AutomaticNumberGenerationService.php
 app/Services/DocumentSecurityService.php
 app/Services/NotificationService.php
 app/Services/PaymentWorkflowService.php

@@ -98,7 +98,7 @@ class MediaLibraryApiController extends Controller
             'is_published' => ['nullable', 'boolean'],
             'published_at' => ['nullable', 'date'],
             'display_order' => ['nullable', 'integer', 'min:0', 'max:100000'],
-            'file' => ['nullable', 'file', 'max:102400'],
+            'file' => ['nullable', 'file', 'max:256000'],
             'thumbnail' => ['nullable', 'image', 'max:10240'],
             'external_url' => ['nullable', 'url', 'max:2048'],
         ];
@@ -126,7 +126,7 @@ class MediaLibraryApiController extends Controller
             $allowedMimes = $type === 'image'
                 ? ['jpg', 'jpeg', 'png', 'webp', 'gif']
                 : ['mp4', 'webm', 'mov', 'm4v'];
-            $request->validate(['file' => ['required', 'file', 'mimes:' . implode(',', $allowedMimes), 'max:102400']]);
+            $request->validate(['file' => ['required', 'file', 'mimes:' . implode(',', $allowedMimes), 'max:' . ($type === 'image' ? 153600 : 256000)]]);
         }
 
         return $data;

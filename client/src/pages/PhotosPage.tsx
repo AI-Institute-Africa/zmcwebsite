@@ -367,6 +367,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                         key={playingVideo.id}
                         src={playingVideo.embedUrl}
                         title={playingVideo.title}
+                        loading="lazy"
                         allow="autoplay; encrypted-media; picture-in-picture; fullscreen"
                         allowFullScreen
                         referrerPolicy="strict-origin-when-cross-origin"
@@ -378,7 +379,7 @@ export default function PhotosPage({ onNavigate }: PhotosPageProps) {
                         src={playingVideo.url}
                         poster={playingVideo.thumbnail}
                         controls
-                        autoPlay
+                        preload="metadata"
                         playsInline
                         className="w-full h-full"
                       />
