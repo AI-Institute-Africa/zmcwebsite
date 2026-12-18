@@ -10,6 +10,8 @@
   $organisation = (string)($payload['media_org'] ?? $payload['organisation'] ?? data_get($fd, 'employer_name', 'Freelance'));
   if ($organisation === '' || $organisation === '—') $organisation = 'Freelance';
   $category = strtoupper((string)($payload['category'] ?? $application->accreditation_category_code ?? data_get($fd, 'accreditation_category_code', '—')));
+  $categoryCode = strtoupper((string) $category);
+  $categoryLabel = \App\Models\Application::accreditationCategories()[$categoryCode] ?? null;
   $cardNumber = strtoupper((string)($payload['reg_no'] ?? $payload['accreditation_id'] ?? $payload['ref'] ?? $application->reference ?? '—'));
   $validFrom = !empty($payload['valid_from']) ? \Carbon\Carbon::parse($payload['valid_from'])->format('d M. Y') : '—';
   $validTo = !empty($payload['valid_to']) ? \Carbon\Carbon::parse($payload['valid_to'])->format('d M. Y') : '—';
@@ -64,6 +66,17 @@
       .print-container{width:85.6mm;margin:0;padding:0}
       .card-page{box-shadow:none}
     }
+    /* ---- Front face polish ---- */
+    .front-details{background:rgba(255,255,255,.86);border:.18mm solid rgba(201,168,108,.85);padding:1mm 1.3mm;box-shadow:0 .35mm 1mm rgba(15,23,42,.10)}
+    .front-row{margin-bottom:.45mm;font-weight:600;color:#0f172a}
+    .front-label{font-size:1.95mm;text-transform:uppercase;letter-spacing:.02mm;color:#14532d;font-weight:800;min-width:13mm}
+    .front-value{font-weight:600;color:#0f172a}
+    .front-row.name{padding-bottom:.2mm;margin-bottom:.6mm}
+    .front-row.name .front-value{font-size:5mm;font-weight:900;line-height:1}
+    .front-cat-name{display:block;font-size:1.55mm;font-weight:600;color:#475569;text-transform:none;white-space:normal;line-height:1.1}
+    .front-valid{font-size:1.95mm;font-weight:700;color:#334155}
+    .front-serial{bottom:6.2%;font-size:2.2mm}
+    .front-serial-label{font-family:Arial,Helvetica,sans-serif;font-size:1.7mm;font-weight:800;letter-spacing:.03mm;color:#14532d;margin-right:.6mm}
   </style>
 </head>
 <body>
@@ -74,10 +87,10 @@
         <div class="front-row name"><span class="front-label">NAME:</span><span class="front-value">{{ $fullName }}</span></div>
         <div class="front-row"><span class="front-label">I.D:</span><span class="front-value">{{ $idNumber }}</span></div>
         <div class="front-row"><span class="front-label">ORG:</span><span class="front-value">{{ $organisation }}</span></div>
-        <div class="front-row"><span class="front-label">Category:</span><span class="front-value">{{ $category }}</span></div>
+        <div class="front-row"><span class="front-label">Category:</span><span class="front-value">{{ $category }}@if($categoryLabel)<span class="front-cat-name">{{ $categoryLabel }}</span>@endif</span></div>
         <div class="front-valid"><strong>Valid From:</strong> {{ $validFrom }} &nbsp; <strong>To:</strong> {{ $validTo }}</div>
       </div>
-      <div class="front-serial">{{ $cardNumber }}</div>
+      <div class="front-serial"><span class="front-serial-label">CARD NO.</span> {{ $cardNumber }}</div>
     </div>
     <div class="card-page card-back">
       <div class="back-qr">@if($qrImage)<img src="{{ $qrImage }}" alt="QR code to verify this card">@endif</div>

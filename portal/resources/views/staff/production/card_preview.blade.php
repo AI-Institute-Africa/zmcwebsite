@@ -95,6 +95,8 @@
   $isForeign = strtoupper((string)($payload['scope'] ?? 'LOCAL')) === 'FOREIGN';
   // Same ID resolution as the practitioner Digital ID and the officer preview.
   $displayId = \App\Support\PractitionerCard::idNumberForApplication($application, $application->accreditationRecord);
+  $categoryCode = strtoupper((string) ($payload['category'] ?? $application->accreditation_category_code ?? 'JE'));
+  $categoryLabel = \App\Models\Application::accreditationCategories()[$categoryCode] ?? null;
 
   // Use dynamic verification link for QR
   $verificationNumber = $generatedAccreditationId;
@@ -251,6 +253,7 @@
 
                 {{-- Vertical card number on the colored side strip --}}
                 <div class="tpl-serial">
+                  <span class="tpl-serial-label">CARD NO.</span>
                   <span data-edit="accreditation_id">{{ strtoupper(preg_replace('/[^A-Z0-9]/i','', (string)$payload['accreditation_id'])) ?: '0101JE45623E' }}</span>
                 </div>
 
@@ -279,7 +282,7 @@
                   </div>
                   <div class="tpl-row">
                     <span class="tpl-lbl">Category:</span>
-                    <span class="tpl-val" contenteditable="true" data-edit="category">{{ strtoupper($payload['category'] ?? 'JE') }}</span>
+                    <span class="tpl-val"><span contenteditable="true" data-edit="category">{{ $categoryCode }}</span>@if($categoryLabel)<span class="tpl-cat-name">{{ $categoryLabel }}</span>@endif</span>
                   </div>
                   <div class="tpl-validity">
                     <strong>Valid From:</strong>
@@ -1156,6 +1159,18 @@
   .zmc-tpl-front .tpl-validity{margin-top:.35cqw;font-size:2.75cqw}
   .zmc-tpl-front .tpl-serial span{font-size:2.86cqw;letter-spacing:.14cqw}
   .zmc-new-back{border:1.8px solid #12335b!important;box-shadow:inset 0 0 0 1.29px #c9a86c,inset 0 0 0 3.34px rgba(255,255,255,.92),inset 0 0 0 4.63px #c9a86c,0 8px 22px rgba(15,35,48,.12)}
+  /* ---- Card face polish ---- */
+  .zmc-tpl-front .tpl-details{background:rgba(255,255,255,.86);border:.21cqw solid rgba(201,168,108,.85);padding:1.05cqw 1.5cqw;box-shadow:0 .5cqw 1.2cqw rgba(15,23,42,.10)}
+  .zmc-tpl-front .tpl-row{font-weight:600;color:#0f172a;margin-bottom:.5cqw}
+  .zmc-tpl-front .tpl-lbl{font-size:80%;letter-spacing:.06em;text-transform:uppercase;color:#14532d;font-weight:800}
+  .zmc-tpl-front .tpl-val{font-weight:600;color:#0f172a}
+  .zmc-tpl-front .tpl-name-row{padding-bottom:.3cqw;margin-bottom:.7cqw}
+  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:5.8cqw;font-weight:900;line-height:1}
+  .zmc-tpl-front .tpl-cat-name{display:block;font-size:70%;font-weight:600;color:#475569;text-transform:none;margin-top:.15cqw;line-height:1.15}
+  .zmc-tpl-front .tpl-validity{font-size:2.4cqw;font-weight:700;color:#334155}
+  .zmc-tpl-front .tpl-serial{bottom:6.2%}
+  .zmc-tpl-front .tpl-serial .tpl-serial-label{font-family:'Montserrat',Arial,sans-serif;font-size:.72em;font-weight:800;letter-spacing:.06em;color:#14532d;margin-right:.5cqw}
+  .zmc-new-back .nb-qr-overlay #cardBackQr{box-sizing:border-box;padding:5%}
   @media (max-width: 767.98px){.print-actions{align-items:stretch}.print-actions .btn{flex:1 1 45%}}
 </style>
 
