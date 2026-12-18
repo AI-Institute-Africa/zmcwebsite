@@ -86,9 +86,10 @@
     .card-art-row .card-art-label { width:14mm; flex:none; font-weight:900; }
     .card-art-row b { font-weight:900; }
     .card-art-validity { font-size:2.1mm; color:#111; }
-    .card-art-valid-label { color:#14532d; }
+    .card-art-valid-label { font-size:80%; color:#14532d; }
+    .card-art-valid-label:not(:first-child) { width:auto; margin-left:1mm; }
     .card-art-valid-range { color:#111; }
-    .card-art-card-no { position:absolute; left:45%; bottom:4.7%; font-size:2.1mm; font-weight:1000; color:#111; }
+    .card-art-card-no { position:absolute; left:42%; bottom:4.7%; width:51%; height:7%; display:flex; align-items:center; justify-content:center; font-size:2.1mm; font-weight:1000; color:#111; white-space:nowrap; }
 
     /* back */
     .contact { font-size: 7px; line-height: 1.5; }
@@ -111,8 +112,8 @@
   $cardYear = \App\Support\MasterSettings::get('card.display_year', $record->accreditation_year ?: (int) date('Y'));
   $idNumber = $card['idNumber'] ?? '—';
   $org = $card['organisation'] ?: 'Freelance';
-  $validFrom = $card['issued'] ? \Carbon\Carbon::parse($card['issued'])->format('d/m/Y') : '—';
-  $validTo = $card['expires'] ? \Carbon\Carbon::parse($card['expires'])->format('d/m/Y') : '—';
+  $validFrom = $card['issued'] ? \Carbon\Carbon::parse($card['issued'])->format('d M. Y') : '—';
+  $validTo = $card['expires'] ? \Carbon\Carbon::parse($card['expires'])->format('d M. Y') : '—';
   $bars = str_split(preg_replace('/[^0-9A-Z]/i', '', (string) $card['number']) ?: '1812JE000026');
   $isForeignPdf = str_contains(strtolower((string) ($card['category'] ?? '')), 'foreign');
   $frontPdfAsset = $isForeignPdf ? 'card_foreign_2027.jpg' : 'card_local_2027.jpg';
@@ -153,7 +154,7 @@
     <div class="card-art-row"><span class="card-art-label">I.D:</span><b>{{ $idNumber ?: '—' }}</b></div>
     <div class="card-art-row"><span class="card-art-label">ORG:</span><b>{{ $org }}</b></div>
     <div class="card-art-row"><span class="card-art-label">Category:</span><b>{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</b></div>
-    <div class="card-art-row card-art-validity"><span class="card-art-label card-art-valid-label">Valid:</span><b class="card-art-valid-range">{{ $validFrom }} to {{ $validTo }}</b></div>
+    <div class="card-art-row card-art-validity"><span class="card-art-label card-art-valid-label">Valid From:</span><b class="card-art-valid-range">{{ $validFrom }}</b><span class="card-art-label card-art-valid-label">To:</span><b class="card-art-valid-range">{{ $validTo }}</b></div>
   </div>
   <div class="card-art-card-no">{{ $card['number'] }}</div>
 </div>

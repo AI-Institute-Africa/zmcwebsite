@@ -11,8 +11,8 @@
   if ($organisation === '' || $organisation === '—') $organisation = 'Freelance';
   $category = strtoupper((string)($payload['category'] ?? $application->accreditation_category_code ?? data_get($fd, 'accreditation_category_code', '—')));
   $cardNumber = strtoupper((string)($payload['reg_no'] ?? $payload['accreditation_id'] ?? $payload['ref'] ?? $application->reference ?? '—'));
-  $validFrom = !empty($payload['valid_from']) ? \Carbon\Carbon::parse($payload['valid_from'])->format('d/m/Y') : '—';
-  $validTo = !empty($payload['valid_to']) ? \Carbon\Carbon::parse($payload['valid_to'])->format('d/m/Y') : '—';
+  $validFrom = !empty($payload['valid_from']) ? \Carbon\Carbon::parse($payload['valid_from'])->format('d M. Y') : '—';
+  $validTo = !empty($payload['valid_to']) ? \Carbon\Carbon::parse($payload['valid_to'])->format('d M. Y') : '—';
   $qrImage = extension_loaded('gd') && !empty($payload['qr_value'])
     ? \App\Support\PractitionerCard::qrDataUri((string) $payload['qr_value'])
     : null;
@@ -43,7 +43,7 @@
     .front-valid{margin-top:.3mm;font-size:2.35mm;font-weight:1000;white-space:nowrap}
     .front-valid strong{font-weight:1000}
     /* Keep the accreditation number clear of the LOCAL/FOREIGN MEDIA badge. */
-    .front-serial{position:absolute;left:45%;right:auto;bottom:4.7%;color:#111;font-size:2.45mm;font-weight:1000;letter-spacing:.12mm;z-index:4;text-shadow:none;white-space:nowrap}
+    .front-serial{position:absolute;left:42%;right:auto;bottom:4.7%;color:#111;font-size:2.45mm;font-weight:1000;letter-spacing:.12mm;z-index:4;text-shadow:none;white-space:nowrap}
 
     .card-back{background:url('{{ asset("card_back_2027.jpg") }}') center center/100% 100% no-repeat;border:0.35mm solid #12335b;padding:0;box-shadow:inset 0 0 0 .25mm #c9a86c,inset 0 0 0 .65mm rgba(255,255,255,.92),inset 0 0 0 .9mm #c9a86c}
     /* Cover the artwork's decorative QR with the real per-card QR. */
@@ -74,9 +74,11 @@
     .front-row.name .front-label{font-size:2.1mm;font-weight:900;line-height:1.12}
     .front-row.name .front-value{font-size:3.15mm;font-weight:900;line-height:1.12}
     .front-valid{font-size:2.1mm;font-weight:900;color:#111;white-space:nowrap;line-height:1.12}
-    .front-valid-label{display:inline-block;width:13mm;min-width:13mm;color:#14532d}
+    .front-valid-label{display:inline-block;font-size:80%;color:#14532d}
+    .front-valid-label:first-child{width:13mm;min-width:13mm}
+    .front-valid-label:not(:first-child){margin-left:1mm}
     .front-valid-range{color:#111}
-    .front-serial{left:45%;bottom:6.2%;width:51%;height:7%;display:flex;align-items:center;justify-content:center;font-size:2.1mm}
+    .front-serial{left:42%;bottom:6.2%;width:51%;height:7%;display:flex;align-items:center;justify-content:center;font-size:2.1mm}
     /* Uniform type for ID / ORG / CATEGORY / VALID (name stays dominant). */
     .front-details,
     .front-details .front-row,
@@ -98,7 +100,7 @@
         <div class="front-row"><span class="front-label">I.D:</span><span class="front-value">{{ $idNumber }}</span></div>
         <div class="front-row"><span class="front-label">ORG:</span><span class="front-value">{{ $organisation }}</span></div>
         <div class="front-row"><span class="front-label front-category-label">Category:</span><span class="front-value">{{ $category }}</span></div>
-        <div class="front-valid"><strong class="front-valid-label">Valid:</strong> <span class="front-valid-range">{{ $validFrom }} to {{ $validTo }}</span></div>
+        <div class="front-valid"><strong class="front-valid-label">Valid From:</strong> <span class="front-valid-range">{{ $validFrom }}</span><strong class="front-valid-label">To:</strong> <span class="front-valid-range">{{ $validTo }}</span></div>
       </div>
       <div class="front-serial">{{ $cardNumber }}</div>
     </div>

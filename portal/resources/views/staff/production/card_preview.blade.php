@@ -86,8 +86,8 @@
   $cardIssueDate = now();
   $payload['valid_from'] = $cardIssueDate->format('Y-m-d');
   $payload['valid_to'] = $cardIssueDate->copy()->endOfYear()->format('Y-m-d');
-  $validFromLabel = \Carbon\Carbon::parse($payload['valid_from'])->format('d/m/Y');
-  $validToLabel = \Carbon\Carbon::parse($payload['valid_to'])->format('d/m/Y');
+  $validFromLabel = \Carbon\Carbon::parse($payload['valid_from'])->format('d M. Y');
+  $validToLabel = \Carbon\Carbon::parse($payload['valid_to'])->format('d M. Y');
 
   // The duplex print view uses the current supplied artwork.
   $template = 'zmc_2027';
@@ -283,8 +283,10 @@
                     <span class="tpl-val"><span contenteditable="true" data-edit="category">{{ $categoryCode }}</span></span>
                   </div>
                   <div class="tpl-validity">
-                    <strong class="tpl-validity-label">Valid:</strong>
-                    <span class="tpl-validity-range">{{ $validFromLabel }} to {{ $validToLabel }}</span>
+                    <strong class="tpl-validity-label">Valid From:</strong>
+                    <span class="tpl-validity-range">{{ $validFromLabel }}</span>
+                    <strong class="tpl-validity-label">To:</strong>
+                    <span class="tpl-validity-range">{{ $validToLabel }}</span>
                   </div>
                 </div>
 
@@ -687,7 +689,7 @@
      Local Media / Foreign Media label in the supplied artwork. */
   .zmc-tpl-front .tpl-serial {
     position: absolute;
-    left: 45%; right: auto; top: auto; bottom: 4.7%;
+    left: 42%; right: auto; top: auto; bottom: 4.7%;
     width: 51%; height: 7%;
     display: flex; align-items: center; justify-content: center;
     color: #111; z-index: 5;
@@ -1159,7 +1161,9 @@
   .zmc-tpl-front .tpl-name-row .tpl-lbl{font-size:2.45cqw;font-weight:900;line-height:1.12}
   .zmc-tpl-front .tpl-name-row .tpl-val{font-size:3.675cqw;font-weight:900;line-height:1.12}
   .zmc-tpl-front .tpl-validity{font-size:2.45cqw;font-weight:900;color:#111;line-height:1.12;white-space:nowrap}
-  .zmc-tpl-front .tpl-validity-label{display:inline-block;width:16.36cqw;min-width:16.36cqw;color:#14532d}
+  .zmc-tpl-front .tpl-validity-label{display:inline-block;font-size:80%;color:#14532d}
+  .zmc-tpl-front .tpl-validity-label:first-child{width:16.36cqw;min-width:16.36cqw}
+  .zmc-tpl-front .tpl-validity-label:not(:first-child){margin-left:.5cqw}
   .zmc-tpl-front .tpl-validity-range{color:#111}
   .zmc-tpl-front .tpl-serial{bottom:6.2%}
   .zmc-new-back .nb-qr-overlay #cardBackQr{box-sizing:border-box;padding:5%}
