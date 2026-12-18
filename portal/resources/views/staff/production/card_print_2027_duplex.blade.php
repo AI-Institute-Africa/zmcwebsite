@@ -51,7 +51,7 @@
 
     .card-back{background:url('{{ asset("card_back_2027.jpg") }}') center center/100% 100% no-repeat;border:0.35mm solid #12335b;padding:0;box-shadow:inset 0 0 0 .25mm #c9a86c,inset 0 0 0 .65mm rgba(255,255,255,.92),inset 0 0 0 .9mm #c9a86c}
     /* Cover the artwork's decorative QR with the real per-card QR. */
-    .back-qr{position:absolute;left:70.3%;top:34%;width:18%;height:28.6%;background:#fff;z-index:6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .back-qr{position:absolute;left:70.8%;top:34.8%;width:17%;height:27%;background:#fff;border:.35mm solid #c9a227;border-radius:.8mm;box-sizing:border-box;padding:.6mm;z-index:6;display:flex;align-items:center;justify-content:center;overflow:hidden}
     .back-qr img{display:block;width:100%;height:100%}
     .back-top{position:relative;height:15mm;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:2.4mm 5mm 2.1mm 5mm;border-bottom:1mm solid #e0b500}
     .back-top.is-foreign{border-bottom-color:#1f6f43}
