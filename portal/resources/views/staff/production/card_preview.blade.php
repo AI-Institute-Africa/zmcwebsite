@@ -86,8 +86,8 @@
   $cardIssueDate = now();
   $payload['valid_from'] = $cardIssueDate->format('Y-m-d');
   $payload['valid_to'] = $cardIssueDate->copy()->endOfYear()->format('Y-m-d');
-  $validFromLabel = \Carbon\Carbon::parse($payload['valid_from'])->format('d M Y');
-  $validToLabel = \Carbon\Carbon::parse($payload['valid_to'])->format('d M Y');
+  $validFromLabel = \Carbon\Carbon::parse($payload['valid_from'])->format('d M. Y');
+  $validToLabel = \Carbon\Carbon::parse($payload['valid_to'])->format('d M. Y');
 
   // The duplex print view uses the current supplied artwork.
   $template = 'zmc_2027';
@@ -267,7 +267,7 @@
                 <div class="tpl-details">
                   <div class="tpl-row tpl-name-row">
                     <span class="tpl-lbl">NAME:</span>
-                    <span class="tpl-val" contenteditable="true" data-edit="name">{{ strtoupper($payload['name'] ?? 'FULL NAME') }}</span>
+                    <span class="tpl-val" contenteditable="true" data-edit="name">{{ $payload['name'] ?? 'Full Name' }}</span>
                   </div>
                   <div class="tpl-row">
                     <span class="tpl-lbl">I.D:</span>
@@ -275,14 +275,14 @@
                   </div>
                   <div class="tpl-row">
                     <span class="tpl-lbl">ORG:</span>
-                    <span class="tpl-val" contenteditable="true" data-edit="organisation">{{ strtoupper($payload['organisation'] ?? 'ZMC') }}</span>
+                    <span class="tpl-val" contenteditable="true" data-edit="organisation">{{ $payload['organisation'] ?? 'ZMC' }}</span>
                   </div>
                   <div class="tpl-row">
                     <span class="tpl-lbl">Category:</span>
                     <span class="tpl-val" contenteditable="true" data-edit="category">{{ strtoupper($payload['category'] ?? 'JE') }}</span>
                   </div>
                   <div class="tpl-validity">
-                    <strong>Valid:</strong>
+                    <strong>Valid From:</strong>
                     <span>{{ $validFromLabel }}</span>
                     &nbsp;<strong>To:</strong>
                     <span>{{ $validToLabel }}</span>
@@ -1146,10 +1146,10 @@
   /* Match the front-face proportions and typography used by the CR80 print view. */
   .zmc-tpl-front{container-type:inline-size;border:0!important;box-shadow:inset 0 0 0 1.29px #c9a86c,inset 0 0 0 3.34px rgba(255,255,255,.92),inset 0 0 0 4.63px #c9a86c!important}
   .zmc-tpl-front .tpl-photo{border:.64cqw solid #c9a86c;border-radius:1.17cqw;box-shadow:0 .53cqw 1.17cqw rgba(0,0,0,.12)}
-  .zmc-tpl-front .tpl-details{font-size:2.92cqw;line-height:1.12;padding:1.285cqw 1.58cqw;border:.21cqw solid rgba(17,17,17,.12);border-radius:1.17cqw;box-shadow:0 .53cqw 1.4cqw rgba(0,0,0,.12)}
+  .zmc-tpl-front .tpl-details{font-family:Georgia,"Times New Roman",serif;font-size:2.92cqw;line-height:1.12;font-weight:900;padding:1.285cqw 1.58cqw;border:.21cqw solid rgba(17,17,17,.12);border-radius:1.17cqw;box-shadow:0 .53cqw 1.4cqw rgba(0,0,0,.12)}
   .zmc-tpl-front .tpl-row{font-size:2.92cqw;line-height:1.12;margin-bottom:.82cqw}
   .zmc-tpl-front .tpl-lbl{width:16.36cqw;min-width:16.36cqw;font-weight:1000}
-  .zmc-tpl-front .tpl-val{text-transform:uppercase}
+  .zmc-tpl-front .tpl-val{text-transform:none;font-weight:900}
   .zmc-tpl-front .tpl-name-row{padding-bottom:.29cqw}
   .zmc-tpl-front .tpl-name-row .tpl-lbl{font-size:3.1cqw}
   .zmc-tpl-front .tpl-name-row .tpl-val{font-size:3.5cqw;line-height:1.02;letter-spacing:.09cqw}

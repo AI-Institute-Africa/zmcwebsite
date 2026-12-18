@@ -38,6 +38,10 @@ class PractitionerPagesTest extends TestCase
         $this->actingAs($user)->get('/portal/accreditation/digital-id')
             ->assertOk()
             ->assertSee(\App\Support\PractitionerCard::accreditationNumber($record->application, $record))
+            ->assertSee($record->first_name . ' ' . $record->surname)
+            ->assertSee('Daily News')
+            ->assertSee('Valid From:')
+            ->assertSee($record->issued_at->format('d M. Y'))
             ->assertSeeText('Digital ID')
             ->assertSee('/verify-accreditation?number=', false);
     }

@@ -2,17 +2,17 @@
   $fd = is_array($application->form_data) ? $application->form_data : (json_decode($application->form_data ?? '[]', true) ?: []);
   $isForeign = strtoupper((string)($payload['scope'] ?? 'LOCAL')) === 'FOREIGN';
   $bgImage = asset($isForeign ? 'card_foreign_2027.jpg' : 'card_local_2027.jpg');
-  $fullName = strtoupper((string)($payload['full_name'] ?? $payload['name'] ?? $application->applicant?->name ?? '—'));
+  $fullName = (string)($payload['full_name'] ?? $payload['name'] ?? $application->applicant?->name ?? '—');
   $fallbackId = $isForeign
     ? data_get($fd, 'passport_no', data_get($fd, 'passport_number', data_get($fd, 'id_number', '—')))
     : data_get($fd, 'national_reg_no', data_get($fd, 'national_id', data_get($fd, 'id_number', '—')));
   $idNumber = strtoupper((string)($payload['id_number'] ?? $fallbackId));
-  $organisation = strtoupper((string)($payload['media_org'] ?? $payload['organisation'] ?? data_get($fd, 'employer_name', 'Freelance')));
-  if ($organisation === '' || $organisation === '—') $organisation = 'FREELANCE';
+  $organisation = (string)($payload['media_org'] ?? $payload['organisation'] ?? data_get($fd, 'employer_name', 'Freelance'));
+  if ($organisation === '' || $organisation === '—') $organisation = 'Freelance';
   $category = strtoupper((string)($payload['category'] ?? $application->accreditation_category_code ?? data_get($fd, 'accreditation_category_code', '—')));
   $cardNumber = strtoupper((string)($payload['reg_no'] ?? $payload['accreditation_id'] ?? $payload['ref'] ?? $application->reference ?? '—'));
-  $validFrom = !empty($payload['valid_from']) ? \Carbon\Carbon::parse($payload['valid_from'])->format('d M Y') : '—';
-  $validTo = !empty($payload['valid_to']) ? \Carbon\Carbon::parse($payload['valid_to'])->format('d M Y') : '—';
+  $validFrom = !empty($payload['valid_from']) ? \Carbon\Carbon::parse($payload['valid_from'])->format('d M. Y') : '—';
+  $validTo = !empty($payload['valid_to']) ? \Carbon\Carbon::parse($payload['valid_to'])->format('d M. Y') : '—';
   $qrImage = extension_loaded('gd') && !empty($payload['qr_value'])
     ? \App\Support\PractitionerCard::qrDataUri((string) $payload['qr_value'])
     : null;
@@ -25,7 +25,7 @@
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     @page{size:85.6mm 53.98mm;margin:0}
-    html,body{width:100%;background:#fff;font-family:Arial,Helvetica,sans-serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    html,body{width:100%;background:#fff;font-family:Georgia,"Times New Roman",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
     .print-container{width:85.6mm}
     .card-page{position:relative;width:85.6mm;height:53.98mm;min-width:85.6mm;min-height:53.98mm;overflow:hidden;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;background:#fff}
     .card-page:last-child{page-break-after:avoid;break-after:auto}
@@ -33,13 +33,13 @@
     .front-photo{position:absolute;left:4.5%;top:42.5%;width:21.5%;height:34%;background:#fff;border:.55mm solid #c9a86c;border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 .45mm 0 -.15mm #f4d37a,0 1mm 2mm rgba(0,0,0,.12)}
     .front-photo img{display:block;width:100%;height:100%;object-fit:cover;background:#fff}
     .photo-placeholder{height:100%;display:flex;align-items:center;justify-content:center;font-size:2.2mm;color:#777;font-weight:700;text-align:center}
-    .front-details{position:absolute;left:28.5%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-size:2.5mm;line-height:1.12;font-weight:1000;background:rgba(255,255,255,.94);border:0.18mm solid rgba(17,17,17,.12);border-radius:1mm;padding:1.1mm 1.35mm;box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12)}
+    .front-details{position:absolute;left:28.5%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-family:Georgia,"Times New Roman",serif;font-size:2.5mm;line-height:1.12;font-weight:900;background:rgba(255,255,255,.94);border:0.18mm solid rgba(17,17,17,.12);border-radius:1mm;padding:1.1mm 1.35mm;box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12)}
     .front-row{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:.7mm}
     .front-label{min-width:14mm;font-weight:1000}
     .front-value{font-weight:1000;max-width:43mm;overflow:hidden;text-overflow:ellipsis}
     .front-row.name{padding-bottom:.25mm;border-bottom:.12mm solid rgba(17,17,17,.14)}
     .front-row.name .front-label{font-size:2.65mm}
-    .front-row.name .front-value{font-size:3.0mm;font-weight:1000;line-height:1.02;letter-spacing:.08mm}
+    .front-row.name .front-value{font-size:3.0mm;font-weight:900;line-height:1.02;letter-spacing:.08mm}
     .front-valid{margin-top:.3mm;font-size:2.35mm;font-weight:1000;white-space:nowrap}
     .front-valid strong{font-weight:1000}
     /* Keep the accreditation number clear of the LOCAL/FOREIGN MEDIA badge. */
@@ -75,7 +75,7 @@
         <div class="front-row"><span class="front-label">I.D:</span><span class="front-value">{{ $idNumber }}</span></div>
         <div class="front-row"><span class="front-label">ORG:</span><span class="front-value">{{ $organisation }}</span></div>
         <div class="front-row"><span class="front-label">Category:</span><span class="front-value">{{ $category }}</span></div>
-        <div class="front-valid"><strong>Valid:</strong> {{ $validFrom }} &nbsp; <strong>To:</strong> {{ $validTo }}</div>
+        <div class="front-valid"><strong>Valid From:</strong> {{ $validFrom }} &nbsp; <strong>To:</strong> {{ $validTo }}</div>
       </div>
       <div class="front-serial">{{ $cardNumber }}</div>
     </div>
