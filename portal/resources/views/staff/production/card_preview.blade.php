@@ -665,8 +665,8 @@
       0 8px 22px rgba(15,35,48,.12);
   }
   .zmc-tpl-front .tpl-serial { display: none; }
-  .zmc-tpl-front .tpl-photo { left: 4.5%; right: auto; top: 42.5%; width: 21.5%; height: 38%; border: 3px solid #c9a86c; border-radius: 4px; box-shadow: 0 2px 0 #f4d37a,0 3px 7px rgba(0,0,0,.12); }
-  .zmc-tpl-front .tpl-details { left: 28.5%; right: 4%; bottom: 20.5%; width: 66%; color: #111; text-shadow: none; background: rgba(255,255,255,.82); border-radius: 4px; padding: 4px 5px; }
+  .zmc-tpl-front .tpl-photo { left: 4.5%; right: auto; top: 42.5%; width: 21.5%; height: 34%; border: 3px solid #c9a86c; border-radius: 4px; box-shadow: 0 2px 0 #f4d37a,0 3px 7px rgba(0,0,0,.12); }
+  .zmc-tpl-front .tpl-details { left: 28.5%; right: 4%; bottom: 20.5%; width: 66%; color: #111; text-shadow: none; background: rgba(255,255,255,.94); border: 1px solid rgba(17,17,17,.16); border-radius: 4px; padding: 4px 5px; }
   .zmc-tpl-front .tpl-row { font-size: 15.5px; line-height: 1.12; margin-bottom: 2px; }
   .zmc-tpl-front .tpl-lbl { min-width: 58px; color: #111; font-weight: 1000; }
   .zmc-tpl-front .tpl-val { color: #111; font-weight: 1000; }
@@ -697,10 +697,10 @@
   /* Photo on the right */
   .zmc-tpl-front .tpl-photo {
     position: absolute;
-    left: 4.5%; right: auto; top: 43%;
-    width: 22%; height: 38%;
+    left: 4.5%; right: auto; top: 42.5%;
+    width: 21.5%; height: 34%;
     background: #fff;
-    border: 1px solid rgba(0,0,0,0.18);
+    border: 3px solid #c9a86c;
     border-radius: 4px;
     overflow: hidden;
     box-shadow: 0 4px 8px rgba(0,0,0,0.15);
@@ -716,7 +716,7 @@
   /* Applicant details (lower-left) */
   .zmc-tpl-front .tpl-details {
     position: absolute;
-    left: 29%; bottom: 22%;
+    left: 28.5%; bottom: 20.5%;
     width: 66%;
     z-index: 5;
     color: #0a0a0a;

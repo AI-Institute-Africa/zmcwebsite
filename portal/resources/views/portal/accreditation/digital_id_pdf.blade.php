@@ -74,30 +74,16 @@
       font-weight:900;
     }
     .card-art-front-name {
-      font-size:3.6mm;
+      font-size:3.0mm;
       font-weight:1000;
       text-transform:uppercase;
       border-bottom:.12mm solid rgba(17,17,17,.14);
       margin-bottom:.5mm;
       padding-bottom:.3mm;
     }
-    .card-art-row { display:flex; white-space:nowrap; margin-bottom:.35mm; }
+    .card-art-row { display:flex; white-space:nowrap; margin-bottom:.35mm; font-size:2.1mm; line-height:1.12; }
     .card-art-row span:first-child { width:14mm; }
     .card-art-card-no { position:absolute; left:45%; bottom:4.7%; font-size:2.25mm; font-weight:1000; color:#111; }
-    .card-art-back-meta {
-      position:absolute;
-      right:5%;
-      bottom:13%;
-      min-width:33%;
-      box-sizing:border-box;
-      padding:.7mm 1mm;
-      background:rgba(255,255,255,.94);
-      color:#111;
-      text-align:right;
-      font-size:2mm;
-      line-height:1.25;
-      font-weight:1000;
-    }
 
     /* back */
     .contact { font-size: 7px; line-height: 1.5; }
@@ -167,12 +153,7 @@
 
 {{-- ============================ BACK ============================ --}}
 <div class="card-label">Card back</div>
-<div class="card-art" style="@if($backPdfData)background-image:url('{{ $backPdfData }}');@else background:linear-gradient(135deg,#eef7f2,#f8fafc);border:.35mm solid #c9a86c;@endif">
-  <div class="card-art-back-meta">
-    MEDIA CARD NO: {{ $card['number'] }}<br>
-    EXPIRY DATE: {{ strtoupper($card['expires'] ?: '') }}
-  </div>
-</div>
+<div class="card-art" style="@if($backPdfData)background-image:url('{{ $backPdfData }}');@else background:linear-gradient(135deg,#eef7f2,#f8fafc);border:.35mm solid #c9a86c;@endif"></div>
 
 <div class="footer">
   Zimbabwe Media Commission · {{ config('organization.head_office_address') }} · {{ config('organization.public_email') }}

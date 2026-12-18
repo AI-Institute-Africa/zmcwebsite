@@ -33,14 +33,14 @@
     .front-photo{position:absolute;left:4.5%;top:42.5%;width:21.5%;height:34%;background:#fff;border:.55mm solid #c9a86c;border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 .45mm 0 -.15mm #f4d37a,0 1mm 2mm rgba(0,0,0,.12)}
     .front-photo img{display:block;width:100%;height:100%;object-fit:cover;background:#fff}
     .photo-placeholder{height:100%;display:flex;align-items:center;justify-content:center;font-size:2.2mm;color:#777;font-weight:700;text-align:center}
-    .front-details{position:absolute;left:28.5%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-size:3.05mm;line-height:1.12;font-weight:1000;background:rgba(255,255,255,.94);border:0.18mm solid rgba(17,17,17,.12);border-radius:1mm;padding:1.1mm 1.35mm;box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12)}
+    .front-details{position:absolute;left:28.5%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-size:2.5mm;line-height:1.12;font-weight:1000;background:rgba(255,255,255,.94);border:0.18mm solid rgba(17,17,17,.12);border-radius:1mm;padding:1.1mm 1.35mm;box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12)}
     .front-row{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:.7mm}
     .front-label{min-width:14mm;font-weight:1000}
     .front-value{font-weight:1000;max-width:43mm;overflow:hidden;text-overflow:ellipsis}
     .front-row.name{padding-bottom:.25mm;border-bottom:.12mm solid rgba(17,17,17,.14)}
     .front-row.name .front-label{font-size:2.65mm}
-    .front-row.name .front-value{font-size:3.95mm;font-weight:1000;line-height:1.02;letter-spacing:.08mm}
-    .front-valid{margin-top:.3mm;font-size:2.75mm;font-weight:1000;white-space:nowrap}
+    .front-row.name .front-value{font-size:3.0mm;font-weight:1000;line-height:1.02;letter-spacing:.08mm}
+    .front-valid{margin-top:.3mm;font-size:2.35mm;font-weight:1000;white-space:nowrap}
     .front-valid strong{font-weight:1000}
     /* Keep the accreditation number clear of the LOCAL/FOREIGN MEDIA badge. */
     .front-serial{position:absolute;left:45%;right:auto;bottom:4.7%;color:#111;font-size:2.45mm;font-weight:1000;letter-spacing:.12mm;z-index:4;text-shadow:none;white-space:nowrap}

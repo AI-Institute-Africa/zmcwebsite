@@ -180,21 +180,6 @@
     font-size: 12px;
     font-weight: 1000;
   }
-  .did-art-back-meta {
-    position: absolute;
-    right: 5%;
-    bottom: 13%;
-    z-index: 3;
-    min-width: 33%;
-    box-sizing: border-box;
-    padding: 3px 5px;
-    background: rgba(255,255,255,.94);
-    color: #111;
-    text-align: right;
-    font-size: 11px;
-    line-height: 1.25;
-    font-weight: 1000;
-  }
   @media print {
     .did-face.did-art-front,
     .did-face.did-art-back {
@@ -215,7 +200,7 @@
       box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12);
     }
     .did-art-front .did-art-name {
-      font-size:3.6mm;
+      font-size:2.9mm;
       line-height:1.05;
       padding-bottom:.3mm;
       margin-bottom:.5mm;
@@ -223,20 +208,12 @@
     }
     .did-art-front .did-art-row {
       min-height:0;
-      font-size:2.8mm;
+      font-size:2.1mm;
       line-height:1.12;
       margin-bottom:.35mm;
     }
     .did-art-front .did-art-row span:first-child { width:14mm; }
-    .did-art-front .did-art-card-no { font-size:2.25mm; }
-    .did-art-back-meta {
-      right:5%;
-      bottom:13%;
-      min-width:33%;
-      padding:.7mm 1mm;
-      font-size:2mm;
-      line-height:1.25;
-    }
+    .did-art-front .did-art-card-no { font-size:2.0mm; }
   }
 </style>
 
@@ -282,12 +259,7 @@
       <div class="did-side">
         <p class="did-label no-print">{{ $groupLabel }} card · Back</p>
         <div class="did-face did-art-back" id="didBack" data-name="back"
-             style="background-image:url('{{ asset('card_back_2027.jpg') }}');">
-          <div class="did-art-back-meta">
-            <div>MEDIA CARD NO: {{ $card['number'] }}</div>
-            <div>EXPIRY DATE: {{ strtoupper($card['expires'] ?: '') }}</div>
-          </div>
-        </div>
+             style="background-image:url('{{ asset('card_back_2027.jpg') }}');"></div>
       </div>
     </div>
 
