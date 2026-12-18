@@ -141,7 +141,7 @@ class PrOfficerController extends Controller
             $noticesQuery->where(fn($x) => $x->where('title', 'like', "%{$q}%")->orWhere('body', 'like', "%{$q}%"));
             $eventsQuery->where(fn($x) => $x->where('title', 'like', "%{$q}%")->orWhere('location', 'like', "%{$q}%"));
             $newsQuery->where(fn($x) => $x->where('title', 'like', "%{$q}%")->orWhere('excerpt', 'like', "%{$q}%"));
-            $tendersQuery->where(fn($x) => $x->where('title', 'like', "%{$q}%")->orWhere('reference_number', 'like', "%{$q}%"));
+            $tendersQuery->where(fn($x) => $x->where('title', 'like', "%{$q}%")->orWhere('tender_reference', 'like', "%{$q}%"));
             $vacanciesQuery->where(fn($x) => $x->where('title', 'like', "%{$q}%")->orWhere('department', 'like', "%{$q}%"));
             $downloadsQuery->where(fn($x) => $x->where('title', 'like', "%{$q}%")->orWhere('category', 'like', "%{$q}%"));
         }
