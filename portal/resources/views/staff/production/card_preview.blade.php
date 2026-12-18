@@ -52,7 +52,10 @@
   // Update: Using model-driven category-based numbering if available, else fallback
   $ddmm = now()->format('dm');
   $yyyy = now()->format('Y');
-  $generatedAccreditationId = $application->accreditationRecord->certificate_no ?? $application->generateFormattedNumber();
+  $generatedAccreditationId = \App\Support\PractitionerCard::accreditationNumber(
+    $application,
+    $application->accreditationRecord
+  );
 
   $defaults = [
     'name'        => $fullName,
@@ -74,6 +77,9 @@
   ];
 
   $payload = array_merge($defaults, $edits ?? []);
+  // Always use the official record number; an old saved card edit must not
+  // replace the number shown to officers or encoded in QR verification.
+  $payload['accreditation_id'] = $generatedAccreditationId;
   // Accreditation cards run from the day the card is generated through
   // 31 December of that same year. Do not let older saved edits override it.
   $cardIssueDate = now();
@@ -169,8 +175,8 @@
 
             <div class="col-12 col-md-6">
               <label class="form-label zmc-lbl">Accreditation ID (ID No.)</label>
-              <input class="form-control zmc-input" value="{{ $payload['accreditation_id'] }}" data-bind="accreditation_id" name="card_payload[accreditation_id]">
-              <div class="form-text">Auto-generated: DDMM + Initials + YYYY + C/P</div>
+              <input class="form-control zmc-input" value="{{ $payload['accreditation_id'] }}" data-bind="accreditation_id" name="card_payload[accreditation_id]" readonly>
+              <div class="form-text">Official accreditation number from the officer record</div>
             </div>
 
             <div class="col-12 col-md-6">
@@ -241,7 +247,7 @@
 
                 {{-- Vertical card number on the colored side strip --}}
                 <div class="tpl-serial">
-                  <span contenteditable="true" data-edit="accreditation_id">{{ strtoupper(preg_replace('/[^A-Z0-9]/i','', (string)$payload['accreditation_id'])) ?: '0101JE45623E' }}</span>
+                  <span data-edit="accreditation_id">{{ strtoupper(preg_replace('/[^A-Z0-9]/i','', (string)$payload['accreditation_id'])) ?: '0101JE45623E' }}</span>
                 </div>
 
                 {{-- Photo (right side) --}}

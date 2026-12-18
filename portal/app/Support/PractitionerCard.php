@@ -182,6 +182,40 @@ class PractitionerCard
         return self::idNumberForApplication($record->application, $record);
     }
 
+    /**
+     * The official accreditation number shown on the record, Digital ID,
+     * officer preview, card preview, QR verification, and print output.
+     */
+    public static function accreditationNumber(?Application $application, ?AccreditationRecord $record = null): string
+    {
+        $record = $record ?: $application?->accreditationRecord;
+
+        $candidates = [
+            $record?->accreditation_number,
+            $record?->certificate_no,
+            $record?->record_number,
+            $application?->accreditation_number,
+            $application?->card_number,
+            $application?->certificate_number,
+        ];
+
+        foreach ($candidates as $candidate) {
+            if (is_scalar($candidate) && trim((string) $candidate) !== '') {
+                return strtoupper(trim((string) $candidate));
+            }
+        }
+
+        if ($application) {
+            try {
+                $generated = trim((string) $application->generateFormattedNumber());
+                if ($generated !== '') return strtoupper($generated);
+            } catch (\Throwable $e) {
+            }
+        }
+
+        return '—';
+    }
+
     public static function idNumberForApplication(?Application $application, ?AccreditationRecord $record = null): string
     {
         $form = $application?->form_data;

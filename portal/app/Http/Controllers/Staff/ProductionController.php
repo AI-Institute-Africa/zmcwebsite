@@ -423,14 +423,15 @@ class ProductionController extends Controller
             $application,
             $application->accreditationRecord
         );
-        $verificationNumber = $payload['accreditation_id']
-            ?? $application->accreditationRecord->accreditation_number
-            ?? $application->accreditationRecord->certificate_no
-            ?? $application->accreditationRecord->record_number;
+        $verificationNumber = \App\Support\PractitionerCard::accreditationNumber(
+            $application,
+            $application->accreditationRecord
+        );
+        $payload['accreditation_id'] = $verificationNumber;
         $payload['qr_value'] = $verificationNumber
             ? 'https://zmc.org.zw/verify-accreditation?number=' . rawurlencode((string) $verificationNumber)
             : route('public.verify', 'invalid');
-        $payload['reg_no'] = $application->accreditationRecord->certificate_no ?? ($payload['ref'] ?? '—');
+        $payload['reg_no'] = $verificationNumber;
 
         // Add passport photo URL to payload
         $passportPhoto = \App\Support\PractitionerCard::photoDocument($application) ?? $application->documents->where('doc_type', 'passport_photo')->first();
@@ -477,14 +478,15 @@ class ProductionController extends Controller
         $cardIssueDate = now();
         $payload['valid_from'] = $cardIssueDate->format('Y-m-d');
         $payload['valid_to'] = $cardIssueDate->copy()->endOfYear()->format('Y-m-d');
-        $verificationNumber = $payload['accreditation_id']
-            ?? $application->accreditationRecord->accreditation_number
-            ?? $application->accreditationRecord->certificate_no
-            ?? $application->accreditationRecord->record_number;
+        $verificationNumber = \App\Support\PractitionerCard::accreditationNumber(
+            $application,
+            $application->accreditationRecord
+        );
+        $payload['accreditation_id'] = $verificationNumber;
         $payload['qr_value'] = $verificationNumber
             ? 'https://zmc.org.zw/verify-accreditation?number=' . rawurlencode((string) $verificationNumber)
             : route('public.verify', 'invalid');
-        $payload['reg_no'] = $application->accreditationRecord->certificate_no ?? ($payload['ref'] ?? '—');
+        $payload['reg_no'] = $verificationNumber;
 
         $template = $data['template'] ?? 'default';
         $template_data = $this->getCardTemplateData($template);
@@ -521,14 +523,15 @@ class ProductionController extends Controller
         $cardIssueDate = now();
         $payload['valid_from'] = $cardIssueDate->format('Y-m-d');
         $payload['valid_to'] = $cardIssueDate->copy()->endOfYear()->format('Y-m-d');
-        $verificationNumber = $payload['accreditation_id']
-            ?? $application->accreditationRecord->accreditation_number
-            ?? $application->accreditationRecord->certificate_no
-            ?? $application->accreditationRecord->record_number;
+        $verificationNumber = \App\Support\PractitionerCard::accreditationNumber(
+            $application,
+            $application->accreditationRecord
+        );
+        $payload['accreditation_id'] = $verificationNumber;
         $payload['qr_value'] = $verificationNumber
             ? 'https://zmc.org.zw/verify-accreditation?number=' . rawurlencode((string) $verificationNumber)
             : route('public.verify', 'invalid');
-        $payload['reg_no'] = $application->accreditationRecord->certificate_no ?? ($payload['accreditation_id'] ?? $payload['ref'] ?? '—');
+        $payload['reg_no'] = $verificationNumber;
         $payload['full_name'] = $payload['full_name'] ?? $payload['name'] ?? $application->applicant?->name ?? '—';
         // Use the same canonical holder ID as the officer preview and Digital ID.
         $payload['id_number'] = \App\Support\PractitionerCard::idNumberForApplication(

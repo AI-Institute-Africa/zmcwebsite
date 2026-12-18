@@ -49,6 +49,29 @@ class DigitalIdCardTest extends TestCase
         $this->assertSame('AB123456', \App\Support\PractitionerCard::idNumber($record));
     }
 
+    public function test_card_accreditation_number_matches_the_official_officer_record(): void
+    {
+        $user = $this->makeUser();
+        $application = $this->makeApplication($user, [
+            'form_data' => ['national_reg_no' => '63-OLD-0001'],
+        ]);
+        $record = $this->makeRecord($user, [
+            'application_id' => $application->id,
+            'accreditation_number' => 'J1812JE00012026',
+            'certificate_no' => 'J1812JE00012026',
+            'record_number' => 'J1812JE00012026',
+        ]);
+
+        $this->assertSame(
+            'J1812JE00012026',
+            \App\Support\PractitionerCard::accreditationNumber($application, $record)
+        );
+        $this->assertSame(
+            'J1812JE00012026',
+            \App\Support\PractitionerCard::viewData($record, false)['number']
+        );
+    }
+
     public function test_officer_card_preview_uses_the_official_record_id_when_it_differs_from_the_old_form_value(): void
     {
         $user = $this->makeUser();
