@@ -1158,7 +1158,7 @@
   .zmc-tpl-front .tpl-serial span{font-size:2.45cqw;letter-spacing:.14cqw}
   .zmc-new-back{border:1.8px solid #12335b!important;box-shadow:inset 0 0 0 1.29px #c9a86c,inset 0 0 0 3.34px rgba(255,255,255,.92),inset 0 0 0 4.63px #c9a86c,0 8px 22px rgba(15,35,48,.12)}
   /* ---- Card face polish ---- */
-  .zmc-tpl-front .tpl-details{background:rgba(255,255,255,.86);border:.21cqw solid rgba(201,168,108,.85);padding:1.05cqw 1.5cqw;box-shadow:0 .5cqw 1.2cqw rgba(15,23,42,.10)}
+  .zmc-tpl-front .tpl-details{font-family:'Montserrat','Segoe UI',Arial,sans-serif;background:rgba(255,255,255,.86);border:.21cqw solid rgba(201,168,108,.85);padding:1.05cqw 1.5cqw;box-shadow:0 .5cqw 1.2cqw rgba(15,23,42,.10)}
   .zmc-tpl-front .tpl-row{font-weight:900;color:#0f172a;margin-bottom:.5cqw}
   .zmc-tpl-front .tpl-lbl{font-size:2.45cqw;letter-spacing:.06em;text-transform:uppercase;color:#14532d;font-weight:900}
   .zmc-tpl-front .tpl-val{font-size:2.45cqw;font-weight:900;color:#0f172a}
@@ -1171,6 +1171,8 @@
   .zmc-new-back .nb-qr-overlay #cardBackQr{box-sizing:border-box;padding:5%}
   .zmc-tpl-front .tpl-row,.zmc-tpl-front .tpl-val,.zmc-tpl-front .tpl-lbl,.zmc-tpl-front .tpl-validity{font-weight:900}
   .zmc-tpl-front .tpl-category-label{text-transform:none}
+  /* Big win: the holder's name dominates the face. */
+  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:6.4cqw!important;font-weight:900!important;line-height:1!important;letter-spacing:-.02em;max-width:none;white-space:normal;overflow:visible}
   @media (max-width: 767.98px){.print-actions{align-items:stretch}.print-actions .btn{flex:1 1 45%}}
 </style>
 

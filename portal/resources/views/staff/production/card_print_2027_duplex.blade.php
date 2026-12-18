@@ -22,6 +22,8 @@
 <head>
   <meta charset="utf-8">
   <title>Media Card 2027 - {{ $application->reference }}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800;900&display=swap" rel="stylesheet">
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     @page{size:85.6mm 53.98mm;margin:0}
@@ -63,7 +65,7 @@
       .card-page{box-shadow:none}
     }
     /* ---- Front face polish ---- */
-    .front-details{background:rgba(255,255,255,.86);border:.18mm solid rgba(201,168,108,.85);padding:1mm 1.3mm;box-shadow:0 .35mm 1mm rgba(15,23,42,.10)}
+    .front-details{font-family:'Montserrat','Segoe UI',Arial,sans-serif;background:rgba(255,255,255,.86);border:.18mm solid rgba(201,168,108,.85);padding:1mm 1.3mm;box-shadow:0 .35mm 1mm rgba(15,23,42,.10)}
     .front-row{margin-bottom:.45mm;font-size:2.1mm;font-weight:900;color:#0f172a}
     .front-label{font-size:2.1mm;text-transform:uppercase;letter-spacing:.02mm;color:#14532d;font-weight:900;min-width:13mm}
     .front-category-label{text-transform:none}
@@ -73,6 +75,8 @@
     .front-valid{font-size:2.1mm;font-weight:900;color:#334155;white-space:normal;line-height:1.12}
     .front-valid-line{display:block}
     .front-serial{left:45%;bottom:6.2%;width:51%;height:7%;display:flex;align-items:center;justify-content:center;font-size:2.1mm}
+    /* Big win: the holder's name dominates the face. */
+    .front-row.name .front-value{font-size:5.6mm!important;font-weight:900!important;line-height:1!important;letter-spacing:-.02mm;max-width:none;white-space:normal;overflow:visible}
   </style>
 </head>
 <body>
