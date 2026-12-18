@@ -1,96 +1,97 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 
-const COUNTDOWN_SECONDS = 4;
+const COUNTDOWN_SECONDS = 3;
+const WELCOME_MS = 2000;
 const SEEN_KEY = "zmc_launch_intro_seen";
 
+type Phase = "countdown" | "welcome" | "done";
+
+/**
+ * Full-screen launch timer: counts 3 - 2 - 1, welcomes visitors, then reveals
+ * the website. Shown once per browser session.
+ */
 export default function LaunchIntro() {
-  const [seconds, setSeconds] = useState(() => {
+  const [phase, setPhase] = useState<Phase>(() => {
     try {
-      return sessionStorage.getItem(SEEN_KEY) ? 0 : COUNTDOWN_SECONDS;
+      return sessionStorage.getItem(SEEN_KEY) ? "done" : "countdown";
     } catch {
-      return COUNTDOWN_SECONDS;
+      return "countdown";
     }
   });
-  const timer = useRef<number | null>(null);
+  const [seconds, setSeconds] = useState(COUNTDOWN_SECONDS);
 
+  // 3 - 2 - 1, then the welcome screen.
   useEffect(() => {
-    if (seconds === 0) return;
+    if (phase !== "countdown") return;
+    if (seconds === 0) {
+      setPhase("welcome");
+      return;
+    }
+    const tick = window.setTimeout(() => setSeconds((s) => s - 1), 1000);
+    return () => window.clearTimeout(tick);
+  }, [phase, seconds]);
 
-    // Show the intro once per browser session.
+  // Welcome, then reveal the website.
+  useEffect(() => {
+    if (phase !== "welcome") return;
+    const done = window.setTimeout(() => setPhase("done"), WELCOME_MS);
+    return () => window.clearTimeout(done);
+  }, [phase]);
+
+  // Show once per session; honour reduced motion.
+  useEffect(() => {
+    if (phase === "done") return;
     try {
       sessionStorage.setItem(SEEN_KEY, "1");
     } catch {
       // storage unavailable: keep the intro for this page load
     }
-
     if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
-      setSeconds(0);
-      return;
+      setPhase("done");
     }
-
-    timer.current = window.setInterval(() => {
-      setSeconds((current) => {
-        if (current <= 1) {
-          if (timer.current !== null) window.clearInterval(timer.current);
-          timer.current = null;
-          return 0;
-        }
-        return current - 1;
-      });
-    }, 1000);
-
-    return () => {
-      if (timer.current !== null) window.clearInterval(timer.current);
-    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  if (seconds === 0) return null;
-
-  const skipIntro = () => {
-    if (timer.current !== null) window.clearInterval(timer.current);
-    timer.current = null;
-    setSeconds(0);
-  };
+  if (phase === "done") return null;
 
   return (
     <div
-      className="fixed inset-0 z-[3000] flex items-center justify-center overflow-hidden text-white"
-      style={{ background: "radial-gradient(120% 90% at 50% 0%, #1f6b45 0%, #0d3b25 55%, #071f14 100%)" }}
+      className="fixed inset-0 z-[3000] flex min-h-[100svh] flex-col overflow-hidden text-white"
+      style={{ background: "radial-gradient(ellipse at 50% 45%,#1b6b3b 0%,#0b3f22 55%,#062b16 100%)" }}
       role="region"
       aria-label="Website launch intro"
       data-testid="launch-intro"
     >
-      <div
-        className="absolute inset-x-0 top-0 h-2"
-        style={{ background: "linear-gradient(90deg,#8a6a12,#f5d76e,#c9a227,#f5d76e,#8a6a12)" }}
-        aria-hidden="true"
-      />
-      <div
-        className="absolute inset-0 opacity-20"
-        style={{ backgroundImage: "radial-gradient(#ffffff 0.7px, transparent 0.8px)", backgroundSize: "18px 18px" }}
-        aria-hidden="true"
-      />
-
-      <div className="relative z-10 flex flex-col items-center px-6 text-center">
-        <img src="/zmc_logo.png" alt="" className="mb-5 h-20 w-20 object-contain" />
-        <p className="mb-3 text-sm font-semibold uppercase tracking-[0.3em] text-white/85 sm:text-base">
-          Zimbabwe Media Commission
-        </p>
-        <p className="mb-2 text-lg font-medium text-white/90 sm:text-2xl">Launching website in</p>
-        <div
-          className="text-8xl font-black leading-none tabular-nums sm:text-9xl"
-          style={{ color: "#f5d76e" }}
-          aria-live="polite"
-          aria-atomic="true"
-        >
-          {seconds}
+      <div className="relative flex min-h-[100svh] flex-1 flex-col items-center px-6 py-8 sm:py-10">
+        <div className="flex items-center gap-3" aria-label="Zimbabwe Media Commission">
+          <img src="/zmc_logo.png" alt="" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
+          <span className="text-sm font-bold tracking-[0.25em] sm:text-base">ZIMBABWE MEDIA COMMISSION</span>
         </div>
+
+        <div className="flex flex-1 flex-col items-center justify-center text-center">
+          {phase === "countdown" ? (
+            <>
+              <div className="text-[min(48vh,56vw)] font-black leading-none tracking-[-0.08em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.28)] tabular-nums" aria-hidden="true" key={seconds}>
+                {seconds}
+              </div>
+              <p className="mt-5 text-sm font-semibold uppercase tracking-[0.45em] text-white/75 sm:text-lg">Seconds</p>
+              <span className="sr-only" aria-live="assertive">{seconds}</span>
+            </>
+          ) : (
+            <p className="animate-welcome-glow text-4xl font-black leading-tight sm:text-6xl">
+              WELCOME TO
+              <br />
+              <span className="text-[#f5d76e]">ZMC WEBSITE</span>
+            </p>
+          )}
+        </div>
+
         <button
           type="button"
-          onClick={skipIntro}
-          className="mt-10 rounded-full border border-white/50 bg-white/10 px-5 py-2 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20"
+          onClick={() => setPhase("done")}
+          className="absolute right-5 top-5 rounded-full border border-white/40 bg-white/10 px-4 py-2 text-xs font-semibold text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
         >
-          Skip intro
+          Skip
         </button>
       </div>
     </div>

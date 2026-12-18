@@ -9,23 +9,29 @@ describe("LaunchIntro", () => {
     sessionStorage.clear();
   });
 
-  it("counts down over the launch video and then reveals the website", () => {
+  it("counts 3-2-1, welcomes the visitor and then reveals the website", () => {
     vi.useFakeTimers();
     render(<LaunchIntro />);
 
     expect(screen.getByTestId("launch-intro")).toBeInTheDocument();
-    expect(screen.getByText("4")).toBeInTheDocument();
+    expect(screen.getByText("3")).toBeInTheDocument();
 
-    act(() => vi.advanceTimersByTime(3000));
+    act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByText("2")).toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(1000));
     expect(screen.getByText("1")).toBeInTheDocument();
 
     act(() => vi.advanceTimersByTime(1000));
+    expect(screen.getByText(/welcome to/i)).toBeInTheDocument();
+
+    act(() => vi.advanceTimersByTime(2000));
     expect(screen.queryByTestId("launch-intro")).not.toBeInTheDocument();
   });
 
   it("shows only once per session", () => {
     render(<LaunchIntro />);
-    act(() => screen.getByRole("button", { name: "Skip intro" }).click());
+    act(() => screen.getByRole("button", { name: "Skip" }).click());
     cleanup();
 
     render(<LaunchIntro />);
@@ -35,7 +41,7 @@ describe("LaunchIntro", () => {
   it("lets visitors skip the intro", () => {
     render(<LaunchIntro />);
 
-    act(() => screen.getByRole("button", { name: "Skip intro" }).click());
+    act(() => screen.getByRole("button", { name: "Skip" }).click());
 
     expect(screen.queryByTestId("launch-intro")).not.toBeInTheDocument();
   });
