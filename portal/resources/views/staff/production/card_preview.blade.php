@@ -1165,6 +1165,16 @@
   .zmc-new-back .nb-qr-overlay #cardBackQr{box-sizing:border-box;padding:5%}
   .zmc-tpl-front .tpl-row,.zmc-tpl-front .tpl-val,.zmc-tpl-front .tpl-lbl,.zmc-tpl-front .tpl-validity{font-weight:900}
   .zmc-tpl-front .tpl-category-label{text-transform:none}
+  /* Uniform type for ID / ORG / CATEGORY / VALID (name stays dominant). */
+  .zmc-tpl-front .tpl-details,
+  .zmc-tpl-front .tpl-details .tpl-row,
+  .zmc-tpl-front .tpl-details .tpl-lbl,
+  .zmc-tpl-front .tpl-details .tpl-val,
+  .zmc-tpl-front .tpl-details .tpl-validity,
+  .zmc-tpl-front .tpl-details .tpl-validity-label,
+  .zmc-tpl-front .tpl-details .tpl-validity-range,
+  .zmc-tpl-front .tpl-details .tpl-category-label{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:2.45cqw!important;line-height:1.15!important}
+  .zmc-tpl-front .tpl-name-row .tpl-val{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:6.4cqw!important;font-weight:900!important;line-height:1!important;letter-spacing:-.02em;max-width:none;white-space:normal;overflow:visible}
   @media (max-width: 767.98px){.print-actions{align-items:stretch}.print-actions .btn{flex:1 1 45%}}
 </style>
 

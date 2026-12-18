@@ -77,6 +77,16 @@
     .front-valid-label{display:inline-block;width:13mm;min-width:13mm;color:#14532d}
     .front-valid-range{color:#111}
     .front-serial{left:45%;bottom:6.2%;width:51%;height:7%;display:flex;align-items:center;justify-content:center;font-size:2.1mm}
+    /* Uniform type for ID / ORG / CATEGORY / VALID (name stays dominant). */
+    .front-details,
+    .front-details .front-row,
+    .front-details .front-label,
+    .front-details .front-value,
+    .front-details .front-valid,
+    .front-details .front-valid-label,
+    .front-details .front-valid-range,
+    .front-details .front-category-label{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:2.1mm!important;line-height:1.12!important}
+    .front-details .front-row.name .front-value{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:5.6mm!important;font-weight:900!important;line-height:1!important;letter-spacing:-.02mm;max-width:none;white-space:normal;overflow:visible}
   </style>
 </head>
 <body>
