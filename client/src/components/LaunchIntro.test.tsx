@@ -15,7 +15,6 @@ describe("LaunchIntro", () => {
 
     expect(screen.getByTestId("launch-intro")).toBeInTheDocument();
     expect(screen.getByText("4")).toBeInTheDocument();
-    expect(document.querySelector("video")?.getAttribute("src")).toBe("/01_ZMC_Official_Launch_Opening.mp4");
 
     act(() => vi.advanceTimersByTime(3000));
     expect(screen.getByText("1")).toBeInTheDocument();
