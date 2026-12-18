@@ -47,8 +47,9 @@ interface VideoRecord {
 
 const YOUTUBE_ID = /(?:youtube\.com\/(?:watch\?(?:.*&)?v=|embed\/|shorts\/|live\/)|youtu\.be\/)([\w-]{11})/i;
 const VIMEO_ID = /vimeo\.com\/(?:video\/)?(\d+)/i;
+const FACEBOOK_VIDEO = /facebook\.com\/.+\/videos\/(\d+)/i;
 
-/** YouTube/Vimeo links can't play in a <video> tag, so turn them into embed URLs. */
+/** YouTube/Vimeo/Facebook links can't play in a <video> tag, so turn them into embed URLs. */
 const videoEmbed = (link?: string | null): { embedUrl: string; thumbnail?: string } | null => {
   if (!link) return null;
   const youtube = link.match(YOUTUBE_ID);
@@ -60,6 +61,10 @@ const videoEmbed = (link?: string | null): { embedUrl: string; thumbnail?: strin
   }
   const vimeo = link.match(VIMEO_ID);
   if (vimeo) return { embedUrl: `https://player.vimeo.com/video/${vimeo[1]}` };
+  if (FACEBOOK_VIDEO.test(link)) {
+    const url = link.split("?")[0];
+    return { embedUrl: `https://www.facebook.com/plugins/video.php?show_text=false&href=${encodeURIComponent(url)}` };
+  }
   return null;
 };
 

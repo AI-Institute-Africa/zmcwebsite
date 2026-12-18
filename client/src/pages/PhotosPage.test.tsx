@@ -458,6 +458,18 @@ describe("PhotosPage", () => {
       expect(player.querySelector("iframe")).toHaveAttribute("src", "https://player.vimeo.com/video/123456789");
     });
 
+    it("embeds a Facebook video link", async () => {
+      const player = await open(
+        [{ id: 9, type: "video", title: "Facebook", external_url: "https://www.facebook.com/zimbabwemediacommission/videos/1502059288438754" }],
+        9,
+      );
+      const frame = player.querySelector("iframe");
+      expect(frame).not.toBeNull();
+      expect(frame?.getAttribute("src")).toContain("facebook.com/plugins/video.php");
+      expect(frame?.getAttribute("src")).toContain("1502059288438754");
+      expect(player.querySelector("video")).toBeNull();
+    });
+
     it("plays an uploaded video file and shows its first frame when there is no thumbnail", async () => {
       const player = await open(
         [{ id: 8, type: "video", title: "Upload", file_url: "https://portal.test/storage/website/media/a.mp4", thumbnail_url: null, published_at: "2026-12-01T08:00:00Z" }],
