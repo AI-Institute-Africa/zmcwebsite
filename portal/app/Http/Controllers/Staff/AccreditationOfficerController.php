@@ -1453,11 +1453,15 @@ class AccreditationOfficerController extends Controller
                 $record
             ));
             $newNumber = strtoupper(trim((string) $request->input('accreditation_number')));
+            if ($newNumber === '') {
+                return back()->with('error', 'Accreditation Officer must assign an official accreditation number.');
+            }
             $record->update([
                 'first_name'           => $request->input('first_name'),
                 'surname'              => $request->input('surname'),
                 'accreditation_number' => $newNumber ?: $record->accreditation_number,
                 'certificate_no'       => $newNumber ?: $record->certificate_no,
+                'record_number'        => $newNumber ?: $record->record_number,
                 'organisation'         => $request->input('organisation'),
                 'category'             => $request->input('category'),
                 'date_of_birth'        => $request->input('date_of_birth') ? \Carbon\Carbon::parse($request->input('date_of_birth')) : null,
@@ -1476,8 +1480,17 @@ class AccreditationOfficerController extends Controller
             ]);
             
             if ($record->application) {
+                $fd = is_array($record->application->form_data)
+                    ? $record->application->form_data
+                    : (json_decode((string) $record->application->form_data, true) ?: []);
+                $fd['accreditation_number'] = $newNumber ?: $oldNumber;
+                $fd['card_edits'] = array_merge(
+                    (array) ($fd['card_edits'] ?? []),
+                    ['accreditation_id' => $newNumber ?: $oldNumber]
+                );
                 $record->application->update([
                     'collection_region' => $request->input('collection_region'),
+                    'form_data' => $fd,
                 ]);
             }
 

@@ -21,7 +21,7 @@ class PractitionerPagesTest extends TestCase
         $this->actingAs($user)->get('/portal/accreditation/dashboard')
             ->assertOk()
             ->assertSee('Digital ID')
-            ->assertSee($record->accreditation_number)
+            ->assertSee(\App\Support\PractitionerCard::accreditationNumber($record->application, $record))
             ->assertSee('Organisation requests')
             ->assertSee('Daily News Ltd')
             ->assertSee('Next step')
@@ -37,7 +37,7 @@ class PractitionerPagesTest extends TestCase
 
         $this->actingAs($user)->get('/portal/accreditation/digital-id')
             ->assertOk()
-            ->assertSee($record->accreditation_number)
+            ->assertSee(\App\Support\PractitionerCard::accreditationNumber($record->application, $record))
             ->assertSeeText('Digital ID')
             ->assertSee('/verify-accreditation?number=', false);
     }

@@ -70,6 +70,14 @@ class DigitalIdCardTest extends TestCase
             'J1812JE00012026',
             \App\Support\PractitionerCard::viewData($record, false)['number']
         );
+        $this->assertSame(
+            'J1812JE00012026',
+            \App\Support\PractitionerCard::viewData($record, false)['serial']
+        );
+        $this->assertStringContainsString(
+            'J1812JE00012026',
+            \App\Support\PractitionerCard::verifyUrl($record)
+        );
     }
 
     public function test_officer_card_preview_uses_the_official_record_id_when_it_differs_from_the_old_form_value(): void

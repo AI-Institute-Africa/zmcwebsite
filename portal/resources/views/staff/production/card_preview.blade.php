@@ -95,10 +95,7 @@
   $displayId = \App\Support\PractitionerCard::idNumberForApplication($application, $application->accreditationRecord);
 
   // Use dynamic verification link for QR
-  $verificationNumber = $payload['accreditation_id']
-    ?? $application->accreditationRecord?->accreditation_number
-    ?? $application->accreditationRecord?->certificate_no
-    ?? $application->accreditationRecord?->record_number;
+  $verificationNumber = $generatedAccreditationId;
   // Cards scan directly to the public website verification page.
   $qrValue = $verificationNumber
     ? 'https://zmc.org.zw/verify-accreditation?number=' . rawurlencode((string) $verificationNumber)

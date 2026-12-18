@@ -46,7 +46,9 @@ class OrgStaffFlowTest extends TestCase
         $this->assertSame('active', $staff->fresh()->status);
 
         $this->actingAs($org)->get("/media-house/registration/staff-members/{$staff->id}/digital-id")
-            ->assertOk()->assertSee($record->accreditation_number);
+            ->assertOk()->assertSee(
+                \App\Support\PractitionerCard::accreditationNumber($record->application, $record)
+            );
     }
 
     public function test_only_the_practitioner_can_answer_the_request(): void

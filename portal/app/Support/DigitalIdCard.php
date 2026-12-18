@@ -80,7 +80,7 @@ class DigitalIdCard
 
     private static function filename(AccreditationRecord $record): string
     {
-        $number = (string) ($record->accreditation_number ?: $record->certificate_no ?: $record->record_number ?: $record->id);
+        $number = (string) \App\Support\PractitionerCard::accreditationNumber($record->application, $record);
         $safe = trim((string) preg_replace('/[^A-Za-z0-9\-_.]+/', '-', $number), '-');
 
         return 'ZMC-Digital-ID-' . ($safe !== '' ? $safe : $record->id) . '.pdf';

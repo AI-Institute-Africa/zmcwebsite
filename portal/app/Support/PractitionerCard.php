@@ -125,7 +125,7 @@ class PractitionerCard
 
     public static function verifyUrl(AccreditationRecord $record): string
     {
-        $number = $record->accreditation_number ?: ($record->certificate_no ?: $record->record_number);
+        $number = self::accreditationNumber($record->application, $record);
 
         return WebsiteContent::websiteUrl('verify-accreditation') . '?number=' . rawurlencode((string) $number);
     }
@@ -164,7 +164,7 @@ class PractitionerCard
     /** Short tamper-evident code printed on the card (an HMAC of the card's key facts). */
     public static function securityCode(AccreditationRecord $record): string
     {
-        $number = (string) ($record->accreditation_number ?: $record->certificate_no);
+        $number = self::accreditationNumber($record->application, $record);
         $raw = hash_hmac('sha256', $number . '|' . optional($record->expires_at)->format('Y-m-d') . '|' . $record->id, (string) config('app.key'));
 
         return strtoupper(implode('-', str_split(substr($raw, 0, 12), 4)));
@@ -257,7 +257,7 @@ class PractitionerCard
         $get = fn (string $k) => $record->{$k} ?: ($fallback[$k] ?? null);
 
         $name = trim(implode(' ', array_filter([$get('first_name'), $get('other_names'), $get('surname')]))) ?: ($record->holder?->name ?? '—');
-        $number = $record->accreditation_number ?: ($record->certificate_no ?: $record->record_number);
+        $number = self::accreditationNumber($app, $record);
         $expired = $record->expires_at && $record->expires_at->isPast();
         $categoryCode = $app?->accreditation_category_code
             ?: $app?->media_house_category_code
@@ -277,7 +277,7 @@ class PractitionerCard
             'issued' => optional($record->issued_at)->format('d M Y'),
             'expires' => optional($record->expires_at)->format('d M Y'),
             'expired' => $expired,
-            'serial' => $record->record_number ?: $record->certificate_no,
+            'serial' => self::accreditationNumber($app, $record),
             'securityCode' => self::securityCode($record),
             'photoUrl' => self::photoDataUri($record),
             'verifyUrl' => self::verifyUrl($record),
