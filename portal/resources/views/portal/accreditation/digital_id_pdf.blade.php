@@ -37,6 +37,67 @@
     .sign .sig { font-family: 'DejaVu Serif', Georgia, serif; font-style: italic; font-size: 11px; }
     .sign .cap { border-top: 0.2mm solid #94a3b8; padding-top: 0.6mm; font-size: 5.5px; font-weight: bold; letter-spacing: 0.4px; text-transform: uppercase; color: #475569; }
     .band { height: 2.5mm; background: #0f5a2f; border-top: 0.4mm solid #c9a227; margin-top: 2mm; }
+    .card-art {
+      width:85.6mm;
+      height:53.98mm;
+      position:relative;
+      border:0;
+      padding:0;
+      background-repeat:no-repeat;
+      background-position:center;
+      background-size:100% 100%;
+      overflow:hidden;
+    }
+    .card-art-front-photo {
+      position:absolute;
+      left:4.5%;
+      top:42.5%;
+      width:21.5%;
+      height:34%;
+      border:0.55mm solid #c9a86c;
+      background:#fff;
+      overflow:hidden;
+    }
+    .card-art-front-photo img { width:100%; height:100%; object-fit:cover; display:block; }
+    .card-art-front-details {
+      position:absolute;
+      left:28.5%;
+      bottom:20.5%;
+      width:66%;
+      box-sizing:border-box;
+      padding:1mm 1.2mm;
+      border:0.18mm solid rgba(17,17,17,.16);
+      background:rgba(255,255,255,.94);
+      color:#111;
+      font-size:2.8mm;
+      line-height:1.12;
+      font-weight:900;
+    }
+    .card-art-front-name {
+      font-size:3.6mm;
+      font-weight:1000;
+      text-transform:uppercase;
+      border-bottom:.12mm solid rgba(17,17,17,.14);
+      margin-bottom:.5mm;
+      padding-bottom:.3mm;
+    }
+    .card-art-row { display:flex; white-space:nowrap; margin-bottom:.35mm; }
+    .card-art-row span:first-child { width:14mm; }
+    .card-art-card-no { position:absolute; left:45%; bottom:4.7%; font-size:2.25mm; font-weight:1000; color:#111; }
+    .card-art-back-meta {
+      position:absolute;
+      right:5%;
+      bottom:13%;
+      min-width:33%;
+      box-sizing:border-box;
+      padding:.7mm 1mm;
+      background:rgba(255,255,255,.94);
+      color:#111;
+      text-align:right;
+      font-size:2mm;
+      line-height:1.25;
+      font-weight:1000;
+    }
 
     /* back */
     .contact { font-size: 7px; line-height: 1.5; }
@@ -60,6 +121,8 @@
   $idNumber = $card['idNumber'] ?? '—';
   $org = $card['organisation'] ?: 'Freelance';
   $bars = str_split(preg_replace('/[^0-9A-Z]/i', '', (string) $card['number']) ?: '1812JE000026');
+  $isForeignPdf = str_contains(strtolower((string) ($card['category'] ?? '')), 'foreign');
+  $frontPdfAsset = $isForeignPdf ? 'card_foreign_2027.jpg' : 'card_local_2027.jpg';
 @endphp
 
 <div class="doc-head">
@@ -76,145 +139,30 @@
 
 {{-- ============================ FRONT ============================ --}}
 <div class="card-label">Card front</div>
-<div class="card">
-  <div class="card-inner">
-    <div class="card-head">
-      <table>
-        <tr>
-          <td>
-            <div class="brand">Zimbabwe Media Commission</div>
-            <div class="brand-sub">Republic of Zimbabwe</div>
-          </td>
-          <td style="text-align:right; vertical-align:bottom;">
-            <span style="font-size:8px; font-weight:bold; color:#1b7a3c;">MEDIA CARD {{ $cardYear }}</span>
-          </td>
-        </tr>
-      </table>
-    </div>
-
-    <div class="card-title">Media Card {{ $cardYear }}</div>
-    <div style="text-align:center; margin-bottom:2.5mm;">
-      <span class="badge">{{ strtoupper($card['category'] ?: 'Media') }} MEDIA</span>
-    </div>
-
-    <table class="details">
-      <tr>
-        <td class="photo-cell">
-          <div class="photo-box">
-            @if($card['photoUrl'])
-              <img src="{{ $card['photoUrl'] }}" alt="Photo">
-            @else
-              <div class="photo-initials">{{ $card['initials'] }}</div>
-            @endif
-          </div>
-          <div class="photo-label">Accredited Media</div>
-        </td>
-        <td style="padding-left:4mm;">
-          <div style="font-size:14px; font-weight:bold; text-transform:uppercase; line-height:1.1; margin-bottom:2mm;">{{ $card['name'] }}</div>
-          <table class="fields">
-            <tr><td class="k">I.D. No</td><td class="v">{{ $idNumber ?: '—' }}</td></tr>
-            <tr><td class="k">Organisation</td><td class="v">{{ $org }}</td></tr>
-            <tr><td class="k">Category</td><td class="v">{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</td></tr>
-            <tr><td class="k">Validity</td><td class="v">{{ $card['issued'] ?: '—' }} to {{ $card['expires'] ?: '—' }}</td></tr>
-          </table>
-        </td>
-      </tr>
-    </table>
-
-    <table class="bottom">
-      <tr>
-        <td style="width:45%;"><span class="badge">{{ $card['category'] ?: 'Media' }}</span></td>
-        <td style="width:30%; text-align:center;"><span class="number">{{ $card['number'] }}</span></td>
-        <td style="width:25%;">
-          <div class="sign">
-            <div class="sig">ZMC</div>
-            <div class="cap">Issuing Authority</div>
-          </div>
-        </td>
-      </tr>
-    </table>
-    <div class="band"></div>
+<div class="card-art" style="background-image:url('{{ asset($frontPdfAsset) }}');">
+  <div class="card-art-front-photo">
+    @if($card['photoUrl'])
+      <img src="{{ $card['photoUrl'] }}" alt="Photo">
+    @else
+      <div style="padding-top:12mm;text-align:center;color:#777;font-weight:bold;">PHOTO</div>
+    @endif
   </div>
+  <div class="card-art-front-details">
+    <div class="card-art-front-name">{{ $card['name'] }}</div>
+    <div class="card-art-row"><span>I.D. NO:</span><b>{{ $idNumber ?: '—' }}</b></div>
+    <div class="card-art-row"><span>ORG:</span><b>{{ $org }}</b></div>
+    <div class="card-art-row"><span>CATEGORY:</span><b>{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</b></div>
+    <div class="card-art-row"><span>VALIDITY:</span><b>{{ $card['issued'] ?: '—' }} TO {{ $card['expires'] ?: '—' }}</b></div>
+  </div>
+  <div class="card-art-card-no">{{ $card['number'] }}</div>
 </div>
 
 {{-- ============================ BACK ============================ --}}
 <div class="card-label">Card back</div>
-<div class="card">
-  <div class="card-inner">
-    <div class="card-head">
-      <table>
-        <tr>
-          <td>
-            <div class="brand">Zimbabwe Media Commission</div>
-            <div class="brand-sub">Republic of Zimbabwe</div>
-          </td>
-          <td style="text-align:right; vertical-align:top;">
-            <div class="tagline">ZMC - promoting ethical and professional conduct by all media practitioners</div>
-          </td>
-        </tr>
-      </table>
-      <div style="text-align:center; border-top:0.2mm solid #c9a227; margin-top:1.5mm; padding-top:1.5mm;">
-        <span style="font-size:7px; letter-spacing:2px; color:#1b7a3c; font-weight:bold; text-transform:uppercase;">Media Accreditation Card {{ $cardYear }}</span>
-        <span class="badge" style="margin-left:3mm;">{{ strtoupper($card['category'] ?: 'Media') }} MEDIA</span>
-      </div>
-    </div>
-
-    <table style="width:100%;">
-      <tr>
-        <td style="width:55%; vertical-align:top;">
-          <div class="contact">
-            {{ config('organization.registered_address') }}<br>
-            Tel: {{ config('organization.public_phone') }}<br>
-            Email: {{ config('organization.public_email') }}<br>
-            Website: https://zmc.org.zw
-          </div>
-        </td>
-        <td style="width:45%; text-align:right; vertical-align:top;">
-          <div class="qr-box" style="margin-left:auto;">
-            @if($card['qr'])<img src="{{ $card['qr'] }}" alt="QR">@endif
-            <div class="cap">Scan to verify</div>
-          </div>
-        </td>
-      </tr>
-      <tr>
-        <td></td>
-        <td style="text-align:right; padding-top:2mm;">
-          <table class="barcode">
-            <tr>
-              @foreach($bars as $ch)
-                @php $w = (is_numeric($ch) ? (int) $ch : ord($ch) % 9) + 1; @endphp
-                <td style="width:{{ $w * 0.5 }}mm;"></td>
-                <td style="width:0.4mm; background:#ffffff;"></td>
-              @endforeach
-            </tr>
-          </table>
-          <div class="meta">
-            CARD NO: {{ $card['number'] }}<br>
-            EXPIRY DATE: {{ strtoupper($card['expires'] ?: '') }}
-          </div>
-        </td>
-      </tr>
-    </table>
-
-    <div class="towhom">To Whom It May Concern</div>
-    <div class="back-text">
-      The holder of this card is accredited with the Zimbabwe Media Commission for the duration shown.
-      Please accord him/her every assistance in the discharge of his/her duties.
-    </div>
-    <div class="back-url">https://zmc.org.zw</div>
-
-    <table class="back-sign">
-      <tr>
-        <td></td>
-        <td style="width:45mm;">
-          <div class="sign">
-            <div class="sig">ZMC</div>
-            <div class="cap">Executive Secretary</div>
-          </div>
-        </td>
-      </tr>
-    </table>
-    <div class="band"></div>
+<div class="card-art" style="background-image:url('{{ asset('card_back_2027.jpg') }}');">
+  <div class="card-art-back-meta">
+    MEDIA CARD NO: {{ $card['number'] }}<br>
+    EXPIRY DATE: {{ strtoupper($card['expires'] ?: '') }}
   </div>
 </div>
 

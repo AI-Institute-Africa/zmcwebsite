@@ -108,6 +108,102 @@
   }
 </style>
 
+<style>
+  .did-face.did-art-front,
+  .did-face.did-art-back {
+    border: 0;
+    border-radius: 0;
+    box-shadow: 0 10px 32px rgba(15,23,42,.18);
+    background-position: center;
+    background-repeat: no-repeat;
+    background-size: 100% 100%;
+  }
+  .did-art-front .did-art-photo {
+    position: absolute;
+    left: 4.5%;
+    top: 42.5%;
+    width: 21.5%;
+    height: 34%;
+    border: 3px solid #c9a86c;
+    border-radius: 4px;
+    background: #fff;
+    overflow: hidden;
+    z-index: 3;
+  }
+  .did-art-front .did-art-photo img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .did-art-front .did-art-details {
+    position: absolute;
+    left: 28.5%;
+    bottom: 20.5%;
+    width: 66%;
+    min-height: 31%;
+    box-sizing: border-box;
+    padding: 4px 6px;
+    border: 1px solid rgba(17,17,17,.16);
+    border-radius: 4px;
+    background: rgba(255,255,255,.94);
+    color: #111;
+    z-index: 3;
+  }
+  .did-art-front .did-art-name {
+    font-size: 18px;
+    line-height: 1.05;
+    font-weight: 1000;
+    text-transform: uppercase;
+    padding-bottom: 3px;
+    margin-bottom: 2px;
+    border-bottom: 1px solid rgba(17,17,17,.14);
+  }
+  .did-art-front .did-art-row {
+    display: flex;
+    align-items: baseline;
+    min-height: 16px;
+    font-size: 13px;
+    line-height: 1.1;
+    font-weight: 1000;
+    white-space: nowrap;
+  }
+  .did-art-front .did-art-row span:first-child {
+    width: 82px;
+  }
+  .did-art-front .did-art-card-no {
+    position: absolute;
+    left: 45%;
+    bottom: 4.7%;
+    z-index: 4;
+    color: #111;
+    font-size: 12px;
+    font-weight: 1000;
+  }
+  .did-art-back-meta {
+    position: absolute;
+    right: 5%;
+    bottom: 13%;
+    z-index: 3;
+    min-width: 33%;
+    box-sizing: border-box;
+    padding: 3px 5px;
+    background: rgba(255,255,255,.94);
+    color: #111;
+    text-align: right;
+    font-size: 11px;
+    line-height: 1.25;
+    font-weight: 1000;
+  }
+  @media print {
+    .did-face.did-art-front,
+    .did-face.did-art-back {
+      border-radius: 0;
+      box-shadow: none;
+    }
+  }
+</style>
+
 <div class="did-wrap">
   @if(!$record || empty($card))
     <div class="alert alert-info">
@@ -127,163 +223,34 @@
     @endphp
 
     <div class="did-stage" id="didStage">
-      {{-- ============================ FRONT ============================ --}}
       <div class="did-side">
         <p class="did-label no-print">{{ $groupLabel }} card · Front</p>
-        <div class="did-face" id="didFront" data-name="front">
-          <div class="did-bg" aria-hidden="true"></div>
-          <div class="did-map" aria-hidden="true"></div>
-          <div class="did-corner-green" aria-hidden="true"></div>
-          <div class="did-waves-bottom" aria-hidden="true"></div>
-          <div class="did-watermark-icons" aria-hidden="true">
-            <i class="ri-mic-2-line ic-mic"></i>
-            <i class="ri-newspaper-line ic-news"></i>
-            <i class="ri-vidicon-line ic-cam"></i>
+        <div class="did-face did-art-front" id="didFront" data-name="front"
+             style="background-image:url('{{ asset($isForeign ? 'card_foreign_2027.jpg' : 'card_local_2027.jpg') }}');">
+          @if($card['photoUrl'])
+            <div class="did-art-photo"><img src="{{ $card['photoUrl'] }}" alt="Photo of {{ $card['name'] }}"></div>
+          @else
+            <div class="did-art-photo" style="display:flex;align-items:center;justify-content:center;color:#777;font-weight:800;">PHOTO</div>
+          @endif
+          <div class="did-art-details">
+            <div class="did-art-name">{{ $card['name'] }}</div>
+            <div class="did-art-row"><span>I.D. NO:</span><b>{{ $idNumber ?: '—' }}</b></div>
+            <div class="did-art-row"><span>ORG:</span><b>{{ $holderOrg }}</b></div>
+            <div class="did-art-row"><span>CATEGORY:</span><b>{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</b></div>
+            <div class="did-art-row"><span>VALIDITY:</span><b>{{ $card['issued'] ?: '—' }} TO {{ $card['expires'] ?: '—' }}</b></div>
           </div>
-
-          <div class="did-head">
-            <div class="did-logo" aria-hidden="true">
-              <svg viewBox="0 0 100 100">
-                <defs><path id="didLogoTextF" d="M 50,50 m -40,0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0"/></defs>
-                <circle cx="50" cy="50" r="29" fill="#fff" stroke="#14532d" stroke-width="1"/>
-                <circle cx="50" cy="50" r="29.8" fill="none" stroke="#c9a227" stroke-width=".8"/>
-                <text fill="#14532d" font-size="8.1" font-weight="700" font-family="Arial, sans-serif" letter-spacing="1.1">
-                  <textPath href="#didLogoTextF">ZIMBABWE MEDIA COMMISSION</textPath>
-                </text>
-              </svg>
-              <img src="{{ asset('zmc_logo.png') }}" alt="">
-            </div>
-            <div class="did-brand">Zimbabwe <span class="g">Media</span><br>Commission</div>
-            <div class="did-flag" aria-hidden="true">
-              <svg viewBox="0 0 42 21">
-                <rect width="42" height="21" fill="#ffffff"/>
-                <rect y="0" width="42" height="3" fill="#0c7c3f"/>
-                <rect y="3" width="42" height="3" fill="#ffcf00"/>
-                <rect y="6" width="42" height="3" fill="#d21034"/>
-                <rect y="9" width="42" height="3" fill="#111111"/>
-                <rect y="12" width="42" height="3" fill="#d21034"/>
-                <rect y="15" width="42" height="3" fill="#ffcf00"/>
-                <rect y="18" width="42" height="3" fill="#0c7c3f"/>
-                <path d="M0,0 L14,10.5 L0,21 Z" fill="#ffffff" stroke="#111111" stroke-width=".7"/>
-                <polygon points="7,6.3 8,9.2 10.9,9.4 8.6,11.1 9.6,14 7,12.4 4.4,14 5.4,11.1 3.1,9.4 6,9.2" fill="#d21034"/>
-              </svg>
-            </div>
-          </div>
-
-          <div class="did-subtitle">Media Card {{ $cardYear }}</div>
-          <div class="did-badge-title"><i class="{{ $groupIcon }}" aria-hidden="true"></i>{{ $groupLabel }}</div>
-
-          <div class="did-main">
-            <div class="did-photo-wrap">
-              <div class="did-photo-frame">
-                @if($card['photoUrl'])
-                  <img class="did-photo" src="{{ $card['photoUrl'] }}" alt="Photo of {{ $card['name'] }}">
-                @else
-                  <div class="did-photo" aria-hidden="true">{{ $card['initials'] }}</div>
-                @endif
-              </div>
-              <div class="did-photo-label">Accredited Media</div>
-            </div>
-            <div class="did-info">
-              <div class="did-name">{{ $card['name'] }}</div>
-              <div class="did-row"><span class="k">I.D. No</span><span class="v">{{ $idNumber ?: '—' }}</span></div>
-              <div class="did-row"><span class="k">Organisation</span><span class="v">{{ $holderOrg }}</span></div>
-              <div class="did-row"><span class="k">Category</span><span class="v">{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</span></div>
-              <div class="did-row"><span class="k">Validity</span><span class="v">{{ $card['issued'] ?: '—' }} to {{ $card['expires'] ?: '—' }}</span></div>
-            </div>
-          </div>
-
-          <div class="did-bottom">
-            <div class="did-number">{{ $card['number'] }}</div>
-            <div class="did-sign" aria-hidden="true">
-              <div class="sig">ZMC</div>
-              <div class="cap">Issuing Authority</div>
-            </div>
-          </div>
-
-          <div class="did-band" aria-hidden="true"></div>
+          <div class="did-art-card-no">{{ $card['number'] }}</div>
         </div>
       </div>
 
-      {{-- ============================ BACK ============================ --}}
       <div class="did-side">
         <p class="did-label no-print">{{ $groupLabel }} card · Back</p>
-        <div class="did-face" id="didBack" data-name="back">
-          <div class="did-bg" aria-hidden="true"></div>
-          <div class="did-corner-green" aria-hidden="true"></div>
-          <div class="did-waves-bottom" aria-hidden="true"></div>
-
-          <div class="did-head">
-            <div class="did-logo" aria-hidden="true">
-              <svg viewBox="0 0 100 100">
-                <defs><path id="didLogoTextB" d="M 50,50 m -40,0 a 40,40 0 1,1 80,0 a 40,40 0 1,1 -80,0"/></defs>
-                <circle cx="50" cy="50" r="29" fill="#fff" stroke="#14532d" stroke-width="1"/>
-                <circle cx="50" cy="50" r="29.8" fill="none" stroke="#c9a227" stroke-width=".8"/>
-                <text fill="#14532d" font-size="8.1" font-weight="700" font-family="Arial, sans-serif" letter-spacing="1.1">
-                  <textPath href="#didLogoTextB">ZIMBABWE MEDIA COMMISSION</textPath>
-                </text>
-              </svg>
-              <img src="{{ asset('zmc_logo.png') }}" alt="">
-            </div>
-            <div class="did-brand">Zimbabwe <span class="g">Media</span><br>Commission</div>
+        <div class="did-face did-art-back" id="didBack" data-name="back"
+             style="background-image:url('{{ asset('card_back_2027.jpg') }}');">
+          <div class="did-art-back-meta">
+            <div>MEDIA CARD NO: {{ $card['number'] }}</div>
+            <div>EXPIRY DATE: {{ strtoupper($card['expires'] ?: '') }}</div>
           </div>
-
-          <div class="did-tagline">ZMC - promoting ethical and professional conduct by all media practitioners</div>
-          <div class="did-subtitle">Media Accreditation Card {{ $cardYear }}</div>
-          <div class="did-badge-title"><i class="{{ $groupIcon }}" aria-hidden="true"></i>{{ $groupLabel }}</div>
-
-          <div class="did-back-body">
-            <div class="did-contact">
-              {{ config('organization.registered_address') }}<br>
-              Tel: {{ config('organization.public_phone') }}<br>
-              Email: {{ config('organization.public_email') }}<br>
-              Website: https://zmc.org.zw
-            </div>
-
-            <div class="did-qr-box">
-              @if($card['qr'])<img src="{{ $card['qr'] }}" alt="QR code to verify accreditation {{ $card['number'] }}">@endif
-              <span>Scan to verify</span>
-            </div>
-
-            <div class="did-barcode" aria-hidden="true">
-              @foreach(str_split(preg_replace('/[^0-9A-Z]/i', '', (string) $card['number']) ?: '1812JE628326') as $ch)
-                @php $w = (is_numeric($ch) ? (int) $ch : ord($ch) % 9) + 1; @endphp
-                <span style="width:calc(var(--u)*{{ $w * 0.12 }})"></span>
-              @endforeach
-            </div>
-            <div class="did-meta">
-              <div>MEDIA CARD NO: <b>{{ $card['number'] }}</b></div>
-              <div>EXPIRY DATE: <b>{{ strtoupper($card['expires'] ?: '') }}</b></div>
-            </div>
-
-            <h4 class="did-towhom" style="margin-top:calc(var(--u)*2.2);">To Whom It May Concern</h4>
-            <p class="did-back-text">
-              The holder of this card is accredited with the Zimbabwe Media Commission for the duration shown.
-              Please accord him/her every assistance in the discharge of his/her duties.
-            </p>
-            <div class="did-back-url">https://zmc.org.zw</div>
-
-            <div class="did-back-sign" aria-hidden="true">
-              <div class="sig">ZMC</div>
-              <div class="cap">Executive Secretary</div>
-            </div>
-            <div class="did-back-flag" aria-hidden="true">
-              <svg viewBox="0 0 42 21">
-                <rect width="42" height="21" fill="#ffffff"/>
-                <rect y="0" width="42" height="3" fill="#0c7c3f"/>
-                <rect y="3" width="42" height="3" fill="#ffcf00"/>
-                <rect y="6" width="42" height="3" fill="#d21034"/>
-                <rect y="9" width="42" height="3" fill="#111111"/>
-                <rect y="12" width="42" height="3" fill="#d21034"/>
-                <rect y="15" width="42" height="3" fill="#ffcf00"/>
-                <rect y="18" width="42" height="3" fill="#0c7c3f"/>
-                <path d="M0,0 L14,10.5 L0,21 Z" fill="#ffffff" stroke="#111111" stroke-width=".7"/>
-                <polygon points="7,6.3 8,9.2 10.9,9.4 8.6,11.1 9.6,14 7,12.4 4.4,14 5.4,11.1 3.1,9.4 6,9.2" fill="#d21034"/>
-              </svg>
-            </div>
-          </div>
-
-          <div class="did-band" aria-hidden="true"></div>
         </div>
       </div>
     </div>
