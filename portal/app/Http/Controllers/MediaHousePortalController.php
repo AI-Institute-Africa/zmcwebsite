@@ -1042,7 +1042,7 @@ class MediaHousePortalController extends Controller
         $file = $request->file('proof_file');
         $path = $this->storePublicFile($file, 'payment_proofs', FileType::safeHashName($file));
         $mime = FileType::safeUploadedMime($file);
-        $hash = hash_file('sha256', \Storage::disk('public')->path($path));
+        $hash = is_file($abs = \Storage::disk('public')->path($path)) ? hash_file('sha256', $abs) : null;
 
         \DB::transaction(function() use ($application, $data, $file, $path, $mime, $hash, $payerName) {
             // Create PaymentSubmission record
@@ -1199,7 +1199,7 @@ class MediaHousePortalController extends Controller
         $file = $request->file('proof_file');
         $path = $this->storePublicFile($file, 'payment_proofs', FileType::safeHashName($file));
         $mime = FileType::safeUploadedMime($file);
-        $hash = hash_file('sha256', \Storage::disk('public')->path($path));
+        $hash = is_file($abs = \Storage::disk('public')->path($path)) ? hash_file('sha256', $abs) : null;
 
         $from = $application->status;
 

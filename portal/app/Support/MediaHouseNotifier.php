@@ -179,7 +179,7 @@ class MediaHouseNotifier
                 'payload' => $payload,
                 'logo' => extension_loaded('gd') ? self::logoDataUri() : null,
                 'generatedAt' => now(),
-            ])->setPaper('a4', 'portrait');
+            ])->setPaper('a4', 'portrait')->setOptions(['isFontSubsettingEnabled' => true]);
 
             $output = $pdf->output();
             $reference = trim((string) preg_replace('/[^A-Za-z0-9\-_]+/', '-', (string) $application->reference), '-');

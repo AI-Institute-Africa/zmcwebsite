@@ -19,7 +19,6 @@
 <head>
   <meta charset="utf-8">
   <title>Media Card 2027 - {{ $application->reference }}</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <style>
     *{box-sizing:border-box;margin:0;padding:0}
     @page{size:85.6mm 53.98mm;margin:0}
@@ -28,8 +27,8 @@
     .card-page{position:relative;width:85.6mm;height:53.98mm;min-width:85.6mm;min-height:53.98mm;overflow:hidden;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;background:#fff}
     .card-page:last-child{page-break-after:avoid;break-after:auto}
     .card-front{background:url('{{ $bgImage }}') center center/100% 100% no-repeat}
-    .front-photo{position:absolute;left:4.5%;top:42.5%;width:21.5%;height:38%;background:#fff;border:0.3mm solid rgba(0,0,0,.32);border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 1mm 2mm rgba(0,0,0,.12)}
-    .front-photo img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
+    .front-photo{position:absolute;left:4.5%;top:42.5%;width:21.5%;height:34%;background:#fff;border:0.5mm solid #d6a900;border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 1mm 2mm rgba(0,0,0,.12)}
+    .front-photo img{display:block;width:100%;height:100%;object-fit:cover;background:#fff}
     .photo-placeholder{height:100%;display:flex;align-items:center;justify-content:center;font-size:2.2mm;color:#777;font-weight:700;text-align:center}
     .front-details{position:absolute;left:28.5%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-size:2.75mm;line-height:1.14;font-weight:900;background:rgba(255,255,255,.94);border:0.18mm solid rgba(17,17,17,.12);border-radius:1mm;padding:1.1mm 1.35mm;box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12)}
     .front-row{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:.7mm}
@@ -44,10 +43,6 @@
     .front-serial{position:absolute;left:45%;right:auto;bottom:4.7%;color:#111;font-size:2.45mm;font-weight:1000;letter-spacing:.12mm;z-index:4;text-shadow:none;white-space:nowrap}
 
     .card-back{background:url('{{ asset("card_back_2027.jpg") }}') center center/100% 100% no-repeat;border:0.35mm solid #12335b;padding:0}
-    .back-dynamic-qr{position:absolute;right:14.7%;top:36.5%;width:15.6mm;height:15.6mm;padding:.9mm;background:#fff;border:.35mm solid #caa84b;border-radius:1.4mm;display:flex;align-items:center;justify-content:center;z-index:4}
-    .back-dynamic-qr>div{width:100%;height:100%;overflow:hidden}.back-dynamic-qr canvas,.back-dynamic-qr img{display:block;width:100%!important;height:100%!important}
-    .back-card-facts{position:absolute;right:5mm;bottom:5.8mm;width:37mm;text-align:right;color:#111;font-size:2.25mm;line-height:1.18;font-weight:1000;z-index:4}
-    .back-card-facts strong{display:inline-block;font-size:2.05mm;text-transform:uppercase;font-weight:1000}
     .back-top{position:relative;height:15mm;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:2.4mm 5mm 2.1mm 5mm;border-bottom:1mm solid #e0b500}
     .back-top.is-foreign{border-bottom-color:#1f6f43}
     .back-type{position:absolute;left:5mm;bottom:1.4mm;color:#fff;background:{{ $isForeign ? '#1f6f43' : '#12335b' }};border:0.25mm solid #e0b500;border-radius:1.2mm;padding:.6mm 2.2mm;font-size:2.15mm;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:.25mm}
@@ -79,10 +74,23 @@
       <div class="front-serial">{{ $cardNumber }}</div>
     </div>
     <div class="card-page card-back">
-      <div class="back-dynamic-qr"><div id="cardQr"></div></div>
-      <div class="back-card-facts"><strong>MEDIA CARD NO:</strong> {{ $cardNumber }}<br><strong>EXPIRY DATE:</strong> {{ $validTo }}</div>
     </div>
   </div>
-  <script>window.addEventListener('load',function(){new QRCode(document.getElementById('cardQr'),{text:@json($payload['qr_value'] ?? route('public.home')),width:120,height:120,correctLevel:QRCode.CorrectLevel.M});setTimeout(function(){window.print()},450)});</script>
+  <script>
+    window.addEventListener('load', function () {
+      const images = Array.from(document.images);
+      Promise.all(images.map(function (image) {
+        if (image.complete) return Promise.resolve();
+        return new Promise(function (resolve) {
+          image.addEventListener('load', resolve, { once: true });
+          image.addEventListener('error', resolve, { once: true });
+        });
+      })).finally(function () {
+        setTimeout(function () {
+          if (typeof window.print === 'function') window.print();
+        }, 300);
+      });
+    });
+  </script>
 </body>
 </html>

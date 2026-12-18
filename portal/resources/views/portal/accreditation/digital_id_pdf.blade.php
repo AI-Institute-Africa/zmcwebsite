@@ -21,8 +21,8 @@
     .details { width: 100%; border-collapse: collapse; }
     .details td { vertical-align: top; padding: 0; }
     .photo-cell { width: 26mm; }
-    .photo-box { width: 23mm; border: 0.4mm solid #14532d; background: #f1f5f9; text-align: center; padding: 0; }
-    .photo-box img { width: 23mm; display: block; }
+    .photo-box { width: 23mm; border: 0.5mm solid #c9a227; background: #f1f5f9; text-align: center; padding: 0; }
+    .photo-box img { width: 23mm; height: auto; display: block; }
     .photo-initials { font-size: 15px; font-weight: bold; color: #64748b; padding: 8mm 0; }
     .photo-label { width: 23mm; background: #14532d; color: #ffffff; font-size: 5.5px; font-weight: bold; letter-spacing: 0.5px; text-align: center; padding: 1mm 0; text-transform: uppercase; }
     .fields { width: 100%; border-collapse: collapse; }

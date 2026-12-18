@@ -50,9 +50,9 @@
   /* ---------- front details ---------- */
   .did-main{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*29);display:flex;gap:calc(var(--u)*4);align-items:flex-start;z-index:2}
   .did-photo-wrap{width:calc(var(--u)*23);flex:none;text-align:center}
-  .did-photo-frame{background:linear-gradient(160deg,#f5d76e,#c9a227);padding:calc(var(--u)*.4)}
-  .did-photo{width:100%;height:calc(var(--u)*26);border:calc(var(--u)*.35) solid #14532d;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*6.5);font-weight:800;color:#64748b}
-  img.did-photo{object-fit:contain;padding:0}
+  .did-photo-frame{width:calc(var(--u)*23);height:calc(var(--u)*23);margin:0 auto;background:linear-gradient(160deg,#f5d76e,#c9a227);padding:calc(var(--u)*.55)}
+  .did-photo{width:100%;height:100%;border:calc(var(--u)*.35) solid #14532d;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*6.5);font-weight:800;color:#64748b}
+  img.did-photo{object-fit:cover;padding:0}
   .did-photo-label{margin-top:calc(var(--u)*.5);background:#14532d;color:#fff;font-size:calc(var(--u)*1.4);font-weight:800;letter-spacing:.06em;padding:calc(var(--u)*.45) 0}
   .did-info{flex:1;min-width:0;padding-right:calc(var(--u)*1)}
   .did-name{font-size:calc(var(--u)*4);font-weight:900;line-height:1.02;letter-spacing:.01em;text-transform:uppercase;color:#0f172a;margin:0 0 calc(var(--u)*1.4)}

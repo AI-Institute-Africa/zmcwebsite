@@ -40,7 +40,7 @@ class DigitalIdCard
             'record' => $record,
             'logo' => $withImages ? self::logoDataUri() : null,
             'generatedAt' => now(),
-        ])->setPaper('a4');
+        ])->setPaper('a4')->setOptions(['isFontSubsettingEnabled' => true]);
     }
 
     /**
