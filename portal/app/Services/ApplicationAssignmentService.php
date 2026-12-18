@@ -21,9 +21,12 @@ class ApplicationAssignmentService
 
             $regionCode = strtolower($application->collection_region);
             
-            // Find the active region record
+            // Find the active region record (code or name, case-insensitive).
             $regionRecord = \App\Models\Region::query()
-                ->where('code', $regionCode)
+                ->where(function ($q) use ($regionCode) {
+                    $q->whereRaw('LOWER(code) = ?', [$regionCode])
+                        ->orWhereRaw('LOWER(name) = ?', [$regionCode]);
+                })
                 ->where('is_active', true)
                 ->where(function ($q) {
                     $q->whereNull('expires_at')

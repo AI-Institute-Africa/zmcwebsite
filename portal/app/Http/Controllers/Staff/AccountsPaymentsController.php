@@ -931,7 +931,11 @@ class AccountsPaymentsController extends Controller
                 // Application-fee approval is a pre-review hand-off, not a
                 // production hand-off. This is the normal path for AP1/AP2/AP4
                 // before the officer reviews the registration documents.
-                if (ApplicationWorkflow::allowed($application->status, Application::SUBMITTED)) {
+                // Prefer SUBMITTED_WITH_APP_FEE so the applicant sees that the
+                // payment stage passed instead of "Awaiting Payment".
+                if (ApplicationWorkflow::allowed($application->status, Application::SUBMITTED_WITH_APP_FEE)) {
+                    ApplicationWorkflow::transition($application, Application::SUBMITTED_WITH_APP_FEE, 'accounts_approve_application_fee', $transitionMeta);
+                } elseif (ApplicationWorkflow::allowed($application->status, Application::SUBMITTED)) {
                     ApplicationWorkflow::transition($application, Application::SUBMITTED, 'accounts_approve_application_fee', $transitionMeta);
                 } elseif (ApplicationWorkflow::allowed($application->status, Application::PAYMENT_VERIFIED)) {
                     ApplicationWorkflow::transition($application, Application::PAYMENT_VERIFIED, 'accounts_approve_application_fee', $transitionMeta);
@@ -1893,7 +1897,9 @@ class AccountsPaymentsController extends Controller
             // (which then goes to production), not directly to PAID_CONFIRMED.
             $nextStatus = match (true) {
                 $application->status === Application::PENDING_ACCOUNTS_FROM_REGISTRAR => Application::PAYMENT_VERIFIED,
-                $isPreSubmission => Application::SUBMITTED,
+                $isPreSubmission => ApplicationWorkflow::allowed($application->status, Application::SUBMITTED_WITH_APP_FEE)
+                    ? Application::SUBMITTED_WITH_APP_FEE
+                    : Application::SUBMITTED,
                 default => Application::PAID_CONFIRMED,
             };
 
@@ -1944,7 +1950,7 @@ class AccountsPaymentsController extends Controller
             return back()->with('info', 'This payment was already confirmed by another officer.');
         }
 
-        $msg = $application->status === Application::SUBMITTED
+        $msg = in_array($application->status, [Application::SUBMITTED, Application::SUBMITTED_WITH_APP_FEE], true)
             ? 'Payment confirmed. Application forwarded to accreditation officer for review.'
             : 'Payment confirmed and sent to Production.';
         

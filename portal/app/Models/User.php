@@ -120,16 +120,21 @@ class User extends Authenticatable
     }
 
     /**
-     * Lowercase region names for matching against Application::collection_region.
-     * Returns empty array if the user has no regional jurisdiction (which means
-     * they should NOT see any region-scoped applications).
+     * Lowercase region names (and codes) for matching against
+     * Application::collection_region. Returns empty array if the user has no
+     * regional jurisdiction (which means they should NOT see any
+     * region-scoped applications).
      */
     public function assignedCollectionRegions(): array
     {
         return $this->assignedRegions()
-            ->pluck('name')
-            ->map(fn ($n) => strtolower(trim((string) $n)))
+            ->get()
+            ->flatMap(fn ($region) => [
+                strtolower(trim((string) $region->name)),
+                strtolower(trim((string) $region->code)),
+            ])
             ->filter()
+            ->unique()
             ->values()
             ->all();
     }

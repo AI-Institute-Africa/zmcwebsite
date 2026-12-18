@@ -47,7 +47,7 @@ class EndToEndApplicationFlowTest extends TestCase
         // 1. Accounts verifies the initial payment -> officer pool.
         $this->actingAs($accounts)->withSession(['active_staff_role' => 'accounts_payments']);
         PaymentWorkflowService::verifyPayment($application);
-        $this->assertSame(Application::SUBMITTED, $application->fresh()->status, 'after accounts verification');
+        $this->assertSame(Application::SUBMITTED_WITH_APP_FEE, $application->fresh()->status, 'after accounts verification');
 
         // 2. Officer approves -> Registrar.
         $this->actingAs($officer)->withSession(['active_staff_role' => 'accreditation_officer']);

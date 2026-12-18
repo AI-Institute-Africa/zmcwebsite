@@ -231,8 +231,15 @@ class PaymentWorkflowService
             
             $isPreSubmission = ($fromStatus === Application::AWAITING_ACCOUNTS_VERIFICATION &&
                 !$application->approved_at);
-            // After payment verification, send directly to Production Queue
-            $targetStatus = $isPreSubmission ? Application::SUBMITTED : Application::PRODUCTION_QUEUE;
+            // A verified pre-submission payment hands the file back to the
+            // officer pool. Use SUBMITTED_WITH_APP_FEE so the applicant can see
+            // the payment stage passed (plain SUBMITTED reads as "awaiting
+            // payment" and re-prompts them to pay).
+            $targetStatus = $isPreSubmission
+                ? (ApplicationWorkflow::allowed($fromStatus, Application::SUBMITTED_WITH_APP_FEE)
+                    ? Application::SUBMITTED_WITH_APP_FEE
+                    : Application::SUBMITTED)
+                : Application::PRODUCTION_QUEUE;
 
             StatusTransitionValidator::validateOrFail(
                 $application,

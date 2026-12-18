@@ -557,32 +557,9 @@ class MediaHousePortalController extends Controller
         $formType = $formData['form_type'] ?? ($formData['registration_scope'] === 'foreign' ? 'AP4' : 'AP1');
         $formTypePrefix = in_array($formType, ['AP1','AP2','AP4']) ? $formType : 'AP1';
 
-        $existingDraft = Application::where('applicant_user_id', $user->id)
-            ->where('application_type', 'registration')
-            ->where('request_type', 'new')
-            ->where('is_draft', true)
-            ->where(function($q) use ($formTypePrefix) {
-                $q->where('form_type', $formTypePrefix)->orWhereNull('form_type');
-            })
-            ->first();
-
         $scope = $formData['registration_scope'] ?? 'local';
 
-        // Generate reference only if:
-        // 1. Creating new (not updating existing draft), OR
-        // 2. Draft has temporary DRAFT- reference that needs conversion to ZMC-
-        if ($existingDraft && !str_starts_with($existingDraft->reference ?? '', 'DRAFT-')) {
-            // Keep existing real reference if already has one
-            $reference = $existingDraft->reference;
-        } else {
-            $year = now()->format('Y');
-            $prefix = "ZMC-{$formTypePrefix}-{$year}-";
-            
-            $reference = \App\Support\ReferenceSequence::next($prefix);
-        }
-
         $appData = [
-            'reference' => $reference,
             'collection_region' => $validated['collection_region'],
             'form_data' => $formData,
             'journalist_scope' => $scope,
@@ -591,17 +568,88 @@ class MediaHousePortalController extends Controller
             'status' => Application::SUBMITTED,
             'submitted_at' => now(),
             'media_house_category_code' => $scope === 'foreign' ? 'MF' : ($formData['mass_media_activity'] ?? null),
+            'current_stage' => 'accreditation_officer',
+            // A draft can originate from a withdrawn or returned file that
+            // still carries an old officer assignment or lock. Clear both on
+            // submission so the file is visible in the officer pool.
+            'assigned_officer_id' => null,
+            'assigned_at' => null,
+            'locked_by' => null,
+            'locked_at' => null,
+            'last_action_at' => now(),
+            'last_action_by' => $user->id,
         ];
 
-        if ($existingDraft) {
-            $existingDraft->update($appData);
-            $application = $existingDraft;
-        } else {
-            $application = Application::create(array_merge($appData, [
-                'applicant_user_id' => $user->id,
-                'application_type' => 'registration',
-                'request_type' => 'new',
-            ]));
+        $duplicate = null;
+        $application = null;
+
+        // Serialize submissions for this applicant. Previously the only reuse
+        // rule was "is there a draft?", so a double click (or a second tab)
+        // created a second live registration file.
+        \DB::transaction(function () use ($user, $formTypePrefix, $appData, &$duplicate, &$application) {
+            \App\Models\User::whereKey($user->id)->lockForUpdate()->first();
+
+            $duplicate = Application::where('applicant_user_id', $user->id)
+                ->where('application_type', 'registration')
+                ->where('request_type', 'new')
+                ->where('is_draft', false)
+                ->where(function ($q) use ($formTypePrefix) {
+                    $q->where('form_type', $formTypePrefix);
+                    if ($formTypePrefix === 'AP1') {
+                        $q->orWhereNull('form_type');
+                    }
+                })
+                ->whereNotIn('status', [
+                    Application::WITHDRAWN,
+                    Application::OFFICER_REJECTED,
+                    Application::REGISTRAR_REJECTED,
+                    Application::REGISTERED,
+                    Application::ISSUED,
+                ])
+                ->lockForUpdate()
+                ->first();
+
+            if ($duplicate) {
+                return;
+            }
+
+            $draft = Application::where('applicant_user_id', $user->id)
+                ->where('application_type', 'registration')
+                ->where('request_type', 'new')
+                ->where('is_draft', true)
+                ->where(function ($q) use ($formTypePrefix) {
+                    $q->where('form_type', $formTypePrefix)->orWhereNull('form_type');
+                })
+                ->lockForUpdate()
+                ->first();
+
+            // Keep a real reference on the draft; only mint a new number when
+            // the draft still carries a temporary DRAFT- reference.
+            $reference = ($draft && !str_starts_with($draft->reference ?? '', 'DRAFT-'))
+                ? $draft->reference
+                : \App\Support\ReferenceSequence::next("ZMC-{$formTypePrefix}-" . now()->format('Y') . '-');
+
+            $data = array_merge($appData, ['reference' => $reference]);
+
+            if ($draft) {
+                $draft->update($data);
+                $application = $draft;
+            } else {
+                $application = Application::create(array_merge($data, [
+                    'applicant_user_id' => $user->id,
+                    'application_type' => 'registration',
+                    'request_type' => 'new',
+                ]));
+            }
+        });
+
+        if ($duplicate) {
+            return response()->json([
+                'success' => false,
+                'message' => 'You already have an active registration application (' . $duplicate->reference . ') in progress. Track it on your dashboard, or withdraw it before starting a new one.',
+                'application_id' => $duplicate->id,
+                'reference' => $duplicate->reference,
+            ], 409);
         }
 
         $this->storeUploadedDocuments($application, $request);

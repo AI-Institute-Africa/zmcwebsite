@@ -41,7 +41,7 @@ class AccreditationOfficerController extends Controller
                 if (empty($assignedRegions)) {
                     $query->whereRaw('1=0');
                 } else {
-                    $query->whereIn('collection_region', $assignedRegions);
+                    $query->whereIn(\DB::raw('LOWER(TRIM(collection_region))'), $assignedRegions);
                 }
             }
         };
@@ -53,22 +53,33 @@ class AccreditationOfficerController extends Controller
         // SUBMITTED) so officers don't see items they can't act on.
         $pendingStatuses = [
             Application::SUBMITTED,
+            Application::SUBMITTED_WITH_APP_FEE,
+            Application::APP_FEE_VERIFIED,
             Application::OFFICER_REVIEW,
             Application::RETURNED_TO_OFFICER,
             Application::REGISTRAR_FIX_REQUEST,
+            'intake_auto_passed',
+            'flagged_for_review',
+            'blocked_for_review',
         ];
 
         $officerStatuses = [
             Application::SUBMITTED,
+            Application::SUBMITTED_WITH_APP_FEE,
+            Application::APP_FEE_VERIFIED,
             Application::OFFICER_REVIEW,
             Application::RETURNED_TO_OFFICER,
             Application::REGISTRAR_FIX_REQUEST,
-            Application::SUBMITTED_WITH_APP_FEE,
             // Keep completed hand-offs and returned files visible in the
             // officer list. Action buttons remain guarded by workflow status.
             Application::AWAITING_ACCOUNTS_VERIFICATION,
             Application::CORRECTION_REQUESTED,
             Application::RETURNED_TO_APPLICANT,
+            // Automated intake outcomes must not make a file disappear from
+            // the officer queue before a person has reviewed it.
+            'intake_auto_passed',
+            'flagged_for_review',
+            'blocked_for_review',
         ];
 
         $statuses = $officerStatuses;
@@ -111,7 +122,7 @@ class AccreditationOfficerController extends Controller
                         if (empty($assignedRegions)) {
                             $sq->whereRaw('1=0');
                         } else {
-                            $sq->whereIn('collection_region', $assignedRegions);
+                            $sq->whereIn(\DB::raw('LOWER(TRIM(collection_region))'), $assignedRegions);
                         }
                     });
                 })
@@ -156,7 +167,7 @@ class AccreditationOfficerController extends Controller
                 if (empty($assignedRegions)) {
                     $q->whereRaw('1=0');
                 } else {
-                    $q->whereIn('collection_region', $assignedRegions);
+                    $q->whereIn(\DB::raw('LOWER(TRIM(collection_region))'), $assignedRegions);
                 }
             })
             ->where('status', '!=', 'draft')
@@ -294,7 +305,7 @@ class AccreditationOfficerController extends Controller
         if (empty($regions)) {
             $query->whereRaw('1=0');
         } else {
-            $query->whereIn('collection_region', $regions);
+            $query->whereIn(\DB::raw('LOWER(TRIM(collection_region))'), $regions);
         }
     }
 
@@ -3886,15 +3897,27 @@ class AccreditationOfficerController extends Controller
             // applicant resubmits (status returns to SUBMITTED).
             $q->whereIn('status', [
                 Application::SUBMITTED,
+                Application::SUBMITTED_WITH_APP_FEE,
+                Application::APP_FEE_VERIFIED,
                 Application::OFFICER_REVIEW,
                 Application::RETURNED_TO_OFFICER,
+                'intake_auto_passed',
+                'flagged_for_review',
+                'blocked_for_review',
             ]);
         }
 
         // list scopes
         $list = strtolower($list);
         if ($list === 'new') {
-            $q->where('status', Application::SUBMITTED)
+            $q->whereIn('status', [
+                Application::SUBMITTED,
+                Application::SUBMITTED_WITH_APP_FEE,
+                Application::APP_FEE_VERIFIED,
+                'intake_auto_passed',
+                'flagged_for_review',
+                'blocked_for_review',
+            ])
                 ->whereNull('assigned_officer_id')
                 ->where(function ($lq) {
                     $lq->whereNull('locked_at')

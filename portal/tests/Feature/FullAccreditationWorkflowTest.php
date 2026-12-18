@@ -77,7 +77,7 @@ class FullAccreditationWorkflowTest extends TestCase
         // 1. Accounts verifies the initial payment -> officer pool.
         $this->actingAs($accounts)->withSession(['active_staff_role' => 'accounts_payments']);
         PaymentWorkflowService::verifyPayment($application);
-        $this->assertSame(Application::SUBMITTED, $application->fresh()->status, 'after accounts verification');
+        $this->assertSame(Application::SUBMITTED_WITH_APP_FEE, $application->fresh()->status, 'after accounts verification');
 
         // 2. Officer approves -> Registrar.
         $this->actingAs($officer)->withSession(['active_staff_role' => 'accreditation_officer']);
@@ -193,7 +193,7 @@ class FullAccreditationWorkflowTest extends TestCase
         // --- STAGE 2: ACCOUNTS VERIFY PAYMENT ---
         $this->actingAs($accounts)->withSession(['active_staff_role' => 'accounts_payments']);
         PaymentWorkflowService::verifyPayment($draft);
-        $this->assertSame(Application::SUBMITTED, $draft->fresh()->status, 'accreditation goes to officer pool after payment verify');
+        $this->assertSame(Application::SUBMITTED_WITH_APP_FEE, $draft->fresh()->status, 'accreditation goes to officer pool after payment verify');
 
         // --- STAGE 3: ACCREDITATION OFFICER REVIEW ---
         $this->actingAs($officer)->withSession(['active_staff_role' => 'accreditation_officer']);
@@ -300,8 +300,9 @@ class FullAccreditationWorkflowTest extends TestCase
         ]);
         $this->actingAs($accounts)->withSession(['active_staff_role' => 'accounts_payments']);
         PaymentWorkflowService::verifyPayment($draft);
-        // Application fee approval sends to officer pool (SUBMITTED -> then officer picks up)
-        $this->assertSame(Application::SUBMITTED, $draft->fresh()->status);
+        // Application fee approval sends to officer pool with the fee marked
+        // as received (so the applicant no longer sees "Awaiting Payment").
+        $this->assertSame(Application::SUBMITTED_WITH_APP_FEE, $draft->fresh()->status);
 
         // --- STAGE 3: OFFICER REVIEW & APPROVE ---
         $this->actingAs($officer)->withSession(['active_staff_role' => 'accreditation_officer']);
@@ -342,9 +343,10 @@ class FullAccreditationWorkflowTest extends TestCase
         // --- STAGE 6: ACCOUNTS VERIFIES REGISTRATION FEE ---
         $this->actingAs($accounts)->withSession(['active_staff_role' => 'accounts_payments']);
         PaymentWorkflowService::verifyPayment($draft);
-        // For registration fee, verifyPayment returns SUBMITTED (pre-submission check)
-        // Controller then manually transitions to PRODUCTION_QUEUE (bypassing validator)
-        $this->assertSame(Application::SUBMITTED, $draft->fresh()->status);
+        // For registration fee, verifyPayment returns the officer-pool status
+        // (pre-submission check) because the test application has no approved_at.
+        // The controller then manually transitions to PRODUCTION_QUEUE.
+        $this->assertSame(Application::SUBMITTED_WITH_APP_FEE, $draft->fresh()->status);
         // Manually transition to PRODUCTION_QUEUE (replicating controller behavior)
         $draft->update([
             'status' => Application::PRODUCTION_QUEUE,
@@ -651,7 +653,7 @@ class FullAccreditationWorkflowTest extends TestCase
         // Accounts verifies renewal payment
         $this->actingAs($accounts)->withSession(['active_staff_role' => 'accounts_payments']);
         PaymentWorkflowService::verifyPayment($renewalApp);
-        $this->assertSame(Application::SUBMITTED, $renewalApp->fresh()->status);
+        $this->assertSame(Application::SUBMITTED_WITH_APP_FEE, $renewalApp->fresh()->status);
 
         // Officer reviews renewal
         $this->actingAs($officer)->withSession(['active_staff_role' => 'accreditation_officer']);

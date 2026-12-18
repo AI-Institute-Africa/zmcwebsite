@@ -14,6 +14,7 @@ class ApplicantTrackerTest extends TestCase
         $this->assertSame(-1, ApplicationStatus::stage(Application::DRAFT));
         $this->assertSame(-1, ApplicationStatus::stage(null));
         $this->assertSame(0, ApplicationStatus::stage(Application::SUBMITTED));
+        $this->assertSame(1, ApplicationStatus::stage(Application::SUBMITTED_WITH_APP_FEE));
         $this->assertSame(1, ApplicationStatus::stage(Application::OFFICER_REVIEW));
         $this->assertSame(1, ApplicationStatus::stage(Application::CORRECTION_REQUESTED));
         $this->assertSame(2, ApplicationStatus::stage(Application::APPROVED_AWAITING_PAYMENT));

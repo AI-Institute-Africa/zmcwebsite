@@ -163,6 +163,7 @@ class ApplicationWorkflow
                 Application::PAYMENT_VERIFIED,
                 Application::PAID_CONFIRMED,
                 Application::PAYMENT_REJECTED,
+                Application::SUBMITTED_WITH_APP_FEE,
                 Application::RETURNED_TO_APPLICANT,
                 Application::RETURNED_TO_OFFICER,
             ],
@@ -172,6 +173,7 @@ class ApplicationWorkflow
                 Application::PAID_CONFIRMED,
                 Application::PAYMENT_REJECTED,
                 Application::SUBMITTED,
+                Application::SUBMITTED_WITH_APP_FEE,
                 Application::RETURNED_TO_OFFICER,
             ],
 

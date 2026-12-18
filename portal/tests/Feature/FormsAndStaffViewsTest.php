@@ -133,6 +133,26 @@ class FormsAndStaffViewsTest extends TestCase
         $this->assertStringNotContainsString('rep_office_letter', $message);
     }
 
+    public function test_media_house_cannot_create_a_second_live_registration_application(): void
+    {
+        $org = $this->makeOrg();
+        $payload = [
+            'collection_region' => 'harare',
+            'form_data' => json_encode(['form_type' => 'AP2', 'declaration_agreed' => true]),
+        ];
+
+        $this->actingAs($org)->postJson('/media-house/registration/submit', $payload)->assertSuccessful();
+
+        $this->actingAs($org)->postJson('/media-house/registration/submit', $payload)
+            ->assertStatus(409)
+            ->assertJsonPath('success', false);
+
+        $this->assertSame(1, Application::where('applicant_user_id', $org->id)
+            ->where('application_type', 'registration')
+            ->where('is_draft', false)
+            ->count());
+    }
+
     // ------------------------------------------------------------------ AP6 levy
 
     private function levyPayload(array $over = []): array
