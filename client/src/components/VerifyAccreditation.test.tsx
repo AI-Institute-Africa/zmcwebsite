@@ -80,6 +80,22 @@ describe("VerifyAccreditation", () => {
     expect(screen.getByText("Rudo Chikafu")).toBeInTheDocument();
   });
 
+  it.each([
+    { category: "Local", expected: "Local" },
+    { category: "foreign", expected: "Foreign" },
+  ])("shows $expected for the $category scope", async ({ category, expected }) => {
+    verifyAccreditation.mockResolvedValue({
+      status: "success",
+      valid: true,
+      data: { full_name: "Rudo Chikafu", category },
+    });
+
+    await submitNumber("ZMC/ACC/2026/0005");
+
+    expect(await screen.findByText(expected)).toBeInTheDocument();
+    expect(screen.queryByText("Media Practitioner")).not.toBeInTheDocument();
+  });
+
   it("shows the not-found state when there is no matching record", async () => {
     verifyAccreditation.mockResolvedValue({
       status: "not_found",

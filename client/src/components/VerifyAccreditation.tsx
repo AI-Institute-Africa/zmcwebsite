@@ -53,6 +53,14 @@ function personName(data: VerificationData) {
   return firstAndSurname || data.full_name?.trim() || "—";
 }
 
+function professionLabel(category?: string) {
+  if (!category) return "";
+  const scope = category.trim().toLowerCase();
+  if (scope === "local") return "Local";
+  if (scope === "foreign") return "Foreign";
+  return category;
+}
+
 function Field({ label, value, icon: Icon }: { label: string; value?: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }> }) {
   if (!value) return null;
   return (
@@ -119,6 +127,7 @@ export default function VerifyAccreditation() {
   const isInactive = result?.status === "invalid";
   const isNotFound = result?.status === "not_found";
   const employmentLabel = data?.employment_type ? EMPLOYMENT_LABELS[data.employment_type] ?? data.employment_type : "";
+  const profession = professionLabel(data?.category);
 
   return (
     <div>
@@ -254,7 +263,7 @@ export default function VerifyAccreditation() {
             </div>
 
             <Field label="Designation" value={data.designation} icon={UserRound} />
-            {data.category && <Field label="Profession" value={data.category} icon={Briefcase} />}
+            {profession && <Field label="Profession" value={profession} icon={Briefcase} />}
             <Field label="Valid Until" value={formatDate(data.expires_at)} icon={ShieldCheck} />
 
             <button
