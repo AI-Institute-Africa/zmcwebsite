@@ -50,10 +50,11 @@
     }
     .card-art-front-photo {
       position:absolute;
-      left:4.5%;
+      left:5%;
       top:42.5%;
       width:21.5%;
       height:34%;
+      box-sizing:border-box;
       border:0.55mm solid #c9a86c;
       background:#fff;
       overflow:hidden;
@@ -61,7 +62,7 @@
     .card-art-front-photo img { width:100%; height:100%; object-fit:cover; display:block; }
     .card-art-front-details {
       position:absolute;
-      left:28.5%;
+      left:29%;
       bottom:20.5%;
       width:66%;
       box-sizing:border-box;
@@ -70,12 +71,12 @@
       background:rgba(255,255,255,.94);
       color:#111;
       font-family:'DejaVu Serif',Georgia,serif;
-      font-size:2.8mm;
+      font-size:2.1mm;
       line-height:1.12;
       font-weight:900;
     }
     .card-art-front-name {
-      font-size:3.0mm;
+      font-size:2.1mm;
       font-weight:1000;
       border-bottom:.12mm solid rgba(17,17,17,.14);
       margin-bottom:.5mm;
@@ -84,8 +85,8 @@
     .card-art-row { display:flex; align-items:baseline; white-space:nowrap; margin-bottom:.35mm; font-size:2.1mm; line-height:1.12; }
     .card-art-row .card-art-label { width:14mm; flex:none; font-weight:900; }
     .card-art-row b { font-weight:900; }
-    .card-art-validity { font-size:1.7mm; }
-    .card-art-card-no { position:absolute; left:45%; bottom:4.7%; font-size:2.25mm; font-weight:1000; color:#111; }
+    .card-art-validity { font-size:2.1mm; }
+    .card-art-card-no { position:absolute; left:45%; bottom:4.7%; font-size:2.1mm; font-weight:1000; color:#111; }
 
     /* back */
     .contact { font-size: 7px; line-height: 1.5; }
@@ -150,7 +151,8 @@
     <div class="card-art-row"><span class="card-art-label">I.D:</span><b>{{ $idNumber ?: '—' }}</b></div>
     <div class="card-art-row"><span class="card-art-label">ORG:</span><b>{{ $org }}</b></div>
     <div class="card-art-row"><span class="card-art-label">Category:</span><b>{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</b></div>
-    <div class="card-art-row card-art-validity"><span class="card-art-label">Valid From:</span><b>{{ $validFrom }}</b><span class="card-art-label">To:</span><b>{{ $validTo }}</b></div>
+    <div class="card-art-row card-art-validity"><span class="card-art-label">Valid From:</span><b>{{ $validFrom }}</b></div>
+    <div class="card-art-row card-art-validity"><span class="card-art-label">To:</span><b>{{ $validTo }}</b></div>
   </div>
   <div class="card-art-card-no">{{ $card['number'] }}</div>
 </div>

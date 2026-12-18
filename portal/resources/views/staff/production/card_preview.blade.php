@@ -96,7 +96,6 @@
   // Same ID resolution as the practitioner Digital ID and the officer preview.
   $displayId = \App\Support\PractitionerCard::idNumberForApplication($application, $application->accreditationRecord);
   $categoryCode = strtoupper((string) ($payload['category'] ?? $application->accreditation_category_code ?? 'JE'));
-  $categoryLabel = \App\Models\Application::accreditationCategories()[$categoryCode] ?? null;
 
   // Use dynamic verification link for QR
   $verificationNumber = $generatedAccreditationId;
@@ -253,7 +252,6 @@
 
                 {{-- Vertical card number on the colored side strip --}}
                 <div class="tpl-serial">
-                  <span class="tpl-serial-label">CARD NO.</span>
                   <span data-edit="accreditation_id">{{ strtoupper(preg_replace('/[^A-Z0-9]/i','', (string)$payload['accreditation_id'])) ?: '0101JE45623E' }}</span>
                 </div>
 
@@ -282,13 +280,11 @@
                   </div>
                   <div class="tpl-row">
                     <span class="tpl-lbl tpl-category-label">Category:</span>
-                    <span class="tpl-val"><span contenteditable="true" data-edit="category">{{ $categoryCode }}</span>@if($categoryLabel)<span class="tpl-cat-name">{{ $categoryLabel }}</span>@endif</span>
+                    <span class="tpl-val"><span contenteditable="true" data-edit="category">{{ $categoryCode }}</span></span>
                   </div>
                   <div class="tpl-validity">
-                    <strong>Valid From:</strong>
-                    <span>{{ $validFromLabel }}</span>
-                    &nbsp;<strong>To:</strong>
-                    <span>{{ $validToLabel }}</span>
+                    <div class="tpl-validity-line"><strong>Valid From:</strong> <span>{{ $validFromLabel }}</span></div>
+                    <div class="tpl-validity-line"><strong>To:</strong> <span>{{ $validToLabel }}</span></div>
                   </div>
                 </div>
 
@@ -675,8 +671,8 @@
       0 8px 22px rgba(15,35,48,.12);
   }
   .zmc-tpl-front .tpl-serial { display: none; }
-  .zmc-tpl-front .tpl-photo { left: 4.5%; right: auto; top: 42.5%; width: 21.5%; height: 34%; border: 3px solid #c9a86c; border-radius: 4px; box-shadow: 0 2px 0 #f4d37a,0 3px 7px rgba(0,0,0,.12); }
-  .zmc-tpl-front .tpl-details { left: 28.5%; right: 4%; bottom: 20.5%; width: 66%; color: #111; text-shadow: none; background: rgba(255,255,255,.94); border: 1px solid rgba(17,17,17,.16); border-radius: 4px; padding: 4px 5px; }
+  .zmc-tpl-front .tpl-photo { left: 5%; right: auto; top: 42.5%; width: 21.5%; height: 34%; box-sizing: border-box; border: 3px solid #c9a86c; border-radius: 4px; box-shadow: 0 2px 0 #f4d37a,0 3px 7px rgba(0,0,0,.12); }
+  .zmc-tpl-front .tpl-details { left: 29%; right: auto; bottom: 20.5%; width: 66%; box-sizing: border-box; color: #111; text-shadow: none; background: rgba(255,255,255,.94); border: 1px solid rgba(17,17,17,.16); border-radius: 4px; padding: 4px 5px; }
   .zmc-tpl-front .tpl-row { font-size: 15.5px; line-height: 1.12; margin-bottom: 2px; }
   .zmc-tpl-front .tpl-lbl { min-width: 58px; color: #111; font-weight: 1000; }
   .zmc-tpl-front .tpl-val { color: #111; font-weight: 1000; }
@@ -707,8 +703,9 @@
   /* Photo on the right */
   .zmc-tpl-front .tpl-photo {
     position: absolute;
-    left: 4.5%; right: auto; top: 42.5%;
+    left: 5%; right: auto; top: 42.5%;
     width: 21.5%; height: 34%;
+    box-sizing: border-box;
     background: #fff;
     border: 3px solid #c9a86c;
     border-radius: 4px;
@@ -726,8 +723,9 @@
   /* Applicant details (lower-left) */
   .zmc-tpl-front .tpl-details {
     position: absolute;
-    left: 28.5%; bottom: 20.5%;
+    left: 29%; bottom: 20.5%;
     width: 66%;
+    box-sizing: border-box;
     z-index: 5;
     color: #0a0a0a;
     background: rgba(255,255,255,.92);
@@ -1150,31 +1148,29 @@
   .zmc-tpl-front{container-type:inline-size;border:0!important;box-shadow:inset 0 0 0 1.29px #c9a86c,inset 0 0 0 3.34px rgba(255,255,255,.92),inset 0 0 0 4.63px #c9a86c!important}
   .zmc-tpl-front .tpl-photo{border:.64cqw solid #c9a86c;border-radius:1.17cqw;box-shadow:0 .53cqw 1.17cqw rgba(0,0,0,.12)}
   .zmc-tpl-front .tpl-details{font-family:Georgia,"Times New Roman",serif;font-size:2.92cqw;line-height:1.12;font-weight:900;padding:1.285cqw 1.58cqw;border:.21cqw solid rgba(17,17,17,.12);border-radius:1.17cqw;box-shadow:0 .53cqw 1.4cqw rgba(0,0,0,.12)}
-  .zmc-tpl-front .tpl-row{font-size:2.92cqw;line-height:1.12;margin-bottom:.82cqw}
+  .zmc-tpl-front .tpl-row{font-size:2.45cqw;line-height:1.12;margin-bottom:.82cqw}
   .zmc-tpl-front .tpl-lbl{width:16.36cqw;min-width:16.36cqw;font-weight:1000}
   .zmc-tpl-front .tpl-val{text-transform:none;font-weight:900}
   .zmc-tpl-front .tpl-name-row{padding-bottom:.29cqw}
-  .zmc-tpl-front .tpl-name-row .tpl-lbl{font-size:3.1cqw}
-  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:3.5cqw;line-height:1.02;letter-spacing:.09cqw}
-  .zmc-tpl-front .tpl-validity{margin-top:.35cqw;font-size:2.75cqw}
-  .zmc-tpl-front .tpl-serial span{font-size:2.86cqw;letter-spacing:.14cqw}
+  .zmc-tpl-front .tpl-name-row .tpl-lbl,
+  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:2.45cqw;line-height:1.12;letter-spacing:.09cqw}
+  .zmc-tpl-front .tpl-validity{margin-top:.35cqw;font-size:2.45cqw}
+  .zmc-tpl-front .tpl-serial span{font-size:2.45cqw;letter-spacing:.14cqw}
   .zmc-new-back{border:1.8px solid #12335b!important;box-shadow:inset 0 0 0 1.29px #c9a86c,inset 0 0 0 3.34px rgba(255,255,255,.92),inset 0 0 0 4.63px #c9a86c,0 8px 22px rgba(15,35,48,.12)}
   /* ---- Card face polish ---- */
   .zmc-tpl-front .tpl-details{background:rgba(255,255,255,.86);border:.21cqw solid rgba(201,168,108,.85);padding:1.05cqw 1.5cqw;box-shadow:0 .5cqw 1.2cqw rgba(15,23,42,.10)}
-  .zmc-tpl-front .tpl-row{font-weight:600;color:#0f172a;margin-bottom:.5cqw}
-  .zmc-tpl-front .tpl-lbl{font-size:80%;letter-spacing:.06em;text-transform:uppercase;color:#14532d;font-weight:800}
-  .zmc-tpl-front .tpl-val{font-weight:600;color:#0f172a}
+  .zmc-tpl-front .tpl-row{font-weight:900;color:#0f172a;margin-bottom:.5cqw}
+  .zmc-tpl-front .tpl-lbl{font-size:2.45cqw;letter-spacing:.06em;text-transform:uppercase;color:#14532d;font-weight:900}
+  .zmc-tpl-front .tpl-val{font-size:2.45cqw;font-weight:900;color:#0f172a}
   .zmc-tpl-front .tpl-name-row{padding-bottom:.3cqw;margin-bottom:.7cqw}
-  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:5.8cqw;font-weight:900;line-height:1}
-  .zmc-tpl-front .tpl-cat-name{display:block;font-size:70%;font-weight:600;color:#475569;text-transform:none;margin-top:.15cqw;line-height:1.15}
-  .zmc-tpl-front .tpl-validity{font-size:2.4cqw;font-weight:700;color:#334155}
+  .zmc-tpl-front .tpl-name-row .tpl-lbl,
+  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:2.45cqw;font-weight:900;line-height:1.12}
+  .zmc-tpl-front .tpl-validity{font-size:2.45cqw;font-weight:900;color:#334155;line-height:1.12}
+  .zmc-tpl-front .tpl-validity-line{display:block}
   .zmc-tpl-front .tpl-serial{bottom:6.2%}
-  .zmc-tpl-front .tpl-serial .tpl-serial-label{font-family:'Montserrat',Arial,sans-serif;font-size:.72em;font-weight:800;letter-spacing:.06em;color:#14532d;margin-right:.5cqw}
   .zmc-new-back .nb-qr-overlay #cardBackQr{box-sizing:border-box;padding:5%}
   .zmc-tpl-front .tpl-row,.zmc-tpl-front .tpl-val,.zmc-tpl-front .tpl-lbl,.zmc-tpl-front .tpl-validity{font-weight:900}
-  .zmc-tpl-front .tpl-name-row .tpl-lbl{font-size:4.7cqw}
   .zmc-tpl-front .tpl-category-label{text-transform:none}
-  .zmc-tpl-front .tpl-cat-name{font-weight:800}
   @media (max-width: 767.98px){.print-actions{align-items:stretch}.print-actions .btn{flex:1 1 45%}}
 </style>
 

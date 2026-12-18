@@ -42,6 +42,7 @@ class PractitionerPagesTest extends TestCase
             ->assertSee('Daily News')
             ->assertSee('Valid From:')
             ->assertSee($record->issued_at->format('d M. Y'))
+            ->assertSee('class="did-art-row did-art-validity"><span class="did-art-label">To:</span>', false)
             ->assertSeeText('Digital ID')
             ->assertSee('/verify-accreditation?number=', false);
     }

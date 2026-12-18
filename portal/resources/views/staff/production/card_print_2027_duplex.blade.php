@@ -10,8 +10,6 @@
   $organisation = (string)($payload['media_org'] ?? $payload['organisation'] ?? data_get($fd, 'employer_name', 'Freelance'));
   if ($organisation === '' || $organisation === '—') $organisation = 'Freelance';
   $category = strtoupper((string)($payload['category'] ?? $application->accreditation_category_code ?? data_get($fd, 'accreditation_category_code', '—')));
-  $categoryCode = strtoupper((string) $category);
-  $categoryLabel = \App\Models\Application::accreditationCategories()[$categoryCode] ?? null;
   $cardNumber = strtoupper((string)($payload['reg_no'] ?? $payload['accreditation_id'] ?? $payload['ref'] ?? $application->reference ?? '—'));
   $validFrom = !empty($payload['valid_from']) ? \Carbon\Carbon::parse($payload['valid_from'])->format('d M. Y') : '—';
   $validTo = !empty($payload['valid_to']) ? \Carbon\Carbon::parse($payload['valid_to'])->format('d M. Y') : '—';
@@ -32,17 +30,14 @@
     .card-page{position:relative;width:85.6mm;height:53.98mm;min-width:85.6mm;min-height:53.98mm;overflow:hidden;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;background:#fff}
     .card-page:last-child{page-break-after:avoid;break-after:auto}
     .card-front{background:url('{{ $bgImage }}') center center/100% 100% no-repeat;box-shadow:inset 0 0 0 .25mm #c9a86c,inset 0 0 0 .65mm rgba(255,255,255,.92),inset 0 0 0 .9mm #c9a86c}
-    .front-photo{position:absolute;left:4.5%;top:42.5%;width:21.5%;height:34%;background:#fff;border:.55mm solid #c9a86c;border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 .45mm 0 -.15mm #f4d37a,0 1mm 2mm rgba(0,0,0,.12)}
+    .front-photo{position:absolute;left:5%;top:42.5%;width:21.5%;height:34%;background:#fff;border:.55mm solid #c9a86c;border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 .45mm 0 -.15mm #f4d37a,0 1mm 2mm rgba(0,0,0,.12)}
     .front-photo img{display:block;width:100%;height:100%;object-fit:cover;background:#fff}
     .photo-placeholder{height:100%;display:flex;align-items:center;justify-content:center;font-size:2.2mm;color:#777;font-weight:700;text-align:center}
-    .front-details{position:absolute;left:28.5%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-family:Georgia,"Times New Roman",serif;font-size:2.5mm;line-height:1.12;font-weight:900;background:rgba(255,255,255,.94);border:0.18mm solid rgba(17,17,17,.12);border-radius:1mm;padding:1.1mm 1.35mm;box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12)}
+    .front-details{position:absolute;left:29%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-family:Georgia,"Times New Roman",serif;font-size:2.5mm;line-height:1.12;font-weight:900;background:rgba(255,255,255,.94);border:0.18mm solid rgba(17,17,17,.12);border-radius:1mm;padding:1.1mm 1.35mm;box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12)}
     .front-row{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:.7mm}
     .front-label{min-width:14mm;font-weight:1000}
     .front-value{font-weight:1000;max-width:43mm;overflow:hidden;text-overflow:ellipsis}
     .front-row.name{padding-bottom:.25mm;border-bottom:.12mm solid rgba(17,17,17,.14)}
-    .front-row.name .front-label{font-size:2.65mm}
-    .front-row.name .front-value{font-size:3.0mm;font-weight:900;line-height:1.02;letter-spacing:.08mm}
-    .front-row.name .front-label{font-size:4mm}
     .front-valid{margin-top:.3mm;font-size:2.35mm;font-weight:1000;white-space:nowrap}
     .front-valid strong{font-weight:1000}
     /* Keep the accreditation number clear of the LOCAL/FOREIGN MEDIA badge. */
@@ -69,16 +64,15 @@
     }
     /* ---- Front face polish ---- */
     .front-details{background:rgba(255,255,255,.86);border:.18mm solid rgba(201,168,108,.85);padding:1mm 1.3mm;box-shadow:0 .35mm 1mm rgba(15,23,42,.10)}
-    .front-row{margin-bottom:.45mm;font-weight:600;color:#0f172a}
-    .front-label{font-size:1.95mm;text-transform:uppercase;letter-spacing:.02mm;color:#14532d;font-weight:900;min-width:13mm}
+    .front-row{margin-bottom:.45mm;font-size:2.1mm;font-weight:900;color:#0f172a}
+    .front-label{font-size:2.1mm;text-transform:uppercase;letter-spacing:.02mm;color:#14532d;font-weight:900;min-width:13mm}
     .front-category-label{text-transform:none}
-    .front-value{font-weight:900;color:#0f172a}
+    .front-value{font-size:2.1mm;font-weight:900;color:#0f172a}
     .front-row.name{padding-bottom:.2mm;margin-bottom:.6mm}
-    .front-row.name .front-value{font-size:5mm;font-weight:900;line-height:1}
-    .front-cat-name{display:block;font-size:1.55mm;font-weight:800;color:#475569;text-transform:none;white-space:normal;line-height:1.1}
-    .front-valid{font-size:2.05mm;font-weight:900;color:#334155}
-    .front-serial{left:45%;bottom:6.2%;width:51%;height:7%;display:flex;align-items:center;justify-content:center;font-size:2.45mm}
-    .front-serial-label{font-family:Arial,Helvetica,sans-serif;font-size:1.75mm;font-weight:900;letter-spacing:.03mm;color:#14532d;margin-right:.6mm}
+    .front-row.name .front-label,.front-row.name .front-value{font-size:2.1mm;font-weight:900;line-height:1.12}
+    .front-valid{font-size:2.1mm;font-weight:900;color:#334155;white-space:normal;line-height:1.12}
+    .front-valid-line{display:block}
+    .front-serial{left:45%;bottom:6.2%;width:51%;height:7%;display:flex;align-items:center;justify-content:center;font-size:2.1mm}
   </style>
 </head>
 <body>
@@ -89,10 +83,13 @@
         <div class="front-row name"><span class="front-label">NAME:</span><span class="front-value">{{ $fullName }}</span></div>
         <div class="front-row"><span class="front-label">I.D:</span><span class="front-value">{{ $idNumber }}</span></div>
         <div class="front-row"><span class="front-label">ORG:</span><span class="front-value">{{ $organisation }}</span></div>
-        <div class="front-row"><span class="front-label front-category-label">Category:</span><span class="front-value">{{ $category }}@if($categoryLabel)<span class="front-cat-name">{{ $categoryLabel }}</span>@endif</span></div>
-        <div class="front-valid"><strong>Valid From:</strong> {{ $validFrom }} &nbsp; <strong>To:</strong> {{ $validTo }}</div>
+        <div class="front-row"><span class="front-label front-category-label">Category:</span><span class="front-value">{{ $category }}</span></div>
+        <div class="front-valid">
+          <div class="front-valid-line"><strong>Valid From:</strong> {{ $validFrom }}</div>
+          <div class="front-valid-line"><strong>To:</strong> {{ $validTo }}</div>
+        </div>
       </div>
-      <div class="front-serial"><span class="front-serial-label">CARD NO.</span> {{ $cardNumber }}</div>
+      <div class="front-serial">{{ $cardNumber }}</div>
     </div>
     <div class="card-page card-back">
       <div class="back-qr">@if($qrImage)<img src="{{ $qrImage }}" alt="QR code to verify this card">@endif</div>

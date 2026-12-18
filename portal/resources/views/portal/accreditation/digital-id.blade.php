@@ -120,10 +120,11 @@
   }
   .did-art-front .did-art-photo {
     position: absolute;
-    left: 4.5%;
+    left: 5%;
     top: 42.5%;
     width: 21.5%;
     height: 34%;
+    box-sizing: border-box;
     border: 3px solid #c9a86c;
     border-radius: 4px;
     background: #fff;
@@ -138,7 +139,7 @@
   }
   .did-art-front .did-art-details {
     position: absolute;
-    left: 28.5%;
+    left: 29%;
     bottom: 20.5%;
     width: 66%;
     min-height: 31%;
@@ -153,7 +154,7 @@
     z-index: 3;
   }
   .did-art-front .did-art-name {
-    font-size: 18px;
+    font-size: 13px;
     line-height: 1.05;
     font-weight: 1000;
     padding-bottom: 3px;
@@ -178,7 +179,7 @@
     font-weight: 900;
   }
   .did-art-front .did-art-validity {
-    font-size: 11px;
+    font-size: 13px;
   }
   .did-art-front .did-art-card-no {
     position: absolute;
@@ -186,7 +187,7 @@
     bottom: 4.7%;
     z-index: 4;
     color: #111;
-    font-size: 12px;
+    font-size: 13px;
     font-weight: 1000;
   }
   @media print {
@@ -209,7 +210,7 @@
       box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12);
     }
     .did-art-front .did-art-name {
-      font-size:2.9mm;
+      font-size:2.1mm;
       line-height:1.05;
       padding-bottom:.3mm;
       margin-bottom:.5mm;
@@ -222,8 +223,8 @@
       margin-bottom:.35mm;
     }
     .did-art-front .did-art-row .did-art-label { width:14mm; }
-    .did-art-front .did-art-validity { font-size:1.7mm; }
-    .did-art-front .did-art-card-no { font-size:2.0mm; }
+    .did-art-front .did-art-validity { font-size:2.1mm; }
+    .did-art-front .did-art-card-no { font-size:2.1mm; }
   }
 </style>
 
@@ -262,7 +263,8 @@
             <div class="did-art-row"><span class="did-art-label">I.D:</span><b>{{ $idNumber ?: '—' }}</b></div>
             <div class="did-art-row"><span class="did-art-label">ORG:</span><b>{{ $holderOrg }}</b></div>
             <div class="did-art-row"><span class="did-art-label">Category:</span><b>{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</b></div>
-            <div class="did-art-row did-art-validity"><span class="did-art-label">Valid From:</span><b>{{ $validFrom }}</b><span class="did-art-label">To:</span><b>{{ $validTo }}</b></div>
+            <div class="did-art-row did-art-validity"><span class="did-art-label">Valid From:</span><b>{{ $validFrom }}</b></div>
+            <div class="did-art-row did-art-validity"><span class="did-art-label">To:</span><b>{{ $validTo }}</b></div>
           </div>
           <div class="did-art-card-no">{{ $card['number'] }}</div>
         </div>
