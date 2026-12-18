@@ -1620,6 +1620,7 @@
     const data = getFormData();
     const region = document.querySelector('select[name="collection_region"]')?.value || '';
     const btn = document.getElementById('ap1ConfirmSubmitBtn');
+    if (btn?.disabled) return;
 
     // Close review modal
     const reviewModal = bootstrap.Modal.getInstance(document.getElementById('ap1ReviewModal'));

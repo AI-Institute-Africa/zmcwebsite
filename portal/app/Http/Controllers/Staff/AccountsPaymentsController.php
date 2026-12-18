@@ -1884,8 +1884,10 @@ class AccountsPaymentsController extends Controller
                 $latestSubmission->update(['status' => 'verified', 'verified_at' => now(), 'verified_by' => Auth::id()]);
             }
 
-            $isPreSubmission = ($from === Application::AWAITING_ACCOUNTS_VERIFICATION &&
-                !$application->approved_at);
+            $isPreSubmission = (
+                !$application->approved_at &&
+                in_array(strtolower((string) $paymentStage), ['application_fee', 'app_fee', 'application fee'], true)
+            );
 
             // RETURNED_TO_ACCOUNTS can only reopen to ACCOUNTS_REVIEW; it cannot
             // jump straight to PAID_CONFIRMED.
@@ -1930,6 +1932,26 @@ class AccountsPaymentsController extends Controller
                     'assigned_officer_id' => null,
                 ])->save();
             }
+
+            $application->forceFill([
+                'payment_status' => 'paid',
+                'last_action_at' => now(),
+                'last_action_by' => Auth::id(),
+                'current_stage' => $isPreSubmission ? 'accreditation_officer' : 'production_queue',
+            ])->save();
+
+            \App\Models\ApplicationComment::create([
+                'application_id' => $application->id,
+                'user_id' => Auth::id(),
+                'user_role' => 'accounts_payments',
+                'visibility' => \App\Models\ApplicationComment::VISIBILITY_APPLICANT,
+                'comment_type' => \App\Models\ApplicationComment::TYPE_PAYMENT,
+                'body' => $isPreSubmission
+                    ? 'Application fee confirmed by Accounts. The application fee stage is complete and the file has been returned to the Accreditation Officer.'
+                    : 'Payment confirmed by Accounts. The payment stage is complete and the file has been sent to Production.',
+                'application_status_at_time' => $application->status,
+                'ip_address' => request()->ip(),
+            ]);
 
             ActivityLogger::log('accounts_confirm_paid', $application, $from, $application->status, [
                 'actor_role' => session('active_staff_role'),

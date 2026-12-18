@@ -704,6 +704,7 @@
     const data = ap4GetFormData();
     const region = document.querySelector('select[name="collection_region"]')?.value || '';
     const btn = document.getElementById('ap4SubmitBtn');
+    if (btn?.disabled) return;
     try {
       btn.disabled = true;
       btn.innerHTML = '<i class="ri-loader-4-line"></i> Submitting...';

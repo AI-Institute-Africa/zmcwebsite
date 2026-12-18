@@ -699,6 +699,7 @@
     const data = ap2GetFormData();
     const region = document.querySelector('select[name="collection_region"]')?.value || '';
     const btn = document.getElementById('ap2SubmitBtn');
+    if (btn?.disabled) return;
     try {
       btn.disabled = true;
       btn.innerHTML = '<i class="ri-loader-4-line"></i> Submitting...';

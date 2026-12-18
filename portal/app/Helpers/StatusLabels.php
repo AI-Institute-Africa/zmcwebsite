@@ -55,7 +55,7 @@ class StatusLabels
             Application::RETURNED_TO_ACCOUNTS => 'Returned to Accounts',
             
             // Media house two-stage
-            Application::SUBMITTED_WITH_APP_FEE => 'Submitted with Application Fee',
+            Application::SUBMITTED_WITH_APP_FEE => 'Application Fee Paid - With Accreditation Officer',
             Application::VERIFIED_BY_OFFICER_PENDING_REGISTRAR => 'Verified - Pending Registrar',
             Application::REGISTRAR_APPROVED_PENDING_REG_FEE => 'Approved - Pending Registration Fee',
             Application::REGISTRAR_APPROVED_PENDING_REGISTRATION_FEE_PAYMENT => 'Approved - Pending Registration Fee',

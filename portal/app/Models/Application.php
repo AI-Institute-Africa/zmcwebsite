@@ -154,7 +154,7 @@ class Application extends Model
             self::PAYMENT_REJECTED => 'Payment Returned',
             self::PAID_CONFIRMED => 'Approved (Paid)',
             self::RETURNED_TO_ACCOUNTS => 'Returned to Accounts',
-            self::SUBMITTED_WITH_APP_FEE => 'Submitted with Application Fee',
+            self::SUBMITTED_WITH_APP_FEE => 'Application Fee Paid - With Accreditation Officer',
             self::VERIFIED_BY_OFFICER => 'Verified by Officer',
             self::PRODUCTION_QUEUE => 'In Production Queue',
             self::PRODUCTION_APPROVED => 'Approved for Production',

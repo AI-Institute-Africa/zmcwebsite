@@ -593,12 +593,6 @@ class MediaHousePortalController extends Controller
                 ->where('application_type', 'registration')
                 ->where('request_type', 'new')
                 ->where('is_draft', false)
-                ->where(function ($q) use ($formTypePrefix) {
-                    $q->where('form_type', $formTypePrefix);
-                    if ($formTypePrefix === 'AP1') {
-                        $q->orWhereNull('form_type');
-                    }
-                })
                 ->whereNotIn('status', [
                     Application::WITHDRAWN,
                     Application::OFFICER_REJECTED,

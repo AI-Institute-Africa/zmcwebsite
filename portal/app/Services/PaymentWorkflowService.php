@@ -335,6 +335,19 @@ class PaymentWorkflowService
                     'waiver_review_notes' => $data['notes'] ?? null,
                 ]);
             }
+
+            \App\Models\ApplicationComment::create([
+                'application_id' => $application->id,
+                'user_id' => Auth::id(),
+                'user_role' => session('active_staff_role') ?: 'accounts_payments',
+                'visibility' => \App\Models\ApplicationComment::VISIBILITY_APPLICANT,
+                'comment_type' => \App\Models\ApplicationComment::TYPE_PAYMENT,
+                'body' => $isPreSubmission
+                    ? 'Application fee confirmed by Accounts. The application fee stage is complete and the file has been returned to the Accreditation Officer.'
+                    : 'Payment confirmed by Accounts. The payment stage is complete and the file has been sent to Production.',
+                'application_status_at_time' => $application->status,
+                'ip_address' => request()->ip(),
+            ]);
             
             // Log activity
             ActivityLogger::log(
