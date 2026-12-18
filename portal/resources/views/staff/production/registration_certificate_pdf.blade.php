@@ -84,7 +84,7 @@
       <tr>
         <td style="width:42%; text-align:center;">
           <div class="sign-line">
-            <div class="sign-title">{{ $payload['right_sign_title'] ?? 'CHIEF EXECUTIVE OFFICER' }}</div>
+            <div class="sign-title">{{ $payload['right_sign_title'] ?? 'EXECUTIVE SECRETARY' }}</div>
           </div>
         </td>
         <td style="width:16%;"></td>

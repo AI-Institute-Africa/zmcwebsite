@@ -92,6 +92,23 @@
             </div>
 
             <div class="card border-0 shadow-sm mt-3">
+              <div class="card-header bg-white fw-semibold">Media card &amp; certificate</div>
+              <div class="card-body">
+                <div class="row g-2">
+                  <div class="col-md-4">
+                    <label class="form-label small text-muted">Card display year</label>
+                    <input class="form-control form-control-sm" name="card[display_year]" value="{{ $cfg['card']['display_year'] ?? '' }}" placeholder="e.g. 2027" />
+                  </div>
+                  <div class="col-md-8">
+                    <label class="form-label small text-muted">Signatory title (certificate &amp; card)</label>
+                    <input class="form-control form-control-sm" name="card[signatory_title]" value="{{ $cfg['card']['signatory_title'] ?? '' }}" />
+                  </div>
+                </div>
+                <div class="form-text">Shown as "Media Card {{ $cfg['card']['display_year'] ?? date('Y') }}" and on the certificate signature line.</div>
+              </div>
+            </div>
+
+            <div class="card border-0 shadow-sm mt-3">
               <div class="card-header bg-white fw-semibold">Availability</div>
               <div class="card-body">
                 <div class="form-check">

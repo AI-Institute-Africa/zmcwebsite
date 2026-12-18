@@ -32,6 +32,12 @@ return [
             'staff_portals_enabled' => true,
         ],
 
+        // Title year and signatory shown on the Digital ID card and certificates.
+        'card' => [
+            'display_year' => '2027',
+            'signatory_title' => 'EXECUTIVE SECRETARY',
+        ],
+
         'accounts_roles' => [
             'force_password_reset_first_login' => true,
             'password_policy' => [

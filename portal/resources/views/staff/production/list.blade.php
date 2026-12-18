@@ -142,7 +142,7 @@
             $canBatch = in_array($status, ['production_queue','card_generated','certificate_generated'], true);
           @endphp
 
-          <tr>
+          <tr class="{{ $status === 'issued' ? 'zmc-issued-row' : '' }}" data-status="{{ $status }}">
             @if(($mode ?? '') === 'printing')
               <td>
                 <input class="form-check-input" type="checkbox" name="application_ids[]" value="{{ $app->id }}" form="batchForm" @if(!$canBatch) disabled @endif>
@@ -173,6 +173,9 @@
                   <a href="{{ route('staff.production.applications.certificate.preview', $app) }}" target="_blank" class="btn btn-sm zmc-icon-btn btn-outline-success" data-bs-toggle="tooltip" title="Preview / edit certificate (then print)">
                     <i class="ri-award-line"></i>
                   </a>
+                  <a href="{{ route('staff.production.applications.certificate.download', $app) }}" class="btn btn-sm zmc-icon-btn btn-outline-dark" data-bs-toggle="tooltip" title="Re-download certificate as PDF">
+                    <i class="ri-download-2-line"></i>
+                  </a>
                 @else
                   <button type="button" class="btn btn-sm zmc-icon-btn btn-outline-success" disabled data-bs-toggle="tooltip" title="Certificate applies to registration only">
                     <i class="ri-award-line"></i>
@@ -190,7 +193,7 @@
                 {{-- Mark Issued --}}
                 <form class="d-inline" method="POST" action="{{ route('staff.production.applications.issue', $app) }}">
                   @csrf
-                  <button type="submit" class="btn btn-sm zmc-icon-btn btn-outline-success" data-bs-toggle="tooltip" title="Mark issued" @if($status === 'issued') disabled @endif>
+                  <button type="submit" class="btn btn-sm zmc-icon-btn {{ $status === 'issued' ? 'btn-secondary' : 'btn-outline-success' }}" data-bs-toggle="tooltip" title="{{ $status === 'issued' ? 'Completed / issued' : 'Mark as done / issued' }}" @if($status === 'issued') disabled @endif>
                     <i class="ri-checkbox-circle-line"></i>
                   </button>
                 </form>

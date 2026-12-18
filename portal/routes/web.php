@@ -1303,6 +1303,7 @@ Route::prefix('portal/accreditation')
 
             Route::get('/applications/{application}/certificate/preview', [ProductionController::class, 'certificatePreview'])->name('applications.certificate.preview');
             Route::post('/applications/{application}/certificate/print', [ProductionController::class, 'certificatePrint'])->name('applications.certificate.print');
+            Route::match(['get', 'post'], '/applications/{application}/certificate/download', [ProductionController::class, 'certificateDownload'])->name('applications.certificate.download');
 
             Route::post('/applications/{application}/generate-card', [ProductionController::class, 'generateCard'])->name('applications.generate_card');
             Route::post('/applications/{application}/generate-certificate', [ProductionController::class, 'generateCertificate'])->name('applications.generate_certificate');

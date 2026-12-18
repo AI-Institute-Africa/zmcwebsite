@@ -99,7 +99,7 @@ class MediaHouseNotifier
     }
 
     /** The payload the official certificate view expects. */
-    public static function certificatePayload(Application $application): array
+    public static function certificatePayload(Application $application, ?array $overrides = null): array
     {
         $application->loadMissing('applicant', 'registrationRecord');
         $record = $application->registrationRecord;
@@ -134,11 +134,11 @@ class MediaHouseNotifier
             'reg_no'            => $regNo,
             'issue_date'        => optional($record?->issued_at)->format('Y-m-d') ?: now()->format('Y-m-d'),
             'valid_until'       => optional($record?->expires_at)->format('Y-m-d') ?: now()->addYears(5)->format('Y-m-d'),
-            'right_sign_title'  => 'CHIEF EXECUTIVE OFFICER',
+            'right_sign_title'  => \App\Support\MasterSettings::get('card.signatory_title', 'EXECUTIVE SECRETARY'),
             'certificate_title' => 'CERTIFICATE',
             'certificate_sub'   => 'Of Registration For A Mass Media Service',
             'qr_value'          => $qrValue,
-        ], (array) ($form['certificate_edits'] ?? []));
+        ], $overrides ?? (array) ($form['certificate_edits'] ?? []));
 
         foreach (['issue_date', 'valid_until'] as $key) {
             try {

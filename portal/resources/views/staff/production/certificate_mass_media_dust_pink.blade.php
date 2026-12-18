@@ -145,8 +145,10 @@
             margin-bottom: 5mm;
         }
         .issued-value {
+            font-family: Arial, Helvetica, sans-serif;
             font-size: 6.2mm;
             font-weight: bold;
+            font-style: italic;
             color: #1a3a5c;
             min-height: 7mm;
             text-align: center;
@@ -163,7 +165,7 @@
         /* ── Category ────────────────────────────────────────────────────── */
         .cat-section {
             text-align: center;
-            margin-top: 11mm;
+            margin-top: 15mm;
             width: 100%;
         }
         .cat-label {
@@ -179,8 +181,10 @@
             margin: 0 auto;
             min-height: 8mm;
             border-bottom: 2px dotted rgba(36, 67, 84, 0.65);
+            font-family: Arial, Helvetica, sans-serif;
             font-size: 5.8mm;
             font-weight: bold;
+            font-style: italic;
             text-align: center;
             color: #1a3a5c;
         }
@@ -295,7 +299,7 @@
         }
         .cat-section {
             position: absolute;
-            top: 52.2%;
+            top: 54.7%;
             left: 25%;
             width: 50%;
             margin: 0;
@@ -523,7 +527,7 @@
             </div>
             <div class="sig-col-right">
                 <hr class="sig-line">
-                <div class="sig-title">{{ !empty($payload['right_sign_title']) ? $payload['right_sign_title'] : 'CHIEF EXECUTIVE OFFICER' }}</div>
+                <div class="sig-title">{{ !empty($payload['right_sign_title']) ? $payload['right_sign_title'] : 'EXECUTIVE SECRETARY' }}</div>
                 <div class="sig-date-line">DATE: ............/............/20........</div>
             </div>
         </div>

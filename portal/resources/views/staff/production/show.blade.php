@@ -81,12 +81,24 @@
             </select>
             <button class="btn btn-success w-100"><i class="ri-award-line me-1"></i>Generate Certificate (PDF)</button>
           </form>
+          <a href="{{ route('staff.production.applications.certificate.preview', $application) }}" class="btn btn-outline-success w-100 mb-2">
+            <i class="ri-file-edit-line me-1"></i>Preview / edit / re-download certificate
+          </a>
+          <a href="{{ route('staff.production.applications.certificate.download', $application) }}" class="btn btn-outline-dark w-100 mb-2">
+            <i class="ri-download-2-line me-1"></i>Download certificate (PDF)
+          </a>
           @endif
 
-          <form method="POST" action="{{ route('staff.production.applications.issue', $application) }}">
-            @csrf
-            <button class="btn btn-outline-success w-100"><i class="ri-checkbox-circle-line me-1"></i>Mark as Issued</button>
-          </form>
+          @if($application->status === \App\Models\Application::ISSUED)
+            <button class="btn btn-secondary w-100" disabled><i class="ri-checkbox-circle-line me-1"></i>Completed / Issued</button>
+          @elseif($application->status === \App\Models\Application::PRINTED)
+            <form method="POST" action="{{ route('staff.production.applications.issue', $application) }}">
+              @csrf
+              <button class="btn btn-outline-success w-100"><i class="ri-checkbox-circle-line me-1"></i>Mark as Done / Issued</button>
+            </form>
+          @else
+            <button class="btn btn-secondary w-100" disabled><i class="ri-printer-line me-1"></i>Available after printing</button>
+          @endif
         @endif
 
       </div>

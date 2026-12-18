@@ -56,7 +56,7 @@
 </head>
 <body>
 @php
-  $cardYear = $record->accreditation_year ?: (int) date('Y');
+  $cardYear = \App\Support\MasterSettings::get('card.display_year', $record->accreditation_year ?: (int) date('Y'));
   $idNumber = $record->id_number ?: ($record->passport_number ?: '');
   $org = $card['organisation'] ?: 'Freelance';
   $bars = str_split(preg_replace('/[^0-9A-Z]/i', '', (string) $card['number']) ?: '1812JE000026');
@@ -209,7 +209,7 @@
         <td style="width:45mm;">
           <div class="sign">
             <div class="sig">ZMC</div>
-            <div class="cap">Chief Executive Officer / Secretary</div>
+            <div class="cap">Executive Secretary</div>
           </div>
         </td>
       </tr>

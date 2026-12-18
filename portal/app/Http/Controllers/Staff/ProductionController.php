@@ -831,6 +831,59 @@ class ProductionController extends Controller
         return view($view, compact('application', 'payload', 'template_data', 'orientation'));
     }
 
+    /**
+     * Re-download a filled certificate as a PDF. Accepts the saved payload (GET)
+     * or the fields submitted from the certificate preview form (POST).
+     */
+    public function certificateDownload(Request $request, Application $application)
+    {
+        $this->ensureCanAccessRegion($application);
+
+        $submitted = $request->input('certificate_payload');
+        $overrides = is_array($submitted) ? $submitted : null;
+
+        if ($overrides !== null) {
+            $form = (array) ($application->form_data ?? []);
+            $form['certificate_edits'] = $overrides;
+            $application->form_data = $form;
+            $application->save();
+        }
+
+        $application->load(['applicant', 'registrationRecord']);
+        $payload = \App\Support\MediaHouseNotifier::certificatePayload($application, $overrides);
+
+        if ($application->registrationRecord) {
+            $key = $application->registrationRecord->qr_token
+                ?: ($application->registrationRecord->registration_no ?: $application->registrationRecord->record_number);
+            $payload['qr_value'] = route('public.verify', $key ?: 'invalid');
+            $payload['qr_image'] = extension_loaded('gd')
+                ? \App\Support\PractitionerCard::qrDataUri($payload['qr_value'])
+                : null;
+        }
+
+        $pdf = \Barryvdh\DomPDF\Facade\Pdf::loadView('staff.production.registration_certificate_pdf', [
+            'application' => $application,
+            'record' => $application->registrationRecord,
+            'payload' => $payload,
+            'logo' => extension_loaded('gd') ? $this->logoDataUri() : null,
+            'generatedAt' => now(),
+        ])->setPaper('a4', 'portrait');
+
+        $reference = trim((string) preg_replace('/[^A-Za-z0-9\-_]+/', '-', (string) $application->reference), '-');
+
+        return $pdf->download('ZMC-Certificate-' . ($reference ?: $application->id) . '.pdf');
+    }
+
+    private function logoDataUri(): ?string
+    {
+        $path = public_path('zmc_logo.png');
+        if (!is_file($path)) {
+            $path = public_path('images/zmc_logo.png');
+        }
+
+        return is_file($path) ? 'data:image/png;base64,' . base64_encode(file_get_contents($path)) : null;
+    }
+
     private function getTemplateVariationData(string $template): array
     {
         $variations = [

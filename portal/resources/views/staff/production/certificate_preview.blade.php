@@ -49,7 +49,7 @@
     'reg_no'            => $certNo,
     'issue_date'        => now()->format('Y-m-d'),
     'valid_until'       => now()->addYears(5)->format('Y-m-d'),
-    'right_sign_title'  => 'CHIEF EXECUTIVE OFFICER',
+    'right_sign_title'  => \App\Support\MasterSettings::get('card.signatory_title', 'EXECUTIVE SECRETARY'),
     'certificate_title' => 'CERTIFICATE',
     'certificate_sub'   => 'Of Registration For A Mass Media Service',
     'qr_value'          => $qrValue,
@@ -165,6 +165,10 @@
           <div class="d-flex gap-2 mt-4">
             <button type="submit" class="btn btn-dark fw-bold flex-fill">
               <i class="ri-printer-line me-1"></i> Generate &amp; Print
+            </button>
+            <button type="submit" class="btn btn-outline-dark fw-bold" formtarget="_self"
+                    formaction="{{ route('staff.production.applications.certificate.download', $application) }}">
+              <i class="ri-download-2-line me-1"></i> Download PDF
             </button>
             <button type="button" class="btn btn-outline-secondary" onclick="window.location.reload()">
               <i class="ri-refresh-line"></i>
@@ -469,8 +473,10 @@
   min-height: 22px;
   margin: 10px auto 0;
   border-bottom: 1px solid rgba(201,168,108,.95);
+  font-family: Arial, Helvetica, sans-serif;
   font-size: clamp(11px, 2.1vw, 17px);
   line-height: 1.1;
+  font-style: italic;
   color: #1b3855;
   text-align: center;
   text-transform: uppercase;
@@ -546,7 +552,7 @@
   line-height: 1.1;
   text-transform: uppercase;
 }
-.cert-issued + .cert-issued { top: 52.2%; left: 25%; width: 50%; }
+.cert-issued + .cert-issued { top: 54.7%; left: 25%; width: 50%; }
 .cert-issued + .cert-issued .cert-value { font-weight: 800; }
 .cert-validity {
   position: absolute;

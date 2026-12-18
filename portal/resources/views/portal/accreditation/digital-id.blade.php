@@ -121,7 +121,7 @@
       $isForeign = str_contains($category, 'foreign');
       $groupLabel = $isForeign ? 'Foreign Media' : 'Local Media';
       $groupIcon = $isForeign ? 'ri-global-line' : 'ri-movie-2-line';
-      $cardYear = $record->accreditation_year ?: (int) date('Y');
+      $cardYear = \App\Support\MasterSettings::get('card.display_year', $record->accreditation_year ?: (int) date('Y'));
       $holderOrg = $card['organisation'] ?: 'Freelance';
       $idNumber = $record->id_number ?: ($record->passport_number ?: '');
     @endphp
@@ -265,7 +265,7 @@
 
             <div class="did-back-sign" aria-hidden="true">
               <div class="sig">ZMC</div>
-              <div class="cap">Chief Executive Officer / Secretary</div>
+              <div class="cap">Executive Secretary</div>
             </div>
             <div class="did-back-flag" aria-hidden="true">
               <svg viewBox="0 0 42 21">
