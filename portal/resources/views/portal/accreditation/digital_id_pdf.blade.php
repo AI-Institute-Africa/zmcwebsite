@@ -111,7 +111,7 @@
             <tr><td class="k">Name</td><td class="v">{{ $card['name'] }}</td></tr>
             <tr><td class="k">I.D. No</td><td class="v">{{ $idNumber ?: '—' }}</td></tr>
             <tr><td class="k">Organisation</td><td class="v">{{ $org }}</td></tr>
-            <tr><td class="k">Category</td><td class="v">{{ $card['category'] ?: '—' }}@if($card['designation']) · {{ $card['designation'] }}@endif</td></tr>
+            <tr><td class="k">Category</td><td class="v">{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</td></tr>
             <tr><td class="k">Validity</td><td class="v">{{ $card['issued'] ?: '—' }} to {{ $card['expires'] ?: '—' }}</td></tr>
           </table>
         </td>

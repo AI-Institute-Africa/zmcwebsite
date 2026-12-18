@@ -161,6 +161,10 @@ class PractitionerCard
         $name = trim(implode(' ', array_filter([$get('first_name'), $get('other_names'), $get('surname')]))) ?: ($record->holder?->name ?? '—');
         $number = $record->accreditation_number ?: ($record->certificate_no ?: $record->record_number);
         $expired = $record->expires_at && $record->expires_at->isPast();
+        $categoryCode = $app?->accreditation_category_code
+            ?: $app?->media_house_category_code
+            ?: ($app && is_array($app->form_data) ? ($app->form_data['category'] ?? null) : null)
+            ?: $get('category');
 
         return [
             'name' => $name,
@@ -170,6 +174,7 @@ class PractitionerCard
             'medium' => $get('medium'),
             'organisation' => $get('organisation'),
             'category' => $get('category'),
+            'categoryCode' => $categoryCode,
             'issued' => optional($record->issued_at)->format('d M Y'),
             'expires' => optional($record->expires_at)->format('d M Y'),
             'expired' => $expired,

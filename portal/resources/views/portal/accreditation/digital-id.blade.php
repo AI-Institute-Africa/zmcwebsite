@@ -173,7 +173,7 @@
               <div class="did-row"><span class="k">Name</span><span class="v">{{ $card['name'] }}</span></div>
               <div class="did-row"><span class="k">I.D. No</span><span class="v">{{ $idNumber ?: '—' }}</span></div>
               <div class="did-row"><span class="k">Organisation</span><span class="v">{{ $holderOrg }}</span></div>
-              <div class="did-row"><span class="k">Category</span><span class="v">{{ $card['category'] ?: '—' }}@if($card['designation']) <span class="sub">· {{ $card['designation'] }}</span>@endif</span></div>
+              <div class="did-row"><span class="k">Category</span><span class="v">{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</span></div>
               <div class="did-row"><span class="k">Validity</span><span class="v">{{ $card['issued'] ?: '—' }} <span class="sub">to</span> {{ $card['expires'] ?: '—' }}</span></div>
             </div>
           </div>
