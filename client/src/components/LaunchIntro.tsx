@@ -56,33 +56,36 @@ export default function LaunchIntro() {
 
   return (
     <div
-      className="fixed inset-0 z-[3000] flex min-h-[100svh] flex-col overflow-hidden text-white"
-      style={{ background: "radial-gradient(ellipse at 50% 45%,#1b6b3b 0%,#0b3f22 55%,#062b16 100%)" }}
+      className="zmc-launch fixed inset-0 z-[3000] flex min-h-[100svh] flex-col overflow-hidden text-white"
       role="region"
       aria-label="Website launch intro"
       data-testid="launch-intro"
     >
-      <div className="relative flex min-h-[100svh] flex-1 flex-col items-center px-6 py-8 sm:py-10">
-        <div className="flex items-center gap-3" aria-label="Zimbabwe Media Commission">
-          <img src="/zmc_logo.png" alt="" className="h-12 w-12 object-contain sm:h-14 sm:w-14" />
-          <span className="text-sm font-bold tracking-[0.25em] sm:text-base">ZIMBABWE MEDIA COMMISSION</span>
+      <div className="relative flex min-h-[100svh] flex-1 flex-col items-center px-6 py-7 sm:py-10">
+        <div className="zmc-launch-brand flex items-center gap-3" aria-label="Zimbabwe Media Commission">
+          <img src="/zmc_logo.png" alt="" className="h-11 w-11 object-contain sm:h-14 sm:w-14" />
+          <span className="text-xs font-bold tracking-[0.2em] sm:text-sm sm:tracking-[0.25em]">ZIMBABWE MEDIA COMMISSION</span>
         </div>
 
         <div className="flex flex-1 flex-col items-center justify-center text-center">
           {phase === "countdown" ? (
             <>
-              <div className="text-[min(48vh,56vw)] font-black leading-none tracking-[-0.08em] text-white drop-shadow-[0_8px_32px_rgba(0,0,0,0.28)] tabular-nums" aria-hidden="true" key={seconds}>
-                {seconds}
+              <div className="zmc-count-wrap" key={seconds} aria-hidden="true">
+                <div className="zmc-count-ring" />
+                <div className="zmc-count-number tabular-nums">{seconds}</div>
               </div>
-              <p className="mt-5 text-sm font-semibold uppercase tracking-[0.45em] text-white/75 sm:text-lg">Seconds</p>
-              <span className="sr-only" aria-live="assertive">{seconds}</span>
+              <p className="zmc-count-label">SECONDS</p>
+              <div className="zmc-count-progress" aria-hidden="true">
+                {[3, 2, 1].map((tick) => <span key={tick} className={seconds <= tick ? "is-lit" : ""} />)}
+              </div>
+              <span className="sr-only" aria-live="polite">{seconds} seconds left</span>
             </>
           ) : (
-            <p className="animate-welcome-glow text-4xl font-black leading-tight sm:text-6xl">
-              WELCOME TO
-              <br />
-              <span className="text-[#f5d76e]">ZMC WEBSITE</span>
-            </p>
+            <div className="zmc-launch-welcome" role="status">
+              <span className="zmc-welcome-kicker">THE WAIT IS OVER</span>
+              <p className="zmc-welcome-title">WELCOME TO<br /><span>ZMC WEBSITE</span></p>
+              <div className="zmc-welcome-rule"><i /><i /><i /></div>
+            </div>
           )}
         </div>
 
@@ -93,6 +96,7 @@ export default function LaunchIntro() {
         >
           Skip
         </button>
+        <div className="zmc-launch-foot" aria-hidden="true">PROMOTING MEDIA FREEDOM IN ZIMBABWE</div>
       </div>
     </div>
   );

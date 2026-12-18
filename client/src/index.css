@@ -376,6 +376,158 @@ a:hover {
   animation: welcomeGlow 2.8s ease-in-out infinite;
 }
 
+/* Full-screen launch countdown */
+.zmc-launch {
+  isolation: isolate;
+  background: radial-gradient(ellipse at 50% 44%, #26784a 0%, #12532f 42%, #082f1b 100%);
+  animation: zmcLaunchIn 0.55s ease-out both;
+}
+
+.zmc-launch::before,
+.zmc-launch::after {
+  position: absolute;
+  z-index: -1;
+  content: "";
+  pointer-events: none;
+}
+
+.zmc-launch::before {
+  inset: 0;
+  opacity: 0.2;
+  background-image: radial-gradient(rgba(255,255,255,.55) .7px, transparent .7px);
+  background-size: 26px 26px;
+  mask-image: radial-gradient(ellipse at center, black, transparent 75%);
+}
+
+.zmc-launch::after {
+  width: min(76vw, 720px);
+  aspect-ratio: 1;
+  top: 50%;
+  left: 50%;
+  border: 1px solid rgba(255,255,255,.07);
+  border-radius: 50%;
+  transform: translate(-50%, -50%);
+  box-shadow: 0 0 0 46px rgba(255,255,255,.025), 0 0 0 92px rgba(255,255,255,.018);
+}
+
+.zmc-launch-brand {
+  color: rgba(255,255,255,.88);
+  animation: zmcLaunchIn .8s .1s both;
+}
+
+.zmc-count-wrap {
+  position: relative;
+  display: grid;
+  width: min(56vw, 46vh, 390px);
+  aspect-ratio: 1;
+  place-items: center;
+  animation: zmcCountIn .72s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.zmc-count-ring {
+  position: absolute;
+  inset: 4%;
+  border: 1px solid rgba(255,255,255,.22);
+  border-radius: 50%;
+  box-shadow: inset 0 0 60px rgba(255,255,255,.035), 0 0 70px rgba(0,0,0,.09);
+}
+
+.zmc-count-ring::before,
+.zmc-count-ring::after {
+  position: absolute;
+  content: "";
+  border-radius: 50%;
+}
+
+.zmc-count-ring::before {
+  inset: 7%;
+  border: 1px dashed rgba(255,255,255,.2);
+  animation: zmcOrbit 24s linear infinite;
+}
+
+.zmc-count-ring::after {
+  width: 8px;
+  height: 8px;
+  top: 9%;
+  left: 50%;
+  background: #f5d76e;
+  box-shadow: 0 0 18px rgba(245,215,110,.85);
+}
+
+.zmc-count-number {
+  color: #fff;
+  font-size: min(39vh, 43vw, 330px);
+  font-weight: 800;
+  line-height: .9;
+  letter-spacing: -.08em;
+  padding-right: .08em;
+  text-shadow: 0 8px 45px rgba(0,0,0,.25);
+}
+
+.zmc-count-label {
+  margin: 15px 0 0;
+  color: rgba(255,255,255,.72);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .48em;
+  text-indent: .48em;
+}
+
+.zmc-count-progress {
+  display: flex;
+  gap: 8px;
+  margin-top: 24px;
+}
+
+.zmc-count-progress span {
+  width: 22px;
+  height: 2px;
+  border-radius: 3px;
+  background: rgba(255,255,255,.22);
+  transition: background .3s, box-shadow .3s;
+}
+
+.zmc-count-progress span.is-lit {
+  background: #f5d76e;
+  box-shadow: 0 0 12px rgba(245,215,110,.5);
+}
+
+.zmc-launch-welcome { animation: zmcWelcomeIn .8s cubic-bezier(.2,.8,.2,1) both; }
+.zmc-welcome-kicker {
+  display: block;
+  margin-bottom: 20px;
+  color: rgba(255,255,255,.68);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .42em;
+}
+.zmc-welcome-title {
+  margin: 0;
+  color: white;
+  font-size: clamp(2.7rem, 8vw, 6.5rem);
+  font-weight: 800;
+  line-height: 1.02;
+  letter-spacing: -.055em;
+  text-shadow: 0 8px 40px rgba(0,0,0,.22);
+}
+.zmc-welcome-title span { color: #f5d76e; }
+.zmc-welcome-rule { display: flex; justify-content: center; gap: 4px; margin-top: 28px; }
+.zmc-welcome-rule i { width: 28px; height: 3px; background: #e8c84a; }
+.zmc-welcome-rule i:nth-child(2) { background: #fff; }
+.zmc-welcome-rule i:nth-child(3) { background: #d74638; }
+.zmc-launch-foot {
+  color: rgba(255,255,255,.48);
+  font-size: 9px;
+  font-weight: 600;
+  letter-spacing: .24em;
+  text-align: center;
+}
+
+@keyframes zmcLaunchIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes zmcCountIn { from { opacity: 0; transform: scale(.78); } to { opacity: 1; transform: scale(1); } }
+@keyframes zmcWelcomeIn { from { opacity: 0; transform: translateY(18px) scale(.98); } to { opacity: 1; transform: translateY(0) scale(1); } }
+@keyframes zmcOrbit { to { transform: rotate(360deg); } }
+
 @keyframes welcomeWordIn {
   from { opacity: 0; transform: translateY(6px); }
   to { opacity: 1; transform: translateY(0); }
@@ -395,7 +547,12 @@ a:hover {
 @media (prefers-reduced-motion: reduce) {
   .animate-chat-bubble,
   .animate-welcome-glow,
-  .welcome-word {
+  .welcome-word,
+  .zmc-launch,
+  .zmc-launch-brand,
+  .zmc-count-wrap,
+  .zmc-count-ring::before,
+  .zmc-launch-welcome {
     animation: none !important;
     opacity: 1 !important;
   }
