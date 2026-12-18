@@ -282,7 +282,7 @@
 
                 {{-- Photo (right side) --}}
                 <div class="tpl-photo">
-                  <img id="cardPhotoPreview" src="{{ $photoUrl ?? '' }}" alt="Photo" style="{{ $photoUrl ? '' : 'display:none;' }} object-position: {{ $payload['photo_position_x'] }}% {{ $payload['photo_position_y'] }}%; transform:scale({{ $payload['photo_zoom'] / 100 }});">
+                  <img id="cardPhotoPreview" src="{{ $photoUrl ?? '' }}" alt="Photo" style="{{ $photoUrl ? '' : 'display:none;' }}object-position: {{ $payload['photo_position_x'] }}% {{ $payload['photo_position_y'] }}%; transform:scale({{ $payload['photo_zoom'] / 100 }});">
                   <div class="tpl-photo-ph" id="cardPhotoPlaceholder" style="{{ $photoUrl ? 'display:none;' : '' }}">PASSPORT<br>PHOTO</div>
                 </div>
 
