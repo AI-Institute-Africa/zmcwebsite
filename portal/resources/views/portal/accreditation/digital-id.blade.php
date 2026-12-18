@@ -201,6 +201,42 @@
       border-radius: 0;
       box-shadow: none;
     }
+    .did-art-front .did-art-photo {
+      border:.55mm solid #c9a86c;
+      border-radius:1mm;
+      box-shadow:0 .45mm 0 -.15mm #f4d37a,0 1mm 2mm rgba(0,0,0,.12);
+    }
+    .did-art-front .did-art-details {
+      min-height:31%;
+      padding:1mm 1.2mm;
+      border:.18mm solid rgba(17,17,17,.16);
+      border-radius:1mm;
+      background:rgba(255,255,255,.94);
+      box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12);
+    }
+    .did-art-front .did-art-name {
+      font-size:3.6mm;
+      line-height:1.05;
+      padding-bottom:.3mm;
+      margin-bottom:.5mm;
+      border-bottom:.12mm solid rgba(17,17,17,.14);
+    }
+    .did-art-front .did-art-row {
+      min-height:0;
+      font-size:2.8mm;
+      line-height:1.12;
+      margin-bottom:.35mm;
+    }
+    .did-art-front .did-art-row span:first-child { width:14mm; }
+    .did-art-front .did-art-card-no { font-size:2.25mm; }
+    .did-art-back-meta {
+      right:5%;
+      bottom:13%;
+      min-width:33%;
+      padding:.7mm 1mm;
+      font-size:2mm;
+      line-height:1.25;
+    }
   }
 </style>
 

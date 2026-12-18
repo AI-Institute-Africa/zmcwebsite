@@ -123,6 +123,14 @@
   $bars = str_split(preg_replace('/[^0-9A-Z]/i', '', (string) $card['number']) ?: '1812JE000026');
   $isForeignPdf = str_contains(strtolower((string) ($card['category'] ?? '')), 'foreign');
   $frontPdfAsset = $isForeignPdf ? 'card_foreign_2027.jpg' : 'card_local_2027.jpg';
+  $frontPdfPath = public_path($frontPdfAsset);
+  $backPdfPath = public_path('card_back_2027.jpg');
+  $frontPdfData = extension_loaded('gd') && is_file($frontPdfPath)
+    ? 'data:image/jpeg;base64,' . base64_encode(file_get_contents($frontPdfPath))
+    : '';
+  $backPdfData = extension_loaded('gd') && is_file($backPdfPath)
+    ? 'data:image/jpeg;base64,' . base64_encode(file_get_contents($backPdfPath))
+    : '';
 @endphp
 
 <div class="doc-head">
@@ -139,7 +147,7 @@
 
 {{-- ============================ FRONT ============================ --}}
 <div class="card-label">Card front</div>
-<div class="card-art" style="background-image:url('{{ asset($frontPdfAsset) }}');">
+<div class="card-art" style="@if($frontPdfData)background-image:url('{{ $frontPdfData }}');@else background:linear-gradient(135deg,#f8fafc,#eef7f2);border:.35mm solid #c9a86c;@endif">
   <div class="card-art-front-photo">
     @if($card['photoUrl'])
       <img src="{{ $card['photoUrl'] }}" alt="Photo">
@@ -159,7 +167,7 @@
 
 {{-- ============================ BACK ============================ --}}
 <div class="card-label">Card back</div>
-<div class="card-art" style="background-image:url('{{ asset('card_back_2027.jpg') }}');">
+<div class="card-art" style="@if($backPdfData)background-image:url('{{ $backPdfData }}');@else background:linear-gradient(135deg,#eef7f2,#f8fafc);border:.35mm solid #c9a86c;@endif">
   <div class="card-art-back-meta">
     MEDIA CARD NO: {{ $card['number'] }}<br>
     EXPIRY DATE: {{ strtoupper($card['expires'] ?: '') }}
