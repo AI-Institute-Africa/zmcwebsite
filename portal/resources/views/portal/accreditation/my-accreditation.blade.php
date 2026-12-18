@@ -63,7 +63,7 @@
           <h2 class="za-card__title" id="za-details-h">{{ $record->full_name }}</h2>
           <div class="text-muted small mb-2">{{ $record->designation ?: 'Media practitioner' }}@if($record->organisation) &middot; {{ $record->organisation }}@endif</div>
           <dl class="za-dl">
-            <dt>Accreditation number</dt><dd>{{ $record->accreditation_number ?? '—' }}</dd>
+            <dt>Accreditation number</dt><dd class="fw-bold">{{ \App\Support\PractitionerCard::accreditationNumber($record->application, $record) }}</dd>
             <dt>Status</dt>
             <dd>
               @if($expired)

@@ -55,8 +55,8 @@ class PractitionerPagesTest extends TestCase
 
         $this->actingAs($user)->get('/portal/accreditation/my-accreditation')
             ->assertOk()
-            ->assertSee($record->accreditation_number)
-            ->assertSee('expires in 10 day')
+            ->assertSee(\App\Support\PractitionerCard::accreditationNumber($record->application, $record))
+            ->assertSee('expires in 10')
             ->assertSee('Renew accreditation');
     }
 

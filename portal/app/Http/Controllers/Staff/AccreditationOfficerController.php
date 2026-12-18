@@ -1448,11 +1448,16 @@ class AccreditationOfficerController extends Controller
 
         if ($isRegRecord) {
             $record = \App\Models\AccreditationRecord::findOrFail($id);
+            $oldNumber = trim((string) \App\Support\PractitionerCard::accreditationNumber(
+                $record->application,
+                $record
+            ));
+            $newNumber = strtoupper(trim((string) $request->input('accreditation_number')));
             $record->update([
                 'first_name'           => $request->input('first_name'),
                 'surname'              => $request->input('surname'),
-                'accreditation_number' => $request->input('accreditation_number'),
-                'certificate_no'       => $request->input('accreditation_number'),
+                'accreditation_number' => $newNumber ?: $record->accreditation_number,
+                'certificate_no'       => $newNumber ?: $record->certificate_no,
                 'organisation'         => $request->input('organisation'),
                 'category'             => $request->input('category'),
                 'date_of_birth'        => $request->input('date_of_birth') ? \Carbon\Carbon::parse($request->input('date_of_birth')) : null,
@@ -1474,6 +1479,39 @@ class AccreditationOfficerController extends Controller
                 $record->application->update([
                     'collection_region' => $request->input('collection_region'),
                 ]);
+            }
+
+            $officialNumber = \App\Support\PractitionerCard::accreditationNumber(
+                $record->application,
+                $record->fresh()
+            );
+            if ($newNumber !== '' && $oldNumber !== $officialNumber && $record->holder_user_id) {
+                $application = $record->application;
+                if ($application) {
+                    \App\Models\ApplicationComment::create([
+                        'application_id' => $application->id,
+                        'user_id' => Auth::id(),
+                        'user_role' => session('active_staff_role') ?: 'accreditation_officer',
+                        'visibility' => \App\Models\ApplicationComment::VISIBILITY_APPLICANT,
+                        'comment_type' => \App\Models\ApplicationComment::TYPE_GENERAL,
+                        'body' => "Your official accreditation number is {$officialNumber}. Please use this number for verification and renewal.",
+                        'application_status_at_time' => $application->status,
+                        'ip_address' => $request->ip(),
+                    ]);
+
+                    $holder = $record->holder
+                        ?? \App\Models\User::find($record->holder_user_id);
+                    if ($holder) {
+                        try {
+                            $holder->notify(new \App\Notifications\ApplicationStatusChanged(
+                                $application,
+                                "Accreditation ID issued: {$officialNumber}"
+                            ));
+                        } catch (\Throwable $e) {
+                            // Notifications must not block the officer record update.
+                        }
+                    }
+                }
             }
         } else {
             $app = \App\Models\Application::findOrFail($id);
