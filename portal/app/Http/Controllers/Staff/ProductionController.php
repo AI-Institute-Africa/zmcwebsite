@@ -372,20 +372,44 @@ class ProductionController extends Controller
         // Pull any previous edits
         $edits = (array) ($application->form_data['card_edits'] ?? []);
 
-        // The active Design Studio card is the production source of truth for
-        // this preview. Keep the legacy preview as a fallback for applications
-        // that do not yet have an active design.
-        $expectedFor = strtoupper((string) ($application->journalist_scope ?? 'local')) === 'FOREIGN'
-            ? 'accreditation_foreign'
-            : 'accreditation_local';
-        $designTemplate = DesignStudioTemplate::approved()
-            ->cards()
-            ->where('template_for', $expectedFor)
-            ->orderByDesc('approved_at')
-            ->orderByDesc('created_at')
-            ->first();
+        // The duplex print view uses the supplied 2027 artwork directly, so
+        // keep the preview on that same artwork rather than showing an
+        // unprintable Design Studio overlay.
+        $designTemplate = null;
 
         return view('staff.production.card_preview', compact('application', 'edits', 'designTemplate'));
+    }
+
+    public function saveCardEdits(Request $request, Application $application)
+    {
+        $this->ensureCanAccessRegion($application);
+        $data = $request->validate([
+            'card_payload' => ['required', 'array'],
+            'card_payload.name' => ['required', 'string', 'max:160'],
+            'card_payload.scope' => ['required', 'in:LOCAL,FOREIGN'],
+            'card_payload.designation' => ['nullable', 'string', 'max:120'],
+            'card_payload.organisation' => ['nullable', 'string', 'max:160'],
+            'card_payload.category' => ['nullable', 'string', 'max:80'],
+            'template' => ['nullable', 'string', 'max:100'],
+        ]);
+
+        $form = (array) ($application->form_data ?? []);
+        $edits = (array) ($form['card_edits'] ?? []);
+        foreach (['name', 'scope', 'designation', 'organisation', 'category'] as $field) {
+            if (array_key_exists($field, $data['card_payload'])) {
+                $edits[$field] = $data['card_payload'][$field];
+            }
+        }
+        $form['card_edits'] = $edits;
+        if (array_key_exists('template', $data)) {
+            $form['card_template'] = $data['template'];
+        }
+        $application->form_data = $form;
+        $application->save();
+
+        return redirect()
+            ->route('staff.production.applications.card.preview', $application)
+            ->with('success', 'Card details saved.');
     }
 
     public function cardPrint(Request $request, Application $application)

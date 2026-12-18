@@ -63,6 +63,7 @@
     'ref'         => $application->reference ?? ('APP-' . $application->id),
     'designation' => $designationClean ?: 'Media Practitioner',
     'organisation'=> $fd['employer_name'] ?? 'Freelance',
+    'category'    => $application->accreditation_category_code ?? $fd['accreditation_category_code'] ?? 'JE',
     'scope'       => strtoupper((string)($application->journalist_scope ?? 'local')),
     'region'      => strtoupper((string)($application->collection_region ?? '—')),
     'valid_from'  => now()->format('Y-m-d'),
@@ -85,10 +86,11 @@
   $cardIssueDate = now();
   $payload['valid_from'] = $cardIssueDate->format('Y-m-d');
   $payload['valid_to'] = $cardIssueDate->copy()->endOfYear()->format('Y-m-d');
+  $validFromLabel = \Carbon\Carbon::parse($payload['valid_from'])->format('d M Y');
+  $validToLabel = \Carbon\Carbon::parse($payload['valid_to'])->format('d M Y');
 
-  // Keep only the legacy Standard layout and the current 2027 artwork in the
-  // production selector. An approved Design Studio card is the current option.
-  $template = $designTemplate ? 'zmc_2027' : ($application->form_data['card_template'] ?? 'default');
+  // The duplex print view uses the current supplied artwork.
+  $template = 'zmc_2027';
 
   $isForeign = strtoupper((string)($payload['scope'] ?? 'LOCAL')) === 'FOREIGN';
   // Same ID resolution as the practitioner Digital ID and the officer preview.
@@ -146,7 +148,7 @@
       <div class="zmc-card">
         <h2 class="fw-bold mb-3"><i class="ri-edit-2-line me-2" style="color:var(--zmc-accent-dark)"></i> Edit fields</h2>
 
-        <form method="POST" action="{{ route('staff.production.applications.card.print', $application) }}" target="_blank" id="cardForm">
+        <form method="POST" action="{{ route('staff.production.applications.card.print_duplex', $application) }}" target="_blank" id="cardForm">
           @csrf
 
           <input type="hidden" name="card_payload[ref]" id="p_ref" value="{{ e($payload['ref']) }}">
@@ -192,6 +194,11 @@
               <input class="form-control zmc-input" value="{{ $payload['organisation'] }}" data-bind="organisation" name="card_payload[organisation]">
             </div>
 
+            <div class="col-12">
+              <label class="form-label zmc-lbl">Category</label>
+              <input class="form-control zmc-input" value="{{ $payload['category'] }}" data-bind="category" name="card_payload[category]">
+            </div>
+
             <div class="col-12 col-md-6">
               <label class="form-label zmc-lbl">Valid from</label>
               <input type="date" class="form-control zmc-input" value="{{ $payload['valid_from'] }}" data-bind="valid_from" name="card_payload[valid_from]" readonly title="Automatically set to the card generation date">
@@ -202,17 +209,14 @@
               <input type="date" class="form-control zmc-input" value="{{ $payload['valid_to'] }}" data-bind="valid_to" name="card_payload[valid_to]" readonly title="Automatically set to 31 December of the generation year">
             </div>
 
-            <div class="col-12">
-              <label class="form-label zmc-lbl">Card Template</label>
-              <select name="template" class="form-select zmc-input" onchange="updateCardTemplate(this.value)">
-                <option value="default" {{ $template == 'default' ? 'selected' : '' }}>Standard ZMC (Previous)</option>
-                <option value="zmc_2027" {{ $template == 'zmc_2027' ? 'selected' : '' }}>ZMC Media Card 2027 (Current)</option>
-              </select>
-            </div>
+            <input type="hidden" name="template" value="zmc_2027">
           </div>
 
           <div class="print-actions mt-3">
-            <button type="submit" class="btn btn-warning fw-bold px-4 py-2" formaction="{{ route('staff.production.applications.card.print_duplex', $application) }}" formtarget="_blank" title="Open one print job containing page 1 (front) and page 2 (back)">
+            <button type="submit" class="btn btn-outline-success fw-bold" formaction="{{ route('staff.production.applications.card.save', $application) }}" formtarget="_self">
+              <i class="ri-save-line me-1"></i> Save changes
+            </button>
+            <button type="submit" class="btn btn-warning fw-bold px-4 py-2" formtarget="_blank" title="Open one print job containing page 1 (front) and page 2 (back)">
               <i class="ri-printer-cloud-line me-1"></i> Print both sides (duplex)
             </button>
             <button type="button" class="btn btn-outline-dark fw-bold" id="btnDownloadCard">
@@ -267,7 +271,7 @@
                   </div>
                   <div class="tpl-row">
                     <span class="tpl-lbl">I.D:</span>
-                    <span class="tpl-val" contenteditable="true" data-edit="national_id">{{ strtoupper($displayId) }}</span>
+                    <span class="tpl-val">{{ strtoupper($displayId) }}</span>
                   </div>
                   <div class="tpl-row">
                     <span class="tpl-lbl">ORG:</span>
@@ -275,13 +279,13 @@
                   </div>
                   <div class="tpl-row">
                     <span class="tpl-lbl">Category:</span>
-                    <span class="tpl-val" contenteditable="true" data-edit="category_code">{{ strtoupper($payload['category'] ?? $application->accreditation_category_code ?? 'JE') }}</span>
+                    <span class="tpl-val" contenteditable="true" data-edit="category">{{ strtoupper($payload['category'] ?? 'JE') }}</span>
                   </div>
                   <div class="tpl-validity">
                     <strong>Valid:</strong>
-                    <span contenteditable="true" data-edit="valid_from">{{ $payload['valid_from'] }}</span>
+                    <span>{{ $validFromLabel }}</span>
                     &nbsp;<strong>To:</strong>
-                    <span contenteditable="true" data-edit="valid_to">{{ $payload['valid_to'] }}</span>
+                    <span>{{ $validToLabel }}</span>
                   </div>
                 </div>
 
@@ -1139,6 +1143,19 @@
   .card-preview-header .text-muted{color:rgba(255,255,255,.76) !important}
   .card-preview-header .badge{background:rgba(245,197,24,.14) !important;border-color:#f5c518 !important;color:#f5c518 !important}
   .card-preview-header .btn{background:#fff;color:#172033;border-color:#d7e1e7}
+  /* Match the front-face proportions and typography used by the CR80 print view. */
+  .zmc-tpl-front{container-type:inline-size;border:0!important;box-shadow:inset 0 0 0 1.29px #c9a86c,inset 0 0 0 3.34px rgba(255,255,255,.92),inset 0 0 0 4.63px #c9a86c!important}
+  .zmc-tpl-front .tpl-photo{border:.64cqw solid #c9a86c;border-radius:1.17cqw;box-shadow:0 .53cqw 1.17cqw rgba(0,0,0,.12)}
+  .zmc-tpl-front .tpl-details{font-size:2.92cqw;line-height:1.12;padding:1.285cqw 1.58cqw;border:.21cqw solid rgba(17,17,17,.12);border-radius:1.17cqw;box-shadow:0 .53cqw 1.4cqw rgba(0,0,0,.12)}
+  .zmc-tpl-front .tpl-row{font-size:2.92cqw;line-height:1.12;margin-bottom:.82cqw}
+  .zmc-tpl-front .tpl-lbl{width:16.36cqw;min-width:16.36cqw;font-weight:1000}
+  .zmc-tpl-front .tpl-val{text-transform:uppercase}
+  .zmc-tpl-front .tpl-name-row{padding-bottom:.29cqw}
+  .zmc-tpl-front .tpl-name-row .tpl-lbl{font-size:3.1cqw}
+  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:3.5cqw;line-height:1.02;letter-spacing:.09cqw}
+  .zmc-tpl-front .tpl-validity{margin-top:.35cqw;font-size:2.75cqw}
+  .zmc-tpl-front .tpl-serial span{font-size:2.86cqw;letter-spacing:.14cqw}
+  .zmc-new-back{border:1.8px solid #12335b!important;box-shadow:inset 0 0 0 1.29px #c9a86c,inset 0 0 0 3.34px rgba(255,255,255,.92),inset 0 0 0 4.63px #c9a86c,0 8px 22px rgba(15,35,48,.12)}
   @media (max-width: 767.98px){.print-actions{align-items:stretch}.print-actions .btn{flex:1 1 45%}}
 </style>
 

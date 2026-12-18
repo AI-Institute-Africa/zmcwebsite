@@ -1297,6 +1297,7 @@ Route::prefix('portal/accreditation')
 
             // Preview/edit before generating & printing
             Route::get('/applications/{application}/card/preview', [ProductionController::class, 'cardPreview'])->name('applications.card.preview');
+            Route::post('/applications/{application}/card/save', [ProductionController::class, 'saveCardEdits'])->name('applications.card.save');
             Route::post('/applications/{application}/card/print', [ProductionController::class, 'cardPrint'])->name('applications.card.print');
             Route::post('/applications/{application}/card/print-back', [ProductionController::class, 'cardPrintBack'])->name('applications.card.print_back');
             Route::post('/applications/{application}/card/print-duplex', [ProductionController::class, 'cardPrintDuplex'])->name('applications.card.print_duplex');
