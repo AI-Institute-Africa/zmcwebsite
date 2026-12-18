@@ -476,7 +476,7 @@
   margin: 10px auto 0;
   border-bottom: 1px solid rgba(201,168,108,.95);
   font-family: Arial, Helvetica, sans-serif;
-  font-size: clamp(11px, 2.1vw, 17px);
+  font-size: clamp(13px, 2.5vw, 20px);
   line-height: 1.1;
   font-style: italic;
   color: #1b3855;
@@ -490,7 +490,7 @@
   gap: 14px;
   margin: 22px auto 0;
   color: #1b3855;
-  font-size: clamp(9px, 1.6vw, 13px);
+  font-size: clamp(11px, 1.9vw, 15px);
   text-align: center;
 }
 .cert-validity > div { width: 50%; }
@@ -555,7 +555,7 @@
   text-transform: uppercase;
 }
 .cert-issued + .cert-issued { top: 54.7%; left: 25%; width: 50%; }
-.cert-issued + .cert-issued .cert-value { font-weight: 800; }
+.cert-issued + .cert-issued .cert-value { font-size: clamp(13px, 2.4vw, 19px); font-weight: 1000; }
 .cert-validity {
   position: absolute;
   top: 59.7%;

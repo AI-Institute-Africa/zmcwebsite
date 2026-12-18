@@ -146,8 +146,8 @@
         }
         .issued-value {
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 6.2mm;
-            font-weight: bold;
+            font-size: 7mm;
+            font-weight: 1000;
             font-style: italic;
             color: #1a3a5c;
             min-height: 7mm;
@@ -182,8 +182,8 @@
             min-height: 8mm;
             border-bottom: 2px dotted rgba(36, 67, 84, 0.65);
             font-family: Arial, Helvetica, sans-serif;
-            font-size: 5.8mm;
-            font-weight: bold;
+            font-size: 6.6mm;
+            font-weight: 1000;
             font-style: italic;
             text-align: center;
             color: #1a3a5c;
@@ -196,8 +196,8 @@
             justify-content: space-between;
             align-items: baseline;
             margin-top: 12mm;
-            font-size: 4.8mm;
-            font-weight: bold;
+            font-size: 5.4mm;
+            font-weight: 1000;
             color: #1a3a5c;
             padding: 0 1mm;
         }

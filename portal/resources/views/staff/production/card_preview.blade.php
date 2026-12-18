@@ -656,15 +656,20 @@
   /* 2027 supplied artwork with live, editable fields over the clear lower panel. */
   .zmc-tpl-front {
     background: url('{{ asset($isForeign ? 'card_foreign_2027.jpg' : 'card_local_2027.jpg') }}') center center / 100% 100% no-repeat !important;
+    box-shadow:
+      inset 0 0 0 2px #c9a86c,
+      inset 0 0 0 5px rgba(255,255,255,.92),
+      inset 0 0 0 7px #c9a86c,
+      0 8px 22px rgba(15,35,48,.12);
   }
   .zmc-tpl-front .tpl-serial { display: none; }
-  .zmc-tpl-front .tpl-photo { left: 4.5%; right: auto; top: 42.5%; width: 21.5%; height: 38%; border: 1px solid rgba(0,0,0,.32); border-radius: 4px; box-shadow: 0 3px 7px rgba(0,0,0,.12); }
+  .zmc-tpl-front .tpl-photo { left: 4.5%; right: auto; top: 42.5%; width: 21.5%; height: 38%; border: 3px solid #c9a86c; border-radius: 4px; box-shadow: 0 2px 0 #f4d37a,0 3px 7px rgba(0,0,0,.12); }
   .zmc-tpl-front .tpl-details { left: 28.5%; right: 4%; bottom: 20.5%; width: 66%; color: #111; text-shadow: none; background: rgba(255,255,255,.82); border-radius: 4px; padding: 4px 5px; }
-  .zmc-tpl-front .tpl-row { font-size: 13.5px; line-height: 1.14; margin-bottom: 2px; }
+  .zmc-tpl-front .tpl-row { font-size: 15.5px; line-height: 1.12; margin-bottom: 2px; }
   .zmc-tpl-front .tpl-lbl { min-width: 58px; color: #111; font-weight: 1000; }
   .zmc-tpl-front .tpl-val { color: #111; font-weight: 1000; }
-  .zmc-tpl-front .tpl-name-row .tpl-val { font-size: 17px; font-weight: 1000; line-height: 1.05; letter-spacing: .2px; }
-  .zmc-tpl-front .tpl-validity { margin-top: 3px; font-size: 12.5px; font-weight: 1000; color: #111; }
+  .zmc-tpl-front .tpl-name-row .tpl-val { font-size: 19px; font-weight: 1000; line-height: 1.05; letter-spacing: .2px; }
+  .zmc-tpl-front .tpl-validity { margin-top: 3px; font-size: 14.5px; font-weight: 1000; color: #111; }
   .zmc-tpl-front [contenteditable="true"]:focus {
     outline: 2px solid rgba(255,193,7,0.85);
     background: rgba(255,255,255,0.85);
@@ -722,7 +727,7 @@
   }
   .zmc-tpl-front .tpl-row {
     display: flex; align-items: baseline;
-    font-size: 13px; line-height: 1.14; margin-bottom: 2px;
+    font-size: 15px; line-height: 1.12; margin-bottom: 2px;
     white-space: nowrap;
   }
   .zmc-tpl-front .tpl-lbl {
@@ -736,13 +741,13 @@
     border-bottom: 1px solid rgba(17,17,17,.12);
   }
   .zmc-tpl-front .tpl-name-row .tpl-val {
-    font-size: 16.5px;
+    font-size: 18.5px;
     font-weight: 1000;
     line-height: 1.05;
     letter-spacing: .2px;
   }
   .zmc-tpl-front .tpl-validity {
-    margin-top: 2px; font-size: 12px; font-weight: 1000;
+    margin-top: 2px; font-size: 14px; font-weight: 1000;
   }
 
   /* ============ MEDIA-CARD TEMPLATE (preview, editable) ============ */
@@ -1031,6 +1036,11 @@
   .zmc-new-back {
     background: url('{{ asset("card_back_2027.jpg") }}') center center / 100% 100% no-repeat !important;
     border: 1px solid #12335b !important;
+    box-shadow:
+      inset 0 0 0 2px #c9a86c,
+      inset 0 0 0 5px rgba(255,255,255,.92),
+      inset 0 0 0 7px #c9a86c,
+      0 8px 22px rgba(15,35,48,.12);
     color: #16345b;
     font-family: Arial, Helvetica, sans-serif;
     padding: 0;
