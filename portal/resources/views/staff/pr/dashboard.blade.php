@@ -18,6 +18,19 @@
         <i class="ri-error-warning-fill fs-5"></i> {{ session('error') }}
     </div>
     @endif
+    @if($errors->any())
+    <div class="alert alert-danger d-flex align-items-start gap-2 mb-3 border-0 shadow-sm rounded-3" style="font-size:13px;" role="alert">
+        <i class="ri-error-warning-fill fs-5"></i>
+        <div>
+            <div class="fw-bold mb-1">The last action could not be saved.</div>
+            <ul class="mb-0 ps-3">
+                @foreach($errors->all() as $error)
+                    <li>{{ $error }}</li>
+                @endforeach
+            </ul>
+        </div>
+    </div>
+    @endif
 
     <div class="d-flex justify-content-between align-items-center mb-4 bg-white p-4 rounded-4 shadow-sm border border-slate-100">
         <div>
@@ -1894,6 +1907,18 @@ document.querySelectorAll('[data-article-preview]').forEach(function(button) {
         const frame = document.getElementById('prArticlePreviewFrame');
         if (frame) frame.srcdoc = markup;
         bootstrap.Modal.getOrCreateInstance(document.getElementById('prArticlePreviewModal')).show();
+    });
+});
+
+// Show an in-progress state while a document or picture upload is posting.
+document.querySelectorAll('form[enctype="multipart/form-data"]').forEach(function(form) {
+    form.addEventListener('submit', function() {
+        const button = form.querySelector('button[type="submit"]');
+        if (!button || button.dataset.uploading === '1') return;
+        button.dataset.uploading = '1';
+        button.dataset.originalHtml = button.innerHTML;
+        button.disabled = true;
+        button.innerHTML = '<span class="spinner-border spinner-border-sm me-2" role="status" aria-hidden="true"></span>Uploading…';
     });
 });
 </script>
