@@ -55,10 +55,9 @@ function personName(data: VerificationData) {
 
 function professionLabel(category?: string) {
   if (!category) return "";
-  const scope = category.trim().toLowerCase();
-  if (scope === "local") return "Local";
-  if (scope === "foreign") return "Foreign";
-  return category;
+  return ["local", "foreign"].includes(category.trim().toLowerCase())
+    ? "Media Practitioner"
+    : category;
 }
 
 function Field({ label, value, icon: Icon }: { label: string; value?: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }> }) {
