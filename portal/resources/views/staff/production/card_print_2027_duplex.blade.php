@@ -88,6 +88,8 @@
     .front-details .front-valid-label,
     .front-details .front-valid-range,
     .front-details .front-category-label{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:2.1mm!important;line-height:1.12!important}
+    .front-row.name .front-value{font-size:6.2mm!important}
+    .front-details{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;bottom:26%!important}
   </style>
 </head>
 <body>

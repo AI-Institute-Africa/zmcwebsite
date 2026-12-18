@@ -1178,6 +1178,8 @@
   .zmc-tpl-front .tpl-details .tpl-validity-label,
   .zmc-tpl-front .tpl-details .tpl-validity-range,
   .zmc-tpl-front .tpl-details .tpl-category-label{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:2.45cqw!important;line-height:1.15!important}
+  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:7cqw!important}
+  .zmc-tpl-front .tpl-details{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;bottom:26%!important}
   @media (max-width: 767.98px){.print-actions{align-items:stretch}.print-actions .btn{flex:1 1 45%}}
 </style>
 
