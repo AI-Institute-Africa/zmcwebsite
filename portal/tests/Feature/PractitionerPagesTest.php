@@ -40,9 +40,11 @@ class PractitionerPagesTest extends TestCase
             ->assertSee(\App\Support\PractitionerCard::accreditationNumber($record->application, $record))
             ->assertSee($record->first_name . ' ' . $record->surname)
             ->assertSee('Daily News')
-            ->assertSee('Valid From:')
-            ->assertSee($record->issued_at->format('d M. Y'))
-            ->assertSee('class="did-art-row did-art-validity"><span class="did-art-label">To:</span>', false)
+            ->assertSee('Valid:')
+            ->assertDontSee('Valid From:')
+            ->assertSee($record->issued_at->format('d/m/Y'))
+            ->assertSee($record->expires_at->format('d/m/Y'))
+            ->assertSee('class="did-art-label did-art-valid-label">Valid:</span>', false)
             ->assertSeeText('Digital ID')
             ->assertSee('/verify-accreditation?number=', false);
     }

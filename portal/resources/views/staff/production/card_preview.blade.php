@@ -86,8 +86,8 @@
   $cardIssueDate = now();
   $payload['valid_from'] = $cardIssueDate->format('Y-m-d');
   $payload['valid_to'] = $cardIssueDate->copy()->endOfYear()->format('Y-m-d');
-  $validFromLabel = \Carbon\Carbon::parse($payload['valid_from'])->format('d M. Y');
-  $validToLabel = \Carbon\Carbon::parse($payload['valid_to'])->format('d M. Y');
+  $validFromLabel = \Carbon\Carbon::parse($payload['valid_from'])->format('d/m/Y');
+  $validToLabel = \Carbon\Carbon::parse($payload['valid_to'])->format('d/m/Y');
 
   // The duplex print view uses the current supplied artwork.
   $template = 'zmc_2027';
@@ -283,8 +283,8 @@
                     <span class="tpl-val"><span contenteditable="true" data-edit="category">{{ $categoryCode }}</span></span>
                   </div>
                   <div class="tpl-validity">
-                    <div class="tpl-validity-line"><strong>Valid From:</strong> <span>{{ $validFromLabel }}</span></div>
-                    <div class="tpl-validity-line"><strong>To:</strong> <span>{{ $validToLabel }}</span></div>
+                    <strong class="tpl-validity-label">Valid:</strong>
+                    <span class="tpl-validity-range">{{ $validFromLabel }} to {{ $validToLabel }}</span>
                   </div>
                 </div>
 
@@ -1165,14 +1165,13 @@
   .zmc-tpl-front .tpl-name-row{padding-bottom:.3cqw;margin-bottom:.7cqw}
   .zmc-tpl-front .tpl-name-row .tpl-lbl,
   .zmc-tpl-front .tpl-name-row .tpl-val{font-size:2.45cqw;font-weight:900;line-height:1.12}
-  .zmc-tpl-front .tpl-validity{font-size:2.45cqw;font-weight:900;color:#334155;line-height:1.12}
-  .zmc-tpl-front .tpl-validity-line{display:block}
+  .zmc-tpl-front .tpl-validity{font-size:2.45cqw;font-weight:900;color:#111;line-height:1.12;white-space:nowrap}
+  .zmc-tpl-front .tpl-validity-label{color:#14532d}
+  .zmc-tpl-front .tpl-validity-range{color:#111}
   .zmc-tpl-front .tpl-serial{bottom:6.2%}
   .zmc-new-back .nb-qr-overlay #cardBackQr{box-sizing:border-box;padding:5%}
   .zmc-tpl-front .tpl-row,.zmc-tpl-front .tpl-val,.zmc-tpl-front .tpl-lbl,.zmc-tpl-front .tpl-validity{font-weight:900}
   .zmc-tpl-front .tpl-category-label{text-transform:none}
-  /* Big win: the holder's name dominates the face. */
-  .zmc-tpl-front .tpl-name-row .tpl-val{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:6.4cqw!important;font-weight:900!important;line-height:1!important;letter-spacing:-.02em;max-width:none;white-space:normal;overflow:visible}
   @media (max-width: 767.98px){.print-actions{align-items:stretch}.print-actions .btn{flex:1 1 45%}}
 </style>
 

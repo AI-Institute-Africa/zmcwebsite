@@ -11,8 +11,8 @@
   if ($organisation === '' || $organisation === '—') $organisation = 'Freelance';
   $category = strtoupper((string)($payload['category'] ?? $application->accreditation_category_code ?? data_get($fd, 'accreditation_category_code', '—')));
   $cardNumber = strtoupper((string)($payload['reg_no'] ?? $payload['accreditation_id'] ?? $payload['ref'] ?? $application->reference ?? '—'));
-  $validFrom = !empty($payload['valid_from']) ? \Carbon\Carbon::parse($payload['valid_from'])->format('d M. Y') : '—';
-  $validTo = !empty($payload['valid_to']) ? \Carbon\Carbon::parse($payload['valid_to'])->format('d M. Y') : '—';
+  $validFrom = !empty($payload['valid_from']) ? \Carbon\Carbon::parse($payload['valid_from'])->format('d/m/Y') : '—';
+  $validTo = !empty($payload['valid_to']) ? \Carbon\Carbon::parse($payload['valid_to'])->format('d/m/Y') : '—';
   $qrImage = extension_loaded('gd') && !empty($payload['qr_value'])
     ? \App\Support\PractitionerCard::qrDataUri((string) $payload['qr_value'])
     : null;
@@ -72,11 +72,10 @@
     .front-value{font-size:2.1mm;font-weight:900;color:#0f172a}
     .front-row.name{padding-bottom:.2mm;margin-bottom:.6mm}
     .front-row.name .front-label,.front-row.name .front-value{font-size:2.1mm;font-weight:900;line-height:1.12}
-    .front-valid{font-size:2.1mm;font-weight:900;color:#334155;white-space:normal;line-height:1.12}
-    .front-valid-line{display:block}
+    .front-valid{font-size:2.1mm;font-weight:900;color:#111;white-space:nowrap;line-height:1.12}
+    .front-valid-label{color:#14532d}
+    .front-valid-range{color:#111}
     .front-serial{left:45%;bottom:6.2%;width:51%;height:7%;display:flex;align-items:center;justify-content:center;font-size:2.1mm}
-    /* Big win: the holder's name dominates the face. */
-    .front-row.name .front-value{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:5.6mm!important;font-weight:900!important;line-height:1!important;letter-spacing:-.02mm;max-width:none;white-space:normal;overflow:visible}
   </style>
 </head>
 <body>
@@ -88,10 +87,7 @@
         <div class="front-row"><span class="front-label">I.D:</span><span class="front-value">{{ $idNumber }}</span></div>
         <div class="front-row"><span class="front-label">ORG:</span><span class="front-value">{{ $organisation }}</span></div>
         <div class="front-row"><span class="front-label front-category-label">Category:</span><span class="front-value">{{ $category }}</span></div>
-        <div class="front-valid">
-          <div class="front-valid-line"><strong>Valid From:</strong> {{ $validFrom }}</div>
-          <div class="front-valid-line"><strong>To:</strong> {{ $validTo }}</div>
-        </div>
+        <div class="front-valid"><strong class="front-valid-label">Valid:</strong> <span class="front-valid-range">{{ $validFrom }} to {{ $validTo }}</span></div>
       </div>
       <div class="front-serial">{{ $cardNumber }}</div>
     </div>

@@ -67,10 +67,13 @@ class CardProductionPreviewTest extends TestCase
             ->get(route('staff.production.applications.card.preview', $application))
             ->assertOk()
             ->assertSee('Tendai Moyo Updated')
-            ->assertSee(now()->format('d M. Y'))
+            ->assertSee(now()->format('d/m/Y'))
+            ->assertSee('Valid:')
+            ->assertDontSee('Valid From:')
             ->assertDontSee('Local media practitioner employed on full-time basis')
             ->assertDontSee('CARD NO.')
-            ->assertSee('class="tpl-validity-line"><strong>To:</strong>', false)
+            ->assertSee('class="tpl-validity-label">Valid:</strong>', false)
+            ->assertSee('class="tpl-validity-range">', false)
             ->assertSee('OFFICIAL-CARD-123');
 
         $printResponse = $this->post(route('staff.production.applications.card.print_duplex', $application), [
@@ -89,10 +92,12 @@ class CardProductionPreviewTest extends TestCase
         $printResponse->assertOk()
             ->assertSee('Tendai Moyo Updated')
             ->assertSee('Daily News')
-            ->assertSee('Valid From:')
+            ->assertSee('Valid:')
+            ->assertDontSee('Valid From:')
             ->assertDontSee('Local media practitioner employed on full-time basis')
             ->assertDontSee('CARD NO.')
-            ->assertSee('class="front-valid-line"><strong>To:</strong>', false)
+            ->assertSee('class="front-valid-label">Valid:</strong>', false)
+            ->assertSee('class="front-valid-range">', false)
             ->assertSee('OFFICIAL-CARD-123')
             ->assertDontSee('NOT-OFFICIAL')
             ->assertDontSee('2099-12-31');

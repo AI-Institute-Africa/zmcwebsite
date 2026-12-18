@@ -180,6 +180,14 @@
   }
   .did-art-front .did-art-validity {
     font-size: 13px;
+    color: #111;
+    white-space: nowrap;
+  }
+  .did-art-front .did-art-valid-label {
+    color: #14532d;
+  }
+  .did-art-front .did-art-valid-range {
+    color: #111;
   }
   .did-art-front .did-art-card-no {
     position: absolute;
@@ -244,8 +252,8 @@
       $cardYear = \App\Support\MasterSettings::get('card.display_year', $record->accreditation_year ?: (int) date('Y'));
       $holderOrg = $card['organisation'] ?: 'Freelance';
       $idNumber = $card['idNumber'] ?? '—';
-      $validFrom = $card['issued'] ? \Carbon\Carbon::parse($card['issued'])->format('d M. Y') : '—';
-      $validTo = $card['expires'] ? \Carbon\Carbon::parse($card['expires'])->format('d M. Y') : '—';
+      $validFrom = $card['issued'] ? \Carbon\Carbon::parse($card['issued'])->format('d/m/Y') : '—';
+      $validTo = $card['expires'] ? \Carbon\Carbon::parse($card['expires'])->format('d/m/Y') : '—';
     @endphp
 
     <div class="did-stage" id="didStage">
@@ -263,8 +271,7 @@
             <div class="did-art-row"><span class="did-art-label">I.D:</span><b>{{ $idNumber ?: '—' }}</b></div>
             <div class="did-art-row"><span class="did-art-label">ORG:</span><b>{{ $holderOrg }}</b></div>
             <div class="did-art-row"><span class="did-art-label">Category:</span><b>{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</b></div>
-            <div class="did-art-row did-art-validity"><span class="did-art-label">Valid From:</span><b>{{ $validFrom }}</b></div>
-            <div class="did-art-row did-art-validity"><span class="did-art-label">To:</span><b>{{ $validTo }}</b></div>
+            <div class="did-art-row did-art-validity"><span class="did-art-label did-art-valid-label">Valid:</span><b class="did-art-valid-range">{{ $validFrom }} to {{ $validTo }}</b></div>
           </div>
           <div class="did-art-card-no">{{ $card['number'] }}</div>
         </div>
