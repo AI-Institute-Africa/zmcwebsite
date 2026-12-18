@@ -419,10 +419,10 @@ class ProductionController extends Controller
         $cardIssueDate = now();
         $payload['valid_from'] = $cardIssueDate->format('Y-m-d');
         $payload['valid_to'] = $cardIssueDate->copy()->endOfYear()->format('Y-m-d');
-        $payloadScope = strtoupper((string) ($payload['scope'] ?? data_get($application->form_data, 'journalist_scope', 'LOCAL')));
-        $payload['id_number'] = $payloadScope === 'FOREIGN'
-            ? data_get($application->form_data, 'passport_no', data_get($application->form_data, 'passport_number', data_get($application->form_data, 'id_number', '—')))
-            : data_get($application->form_data, 'national_reg_no', data_get($application->form_data, 'national_id', data_get($application->form_data, 'id_number', '—')));
+        $payload['id_number'] = \App\Support\PractitionerCard::idNumberForApplication(
+            $application,
+            $application->accreditationRecord
+        );
         $verificationNumber = $payload['accreditation_id']
             ?? $application->accreditationRecord->accreditation_number
             ?? $application->accreditationRecord->certificate_no
@@ -530,12 +530,11 @@ class ProductionController extends Controller
             : route('public.verify', 'invalid');
         $payload['reg_no'] = $application->accreditationRecord->certificate_no ?? ($payload['accreditation_id'] ?? $payload['ref'] ?? '—');
         $payload['full_name'] = $payload['full_name'] ?? $payload['name'] ?? $application->applicant?->name ?? '—';
-        $payloadScope = strtoupper((string) ($payload['scope'] ?? data_get($application->form_data, 'journalist_scope', 'LOCAL')));
-        $submittedId = $payloadScope === 'FOREIGN'
-            ? data_get($application->form_data, 'passport_no', data_get($application->form_data, 'passport_number', data_get($application->form_data, 'id_number', '—')))
-            : data_get($application->form_data, 'national_reg_no', data_get($application->form_data, 'national_id', data_get($application->form_data, 'id_number', '—')));
-        // The ID printed on the card must come from the submitted application.
-        $payload['id_number'] = $submittedId ?: ($payload['id_number'] ?? '—');
+        // Use the same canonical holder ID as the officer preview and Digital ID.
+        $payload['id_number'] = \App\Support\PractitionerCard::idNumberForApplication(
+            $application,
+            $application->accreditationRecord
+        );
         $payload['media_org'] = $payload['media_org'] ?? $payload['organisation'] ?? data_get($application->form_data, 'employer_name', 'Freelance');
         $payload['designation'] = $payload['designation'] ?? data_get($application->form_data, 'designation', 'Media Practitioner');
         $payload['year'] = $payload['year'] ?? now()->year;

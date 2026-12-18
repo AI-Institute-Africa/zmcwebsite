@@ -49,6 +49,22 @@ class DigitalIdCardTest extends TestCase
         $this->assertSame('AB123456', \App\Support\PractitionerCard::idNumber($record));
     }
 
+    public function test_officer_card_preview_uses_the_official_record_id_when_it_differs_from_the_old_form_value(): void
+    {
+        $user = $this->makeUser();
+        $application = $this->makeApplication($user, [
+            'form_data' => ['national_reg_no' => '63-OLD-0001', 'first_name' => 'Tendai', 'surname' => 'Moyo'],
+        ]);
+        $record = $this->makeRecord($user, [
+            'application_id' => $application->id,
+            'id_number' => '63-NEW-0001',
+        ]);
+
+        $this->assertSame('63-NEW-0001', \App\Support\PractitionerCard::idNumber($record));
+        $this->assertSame('63-NEW-0001', \App\Support\PractitionerCard::idNumberForApplication($application, $record));
+        $this->assertSame('63-NEW-0001', \App\Support\PractitionerCard::viewData($record, false)['idNumber']);
+    }
+
     public function test_collection_reminder_sends_the_email_with_the_card(): void
     {
         config(['mail.from.address' => 'no-reply@zmc.org.zw', 'mail.from.name' => 'Zimbabwe Media Commission']);

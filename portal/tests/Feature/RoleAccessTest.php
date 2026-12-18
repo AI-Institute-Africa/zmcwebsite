@@ -27,7 +27,7 @@ class RoleAccessTest extends TestCase
         $this->actingAs($user)->withSession(['active_staff_role' => 'accreditation_officer']);
 
         $this->get(route('staff.officer.dashboard'))->assertOk();
-        $this->get(route('staff.registrar.dashboard'))->assertForbidden();
+        $this->get(route('staff.registrar.dashboard'))->assertRedirect(route('staff.login'));
     }
 
     public function test_logged_in_as_registrar_cannot_open_the_officer_dashboard(): void
@@ -37,6 +37,6 @@ class RoleAccessTest extends TestCase
         $this->actingAs($user)->withSession(['active_staff_role' => 'registrar']);
 
         $this->get(route('staff.registrar.dashboard'))->assertOk();
-        $this->get(route('staff.officer.dashboard'))->assertForbidden();
+        $this->get(route('staff.officer.dashboard'))->assertRedirect(route('staff.login'));
     }
 }

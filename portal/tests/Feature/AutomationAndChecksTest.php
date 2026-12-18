@@ -121,6 +121,10 @@ class AutomationAndChecksTest extends TestCase
 
     private function png(string $name, string $extraBytes = ''): string
     {
+        if (!extension_loaded('gd') || !function_exists('imagecreatetruecolor')) {
+            $this->markTestSkipped('The GD extension is not available.');
+        }
+
         $img = imagecreatetruecolor(400, 400);
         imagefill($img, 0, 0, imagecolorallocate($img, 200, 120, 40));
         $dir = Storage::disk('public')->path('tests');

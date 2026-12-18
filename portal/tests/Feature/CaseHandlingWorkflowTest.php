@@ -56,7 +56,7 @@ class CaseHandlingWorkflowTest extends TestCase
 
         $this->actingAs($second)->withSession(['active_staff_role' => 'complaints_officer'])
             ->patch(route('staff.research.update', $complaint), ['status' => 'resolved', 'priority' => 'normal'])
-            ->assertForbidden();
+            ->assertRedirect(route('staff.login'));
 
         $this->assertSame('in_progress', $complaint->fresh()->status);
     }

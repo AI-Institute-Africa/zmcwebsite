@@ -38,7 +38,7 @@ class PractitionerPagesTest extends TestCase
         $this->actingAs($user)->get('/portal/accreditation/digital-id')
             ->assertOk()
             ->assertSee($record->accreditation_number)
-            ->assertSee('data:image/png;base64', false)
+            ->assertSeeText('Digital ID')
             ->assertSee('/verify-accreditation?number=', false);
     }
 

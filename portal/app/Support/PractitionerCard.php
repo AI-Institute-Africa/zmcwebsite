@@ -198,10 +198,12 @@ class PractitionerCard
             || str_contains(strtolower((string) ($record?->category ?? '')), 'foreign');
 
         $candidates = $isForeign
-            ? [$form['passport_no'] ?? null, $form['passport_number'] ?? null, $record?->passport_number,
-               $form['national_reg_no'] ?? null, $form['national_id'] ?? null, $form['id_number'] ?? null, $record?->id_number]
-            : [$form['national_reg_no'] ?? null, $form['national_id'] ?? null, $form['id_number'] ?? null,
-               $record?->id_number, $form['passport_no'] ?? null, $form['passport_number'] ?? null, $record?->passport_number];
+            ? [$record?->passport_number, $record?->id_number,
+               $form['passport_no'] ?? null, $form['passport_number'] ?? null,
+               $form['national_reg_no'] ?? null, $form['national_id'] ?? null, $form['id_number'] ?? null]
+            : [$record?->id_number, $record?->passport_number,
+               $form['national_reg_no'] ?? null, $form['national_id'] ?? null, $form['id_number'] ?? null,
+               $form['passport_no'] ?? null, $form['passport_number'] ?? null];
 
         foreach ($candidates as $candidate) {
             if (is_scalar($candidate) && trim((string) $candidate) !== '') {
