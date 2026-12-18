@@ -17,6 +17,7 @@ class ApplicationNumberFormatTest extends TestCase
 
         $this->assertMatchesRegularExpression('/^\d{4}JE\d{4}\d{2}$/', $number);
         $this->assertSame(now()->format('dm'), substr($number, 0, 4));
+        $this->assertGreaterThanOrEqual(6283, (int) substr($number, 6, 4));
         $this->assertSame(now()->format('y'), substr($number, -2));
     }
 
@@ -31,6 +32,7 @@ class ApplicationNumberFormatTest extends TestCase
 
         $this->assertMatchesRegularExpression('/^\d{4}MN\d{4}\d{2}$/', $number);
         $this->assertSame(now()->format('dm'), substr($number, 0, 4));
+        $this->assertGreaterThanOrEqual(6283, (int) substr($number, 6, 4));
         $this->assertSame(now()->format('y'), substr($number, -2));
     }
 

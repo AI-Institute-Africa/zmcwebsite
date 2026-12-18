@@ -93,6 +93,9 @@
     </div>
 
     <div class="card-title">Media Card {{ $cardYear }}</div>
+    <div style="text-align:center; margin-bottom:2.5mm;">
+      <span class="badge">{{ strtoupper($card['category'] ?: 'Media') }} MEDIA</span>
+    </div>
 
     <table class="details">
       <tr>
@@ -107,8 +110,8 @@
           <div class="photo-label">Accredited Media</div>
         </td>
         <td style="padding-left:4mm;">
+          <div style="font-size:14px; font-weight:bold; text-transform:uppercase; line-height:1.1; margin-bottom:2mm;">{{ $card['name'] }}</div>
           <table class="fields">
-            <tr><td class="k">Name</td><td class="v">{{ $card['name'] }}</td></tr>
             <tr><td class="k">I.D. No</td><td class="v">{{ $idNumber ?: '—' }}</td></tr>
             <tr><td class="k">Organisation</td><td class="v">{{ $org }}</td></tr>
             <tr><td class="k">Category</td><td class="v">{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</td></tr>
@@ -150,6 +153,10 @@
           </td>
         </tr>
       </table>
+      <div style="text-align:center; border-top:0.2mm solid #c9a227; margin-top:1.5mm; padding-top:1.5mm;">
+        <span style="font-size:7px; letter-spacing:2px; color:#1b7a3c; font-weight:bold; text-transform:uppercase;">Media Accreditation Card {{ $cardYear }}</span>
+        <span class="badge" style="margin-left:3mm;">{{ strtoupper($card['category'] ?: 'Media') }} MEDIA</span>
+      </div>
     </div>
 
     <table style="width:100%;">

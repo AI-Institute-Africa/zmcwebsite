@@ -18,70 +18,74 @@
       radial-gradient(95% 62% at 106% -8%,rgba(27,122,60,.12),transparent 56%),
       repeating-radial-gradient(140% 105% at 104% 118%,transparent 0 calc(var(--u)*3.2),rgba(148,163,184,.18) calc(var(--u)*3.2) calc(var(--u)*3.34)),
       repeating-radial-gradient(125% 95% at -8% -8%,transparent 0 calc(var(--u)*4.4),rgba(148,163,184,.12) calc(var(--u)*4.4) calc(var(--u)*4.54))}
-  .did-top-green{position:absolute;left:-14%;top:-62%;width:62%;height:78%;background:#1b7a3c;border-radius:50%;transform:rotate(-14deg);opacity:.95;pointer-events:none}
-  .did-gold-ribbon{position:absolute;left:-6%;top:calc(var(--u)*3.4);width:114%;height:calc(var(--u)*2.1);border-radius:999px;transform:rotate(-2.2deg);
-      background:linear-gradient(90deg,#8a6a12,#f5d76e 22%,#c9a227 50%,#f5d76e 78%,#8a6a12);box-shadow:0 calc(var(--u)*.2) calc(var(--u)*.6) rgba(0,0,0,.18);pointer-events:none}
-  .did-band{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*6.6);border-top:calc(var(--u)*.55) solid #c9a227;z-index:1;
+  .did-map{position:absolute;left:calc(var(--u)*2);top:calc(var(--u)*-2);width:calc(var(--u)*36);height:calc(var(--u)*20);opacity:.5;pointer-events:none;
+      background-image:radial-gradient(#7c8b9c 0.55px,transparent 0.7px);background-size:calc(var(--u)*.85) calc(var(--u)*.85);
+      -webkit-mask-image:radial-gradient(ellipse at 45% 45%,#000 45%,transparent 72%);mask-image:radial-gradient(ellipse at 45% 45%,#000 45%,transparent 72%)}
+  .did-corner-green{position:absolute;left:calc(var(--u)*-10);bottom:calc(var(--u)*-6);width:calc(var(--u)*48);height:calc(var(--u)*26);background:#1b7a3c;border-radius:50%;transform:rotate(-16deg);opacity:.16;pointer-events:none}
+  .did-band{position:absolute;left:0;right:0;bottom:0;height:calc(var(--u)*8);border-top:calc(var(--u)*.55) solid #c9a227;z-index:1;
       background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.07) 0 calc(var(--u)*1),transparent calc(var(--u)*1) calc(var(--u)*2)),linear-gradient(180deg,#14653a,#0a3f21)}
-  .did-waves-bottom{position:absolute;left:-5%;right:-5%;bottom:calc(var(--u)*5);height:calc(var(--u)*9);pointer-events:none;background:
+  .did-waves-bottom{position:absolute;left:-5%;right:-5%;bottom:calc(var(--u)*6);height:calc(var(--u)*9);pointer-events:none;background:
       repeating-radial-gradient(90% 120% at 50% 130%,transparent 0 calc(var(--u)*1.6),rgba(27,122,60,.10) calc(var(--u)*1.6) calc(var(--u)*1.72))}
-  .did-watermark-icons{position:absolute;right:calc(var(--u)*3);top:calc(var(--u)*24);width:calc(var(--u)*24);height:calc(var(--u)*28);color:#94a3b8;opacity:.35;pointer-events:none;z-index:1}
+  .did-watermark-icons{position:absolute;left:calc(var(--u)*4);bottom:calc(var(--u)*9);width:calc(var(--u)*30);height:calc(var(--u)*14);color:#94a3b8;opacity:.32;pointer-events:none;z-index:1}
   .did-watermark-icons i{position:absolute;line-height:1}
-  .did-watermark-icons .ic-cam{right:0;top:0;font-size:calc(var(--u)*9)}
-  .did-watermark-icons .ic-mic{left:calc(var(--u)*2);top:calc(var(--u)*9);font-size:calc(var(--u)*6.5)}
-  .did-watermark-icons .ic-news{right:calc(var(--u)*1);top:calc(var(--u)*12);font-size:calc(var(--u)*7)}
+  .did-watermark-icons .ic-cam{left:calc(var(--u)*9);bottom:0;font-size:calc(var(--u)*8)}
+  .did-watermark-icons .ic-mic{left:0;bottom:calc(var(--u)*1);font-size:calc(var(--u)*6)}
+  .did-watermark-icons .ic-news{right:0;bottom:calc(var(--u)*1.5);font-size:calc(var(--u)*7)}
 
   /* ---------- header ---------- */
-  .did-head{position:absolute;left:0;right:0;top:calc(var(--u)*2.6);height:calc(var(--u)*16);z-index:2}
-  .did-logo{position:absolute;left:calc(var(--u)*3.2);top:0;width:calc(var(--u)*16.5);height:calc(var(--u)*16.5)}
+  .did-head{position:absolute;left:0;right:0;top:calc(var(--u)*2.8);height:calc(var(--u)*16);z-index:2}
+  .did-logo{position:absolute;left:calc(var(--u)*4);top:0;width:calc(var(--u)*16.5);height:calc(var(--u)*16.5)}
   .did-logo svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
   .did-logo img{position:absolute;left:50%;top:50%;width:calc(var(--u)*10);height:calc(var(--u)*10);transform:translate(-50%,-50%);object-fit:contain}
-  .did-brand{position:absolute;left:calc(var(--u)*22);right:calc(var(--u)*18.5);top:calc(var(--u)*3);text-align:center;font-weight:900;font-size:calc(var(--u)*4.9);line-height:.94;letter-spacing:.005em;color:#111827;text-transform:uppercase}
+  .did-brand{position:absolute;left:calc(var(--u)*23);right:calc(var(--u)*18.5);top:calc(var(--u)*1.8);text-align:center;font-weight:900;font-size:calc(var(--u)*4.7);line-height:.94;letter-spacing:.005em;color:#111827;text-transform:uppercase}
   .did-brand .g{color:#1b7a3c}
-  .did-flag{position:absolute;right:calc(var(--u)*3);top:calc(var(--u)*2);width:calc(var(--u)*14);height:calc(var(--u)*7);overflow:hidden;border:calc(var(--u)*.25) solid rgba(15,23,42,.22);box-shadow:0 0 0 calc(var(--u)*.2) rgba(255,255,255,.6)}
+  .did-flag{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*1.8);width:calc(var(--u)*14);height:calc(var(--u)*7);overflow:hidden;border:calc(var(--u)*.25) solid rgba(15,23,42,.22);box-shadow:0 0 0 calc(var(--u)*.2) rgba(255,255,255,.6)}
   .did-flag svg{display:block;width:100%;height:100%}
-  .did-cardtitle{position:absolute;left:0;right:0;top:calc(var(--u)*19.4);text-align:center;font-size:calc(var(--u)*2.55);letter-spacing:.34em;font-weight:700;color:#1b7a3c;text-transform:uppercase;z-index:2}
-  .did-cardtitle::after{content:'';display:block;width:calc(var(--u)*32);height:calc(var(--u)*.45);margin:calc(var(--u)*.9) auto 0;background:linear-gradient(90deg,transparent,#c9a227,transparent)}
+  .did-subtitle{position:absolute;left:0;right:0;top:calc(var(--u)*18.6);text-align:center;font-size:calc(var(--u)*2.15);letter-spacing:.24em;font-weight:700;color:#1b7a3c;text-transform:uppercase;z-index:2}
+  .did-subtitle::after{content:'';display:block;width:calc(var(--u)*34);height:calc(var(--u)*.4);margin:calc(var(--u)*.8) auto 0;background:linear-gradient(90deg,transparent,#c9a227,transparent)}
+  .did-badge-title{position:absolute;left:calc(var(--u)*4);top:calc(var(--u)*22.4);z-index:2;display:inline-flex;align-items:center;gap:calc(var(--u)*.8);height:calc(var(--u)*4.4);padding:0 calc(var(--u)*3);border-radius:calc(var(--u)*.8);
+      background:linear-gradient(180deg,#14653a,#0b4425);border:calc(var(--u)*.32) solid #c9a227;color:#fff;font-weight:800;font-size:calc(var(--u)*1.85);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
+  .did-badge-title i{color:#f5d76e;font-size:calc(var(--u)*2.2)}
 
   /* ---------- front details ---------- */
-  .did-main{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*25.5);display:flex;gap:calc(var(--u)*4);align-items:flex-start;z-index:2}
-  .did-photo-wrap{width:calc(var(--u)*22);flex:none;text-align:center}
-  .did-photo{width:calc(var(--u)*22);height:calc(var(--u)*25);border:calc(var(--u)*.45) solid #14532d;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*6);font-weight:800;color:#64748b}
+  .did-main{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*29);display:flex;gap:calc(var(--u)*4);align-items:flex-start;z-index:2}
+  .did-photo-wrap{width:calc(var(--u)*23);flex:none;text-align:center}
+  .did-photo-frame{background:linear-gradient(160deg,#f5d76e,#c9a227);padding:calc(var(--u)*.4)}
+  .did-photo{width:100%;height:calc(var(--u)*26);border:calc(var(--u)*.35) solid #14532d;background:#f1f5f9;display:flex;align-items:center;justify-content:center;font-size:calc(var(--u)*6.5);font-weight:800;color:#64748b}
   img.did-photo{object-fit:contain;padding:0}
-  .did-photo-label{margin-top:calc(var(--u)*.5);background:#14532d;color:#fff;font-size:calc(var(--u)*1.45);font-weight:800;letter-spacing:.06em;padding:calc(var(--u)*.45) 0}
+  .did-photo-label{margin-top:calc(var(--u)*.5);background:#14532d;color:#fff;font-size:calc(var(--u)*1.4);font-weight:800;letter-spacing:.06em;padding:calc(var(--u)*.45) 0}
   .did-info{flex:1;min-width:0;padding-right:calc(var(--u)*1)}
-  .did-row{display:flex;align-items:baseline;font-size:calc(var(--u)*2.05);line-height:1.3;margin-bottom:calc(var(--u)*.9)}
-  .did-row .k{width:calc(var(--u)*22.5);flex:none;font-weight:800;color:#14532d;text-transform:uppercase;letter-spacing:.02em}
+  .did-name{font-size:calc(var(--u)*4);font-weight:900;line-height:1.02;letter-spacing:.01em;text-transform:uppercase;color:#0f172a;margin:0 0 calc(var(--u)*1.4)}
+  .did-row{display:flex;align-items:baseline;font-size:calc(var(--u)*2.25);line-height:1.32;margin-bottom:calc(var(--u)*.85)}
+  .did-row .k{width:calc(var(--u)*23);flex:none;font-weight:900;color:#14532d;text-transform:uppercase;letter-spacing:.02em}
   .did-row .v{font-weight:700;color:#0f172a;text-transform:uppercase;overflow-wrap:anywhere}
-  .did-row .v .sub{font-weight:600;text-transform:none;color:#475569}
 
-  .did-bottom{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);bottom:calc(var(--u)*8.6);display:flex;align-items:center;gap:calc(var(--u)*3);z-index:2}
+  .did-bottom{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);bottom:calc(var(--u)*1.7);display:flex;align-items:center;gap:calc(var(--u)*3);z-index:3}
   .did-badge{display:inline-flex;align-items:center;gap:calc(var(--u)*.8);height:calc(var(--u)*5);padding:0 calc(var(--u)*3);border-radius:calc(var(--u)*.8);
       background:linear-gradient(180deg,#14653a,#0b4425);border:calc(var(--u)*.35) solid #c9a227;color:#fff;font-weight:800;font-size:calc(var(--u)*2.05);letter-spacing:.09em;text-transform:uppercase;white-space:nowrap}
   .did-badge i{color:#f5d76e;font-size:calc(var(--u)*2.4)}
-  .did-number{font-family:'Courier New',monospace;font-weight:800;letter-spacing:.06em;font-size:calc(var(--u)*2.6);color:#0f172a;white-space:nowrap}
-  .did-sign{position:absolute;right:calc(var(--u)*4);bottom:calc(var(--u)*8.8);text-align:center;z-index:2}
-  .did-sign .sig{font-family:'Brush Script MT','Segoe Script',cursive;font-size:calc(var(--u)*3.4);line-height:1;color:#0f172a;transform:rotate(-4deg)}
-  .did-sign .cap{margin-top:calc(var(--u)*.3);padding-top:calc(var(--u)*.4);border-top:1px solid #94a3b8;font-size:calc(var(--u)*1.15);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#475569}
+  .did-number{font-family:'Courier New',monospace;font-weight:800;letter-spacing:.06em;font-size:calc(var(--u)*2.5);color:#fff;white-space:nowrap}
+  .did-sign{margin-left:auto;text-align:center;color:#fff}
+  .did-sign .sig{font-family:'Brush Script MT','Segoe Script',cursive;font-size:calc(var(--u)*3.2);line-height:1;color:#fff;transform:rotate(-4deg)}
+  .did-sign .cap{margin-top:calc(var(--u)*.2);padding-top:calc(var(--u)*.4);border-top:1px solid rgba(255,255,255,.6);font-size:calc(var(--u)*1.1);font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:#e2e8f0}
 
   /* ---------- back ---------- */
-  .did-tagline{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*3.4);width:calc(var(--u)*33);text-align:center;font-weight:700;font-size:calc(var(--u)*1.95);line-height:1.28;color:#8a6a12;z-index:2}
-  .did-back-body{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*20.5);bottom:calc(var(--u)*8.5);z-index:2}
-  .did-contact{font-size:calc(var(--u)*1.7);line-height:1.5;color:#0f172a;margin-bottom:calc(var(--u)*2.2)}
-  .did-towhom{font-weight:800;font-size:calc(var(--u)*2.3);margin:0 0 calc(var(--u)*.6)}
-  .did-back-text{font-size:calc(var(--u)*1.6);line-height:1.42;color:#1e293b;margin:0 0 calc(var(--u)*1);width:calc(var(--u)*56)}
-  .did-back-url{font-weight:800;font-size:calc(var(--u)*2.1);color:#0f172a}
+  .did-tagline{position:absolute;right:calc(var(--u)*4);top:calc(var(--u)*3.6);width:calc(var(--u)*33);text-align:center;font-weight:700;font-size:calc(var(--u)*1.95);line-height:1.28;color:#8a6a12;z-index:2}
+  .did-back-body{position:absolute;left:calc(var(--u)*4);right:calc(var(--u)*4);top:calc(var(--u)*26);bottom:calc(var(--u)*10);z-index:2}
+  .did-contact{font-size:calc(var(--u)*1.75);line-height:1.55;color:#0f172a;margin-bottom:calc(var(--u)*2.2)}
+  .did-towhom{font-weight:900;font-size:calc(var(--u)*2.4);margin:0 0 calc(var(--u)*.6)}
+  .did-back-text{font-size:calc(var(--u)*1.65);line-height:1.42;color:#1e293b;margin:0 0 calc(var(--u)*1);width:calc(var(--u)*57)}
+  .did-back-url{font-weight:900;font-size:calc(var(--u)*2.15);color:#0f172a}
   .did-qr-box{position:absolute;right:calc(var(--u)*1);top:0;width:calc(var(--u)*23);border:calc(var(--u)*.55) solid #c9a227;border-radius:calc(var(--u)*1.2);padding:calc(var(--u)*1);background:#fff;text-align:center}
   .did-qr-box img{width:100%;display:block}
-  .did-qr-box span{display:block;margin-top:calc(var(--u)*.5);background:#c9a227;color:#fff;font-size:calc(var(--u)*1.25);font-weight:800;letter-spacing:.05em;padding:calc(var(--u)*.3) 0}
+  .did-qr-box span{display:block;margin-top:calc(var(--u)*.5);background:#c9a227;color:#fff;font-size:calc(var(--u)*1.25);font-weight:800;letter-spacing:.05em;padding:calc(var(--u)*.3) 0;text-transform:uppercase}
   .did-barcode{display:flex;align-items:stretch;gap:calc(var(--u)*.16);height:calc(var(--u)*3.6);margin:calc(var(--u)*2) 0 calc(var(--u)*.6);justify-content:flex-end}
   .did-barcode span{background:#0f172a;display:block}
-  .did-meta{text-align:right;font-size:calc(var(--u)*1.45);font-weight:700;line-height:1.5;color:#0f172a}
-  .did-meta b{letter-spacing:.02em}
-  .did-back-sign{position:absolute;right:calc(var(--u)*1);bottom:0;width:calc(var(--u)*30);text-align:center}
-  .did-back-sign .sig{font-family:'Brush Script MT','Segoe Script',cursive;font-size:calc(var(--u)*3.2);line-height:1;color:#0f172a;transform:rotate(-4deg)}
+  .did-meta{text-align:right;font-size:calc(var(--u)*1.5);font-weight:700;line-height:1.5;color:#0f172a}
+  .did-back-sign{position:absolute;right:calc(var(--u)*1);bottom:0;width:calc(var(--u)*32);text-align:center}
+  .did-back-sign .sig{font-family:'Brush Script MT','Segoe Script',cursive;font-size:calc(var(--u)*3.3);line-height:1;color:#0f172a;transform:rotate(-4deg)}
   .did-back-sign .cap{margin-top:calc(var(--u)*.3);padding-top:calc(var(--u)*.4);border-top:1px solid #94a3b8;font-size:calc(var(--u)*1.1);font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#475569}
-  .did-back-flag{position:absolute;right:calc(var(--u)*33);bottom:calc(var(--u)*.6);width:calc(var(--u)*13);height:calc(var(--u)*6.5);border:calc(var(--u)*.25) solid rgba(15,23,42,.24);overflow:hidden}
+  .did-back-flag{position:absolute;right:calc(var(--u)*35);bottom:calc(var(--u)*.4);width:calc(var(--u)*13);height:calc(var(--u)*6.5);border:calc(var(--u)*.25) solid rgba(15,23,42,.24);overflow:hidden}
   .did-back-flag svg{display:block;width:100%;height:100%}
 
   .did-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:22px}
@@ -128,9 +132,14 @@
         <p class="did-label no-print">{{ $groupLabel }} card · Front</p>
         <div class="did-face" id="didFront" data-name="front">
           <div class="did-bg" aria-hidden="true"></div>
-          <div class="did-top-green" aria-hidden="true"></div>
-          <div class="did-gold-ribbon" aria-hidden="true"></div>
+          <div class="did-map" aria-hidden="true"></div>
+          <div class="did-corner-green" aria-hidden="true"></div>
           <div class="did-waves-bottom" aria-hidden="true"></div>
+          <div class="did-watermark-icons" aria-hidden="true">
+            <i class="ri-mic-2-line ic-mic"></i>
+            <i class="ri-newspaper-line ic-news"></i>
+            <i class="ri-vidicon-line ic-cam"></i>
+          </div>
 
           <div class="did-head">
             <div class="did-logo" aria-hidden="true">
@@ -161,31 +170,35 @@
             </div>
           </div>
 
-          <div class="did-cardtitle">Media Card {{ $cardYear }}</div>
+          <div class="did-subtitle">Media Card {{ $cardYear }}</div>
+          <div class="did-badge-title"><i class="{{ $groupIcon }}" aria-hidden="true"></i>{{ $groupLabel }}</div>
 
           <div class="did-main">
-            @if($card['photoUrl'])
-              <img class="did-photo" src="{{ $card['photoUrl'] }}" alt="Photo of {{ $card['name'] }}">
-            @else
-              <div class="did-photo" aria-hidden="true">{{ $card['initials'] }}</div>
-            @endif
+            <div class="did-photo-wrap">
+              <div class="did-photo-frame">
+                @if($card['photoUrl'])
+                  <img class="did-photo" src="{{ $card['photoUrl'] }}" alt="Photo of {{ $card['name'] }}">
+                @else
+                  <div class="did-photo" aria-hidden="true">{{ $card['initials'] }}</div>
+                @endif
+              </div>
+              <div class="did-photo-label">Accredited Media</div>
+            </div>
             <div class="did-info">
-              <div class="did-row"><span class="k">Name</span><span class="v">{{ $card['name'] }}</span></div>
+              <div class="did-name">{{ $card['name'] }}</div>
               <div class="did-row"><span class="k">I.D. No</span><span class="v">{{ $idNumber ?: '—' }}</span></div>
               <div class="did-row"><span class="k">Organisation</span><span class="v">{{ $holderOrg }}</span></div>
               <div class="did-row"><span class="k">Category</span><span class="v">{{ $card['categoryCode'] ?: ($card['category'] ?: '—') }}</span></div>
-              <div class="did-row"><span class="k">Validity</span><span class="v">{{ $card['issued'] ?: '—' }} <span class="sub">to</span> {{ $card['expires'] ?: '—' }}</span></div>
+              <div class="did-row"><span class="k">Validity</span><span class="v">{{ $card['issued'] ?: '—' }} to {{ $card['expires'] ?: '—' }}</span></div>
             </div>
           </div>
 
           <div class="did-bottom">
-            <div class="did-badge"><i class="{{ $groupIcon }}" aria-hidden="true"></i>{{ $groupLabel }}</div>
             <div class="did-number">{{ $card['number'] }}</div>
-          </div>
-
-          <div class="did-sign" aria-hidden="true">
-            <div class="sig">ZMC</div>
-            <div class="cap">Issuing Authority</div>
+            <div class="did-sign" aria-hidden="true">
+              <div class="sig">ZMC</div>
+              <div class="cap">Issuing Authority</div>
+            </div>
           </div>
 
           <div class="did-band" aria-hidden="true"></div>
@@ -197,8 +210,7 @@
         <p class="did-label no-print">{{ $groupLabel }} card · Back</p>
         <div class="did-face" id="didBack" data-name="back">
           <div class="did-bg" aria-hidden="true"></div>
-          <div class="did-top-green" aria-hidden="true"></div>
-          <div class="did-gold-ribbon" aria-hidden="true"></div>
+          <div class="did-corner-green" aria-hidden="true"></div>
           <div class="did-waves-bottom" aria-hidden="true"></div>
 
           <div class="did-head">
@@ -217,6 +229,8 @@
           </div>
 
           <div class="did-tagline">ZMC - promoting ethical and professional conduct by all media practitioners</div>
+          <div class="did-subtitle">Media Accreditation Card {{ $cardYear }}</div>
+          <div class="did-badge-title"><i class="{{ $groupIcon }}" aria-hidden="true"></i>{{ $groupLabel }}</div>
 
           <div class="did-back-body">
             <div class="did-contact">
@@ -232,17 +246,17 @@
             </div>
 
             <div class="did-barcode" aria-hidden="true">
-              @foreach(str_split(preg_replace('/[^0-9A-Z]/i', '', (string) $card['number']) ?: '1812JE000026') as $ch)
+              @foreach(str_split(preg_replace('/[^0-9A-Z]/i', '', (string) $card['number']) ?: '1812JE628326') as $ch)
                 @php $w = (is_numeric($ch) ? (int) $ch : ord($ch) % 9) + 1; @endphp
                 <span style="width:calc(var(--u)*{{ $w * 0.12 }})"></span>
               @endforeach
             </div>
             <div class="did-meta">
-              <div>CARD NO: <b>{{ $card['number'] }}</b></div>
+              <div>MEDIA CARD NO: <b>{{ $card['number'] }}</b></div>
               <div>EXPIRY DATE: <b>{{ strtoupper($card['expires'] ?: '') }}</b></div>
             </div>
 
-            <h4 class="did-towhom" style="margin-top:calc(var(--u)*2.4);">To Whom It May Concern</h4>
+            <h4 class="did-towhom" style="margin-top:calc(var(--u)*2.2);">To Whom It May Concern</h4>
             <p class="did-back-text">
               The holder of this card is accredited with the Zimbabwe Media Commission for the duration shown.
               Please accord him/her every assistance in the discharge of his/her duties.
