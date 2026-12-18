@@ -673,7 +673,7 @@
       0 8px 22px rgba(15,35,48,.12);
   }
   .zmc-tpl-front .tpl-serial { display: none; }
-  .zmc-tpl-front .tpl-photo { left: 5%; right: auto; top: 42.5%; width: 21.5%; height: 34%; box-sizing: border-box; border: 3px solid #c9a86c; border-radius: 4px; box-shadow: 0 2px 0 #f4d37a,0 3px 7px rgba(0,0,0,.12); }
+  .zmc-tpl-front .tpl-photo { left: 5%; right: auto; top: 44.5%; width: 21.5%; height: 34%; box-sizing: border-box; border: 3px solid #c9a86c; border-radius: 4px; box-shadow: 0 2px 0 #f4d37a,0 3px 7px rgba(0,0,0,.12); }
   .zmc-tpl-front .tpl-details { left: 29%; right: auto; bottom: 20.5%; width: 66%; box-sizing: border-box; color: #111; text-shadow: none; background: rgba(255,255,255,.94); border: 1px solid rgba(17,17,17,.16); border-radius: 4px; padding: 4px 5px; }
   .zmc-tpl-front .tpl-row { font-size: 15.5px; line-height: 1.12; margin-bottom: 2px; }
   .zmc-tpl-front .tpl-lbl { min-width: 58px; color: #111; font-weight: 1000; }
@@ -704,7 +704,7 @@
   /* Photo on the right */
   .zmc-tpl-front .tpl-photo {
     position: absolute;
-    left: 5%; right: auto; top: 42.5%;
+    left: 5%; right: auto; top: 44.5%;
     width: 21.5%; height: 34%;
     box-sizing: border-box;
     background: #fff;
@@ -749,7 +749,6 @@
   }
   .zmc-tpl-front .tpl-name-row {
     padding-bottom: 2px;
-    border-bottom: 1px solid rgba(17,17,17,.12);
   }
   .zmc-tpl-front .tpl-validity {
     margin-top: 2px; font-size: 12.1px; font-weight: 1000;
@@ -1178,7 +1177,6 @@
   .zmc-tpl-front .tpl-details .tpl-validity-label,
   .zmc-tpl-front .tpl-details .tpl-validity-range,
   .zmc-tpl-front .tpl-details .tpl-category-label{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:2.45cqw!important;line-height:1.15!important}
-  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:7cqw!important}
   .zmc-tpl-front .tpl-details{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;bottom:26%!important}
   @media (max-width: 767.98px){.print-actions{align-items:stretch}.print-actions .btn{flex:1 1 45%}}
 </style>

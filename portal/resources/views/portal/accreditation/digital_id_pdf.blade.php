@@ -51,7 +51,7 @@
     .card-art-front-photo {
       position:absolute;
       left:5%;
-      top:42.5%;
+      top:44.5%;
       width:21.5%;
       height:34%;
       box-sizing:border-box;
@@ -78,7 +78,6 @@
     .card-art-front-name {
       font-size:2.1mm;
       font-weight:1000;
-      border-bottom:.12mm solid rgba(17,17,17,.14);
       margin-bottom:.5mm;
       padding-bottom:.3mm;
     }

@@ -32,14 +32,14 @@
     .card-page{position:relative;width:85.6mm;height:53.98mm;min-width:85.6mm;min-height:53.98mm;overflow:hidden;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;background:#fff}
     .card-page:last-child{page-break-after:avoid;break-after:auto}
     .card-front{background:url('{{ $bgImage }}') center center/100% 100% no-repeat;box-shadow:inset 0 0 0 .25mm #c9a86c,inset 0 0 0 .65mm rgba(255,255,255,.92),inset 0 0 0 .9mm #c9a86c}
-    .front-photo{position:absolute;left:5%;top:42.5%;width:21.5%;height:34%;background:#fff;border:.55mm solid #c9a86c;border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 .45mm 0 -.15mm #f4d37a,0 1mm 2mm rgba(0,0,0,.12)}
+    .front-photo{position:absolute;left:5%;top:44.5%;width:21.5%;height:34%;background:#fff;border:.55mm solid #c9a86c;border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 .45mm 0 -.15mm #f4d37a,0 1mm 2mm rgba(0,0,0,.12)}
     .front-photo img{display:block;width:100%;height:100%;object-fit:cover;background:#fff}
     .photo-placeholder{height:100%;display:flex;align-items:center;justify-content:center;font-size:2.2mm;color:#777;font-weight:700;text-align:center}
     .front-details{position:absolute;left:29%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-family:Georgia,"Times New Roman",serif;font-size:2.5mm;line-height:1.12;font-weight:900;background:rgba(255,255,255,.94);border:0.18mm solid rgba(17,17,17,.12);border-radius:1mm;padding:1.1mm 1.35mm;box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12)}
     .front-row{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:.7mm}
     .front-label{min-width:14mm;font-weight:1000}
     .front-value{font-weight:1000;max-width:43mm;overflow:hidden;text-overflow:ellipsis}
-    .front-row.name{padding-bottom:.25mm;border-bottom:.12mm solid rgba(17,17,17,.14)}
+    .front-row.name{padding-bottom:.25mm}
     .front-valid{margin-top:.3mm;font-size:2.35mm;font-weight:1000;white-space:nowrap}
     .front-valid strong{font-weight:1000}
     /* Keep the accreditation number clear of the LOCAL/FOREIGN MEDIA badge. */
@@ -88,7 +88,6 @@
     .front-details .front-valid-label,
     .front-details .front-valid-range,
     .front-details .front-category-label{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:2.1mm!important;line-height:1.12!important}
-    .front-row.name .front-value{font-size:6.2mm!important}
     .front-details{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;bottom:26%!important}
   </style>
 </head>

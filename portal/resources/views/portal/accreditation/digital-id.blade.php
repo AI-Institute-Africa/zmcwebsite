@@ -121,7 +121,7 @@
   .did-art-front .did-art-photo {
     position: absolute;
     left: 5%;
-    top: 42.5%;
+    top: 44.5%;
     width: 21.5%;
     height: 34%;
     box-sizing: border-box;
@@ -159,7 +159,6 @@
     font-weight: 1000;
     padding-bottom: 3px;
     margin-bottom: 2px;
-    border-bottom: 1px solid rgba(17,17,17,.14);
   }
   .did-art-front .did-art-row {
     display: flex;
@@ -233,7 +232,6 @@
       line-height:1.05;
       padding-bottom:.3mm;
       margin-bottom:.5mm;
-      border-bottom:.12mm solid rgba(17,17,17,.14);
     }
     .did-art-front .did-art-row {
       min-height:0;
