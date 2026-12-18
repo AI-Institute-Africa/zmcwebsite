@@ -124,7 +124,7 @@
 <div class="zmc-dashboard-wrapper" style="font-family: var(--font-primary); color: var(--zmc-text-dark);">
   <div class="card-preview-header d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
     <div>
-      <h1 class="fw-bold m-0" style="font-size: var(--font-size-2xl); color:#1e293b;">Card Preview</h1>
+      <h1 class="fw-bold m-0" style="font-size: var(--font-size-2xl); color:#fff;">Card Preview</h1>
       <div class="text-muted mt-1" style="font-size: var(--font-size-base);">
         <i class="ri-information-line me-1"></i>
         Preview & edit the accreditation card before printing.
@@ -287,8 +287,6 @@
 
               {{-- BACK (supplied 2027 artwork with live verification fields) --}}
               <div id="cardBackPreview" class="zmc-3d-back zmc-card-preview zmc-card-back-preview zmc-new-back {{ $isForeign ? 'is-foreign' : 'is-local' }}">
-                <div class="nb-dynamic-qr"><div id="cardBackQr"></div></div>
-                <div class="nb-card-facts"><strong>MEDIA CARD NO:</strong> {{ strtoupper($payload['accreditation_id'] ?? $payload['reg_no'] ?? '—') }}<br><strong>EXPIRY DATE:</strong> {{ $payload['valid_to'] }}</div>
                 {{-- Hidden editable field preserved so save() still posts designation --}}
                 <span style="display:none" contenteditable="true" data-edit="designation">{{ $payload['designation'] }}</span>
               </div>
@@ -1039,39 +1037,6 @@
     box-sizing: border-box;
     position: relative;
   }
-  .zmc-new-back .nb-dynamic-qr {
-    position: absolute;
-    right: 14.7%;
-    top: 36.5%;
-    width: 104px;
-    height: 104px;
-    padding: 6px;
-    background: #fff;
-    border: 2px solid #caa84b;
-    border-radius: 8px;
-    z-index: 5;
-  }
-  .zmc-new-back .nb-dynamic-qr > div,
-  .zmc-new-back .nb-dynamic-qr img,
-  .zmc-new-back .nb-dynamic-qr canvas {
-    width: 92px !important;
-    height: 92px !important;
-  }
-  .zmc-new-back .nb-card-facts {
-    position: absolute;
-    right: 22px;
-    bottom: 18px;
-    width: 220px;
-    text-align: right;
-    color: #111;
-    font-size: 10.5px;
-    line-height: 1.35;
-    font-weight: 1000;
-    z-index: 5;
-  }
-  .zmc-new-back .nb-card-facts strong {
-    font-size: 9.5px;
-  }
   .zmc-new-back .nb-top {
     height: 28%; min-height: 70px; background: #000; color: #fff;
     display: flex; align-items: center; justify-content: space-between;
@@ -1155,7 +1120,6 @@
 </style>
 
 @push('scripts')
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 @if($designTemplate)
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
 @endif
@@ -1335,7 +1299,6 @@
           setHidden('qr_value', verifyUrl);
         }
         if (key === 'scope') updateScopeBanner(v);
-        renderBackQr();
       };
       inp.addEventListener('input', handler);
       inp.addEventListener('change', handler);
@@ -1347,7 +1310,6 @@
         setHidden(key, sp.textContent);
         const inp = document.querySelector('[data-bind="'+key+'"]');
         if(inp && inp.value !== sp.textContent) inp.value = sp.textContent;
-        renderBackQr();
       });
     });
 
@@ -1355,43 +1317,16 @@
       window.location.reload();
     });
 
-    function renderBackQr(){
-      const host = document.getElementById('cardBackQr');
-      if(!host || typeof QRCode === 'undefined') return;
-      host.innerHTML='';
-      const v = document.getElementById('p_qr_value')?.value || '';
-      try{
-        new QRCode(host, {text:String(v), width:86, height:86, correctLevel: QRCode.CorrectLevel.M});
-      }catch(e){}
-    }
-
     function flipCard() {
       document.getElementById('mainCard3D').classList.toggle('is-flipped');
     }
 
-    window.addEventListener('load', () => {
-      // initialize QR on back
-      refreshQr();
-    });
-
-    function refreshQr() {
-      const qrEl = document.getElementById('cardBackQr');
-      if(!qrEl) return;
-      qrEl.innerHTML = '';
-      new QRCode(qrEl, {
-        text: document.getElementById('p_qr_value').value,
-        width: 86,
-        height: 86
-      });
-    }
 
     // Attach flipCard to window so it's globally callable if needed via onclick
     window.flipCard = flipCard;
-    window.refreshQr = refreshQr;
 
     updateScopeBanner(document.querySelector('[data-bind="scope"]')?.value || 'LOCAL');
     updateCardTemplate('{{ $template }}');
-    renderBackQr();
   })();
 </script>
 @endpush

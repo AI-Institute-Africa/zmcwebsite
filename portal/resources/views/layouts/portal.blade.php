@@ -49,6 +49,12 @@
     .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h6,
     .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h4,
     .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h3 { color: #fff !important; font-size: clamp(1.65rem,2.6vw,2.3rem) !important; line-height: 1.12; }
+    .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h1 *,
+    .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h2 *,
+    .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h3 *,
+    .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h4 *,
+    .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h5 *,
+    .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h6 * { color: #fff !important; }
     .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child .text-muted { color: rgba(255,255,255,.76) !important; }
     .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child .zmc-pill-dark { background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); color: #fff; }
     .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child .btn-white,
@@ -2301,6 +2307,32 @@
         });
       }
     });
+  </script>
+  <script>
+    (function () {
+      const isStaffRoute = {{ ($isStaffRoute ?? false) ? 'true' : 'false' }};
+      const loginUrl = isStaffRoute
+        ? @json(route('staff.login'))
+        : @json(route('login'));
+
+      if (typeof window.fetch === 'function') {
+        const originalFetch = window.fetch.bind(window);
+        window.fetch = function () {
+          return originalFetch.apply(window, arguments).then(function (response) {
+            if (response.status === 419 || response.status === 401) {
+              window.location.assign(loginUrl);
+            }
+            return response;
+          }).catch(function (error) {
+            throw error;
+          });
+        };
+      }
+
+      window.addEventListener('pageshow', function (event) {
+        if (event.persisted) window.location.reload();
+      });
+    })();
   </script>
   <script>window.ZMC_BADGES = @json($queue_badges ?? []);</script>
   <script defer src="{{ asset('js/zmc-ux.js') }}?v={{ @filemtime(public_path('js/zmc-ux.js')) }}"></script>

@@ -10,7 +10,7 @@
   {{-- Header --}}
   <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
     <div>
-      <h1 class="fw-bold m-0" style="font-size: var(--font-size-2xl); color: var(--zmc-text-dark);">
+      <h1 class="fw-bold m-0" style="font-size: var(--font-size-2xl); color: #fff;">
         Production Dashboard
       </h1>
       <div class="text-muted mt-1" style="font-size: var(--font-size-base);">
@@ -168,7 +168,7 @@
         <i class="ri-list-check-2 me-2" style="color:var(--zmc-accent)"></i> Production items
       </h2>
 
-      <form id="batchForm" method="POST" action="{{ route('staff.production.batch.print') }}" class="d-flex align-items-center gap-2">
+      <form id="batchForm" method="POST" action="{{ route('staff.production.batch.print') }}" class="d-flex align-items-center gap-2" onsubmit="const c=document.querySelectorAll('input[form=\\'batchForm\\']:checked:not(:disabled)').length;if(!c){alert('Select at least one item to print.');return false;}const b=this.querySelector('button[type=submit]');if(b){b.disabled=true;b.innerHTML='<i class=\\'ri-loader-4-line me-1\\'></i> Processing...';}">
         @csrf
         <button type="submit" class="btn btn-sm btn-outline-primary fw-bold" data-bs-toggle="tooltip" title="Marks selected items as printed">
           <i class="ri-printer-line me-1"></i> Batch Print (selected)

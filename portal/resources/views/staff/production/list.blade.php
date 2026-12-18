@@ -98,7 +98,7 @@
       </h2>
 
       @if(($mode ?? '') === 'printing')
-        <form id="batchForm" method="POST" action="{{ route('staff.production.batch.print') }}" class="d-flex align-items-center gap-2">
+        <form id="batchForm" method="POST" action="{{ route('staff.production.batch.print') }}" class="d-flex align-items-center gap-2" onsubmit="const c=document.querySelectorAll('input[form=\\'batchForm\\']:checked:not(:disabled)').length;if(!c){alert('Select at least one item to print.');return false;}const b=this.querySelector('button[type=submit]');if(b){b.disabled=true;b.innerHTML='<i class=\\'ri-loader-4-line me-1\\'></i> Processing...';}">
           @csrf
           <button type="submit" class="btn btn-sm btn-outline-primary fw-bold" data-bs-toggle="tooltip" title="Marks selected items as printed">
             <i class="ri-printer-line me-1"></i> Batch Print (selected)

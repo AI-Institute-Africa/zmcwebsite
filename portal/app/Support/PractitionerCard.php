@@ -9,6 +9,7 @@ use Carbon\Carbon;
 use Endroid\QrCode\ErrorCorrectionLevel;
 use Endroid\QrCode\QrCode;
 use Endroid\QrCode\Writer\PngWriter;
+use Endroid\QrCode\Writer\SvgWriter;
 use Illuminate\Support\Facades\Storage;
 
 /**
@@ -131,14 +132,33 @@ class PractitionerCard
 
     public static function qrDataUri(string $data, int $size = 260): string
     {
-        $png = (new PngWriter())->write(new QrCode(
-            data: $data,
-            errorCorrectionLevel: ErrorCorrectionLevel::High,
-            size: $size,
-            margin: 4,
-        ))->getString();
+        if (!extension_loaded('gd') || !function_exists('imagecreatetruecolor')) {
+            try {
+                $svg = (new SvgWriter())->write(new QrCode(
+                    data: $data,
+                    errorCorrectionLevel: ErrorCorrectionLevel::High,
+                    size: $size,
+                    margin: 4,
+                ))->getString();
 
-        return 'data:image/png;base64,' . base64_encode($png);
+                return 'data:image/svg+xml;base64,' . base64_encode($svg);
+            } catch (\Throwable $e) {
+                return '';
+            }
+        }
+
+        try {
+            $png = (new PngWriter())->write(new QrCode(
+                data: $data,
+                errorCorrectionLevel: ErrorCorrectionLevel::High,
+                size: $size,
+                margin: 4,
+            ))->getString();
+
+            return 'data:image/png;base64,' . base64_encode($png);
+        } catch (\Throwable $e) {
+            return '';
+        }
     }
 
     /** Short tamper-evident code printed on the card (an HMAC of the card's key facts). */

@@ -4,6 +4,7 @@ namespace App\Http\Middleware;
 
 use Closure;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 use Symfony\Component\HttpFoundation\Response;
 
 class RoleMiddleware
@@ -33,6 +34,25 @@ class RoleMiddleware
             return $next($request);
         }
 
-        abort(403, 'USER DOES NOT HAVE THE RIGHT ROLES.');
+        if ($request->expectsJson() || $request->ajax()) {
+            Auth::logout();
+            if ($request->hasSession()) {
+                $request->session()->forget(['active_staff_role', 'staff_selected_role']);
+                $request->session()->invalidate();
+                $request->session()->regenerateToken();
+            }
+            abort(401, 'Your session has expired or your active role is no longer available. Please sign in again.');
+        }
+
+        Auth::logout();
+        if ($request->hasSession()) {
+            $request->session()->forget(['active_staff_role', 'staff_selected_role']);
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+        }
+
+        return redirect()->guest(route('staff.login'))
+            ->withErrors(['email' => 'Please sign in with an authorized staff role to continue.'])
+            ->withCookie(\App\Http\Middleware\TokenAuth::forgetAuthCookie());
     }
 }

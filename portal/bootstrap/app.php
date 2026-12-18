@@ -105,6 +105,53 @@ return Application::configure(basePath: dirname(__DIR__))
         // should go to the relevant login screen instead of showing a 403 page.
         // Keep JSON/API clients on a proper 401 response.
         $exceptions->render(function (\Throwable $e, Request $request) {
+            $statusCode = $e instanceof \Symfony\Component\HttpKernel\Exception\HttpException
+                ? $e->getStatusCode()
+                : null;
+
+            if ($statusCode === 419) {
+                if ($request->expectsJson() || $request->ajax()) {
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Your session expired. Please sign in again.',
+                        'session_expired' => true,
+                    ], 419);
+                }
+
+                $loginRoute = ($request->is('staff/*') || $request->is('admin/*'))
+                    ? 'staff.login'
+                    : 'login';
+                return redirect()->guest(route($loginRoute))
+                    ->withErrors(['session' => 'Your session expired. Please sign in again.']);
+            }
+
+            if ($statusCode === 403 && ($request->is('staff/*') || $request->is('admin/*'))) {
+                if ($request->expectsJson() || $request->ajax()) {
+                    \Illuminate\Support\Facades\Auth::logout();
+                    if ($request->hasSession()) {
+                        $request->session()->forget(['active_staff_role', 'staff_selected_role']);
+                        $request->session()->invalidate();
+                        $request->session()->regenerateToken();
+                    }
+                    return response()->json([
+                        'success' => false,
+                        'message' => 'Role access denied. Please sign in with an authorized staff role.',
+                        'role_access_denied' => true,
+                    ], 401);
+                }
+
+                \Illuminate\Support\Facades\Auth::logout();
+                if ($request->hasSession()) {
+                    $request->session()->forget(['active_staff_role', 'staff_selected_role']);
+                    $request->session()->invalidate();
+                    $request->session()->regenerateToken();
+                }
+
+                return redirect()->guest(route('staff.login'))
+                    ->withErrors(['email' => 'Role access denied. Please sign in with an authorized staff role.'])
+                    ->withCookie(\App\Http\Middleware\TokenAuth::forgetAuthCookie());
+            }
+
             $isUnauthenticated = $e instanceof AuthenticationException
                 || $e instanceof UnauthorizedException
                 || ($e instanceof \Symfony\Component\HttpKernel\Exception\HttpException

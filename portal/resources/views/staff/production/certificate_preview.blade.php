@@ -77,7 +77,7 @@
   {{-- Header --}}
   <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
     <div>
-      <h1 class="fw-bold m-0" style="font-size: var(--font-size-2xl); color:#1e293b;">Certificate Preview</h1>
+      <h1 class="fw-bold m-0" style="font-size: var(--font-size-2xl); color:#fff;">Certificate Preview</h1>
       <div class="text-muted mt-1" style="font-size: var(--font-size-base);">
         <i class="ri-information-line me-1"></i>
         Review and edit the certificate details before printing.

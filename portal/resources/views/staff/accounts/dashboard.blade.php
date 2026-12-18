@@ -11,7 +11,7 @@
   {{-- Header --}}
   <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-4">
     <div>
-      <h1 class="fw-bold m-0" style="font-size: var(--font-size-2xl); color: var(--zmc-text-dark);">
+      <h1 class="fw-bold m-0" style="font-size: var(--font-size-2xl); color: #fff;">
         Accounts & Payments Dashboard
       </h1>
       <div class="text-muted mt-1" style="font-size: var(--font-size-base);">
