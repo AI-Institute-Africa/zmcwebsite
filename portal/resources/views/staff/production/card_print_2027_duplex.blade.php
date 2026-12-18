@@ -76,7 +76,7 @@
     .front-valid-line{display:block}
     .front-serial{left:45%;bottom:6.2%;width:51%;height:7%;display:flex;align-items:center;justify-content:center;font-size:2.1mm}
     /* Big win: the holder's name dominates the face. */
-    .front-row.name .front-value{font-size:5.6mm!important;font-weight:900!important;line-height:1!important;letter-spacing:-.02mm;max-width:none;white-space:normal;overflow:visible}
+    .front-row.name .front-value{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:5.6mm!important;font-weight:900!important;line-height:1!important;letter-spacing:-.02mm;max-width:none;white-space:normal;overflow:visible}
   </style>
 </head>
 <body>

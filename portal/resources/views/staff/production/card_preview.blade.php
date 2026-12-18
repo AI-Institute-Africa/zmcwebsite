@@ -1172,7 +1172,7 @@
   .zmc-tpl-front .tpl-row,.zmc-tpl-front .tpl-val,.zmc-tpl-front .tpl-lbl,.zmc-tpl-front .tpl-validity{font-weight:900}
   .zmc-tpl-front .tpl-category-label{text-transform:none}
   /* Big win: the holder's name dominates the face. */
-  .zmc-tpl-front .tpl-name-row .tpl-val{font-size:6.4cqw!important;font-weight:900!important;line-height:1!important;letter-spacing:-.02em;max-width:none;white-space:normal;overflow:visible}
+  .zmc-tpl-front .tpl-name-row .tpl-val{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:6.4cqw!important;font-weight:900!important;line-height:1!important;letter-spacing:-.02em;max-width:none;white-space:normal;overflow:visible}
   @media (max-width: 767.98px){.print-actions{align-items:stretch}.print-actions .btn{flex:1 1 45%}}
 </style>
 
