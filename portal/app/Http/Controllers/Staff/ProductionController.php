@@ -815,6 +815,7 @@ class ProductionController extends Controller
 
         $application->load(['applicant', 'registrationRecord']);
         $payload = $data['certificate_payload'];
+        $payload['right_sign_title'] = 'EXECUTIVE SECRETARY';
         $verificationKey = $application->registrationRecord->qr_token
             ?: ($application->registrationRecord->registration_no ?: $application->registrationRecord->record_number);
         $payload['qr_value'] = route('public.verify', $verificationKey ?: 'invalid');

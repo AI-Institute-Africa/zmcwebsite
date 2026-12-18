@@ -206,7 +206,7 @@
             $isReg    = ($app->application_type ?? '') === 'registration';
           @endphp
 
-          <tr>
+          <tr class="{{ $status === 'issued' ? 'zmc-issued-row' : '' }}" data-status="{{ $status }}">
             <td>
               <input class="form-check-input" type="checkbox" name="application_ids[]" value="{{ $app->id }}" form="batchForm" @if(!$canBatch) disabled @endif>
             </td>
@@ -267,7 +267,7 @@
                 {{-- Mark Issued --}}
                 <form class="d-inline" method="POST" action="{{ route('staff.production.applications.issue', $app) }}">
                   @csrf
-                  <button type="submit" class="btn btn-sm zmc-icon-btn btn-outline-success" data-bs-toggle="tooltip" title="Mark issued" @if($status === 'issued') disabled @endif>
+                  <button type="submit" class="btn btn-sm zmc-icon-btn {{ $status === 'issued' ? 'btn-secondary' : 'btn-outline-success' }}" data-bs-toggle="tooltip" title="{{ $status === 'issued' ? 'Completed / issued' : 'Mark as done / issued' }}" @if($status === 'issued') disabled @endif>
                     <i class="ri-checkbox-circle-line"></i>
                   </button>
                 </form>

@@ -43,6 +43,10 @@
       border-radius: 50%; background: rgba(242,201,76,.18); pointer-events: none;
     }
     .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child > * { position: relative; z-index: 1; }
+    .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h1,
+    .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h2,
+    .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h5,
+    .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h6,
     .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h4,
     .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child h3 { color: #fff !important; font-size: clamp(1.65rem,2.6vw,2.3rem) !important; line-height: 1.12; }
     .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child .text-muted { color: rgba(255,255,255,.76) !important; }
@@ -62,6 +66,25 @@
     .staff-page-surface .nav-tabs .nav-link, .staff-page-surface .nav-pills .nav-link { border-radius: 10px; color: #48605d; font-weight: 700; }
     .staff-page-surface .nav-tabs .nav-link.active, .staff-page-surface .nav-pills .nav-link.active { background: #247b5a; border-color: #247b5a; color: #fff; }
     .staff-page-surface .form-control, .staff-page-surface .form-select { border-radius: 10px; border-color: #dbe6e1; }
+    .staff-page-surface .zmc-issued-row,
+    .staff-page-surface tr[data-status="issued"] {
+      background: #eef1f2 !important;
+      color: #718078;
+    }
+    .staff-page-surface .zmc-issued-row td,
+    .staff-page-surface tr[data-status="issued"] td {
+      color: #718078;
+    }
+    .staff-page-surface .zmc-issued-row:hover,
+    .staff-page-surface tr[data-status="issued"]:hover {
+      background: #e5e9ea !important;
+    }
+    .staff-page-surface .zmc-issued-row .btn,
+    .staff-page-surface tr[data-status="issued"] .btn {
+      background: #e2e6e8;
+      border-color: #cbd2d5;
+      color: #69777c;
+    }
     @media (max-width: 768px) { .staff-page-surface .zmc-dashboard-wrapper > .d-flex:first-child { padding: 20px; border-radius: 18px; } }
   </style>
   @endif

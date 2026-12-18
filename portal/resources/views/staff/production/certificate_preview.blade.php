@@ -42,6 +42,7 @@
 
   // Merge saved edits
   $saved = (array) ($application->form_data['certificate_edits'] ?? []);
+  $saved['right_sign_title'] = 'EXECUTIVE SECRETARY';
 
   $payload = array_merge([
     'org_name'          => $orgName,
@@ -153,12 +154,13 @@
             </div>
 
             <div class="col-12">
-              <label class="form-label small fw-bold text-muted">Right Signatory Title</label>
+              <label class="form-label small fw-bold text-muted">Executive Secretary</label>
               <input type="text"
                      name="certificate_payload[right_sign_title]"
                      class="form-control zmc-input"
                      data-preview="view_right_sign_title"
-                     value="{{ $payload['right_sign_title'] }}">
+                     value="{{ $payload['right_sign_title'] }}"
+                     readonly>
             </div>
           </div>
 

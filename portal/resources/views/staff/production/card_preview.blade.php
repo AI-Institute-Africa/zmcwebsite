@@ -285,26 +285,10 @@
                 <span style="display:none" data-edit="scope">{{ $payload['scope'] }}</span>
               </div>
 
-              {{-- BACK (the approved black-header verification layout) --}}
+              {{-- BACK (supplied 2027 artwork with live verification fields) --}}
               <div id="cardBackPreview" class="zmc-3d-back zmc-card-preview zmc-card-back-preview zmc-new-back {{ $isForeign ? 'is-foreign' : 'is-local' }}">
-                <div class="nb-top">
-                  <div class="nb-brand">ZIMBABWE <span>MEDIA</span><br>COMMISSION</div>
-                  <div class="nb-tagline">ZMC - promoting ethical and<br>professional conduct by all media practitioner</div>
-                  <div class="nb-type">{{ $isForeign ? 'FOREIGN MEDIA' : 'LOCAL MEDIA' }}</div>
-                </div>
-                <div class="nb-body-wrap">
-                  <div class="nb-copy">
-                    <div class="nb-contact">
-                      <div>{{ config('organization.registered_address') }}</div>
-                      <div>Tel: {{ config('organization.public_phone', '253509/10 or 253572/5/6') }}</div>
-                      <div>Fax: 253639</div>
-                      <div>Email: info@zmc.org.zw</div>
-                    </div>
-                  </div>
-                  <div class="nb-legal"><div class="nb-salutation">To Whom it May Concern</div><div class="nb-body">The holder of this card is accredited with the Zimbabwe Media Commission for the duration shown. Please accord him/her every assistance in the discharge of his/her duties.</div></div>
-                  <div class="nb-qr-box"><div id="cardBackQr"></div><span>SCAN TO VERIFY</span></div>
-                  <div class="nb-footer">https://zmc.org.zw</div>
-                </div>
+                <div class="nb-dynamic-qr"><div id="cardBackQr"></div></div>
+                <div class="nb-card-facts"><strong>MEDIA CARD NO:</strong> {{ strtoupper($payload['accreditation_id'] ?? $payload['reg_no'] ?? '—') }}<br><strong>EXPIRY DATE:</strong> {{ $payload['valid_to'] }}</div>
                 {{-- Hidden editable field preserved so save() still posts designation --}}
                 <span style="display:none" contenteditable="true" data-edit="designation">{{ $payload['designation'] }}</span>
               </div>
@@ -678,11 +662,11 @@
   .zmc-tpl-front .tpl-serial { display: none; }
   .zmc-tpl-front .tpl-photo { left: 4.5%; right: auto; top: 42.5%; width: 21.5%; height: 38%; border: 1px solid rgba(0,0,0,.32); border-radius: 4px; box-shadow: 0 3px 7px rgba(0,0,0,.12); }
   .zmc-tpl-front .tpl-details { left: 28.5%; right: 4%; bottom: 20.5%; width: 66%; color: #111; text-shadow: none; background: rgba(255,255,255,.82); border-radius: 4px; padding: 4px 5px; }
-  .zmc-tpl-front .tpl-row { font-size: 12px; line-height: 1.16; margin-bottom: 2px; }
-  .zmc-tpl-front .tpl-lbl { min-width: 58px; color: #111; }
-  .zmc-tpl-front .tpl-val { color: #111; }
-  .zmc-tpl-front .tpl-name-row .tpl-val { font-size: 12px; }
-  .zmc-tpl-front .tpl-validity { margin-top: 3px; font-size: 11px; color: #111; }
+  .zmc-tpl-front .tpl-row { font-size: 13.5px; line-height: 1.14; margin-bottom: 2px; }
+  .zmc-tpl-front .tpl-lbl { min-width: 58px; color: #111; font-weight: 1000; }
+  .zmc-tpl-front .tpl-val { color: #111; font-weight: 1000; }
+  .zmc-tpl-front .tpl-name-row .tpl-val { font-size: 17px; font-weight: 1000; line-height: 1.05; letter-spacing: .2px; }
+  .zmc-tpl-front .tpl-validity { margin-top: 3px; font-size: 12.5px; font-weight: 1000; color: #111; }
   .zmc-tpl-front [contenteditable="true"]:focus {
     outline: 2px solid rgba(255,193,7,0.85);
     background: rgba(255,255,255,0.85);
@@ -731,11 +715,16 @@
     width: 66%;
     z-index: 5;
     color: #0a0a0a;
-    text-shadow: 0 1px 1px rgba(255,255,255,0.6);
+    background: rgba(255,255,255,.92);
+    border: 1px solid rgba(17,17,17,.12);
+    border-radius: 4px;
+    padding: 4px 5px;
+    box-shadow: 0 2px 5px rgba(0,0,0,.12);
+    text-shadow: none;
   }
   .zmc-tpl-front .tpl-row {
     display: flex; align-items: baseline;
-    font-size: 11px; line-height: 1.15; margin-bottom: 2px;
+    font-size: 13px; line-height: 1.14; margin-bottom: 2px;
     white-space: nowrap;
   }
   .zmc-tpl-front .tpl-lbl {
@@ -744,9 +733,18 @@
   .zmc-tpl-front .tpl-val {
     font-weight: 700; overflow: hidden; text-overflow: ellipsis; flex: 1;
   }
-  .zmc-tpl-front .tpl-name-row .tpl-val { font-size: 10.5px; }
+  .zmc-tpl-front .tpl-name-row {
+    padding-bottom: 2px;
+    border-bottom: 1px solid rgba(17,17,17,.12);
+  }
+  .zmc-tpl-front .tpl-name-row .tpl-val {
+    font-size: 16.5px;
+    font-weight: 1000;
+    line-height: 1.05;
+    letter-spacing: .2px;
+  }
   .zmc-tpl-front .tpl-validity {
-    margin-top: 2px; font-size: 10px; font-weight: 800;
+    margin-top: 2px; font-size: 12px; font-weight: 1000;
   }
 
   /* ============ MEDIA-CARD TEMPLATE (preview, editable) ============ */
@@ -1033,13 +1031,46 @@
 
   /* ============ NEW LOCAL CARD BACK (preview) ============ */
   .zmc-new-back {
-    background: #f7fafc !important;
+    background: url('{{ asset("card_back_2027.jpg") }}') center center / 100% 100% no-repeat !important;
     border: 1px solid #12335b !important;
     color: #16345b;
     font-family: Arial, Helvetica, sans-serif;
     padding: 0;
     box-sizing: border-box;
     position: relative;
+  }
+  .zmc-new-back .nb-dynamic-qr {
+    position: absolute;
+    right: 14.7%;
+    top: 36.5%;
+    width: 104px;
+    height: 104px;
+    padding: 6px;
+    background: #fff;
+    border: 2px solid #caa84b;
+    border-radius: 8px;
+    z-index: 5;
+  }
+  .zmc-new-back .nb-dynamic-qr > div,
+  .zmc-new-back .nb-dynamic-qr img,
+  .zmc-new-back .nb-dynamic-qr canvas {
+    width: 92px !important;
+    height: 92px !important;
+  }
+  .zmc-new-back .nb-card-facts {
+    position: absolute;
+    right: 22px;
+    bottom: 18px;
+    width: 220px;
+    text-align: right;
+    color: #111;
+    font-size: 10.5px;
+    line-height: 1.35;
+    font-weight: 1000;
+    z-index: 5;
+  }
+  .zmc-new-back .nb-card-facts strong {
+    font-size: 9.5px;
   }
   .zmc-new-back .nb-top {
     height: 28%; min-height: 70px; background: #000; color: #fff;
@@ -1263,6 +1294,10 @@
       if(front){
         front.classList.toggle('is-foreign', isForeign);
         front.classList.toggle('is-local', !isForeign);
+        const frontArtwork = isForeign
+          ? @json(asset('card_foreign_2027.jpg'))
+          : @json(asset('card_local_2027.jpg'));
+        front.style.backgroundImage = "url('" + frontArtwork + "')";
       }
       if(back){
         back.classList.toggle('is-foreign', isForeign);

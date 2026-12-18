@@ -31,17 +31,23 @@
     .front-photo{position:absolute;left:4.5%;top:42.5%;width:21.5%;height:38%;background:#fff;border:0.3mm solid rgba(0,0,0,.32);border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 1mm 2mm rgba(0,0,0,.12)}
     .front-photo img{display:block;width:100%;height:100%;object-fit:contain;background:#fff}
     .photo-placeholder{height:100%;display:flex;align-items:center;justify-content:center;font-size:2.2mm;color:#777;font-weight:700;text-align:center}
-    .front-details{position:absolute;left:28.5%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-size:2.35mm;line-height:1.16;font-weight:700;background:rgba(255,255,255,.82);border-radius:1mm;padding:1mm 1.2mm}
-    .front-row{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:.85mm}
-    .front-label{min-width:14mm;font-weight:900}
-    .front-value{font-weight:800;max-width:43mm;overflow:hidden;text-overflow:ellipsis}
-    .front-row.name .front-value{font-size:2.55mm}
-    .front-valid{margin-top:.3mm;font-size:2.15mm;font-weight:800;white-space:nowrap}
-    .front-valid strong{font-weight:900}
+    .front-details{position:absolute;left:28.5%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-size:2.75mm;line-height:1.14;font-weight:900;background:rgba(255,255,255,.94);border:0.18mm solid rgba(17,17,17,.12);border-radius:1mm;padding:1.1mm 1.35mm;box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12)}
+    .front-row{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:.7mm}
+    .front-label{min-width:14mm;font-weight:1000}
+    .front-value{font-weight:1000;max-width:43mm;overflow:hidden;text-overflow:ellipsis}
+    .front-row.name{padding-bottom:.25mm;border-bottom:.12mm solid rgba(17,17,17,.14)}
+    .front-row.name .front-label{font-size:2.65mm}
+    .front-row.name .front-value{font-size:3.55mm;font-weight:1000;line-height:1.02;letter-spacing:.08mm}
+    .front-valid{margin-top:.3mm;font-size:2.45mm;font-weight:1000;white-space:nowrap}
+    .front-valid strong{font-weight:1000}
     /* Keep the accreditation number clear of the LOCAL/FOREIGN MEDIA badge. */
-    .front-serial{position:absolute;left:45%;right:auto;bottom:4.7%;color:#111;font-size:2.15mm;font-weight:900;letter-spacing:.12mm;z-index:4;text-shadow:none;white-space:nowrap}
+    .front-serial{position:absolute;left:45%;right:auto;bottom:4.7%;color:#111;font-size:2.45mm;font-weight:1000;letter-spacing:.12mm;z-index:4;text-shadow:none;white-space:nowrap}
 
-    .card-back{background:#f7fafc;border:0.35mm solid #12335b;padding:0}
+    .card-back{background:url('{{ asset("card_back_2027.jpg") }}') center center/100% 100% no-repeat;border:0.35mm solid #12335b;padding:0}
+    .back-dynamic-qr{position:absolute;right:14.7%;top:36.5%;width:15.6mm;height:15.6mm;padding:.9mm;background:#fff;border:.35mm solid #caa84b;border-radius:1.4mm;display:flex;align-items:center;justify-content:center;z-index:4}
+    .back-dynamic-qr>div{width:100%;height:100%;overflow:hidden}.back-dynamic-qr canvas,.back-dynamic-qr img{display:block;width:100%!important;height:100%!important}
+    .back-card-facts{position:absolute;right:5mm;bottom:5.8mm;width:37mm;text-align:right;color:#111;font-size:2.25mm;line-height:1.18;font-weight:1000;z-index:4}
+    .back-card-facts strong{display:inline-block;font-size:2.05mm;text-transform:uppercase;font-weight:1000}
     .back-top{position:relative;height:15mm;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:2.4mm 5mm 2.1mm 5mm;border-bottom:1mm solid #e0b500}
     .back-top.is-foreign{border-bottom-color:#1f6f43}
     .back-type{position:absolute;left:5mm;bottom:1.4mm;color:#fff;background:{{ $isForeign ? '#1f6f43' : '#12335b' }};border:0.25mm solid #e0b500;border-radius:1.2mm;padding:.6mm 2.2mm;font-size:2.15mm;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:.25mm}
@@ -73,12 +79,8 @@
       <div class="front-serial">{{ $cardNumber }}</div>
     </div>
     <div class="card-page card-back">
-      <div class="back-top {{ $isForeign ? 'is-foreign' : 'is-local' }}"><div class="back-brand">ZIMBABWE <span>MEDIA</span><br>COMMISSION</div><div class="back-tagline">ZMC - promoting ethical and professional conduct<br>by all media practitioner</div><div class="back-type">{{ $isForeign ? 'FOREIGN MEDIA' : 'LOCAL MEDIA' }}</div></div>
-      <div class="back-body">
-        <div class="back-copy"><p>{{ config('organization.registered_address') }}</p><p>Tel: {{ config('organization.public_phone', '253509/10 or 253572/5/6') }}</p><p>Fax: 253639</p><p>Email: info@zmc.org.zw</p></div>
-        <div class="back-legal"><div class="concern">To Whom it May Concern</div><p>The holder of this card is accredited with the Zimbabwe Media Commission for the duration shown. Please accord him/her every assistance in the discharge of his/her duties.</p></div>
-        <div class="qr-box"><div id="cardQr"></div></div><div class="qr-label">SCAN TO VERIFY</div><div class="back-url">https://zmc.org.zw</div>
-      </div>
+      <div class="back-dynamic-qr"><div id="cardQr"></div></div>
+      <div class="back-card-facts"><strong>MEDIA CARD NO:</strong> {{ $cardNumber }}<br><strong>EXPIRY DATE:</strong> {{ $validTo }}</div>
     </div>
   </div>
   <script>window.addEventListener('load',function(){new QRCode(document.getElementById('cardQr'),{text:@json($payload['qr_value'] ?? route('public.home')),width:120,height:120,correctLevel:QRCode.CorrectLevel.M});setTimeout(function(){window.print()},450)});</script>

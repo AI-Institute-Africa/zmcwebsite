@@ -140,6 +140,10 @@ class MediaHouseNotifier
             'qr_value'          => $qrValue,
         ], $overrides ?? (array) ($form['certificate_edits'] ?? []));
 
+        // The media-house certificate uses the Commission's Executive Secretary
+        // title consistently; ignore legacy CEO values from old saved payloads.
+        $payload['right_sign_title'] = 'EXECUTIVE SECRETARY';
+
         foreach (['issue_date', 'valid_until'] as $key) {
             try {
                 $payload[$key] = \Illuminate\Support\Carbon::parse($payload[$key])->format('d/m/Y');
