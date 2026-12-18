@@ -42,6 +42,7 @@
     .front-row.name{padding-bottom:.25mm;border-bottom:.12mm solid rgba(17,17,17,.14)}
     .front-row.name .front-label{font-size:2.65mm}
     .front-row.name .front-value{font-size:3.0mm;font-weight:900;line-height:1.02;letter-spacing:.08mm}
+    .front-row.name .front-label{font-size:4mm}
     .front-valid{margin-top:.3mm;font-size:2.35mm;font-weight:1000;white-space:nowrap}
     .front-valid strong{font-weight:1000}
     /* Keep the accreditation number clear of the LOCAL/FOREIGN MEDIA badge. */
@@ -69,14 +70,15 @@
     /* ---- Front face polish ---- */
     .front-details{background:rgba(255,255,255,.86);border:.18mm solid rgba(201,168,108,.85);padding:1mm 1.3mm;box-shadow:0 .35mm 1mm rgba(15,23,42,.10)}
     .front-row{margin-bottom:.45mm;font-weight:600;color:#0f172a}
-    .front-label{font-size:1.95mm;text-transform:uppercase;letter-spacing:.02mm;color:#14532d;font-weight:800;min-width:13mm}
-    .front-value{font-weight:600;color:#0f172a}
+    .front-label{font-size:1.95mm;text-transform:uppercase;letter-spacing:.02mm;color:#14532d;font-weight:900;min-width:13mm}
+    .front-category-label{text-transform:none}
+    .front-value{font-weight:900;color:#0f172a}
     .front-row.name{padding-bottom:.2mm;margin-bottom:.6mm}
     .front-row.name .front-value{font-size:5mm;font-weight:900;line-height:1}
-    .front-cat-name{display:block;font-size:1.55mm;font-weight:600;color:#475569;text-transform:none;white-space:normal;line-height:1.1}
-    .front-valid{font-size:1.95mm;font-weight:700;color:#334155}
-    .front-serial{bottom:6.2%;font-size:2.2mm}
-    .front-serial-label{font-family:Arial,Helvetica,sans-serif;font-size:1.7mm;font-weight:800;letter-spacing:.03mm;color:#14532d;margin-right:.6mm}
+    .front-cat-name{display:block;font-size:1.55mm;font-weight:800;color:#475569;text-transform:none;white-space:normal;line-height:1.1}
+    .front-valid{font-size:2.05mm;font-weight:900;color:#334155}
+    .front-serial{left:45%;bottom:6.2%;width:51%;height:7%;display:flex;align-items:center;justify-content:center;font-size:2.45mm}
+    .front-serial-label{font-family:Arial,Helvetica,sans-serif;font-size:1.75mm;font-weight:900;letter-spacing:.03mm;color:#14532d;margin-right:.6mm}
   </style>
 </head>
 <body>
@@ -87,7 +89,7 @@
         <div class="front-row name"><span class="front-label">NAME:</span><span class="front-value">{{ $fullName }}</span></div>
         <div class="front-row"><span class="front-label">I.D:</span><span class="front-value">{{ $idNumber }}</span></div>
         <div class="front-row"><span class="front-label">ORG:</span><span class="front-value">{{ $organisation }}</span></div>
-        <div class="front-row"><span class="front-label">Category:</span><span class="front-value">{{ $category }}@if($categoryLabel)<span class="front-cat-name">{{ $categoryLabel }}</span>@endif</span></div>
+        <div class="front-row"><span class="front-label front-category-label">Category:</span><span class="front-value">{{ $category }}@if($categoryLabel)<span class="front-cat-name">{{ $categoryLabel }}</span>@endif</span></div>
         <div class="front-valid"><strong>Valid From:</strong> {{ $validFrom }} &nbsp; <strong>To:</strong> {{ $validTo }}</div>
       </div>
       <div class="front-serial"><span class="front-serial-label">CARD NO.</span> {{ $cardNumber }}</div>

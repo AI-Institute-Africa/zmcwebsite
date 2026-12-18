@@ -68,6 +68,7 @@ class CardProductionPreviewTest extends TestCase
             ->assertOk()
             ->assertSee('Tendai Moyo Updated')
             ->assertSee(now()->format('d M. Y'))
+            ->assertSee('Local media practitioner employed on full-time basis')
             ->assertSee('OFFICIAL-CARD-123');
 
         $printResponse = $this->post(route('staff.production.applications.card.print_duplex', $application), [
@@ -87,6 +88,7 @@ class CardProductionPreviewTest extends TestCase
             ->assertSee('Tendai Moyo Updated')
             ->assertSee('Daily News')
             ->assertSee('Valid From:')
+            ->assertSee('Local media practitioner employed on full-time basis')
             ->assertSee('OFFICIAL-CARD-123')
             ->assertDontSee('NOT-OFFICIAL')
             ->assertDontSee('2099-12-31');

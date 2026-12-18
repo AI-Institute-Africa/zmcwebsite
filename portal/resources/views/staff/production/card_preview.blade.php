@@ -281,7 +281,7 @@
                     <span class="tpl-val" contenteditable="true" data-edit="organisation">{{ $payload['organisation'] ?? 'ZMC' }}</span>
                   </div>
                   <div class="tpl-row">
-                    <span class="tpl-lbl">Category:</span>
+                    <span class="tpl-lbl tpl-category-label">Category:</span>
                     <span class="tpl-val"><span contenteditable="true" data-edit="category">{{ $categoryCode }}</span>@if($categoryLabel)<span class="tpl-cat-name">{{ $categoryLabel }}</span>@endif</span>
                   </div>
                   <div class="tpl-validity">
@@ -1171,6 +1171,10 @@
   .zmc-tpl-front .tpl-serial{bottom:6.2%}
   .zmc-tpl-front .tpl-serial .tpl-serial-label{font-family:'Montserrat',Arial,sans-serif;font-size:.72em;font-weight:800;letter-spacing:.06em;color:#14532d;margin-right:.5cqw}
   .zmc-new-back .nb-qr-overlay #cardBackQr{box-sizing:border-box;padding:5%}
+  .zmc-tpl-front .tpl-row,.zmc-tpl-front .tpl-val,.zmc-tpl-front .tpl-lbl,.zmc-tpl-front .tpl-validity{font-weight:900}
+  .zmc-tpl-front .tpl-name-row .tpl-lbl{font-size:4.7cqw}
+  .zmc-tpl-front .tpl-category-label{text-transform:none}
+  .zmc-tpl-front .tpl-cat-name{font-weight:800}
   @media (max-width: 767.98px){.print-actions{align-items:stretch}.print-actions .btn{flex:1 1 45%}}
 </style>
 
