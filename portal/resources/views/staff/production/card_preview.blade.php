@@ -289,6 +289,8 @@
               <div id="cardBackPreview" class="zmc-3d-back zmc-card-preview zmc-card-back-preview zmc-new-back {{ $isForeign ? 'is-foreign' : 'is-local' }}">
                 {{-- Hidden editable field preserved so save() still posts designation --}}
                 <span style="display:none" contenteditable="true" data-edit="designation">{{ $payload['designation'] }}</span>
+                {{-- Covers the artwork's decorative QR with the real verification QR --}}
+                <div class="nb-qr-overlay"><div id="cardBackQr"></div></div>
               </div>
             </div>
           </div>
@@ -1033,6 +1035,14 @@
   }
 
   /* ============ NEW LOCAL CARD BACK (preview) ============ */
+  /* Real QR over the artwork's decorative one. */
+  .zmc-new-back .nb-qr-overlay {
+    position: absolute; left: 72.7%; top: 37.9%; width: 13.15%; height: 20.8%;
+    background: #fff; z-index: 6; display: flex; align-items: center; justify-content: center; overflow: hidden;
+  }
+  .zmc-new-back .nb-qr-overlay #cardBackQr { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
+  .zmc-new-back .nb-qr-overlay img,
+  .zmc-new-back .nb-qr-overlay canvas { width: 100% !important; height: 100% !important; display: block; max-width: 100%; max-height: 100%; }
   .zmc-new-back {
     background: url('{{ asset("card_back_2027.jpg") }}') center center / 100% 100% no-repeat !important;
     border: 1px solid #12335b !important;
@@ -1133,8 +1143,17 @@
 @if($designTemplate)
 <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.1/fabric.min.js"></script>
 @endif
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
   (function(){
+    function renderBackQr(value) {
+      const host = document.getElementById('cardBackQr');
+      if (!host || !window.QRCode) return;
+      host.innerHTML = '';
+      if (!value) return;
+      try { new QRCode(host, { text: value, width: 256, height: 256, correctLevel: QRCode.CorrectLevel.M }); } catch (e) {}
+    }
+    renderBackQr(@json($qrValue));
     const designStudioLayout = @json($designStudioLayout);
     const designStudioData = @json($designStudioData);
     const designStudioPhotoUrl = @json($photoUrl);
@@ -1307,6 +1326,7 @@
         if (key === 'accreditation_id') {
           const verifyUrl = 'https://zmc.org.zw/verify-accreditation?number=' + encodeURIComponent(v);
           setHidden('qr_value', verifyUrl);
+          renderBackQr(verifyUrl);
         }
         if (key === 'scope') updateScopeBanner(v);
       };

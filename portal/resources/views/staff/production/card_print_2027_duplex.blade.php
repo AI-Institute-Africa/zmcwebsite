@@ -13,6 +13,9 @@
   $cardNumber = strtoupper((string)($payload['reg_no'] ?? $payload['accreditation_id'] ?? $payload['ref'] ?? $application->reference ?? '—'));
   $validFrom = !empty($payload['valid_from']) ? \Carbon\Carbon::parse($payload['valid_from'])->format('d M Y') : '—';
   $validTo = !empty($payload['valid_to']) ? \Carbon\Carbon::parse($payload['valid_to'])->format('d M Y') : '—';
+  $qrImage = extension_loaded('gd') && !empty($payload['qr_value'])
+    ? \App\Support\PractitionerCard::qrDataUri((string) $payload['qr_value'])
+    : null;
 @endphp
 <!doctype html>
 <html lang="en">
@@ -43,6 +46,9 @@
     .front-serial{position:absolute;left:45%;right:auto;bottom:4.7%;color:#111;font-size:2.45mm;font-weight:1000;letter-spacing:.12mm;z-index:4;text-shadow:none;white-space:nowrap}
 
     .card-back{background:url('{{ asset("card_back_2027.jpg") }}') center center/100% 100% no-repeat;border:0.35mm solid #12335b;padding:0;box-shadow:inset 0 0 0 .25mm #c9a86c,inset 0 0 0 .65mm rgba(255,255,255,.92),inset 0 0 0 .9mm #c9a86c}
+    /* Cover the artwork's decorative QR with the real per-card QR. */
+    .back-qr{position:absolute;left:72.7%;top:37.9%;width:13.15%;height:20.8%;background:#fff;z-index:6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .back-qr img{display:block;width:100%;height:100%}
     .back-top{position:relative;height:15mm;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:2.4mm 5mm 2.1mm 5mm;border-bottom:1mm solid #e0b500}
     .back-top.is-foreign{border-bottom-color:#1f6f43}
     .back-type{position:absolute;left:5mm;bottom:1.4mm;color:#fff;background:{{ $isForeign ? '#1f6f43' : '#12335b' }};border:0.25mm solid #e0b500;border-radius:1.2mm;padding:.6mm 2.2mm;font-size:2.15mm;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:.25mm}
@@ -74,6 +80,7 @@
       <div class="front-serial">{{ $cardNumber }}</div>
     </div>
     <div class="card-page card-back">
+      <div class="back-qr">@if($qrImage)<img src="{{ $qrImage }}" alt="QR code to verify this card">@endif</div>
     </div>
   </div>
   <script>
