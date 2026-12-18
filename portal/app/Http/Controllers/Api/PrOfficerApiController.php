@@ -874,7 +874,7 @@ class PrOfficerApiController extends Controller
             'featured'       => 'nullable|boolean',
             'is_published'   => 'nullable|boolean',
             'published_at'   => 'nullable|date',
-            'file'           => 'required|file|max:20480|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt',
+            'file'           => 'required|file|max:102400|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt',
         ]);
 
         $data['is_published'] = (bool) ($data['is_published'] ?? true);
@@ -914,7 +914,7 @@ class PrOfficerApiController extends Controller
             'display_order'  => 'nullable|integer',
             'featured'       => 'nullable|boolean',
             'is_published'   => 'nullable|boolean',
-            'file'           => 'nullable|file|max:20480|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt',
+            'file'           => 'nullable|file|max:102400|mimes:pdf,doc,docx,xls,xlsx,ppt,pptx,zip,txt',
         ]);
 
         if (isset($data['is_published'])) {

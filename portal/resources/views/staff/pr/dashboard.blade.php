@@ -1545,7 +1545,7 @@
                             </select>
                         </div>
                         <div class="col-12 col-md-6">
-                            <label class="form-label fw-semibold small">File <span class="text-danger">*</span></label>
+                            <label class="form-label fw-semibold small">File <span class="text-danger">*</span> <span class="text-muted">(max 100 MB)</span></label>
                             <input type="file" name="file" class="form-control rounded-3" required accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">
                         </div>
                         <div class="col-12">
@@ -1591,7 +1591,7 @@
                                 <option value="statutory_instruments" {{ $d->category == 'statutory_instruments' ? 'selected' : '' }}>Statutory Instruments</option>
                             </select>
                         </div>
-                        <div class="col-12 col-md-6"><label class="form-label fw-semibold small">Replace File (optional)</label><input class="form-control rounded-3" type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">
+                        <div class="col-12 col-md-6"><label class="form-label fw-semibold small">Replace File (optional) <span class="text-muted">(max 100 MB)</span></label><input class="form-control rounded-3" type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">
                             @if($d->file_path) <div class="small text-muted mt-1">Current: <a href="{{ asset('storage/'.$d->file_path) }}" target="_blank">{{ $d->file_original_name }}</a></div> @elseif($d->static_path) <div class="small text-muted mt-1">Current: built-in file <a href="{{ $d->static_path }}" target="_blank" rel="noopener">{{ $d->file_original_name ?: $d->static_path }}</a>. Choose a new file above to replace it.</div> @endif
                         </div>
                         <div class="col-12">

@@ -1013,7 +1013,7 @@ class PrOfficerController extends Controller
             'display_order' => ['nullable', 'integer', 'min:0'],
             'featured'    => ['nullable', 'boolean'],
             'is_published'=> ['nullable', 'boolean'],
-            'file'        => $this->uploadFileRules(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'], 20480),
+            'file'        => $this->uploadFileRules(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'], 102400),
         ]);
 
         $data['description'] = NewsBodySanitizer::clean($data['description'] ?? null);
@@ -1051,7 +1051,7 @@ class PrOfficerController extends Controller
             'display_order' => ['nullable', 'integer', 'min:0'],
             'featured'    => ['nullable', 'boolean'],
             'is_published'=> ['nullable', 'boolean'],
-            'file'        => $this->uploadFileRules(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'], 20480),
+            'file'        => $this->uploadFileRules(['pdf', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'txt'], 102400),
         ]);
 
         $data['description'] = NewsBodySanitizer::clean($data['description'] ?? null);
