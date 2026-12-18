@@ -62,7 +62,7 @@
     // reference still exists for internal use, but we DO NOT SHOW it in preview anymore
     'ref'         => $application->reference ?? ('APP-' . $application->id),
     'designation' => $designationClean ?: 'Media Practitioner',
-    'organisation'=> $fd['employer_name'] ?? '—',
+    'organisation'=> $fd['employer_name'] ?? 'Freelance',
     'scope'       => strtoupper((string)($application->journalist_scope ?? 'local')),
     'region'      => strtoupper((string)($application->collection_region ?? '—')),
     'valid_from'  => now()->format('Y-m-d'),
@@ -275,7 +275,7 @@
                   </div>
                   <div class="tpl-row">
                     <span class="tpl-lbl">Category:</span>
-                    <span class="tpl-val" contenteditable="true" data-edit="category_code">{{ strtoupper($application->accreditation_category_code ?? 'JE') }}</span>
+                    <span class="tpl-val" contenteditable="true" data-edit="category_code">{{ strtoupper($payload['category'] ?? $application->accreditation_category_code ?? 'JE') }}</span>
                   </div>
                   <div class="tpl-validity">
                     <strong>Valid:</strong>
@@ -320,7 +320,7 @@
   .zmc-3d-card-wrap {
     perspective: 1200px;
     width: 440px; /* Increased from 340px */
-    height: 280px; /* Increased from 215px */
+    height: 277.5px; /* Same 85.6:53.98 CR80 ratio as the print output */
     margin: 0 auto;
     position: relative;
     display: block;
@@ -709,7 +709,7 @@
     box-shadow: 0 4px 8px rgba(0,0,0,0.15);
     z-index: 5;
   }
-  .zmc-tpl-front .tpl-photo img { width: 100%; height: 100%; object-fit: contain; background: #fff; }
+  .zmc-tpl-front .tpl-photo img { width: 100%; height: 100%; object-fit: cover; background: #fff; }
   .zmc-tpl-front .tpl-photo-ph {
     width: 100%; height: 100%;
     display: flex; align-items: center; justify-content: center;
@@ -732,11 +732,11 @@
   }
   .zmc-tpl-front .tpl-row {
     display: flex; align-items: baseline;
-    font-size: 15px; line-height: 1.12; margin-bottom: 2px;
+    font-size: 12.9px; line-height: 1.12; margin-bottom: 2px;
     white-space: nowrap;
   }
   .zmc-tpl-front .tpl-lbl {
-    min-width: 60px; font-weight: 900; letter-spacing: 0.4px;
+    min-width: 72px; font-weight: 900; letter-spacing: 0.4px;
   }
   .zmc-tpl-front .tpl-val {
     font-weight: 700; overflow: hidden; text-overflow: ellipsis; flex: 1;
@@ -746,13 +746,13 @@
     border-bottom: 1px solid rgba(17,17,17,.12);
   }
   .zmc-tpl-front .tpl-name-row .tpl-val {
-    font-size: 18.5px;
+    font-size: 15.4px;
     font-weight: 1000;
     line-height: 1.05;
     letter-spacing: .2px;
   }
   .zmc-tpl-front .tpl-validity {
-    margin-top: 2px; font-size: 14px; font-weight: 1000;
+    margin-top: 2px; font-size: 12.1px; font-weight: 1000;
   }
 
   /* ============ MEDIA-CARD TEMPLATE (preview, editable) ============ */
