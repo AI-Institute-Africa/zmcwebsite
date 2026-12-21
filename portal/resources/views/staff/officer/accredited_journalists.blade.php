@@ -30,19 +30,19 @@
           <ul class="dropdown-menu dropdown-menu-end">
             <li>
               <a class="dropdown-item"
-                href="{{ route('staff.officer.records.export', ['type' => 'journalists']) }}?format=csv&{{ http_build_query(request()->only(['search', 'category', 'sex', 'nationality', 'province', 'medium', 'organisation', 'year', 'collection_status', 'expiry_status', 'status_filter'])) }}">
+                href="{{ route('staff.officer.records.export', ['type' => 'journalists']) }}?format=csv&{{ http_build_query(request()->only(['search', 'category', 'sex', 'nationality', 'province', 'medium', 'organisation', 'year', 'collection_status', 'expiry_status', 'status_filter', 'scope'])) }}">
                 <i class="ri-file-text-line me-2 text-success"></i> CSV
               </a>
             </li>
             <li>
               <a class="dropdown-item"
-                href="{{ route('staff.officer.records.export', ['type' => 'journalists']) }}?format=excel&{{ http_build_query(request()->only(['search', 'category', 'sex', 'nationality', 'province', 'medium', 'organisation', 'year', 'collection_status', 'expiry_status', 'status_filter'])) }}">
+                href="{{ route('staff.officer.records.export', ['type' => 'journalists']) }}?format=excel&{{ http_build_query(request()->only(['search', 'category', 'sex', 'nationality', 'province', 'medium', 'organisation', 'year', 'collection_status', 'expiry_status', 'status_filter', 'scope'])) }}">
                 <i class="ri-file-excel-2-line me-2 text-success"></i> Excel
               </a>
             </li>
             <li>
               <a class="dropdown-item"
-                href="{{ route('staff.officer.records.export', ['type' => 'journalists']) }}?format=pdf&{{ http_build_query(request()->only(['search', 'category', 'sex', 'nationality', 'province', 'medium', 'organisation', 'year', 'collection_status', 'expiry_status', 'status_filter'])) }}"
+                href="{{ route('staff.officer.records.export', ['type' => 'journalists']) }}?format=pdf&{{ http_build_query(request()->only(['search', 'category', 'sex', 'nationality', 'province', 'medium', 'organisation', 'year', 'collection_status', 'expiry_status', 'status_filter', 'scope'])) }}"
                 target="_blank">
                 <i class="ri-file-pdf-line me-2 text-danger"></i> PDF
               </a>
@@ -132,6 +132,14 @@
       <form method="GET" action="{{ route('staff.officer.records.accredited-journalists') }}">
         <input type="hidden" name="tab" value="{{ $tab }}">
         <div class="row g-2">
+          <div class="col-6 col-md-3 col-lg-2">
+            <label class="form-label small fw-bold">Region</label>
+            <select name="scope" class="form-select form-select-sm">
+              <option value="">All</option>
+              <option value="local" {{ request('scope') === 'local' ? 'selected' : '' }}>Local</option>
+              <option value="foreign" {{ request('scope') === 'foreign' ? 'selected' : '' }}>Foreign</option>
+            </select>
+          </div>
           <div class="col-12 col-md-4 col-lg-3">
             <label class="form-label small fw-bold">Search</label>
             <input type="text" name="search" class="form-control form-control-sm"
@@ -293,98 +301,28 @@
           <thead class="bg-light text-nowrap">
             <tr>
               <th class="ps-3">Name</th>
-              <th>Reference Number</th>
-              <th>Accreditation Number</th>
-              <th>Organisation</th>
               <th>Category</th>
-              <th>DOB</th>
-              @if($tab === 'foreign')
-                <th>Passport Number</th>
-              @else
-                <th>National ID</th>
-              @endif
-              <th>Nationality</th>
-              <th>Sex</th>
-              @if($tab === 'foreign')
-                <th>Address in Zimbabwe</th>
-              @else
-                <th>Address</th>
-                <th>Town / City</th>
-                <th>Province</th>
-              @endif
-              <th>Collection Region</th>
-              <th>Phone</th>
-              <th>Email</th>
-              <th>Designation</th>
-              <th>Application Date</th>
-              @if($tab === 'foreign')
-                <th>Valid From</th>
-                <th class="pe-3">Valid To</th>
-                <th>Extensions</th>
-              @else
-                <th>Accreditation Date</th>
-              @endif
-              <th>Accredited By</th>
-              <th>Approved By</th>
-              <th class="text-center pe-3" style="width: 80px;">Actions</th>
+              <th>Region</th>
+              <th>Country</th>
+              <th>Approved On</th>
+              <th>Valid Until</th>
+              <th class="text-center pe-3" style="width: 90px;">Actions</th>
             </tr>
           </thead>
           <tbody>
             @if($hasRecords ?? false)
               @foreach($journalists as $r)
+                @php
+                  $rForeign = $r->nationality && strcasecmp((string) $r->nationality, 'Zimbabwean') !== 0;
+                  $rName = $r->full_name ?: trim(implode(' ', array_filter([$r->first_name, $r->other_names, $r->surname])));
+                @endphp
                 <tr>
-                  <td class="ps-3 fw-bold text-nowrap">{{ $r->full_name }}</td>
-                  <td class="text-nowrap">{{ $r->application?->reference ?? '—' }}</td>
-                  <td class="text-nowrap">{{ $r->accreditation_number ?? $r->certificate_no ?? 'Pending' }}</td>
-                  <td class="text-nowrap">{{ $r->organisation ?? '—' }}</td>
+                  <td class="ps-3 fw-bold text-nowrap">{{ $rName ?: '—' }}</td>
                   <td class="text-nowrap"><span class="badge bg-light text-dark border">{{ $r->category ?? '—' }}</span></td>
-                  <td class="text-nowrap">{{ optional($r->date_of_birth)->format('d/m/Y') ?? '—' }}</td>
-                  @if($tab === 'foreign')
-                    <td class="text-nowrap">{{ $r->passport_number ?? '—' }}</td>
-                  @else
-                    <td class="text-nowrap">{{ $r->id_number ?? $r->passport_number ?? '—' }}</td>
-                  @endif
-                  <td class="text-nowrap">{{ $r->nationality ?? '—' }}</td>
-                  <td class="text-nowrap">{{ $r->sex ?? '—' }}</td>
-
-                  @if($tab === 'foreign')
-                    <td class="text-nowrap text-truncate" style="max-width: 200px;"
-                      title="{{ $r->zim_local_address ?? $r->physical_address }}">
-                      {{ $r->zim_local_address ?? $r->physical_address ?? '—' }}</td>
-                  @else
-                    <td class="text-nowrap text-truncate" style="max-width: 200px;" title="{{ $r->physical_address }}">
-                      {{ $r->physical_address ?? '—' }}</td>
-                    <td class="text-nowrap">{{ $r->town ?? '—' }}</td>
-                    <td class="text-nowrap">{{ $r->province ?? '—' }}</td>
-                  @endif
-
-                  <td class="text-nowrap">{{ $r->application?->collection_region ?? '—' }}</td>
-                  <td class="text-nowrap">{{ $r->phone ?? $r->cell ?? '—' }}</td>
-                  <td class="text-nowrap">{{ $r->email ?? '—' }}</td>
-                  <td class="text-nowrap">{{ $r->designation ?? '—' }}</td>
-                  <td class="text-nowrap">{{ optional($r->application?->submitted_at)->format('d/m/Y') ?? '—' }}</td>
-
-                  @if($tab === 'foreign')
-                    <td class="text-nowrap">{{ optional($r->issued_at)->format('d/m/Y') ?? '—' }}</td>
-                    <td class="text-nowrap">{{ optional($r->expires_at)->format('d/m/Y') ?? '—' }}</td>
-                    <td class="text-nowrap text-center">
-                      @if(($r->extensions_count ?? 0) > 0)
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Yes</span>
-                      @else
-                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">No</span>
-                      @endif
-                    </td>
-                  @else
-                    <td class="text-nowrap">{{ optional($r->issued_at)->format('d/m/Y') ?? '—' }}</td>
-                  @endif
-
-                  @php $rHandler = $r->application ? \App\Support\ApplicationHandler::person($r->application) : null; @endphp
-                  <td class="text-nowrap text-muted">
-                    <div class="fw-semibold text-dark">{{ $rHandler['name'] ?? 'Unassigned' }}</div>
-                    <div style="font-size:11px;">{{ $rHandler['summary'] ?? '' }}</div>
-                  </td>
-                  <td class="text-nowrap text-muted">
-                    {{ $r->application?->registrarApprover?->name ?? $r->application?->registrar_reviewed_by ?? 'Not reviewed' }}</td>
+                  <td class="text-nowrap">{{ $rForeign ? 'Foreign' : 'Local' }}</td>
+                  <td class="text-nowrap">{{ $r->nationality ?: 'Zimbabwe' }}</td>
+                  <td class="text-nowrap">{{ optional($r->issued_at)->format('d/m/Y') ?? '—' }}</td>
+                  <td class="text-nowrap">{{ optional($r->expires_at)->format('d/m/Y') ?? 'No expiry' }}</td>
                   <td class="pe-3 text-center">
                     <button class="btn btn-sm btn-outline-primary btn-edit-journalist px-2 py-1" 
                       style="font-size: 10px;"
@@ -422,6 +360,8 @@
                   $idNum = \App\Support\PractitionerCard::idNumberForApplication($app);
                   $passNum = $fd['passport_number'] ?? $fd['passport_no'] ?? $idNum;
                   $nationality = $fd['nationality'] ?? $fd['origin'] ?? '—';
+                  $appForeign = in_array(strtolower((string) ($app->residency_type ?? $app->journalist_scope ?? '')), ['foreign'], true)
+                    || ($nationality !== '—' && $nationality !== '' && strcasecmp((string) $nationality, 'Zimbabwean') !== 0);
                   $sex = $fd['sex'] ?? $fd['gender'] ?? '—';
                   $address = $fd['address'] ?? $fd['residential_address'] ?? '—';
                   $zimAddress = $fd['zim_local_address'] ?? $fd['address_in_zimbabwe'] ?? $address;
@@ -444,57 +384,12 @@
                   $extensionsCount = $app->extensions_count ?? 0;
                 @endphp
                 <tr>
-                  <td class="ps-3 fw-bold text-nowrap">
-                    {{ $app->applicant?->name ?? ($fd['first_name'] ?? '') . ' ' . ($fd['surname'] ?? '') }}</td>
-                  <td class="text-nowrap">{{ $app->reference ?? '#' . $app->id }}</td>
-                  <td class="text-nowrap">{{ $accNum }}</td>
-                  <td class="text-nowrap">{{ $org }}</td>
+                  <td class="ps-3 fw-bold text-nowrap">{{ $app->applicant?->name ?? trim(($fd['first_name'] ?? '') . ' ' . ($fd['surname'] ?? '')) ?: '—' }}</td>
                   <td class="text-nowrap"><span class="badge bg-light text-dark border">{{ $category }}</span></td>
-                  <td class="text-nowrap">{{ $dob }}</td>
-
-                  @if($tab === 'foreign')
-                    <td class="text-nowrap">{{ $passNum }}</td>
-                  @else
-                    <td class="text-nowrap">{{ $idNum }}</td>
-                  @endif
-
+                  <td class="text-nowrap">{{ $appForeign ? 'Foreign' : 'Local' }}</td>
                   <td class="text-nowrap">{{ $nationality }}</td>
-                  <td class="text-nowrap">{{ $sex }}</td>
-
-                  @if($tab === 'foreign')
-                    <td class="text-nowrap text-truncate" style="max-width: 200px;" title="{{ $zimAddress }}">{{ $zimAddress }}
-                    </td>
-                  @else
-                    <td class="text-nowrap text-truncate" style="max-width: 200px;" title="{{ $address }}">{{ $address }}</td>
-                    <td class="text-nowrap">{{ $town }}</td>
-                    <td class="text-nowrap">{{ $province }}</td>
-                  @endif
-
-                  <td class="text-nowrap">{{ $region }}</td>
-                  <td class="text-nowrap">{{ $phone }}</td>
-                  <td class="text-nowrap">{{ $email }}</td>
-                  <td class="text-nowrap">{{ $designation }}</td>
-                  <td class="text-nowrap">{{ optional($app->submitted_at)->format('d/m/Y') ?? '—' }}</td>
-
-                  @if($tab === 'foreign')
-                    <td class="text-nowrap">{{ $validFrom }}</td>
-                    <td class="text-nowrap">{{ $validTo }}</td>
-                    <td class="text-nowrap text-center">
-                      @if($extensionsCount > 0)
-                        <span class="badge bg-success-subtle text-success border border-success-subtle">Yes</span>
-                      @else
-                        <span class="badge bg-secondary-subtle text-secondary border border-secondary-subtle">No</span>
-                      @endif
-                    </td>
-                  @else
-                    <td class="text-nowrap">{{ $accDate }}</td>
-                  @endif
-
-                  <td class="text-nowrap text-muted">
-                    <div class="fw-semibold text-dark">{{ $officer }}</div>
-                    <div style="font-size:11px;">{{ $handler['summary'] }}</div>
-                  </td>
-                  <td class="text-nowrap text-muted">{{ $approver }}</td>
+                  <td class="text-nowrap">{{ $accDate }}</td>
+                  <td class="text-nowrap">{{ $validTo }}</td>
                   <td class="pe-3 text-center">
                     <button class="btn btn-sm btn-outline-primary btn-edit-journalist px-2 py-1" 
                       style="font-size: 10px;"

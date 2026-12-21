@@ -593,6 +593,11 @@ class AccreditationOfficerController extends Controller
                 ->orderBy('issued_at', 'desc');
             $this->scopeRecordsByRegion($query);
 
+            // Only current cards: expired records leave the list.
+            $query->where(function ($q) {
+                $q->whereNull('expires_at')->orWhere('expires_at', '>=', now());
+            });
+
             // Tab filtering
             if ($tab === 'local') {
                 $query->where(function ($q) {
@@ -602,6 +607,18 @@ class AccreditationOfficerController extends Controller
                 $query->where(function ($q) {
                     $q->whereNotNull('nationality')->where('nationality', '!=', 'Zimbabwean');
                 });
+            }
+
+            // Explicit region filter (Local / Foreign).
+            if ($request->filled('scope')) {
+                $scope = strtolower((string) $request->input('scope'));
+                if ($scope === 'local') {
+                    $query->where(function ($q) {
+                        $q->whereNull('nationality')->orWhere('nationality', 'Zimbabwean');
+                    });
+                } elseif ($scope === 'foreign') {
+                    $query->whereNotNull('nationality')->where('nationality', '!=', 'Zimbabwean');
+                }
             }
 
             if ($request->filled('search')) {
@@ -1975,9 +1992,24 @@ class AccreditationOfficerController extends Controller
 
         $rows = [];
         if ($type === 'journalists') {
+            $exportHeaders = ['Name', 'Category', 'Region', 'Country', 'Approved On', 'Valid Until'];
             if ($hasAccredRecords) {
                 $query = \App\Models\AccreditationRecord::query()->with('holder')->orderBy('issued_at', 'desc');
                 $this->scopeRecordsByRegion($query);
+                // Only current cards: expired records are not exported.
+                $query->where(function ($q) {
+                    $q->whereNull('expires_at')->orWhere('expires_at', '>=', now());
+                });
+                if ($request->filled('scope')) {
+                    $scope = strtolower((string) $request->input('scope'));
+                    if ($scope === 'local') {
+                        $query->where(function ($q) {
+                            $q->whereNull('nationality')->orWhere('nationality', 'Zimbabwean');
+                        });
+                    } elseif ($scope === 'foreign') {
+                        $query->whereNotNull('nationality')->where('nationality', '!=', 'Zimbabwean');
+                    }
+                }
                 if ($request->filled('year'))
                     $query->where('accreditation_year', (int) $request->input('year'));
                 if ($request->filled('category'))
@@ -1986,35 +2018,16 @@ class AccreditationOfficerController extends Controller
                     $query->where('sex', $request->input('sex'));
                 $records = $query->get();
                 foreach ($records as $r) {
+                    $isForeign = $r->nationality && strcasecmp((string) $r->nationality, 'Zimbabwean') !== 0;
+                    $name = trim(implode(' ', array_filter([$r->first_name, $r->other_names, $r->surname])))
+                        ?: ($r->holder?->name ?? '');
                     $rows[] = [
-                        $r->accreditation_number ?? $r->certificate_no ?? '',
-                        $r->first_name ?? '',
-                        $r->surname ?? '',
-                        $r->other_names ?? '',
-                        $r->organisation ?? '',
+                        $name,
                         $r->category ?? '',
+                        $isForeign ? 'Foreign' : 'Local',
+                        $r->nationality ?: 'Zimbabwe',
                         optional($r->issued_at)->format('d/m/Y') ?? '',
-                        optional($r->expires_at)->format('d/m/Y') ?? '',
-                        $r->accreditation_year ?? '',
-                        $r->id_number ?? '',
-                        $r->passport_number ?? '',
-                        $r->photo_path ? 'Yes' : 'No',
-                        $r->marital_status ?? '',
-                        $r->sex ?? '',
-                        optional($r->date_of_birth)->format('d/m/Y') ?? '',
-                        $r->birth_place ?? '',
-                        $r->nationality ?? '',
-                        $r->physical_address ?? '',
-                        $r->town ?? '',
-                        $r->province ?? '',
-                        $r->phone ?? '',
-                        $r->cell ?? '',
-                        $r->telephone ?? '',
-                        $r->email ?? '',
-                        $r->medium ?? '',
-                        $r->designation ?? '',
-                        $r->status ?? '',
-                        $r->collected_at ? 'Collected' : 'Uncollected',
+                        optional($r->expires_at)->format('d/m/Y') ?? 'No expiry',
                     ];
                 }
             } else {
@@ -2025,35 +2038,14 @@ class AccreditationOfficerController extends Controller
                 $records = $expQ->get();
                 foreach ($records as $a) {
                     $fd = is_array($a->form_data) ? $a->form_data : json_decode($a->form_data ?? '{}', true);
+                    $isForeign = in_array(strtolower((string) ($a->residency_type ?? $a->journalist_scope ?? '')), ['foreign'], true);
                     $rows[] = [
-                        $a->reference ?? '',
-                        $fd['first_name'] ?? '',
-                        $fd['surname'] ?? $fd['last_name'] ?? '',
-                        '',
-                        $fd['employer'] ?? $fd['organisation_name'] ?? '',
+                        $a->applicant?->name ?? trim(($fd['first_name'] ?? '') . ' ' . ($fd['surname'] ?? $fd['last_name'] ?? '')),
                         $fd['category'] ?? $fd['medium_type'] ?? '',
-                        optional($a->submitted_at)->format('d/m/Y') ?? '',
-                        '',
-                        optional($a->submitted_at)->format('Y') ?? '',
-                        $fd['id_number'] ?? $fd['national_id'] ?? '',
-                        '',
-                        'No',
-                        $fd['marital_status'] ?? '',
-                        $fd['sex'] ?? $fd['gender'] ?? '',
-                        $fd['dob'] ?? $fd['date_of_birth'] ?? '',
-                        $fd['birth_place'] ?? '',
-                        $fd['nationality'] ?? $fd['origin'] ?? '',
-                        $fd['physical_address'] ?? $fd['address'] ?? '',
-                        $fd['town'] ?? $fd['city'] ?? '',
-                        $fd['province'] ?? '',
-                        $fd['phone'] ?? $fd['mobile'] ?? '',
-                        $fd['cell'] ?? '',
-                        $fd['telephone'] ?? '',
-                        $fd['email'] ?? $a->applicant?->email ?? '',
-                        $fd['medium'] ?? $fd['medium_type'] ?? '',
-                        $fd['designation'] ?? $fd['position'] ?? '',
-                        str_replace('_', ' ', ucfirst($a->status)),
-                        '',
+                        $isForeign ? 'Foreign' : 'Local',
+                        $fd['nationality'] ?? $fd['origin'] ?? 'Zimbabwe',
+                        optional($a->approved_at)->format('d/m/Y') ?? optional($a->submitted_at)->format('d/m/Y') ?? '',
+                        $a->expiry_date ? \Carbon\Carbon::parse($a->expiry_date)->format('d/m/Y') : '',
                     ];
                 }
             }
