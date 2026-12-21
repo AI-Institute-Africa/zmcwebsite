@@ -31,6 +31,18 @@ interface DirectoryRecord {
 }
 
 const PER_PAGE = 24;
+const ZIMBABWE_PROVINCES = [
+  "Bulawayo",
+  "Harare",
+  "Manicaland",
+  "Mashonaland Central",
+  "Mashonaland East",
+  "Mashonaland West",
+  "Masvingo",
+  "Matabeleland North",
+  "Matabeleland South",
+  "Midlands",
+];
 
 const formatDate = (value?: string | null) => {
   if (!value) return "—";
@@ -57,6 +69,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [region, setRegion] = useState<"all" | "local" | "foreign">("all");
+  const [province, setProvince] = useState("");
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -76,9 +89,10 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
     setLoading(true);
     setError(null);
 
-    const params: { page: number; per_page: number; search?: string; region?: "local" | "foreign" } = { page, per_page: PER_PAGE };
+    const params: { page: number; per_page: number; search?: string; region?: "local" | "foreign"; province?: string } = { page, per_page: PER_PAGE };
     if (search) params.search = search;
     if (isPractitioner && region !== "all") params.region = region;
+    if (!isPractitioner && province) params.province = province;
 
     const request = isPractitioner
       ? portalApi.getAccreditedPractitioners(params)
@@ -104,7 +118,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
     return () => {
       cancelled = true;
     };
-  }, [isPractitioner, page, region, search]);
+  }, [isPractitioner, page, province, region, search]);
 
   const title = isPractitioner ? "Accredited Media Practitioners" : "Registered Media Houses";
   const blurb = isPractitioner
@@ -158,9 +172,10 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
     let currentPage = 1;
     let totalPages = 1;
     do {
-      const params: { page: number; per_page: number; search?: string; region?: "local" | "foreign" } = { page: currentPage, per_page: isPractitioner ? 50 : 100 };
+      const params: { page: number; per_page: number; search?: string; region?: "local" | "foreign"; province?: string } = { page: currentPage, per_page: isPractitioner ? 50 : 100 };
       if (applySearch && search) params.search = search;
       if (isPractitioner && region !== "all") params.region = region;
+      if (!isPractitioner && province) params.province = province;
       const res: any = isPractitioner
         ? await portalApi.getAccreditedPractitioners(params)
         : await portalApi.getRegisteredMediaHouses(params);
@@ -208,7 +223,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
           title,
           subtitle: `${rows.length} ${rows.length === 1 ? "record" : "records"}${
             search ? `  •  Filtered by "${search}"` : ""
-          }  •  Zimbabwe Media Commission`,
+          }${province && !isPractitioner ? `  •  Province: ${province}` : ""}  •  Zimbabwe Media Commission`,
           columns,
           rows,
           filename: isPractitioner ? "accredited-media-practitioners.pdf" : "registered-media-houses.pdf",
@@ -299,6 +314,28 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
           />
         </div>
 
+        {!isPractitioner && (
+          <div className="mt-4 flex flex-wrap items-center gap-3">
+            <label htmlFor="media-house-province-filter" className="text-sm font-semibold" style={{ color: "var(--neutral-700)" }}>
+              Filter by province
+            </label>
+            <select
+              id="media-house-province-filter"
+              value={province}
+              onChange={(event) => {
+                setProvince(event.target.value);
+                setPage(1);
+              }}
+              className="rounded-xl px-4 py-2.5 text-sm font-semibold"
+              style={{ border: "1px solid var(--neutral-200)", background: "#fff", color: "var(--primary-dark)" }}
+              data-testid="filter-mediahouses-province"
+            >
+              <option value="">All provinces</option>
+              {ZIMBABWE_PROVINCES.map((name) => <option key={name} value={name}>{name}</option>)}
+            </select>
+          </div>
+        )}
+
         {isPractitioner && (
           <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filter practitioners by region">
             <span className="mr-1 text-sm font-semibold" style={{ color: "var(--neutral-700)" }}>Region</span>
@@ -368,11 +405,11 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
         >
           <Inbox className="w-12 h-12 mx-auto mb-4" style={{ color: "var(--neutral-300)" }} />
           <h3 className="mb-2" style={{ color: "var(--neutral-700)" }}>
-            {search ? "No matches found" : "No records to display yet"}
+            {search || province ? "No matches found" : "No records to display yet"}
           </h3>
           <p className="text-sm m-0" style={{ color: "var(--neutral-500)" }}>
-            {search
-              ? "Try a different name."
+            {search || province
+              ? "Try a different search or province."
               : "This directory will be populated as records are approved on the ZMC portal."}
           </p>
         </div>
