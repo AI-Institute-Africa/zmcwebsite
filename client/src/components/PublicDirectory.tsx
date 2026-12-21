@@ -23,6 +23,9 @@ interface DirectoryRecord {
   website?: string | null;
   social_media?: string | null;
   province?: string;
+  country?: string;
+  nationality?: string;
+  region?: string;
   issued_at?: string | null;
   expires_at?: string | null;
 }
@@ -53,6 +56,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
   const [error, setError] = useState<string | null>(null);
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
+  const [region, setRegion] = useState<"all" | "local" | "foreign">("all");
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [total, setTotal] = useState(0);
@@ -72,8 +76,9 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
     setLoading(true);
     setError(null);
 
-    const params: { page: number; per_page: number; search?: string } = { page, per_page: PER_PAGE };
+    const params: { page: number; per_page: number; search?: string; region?: "local" | "foreign" } = { page, per_page: PER_PAGE };
     if (search) params.search = search;
+    if (isPractitioner && region !== "all") params.region = region;
 
     const request = isPractitioner
       ? portalApi.getAccreditedPractitioners(params)
@@ -99,25 +104,27 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
     return () => {
       cancelled = true;
     };
-  }, [isPractitioner, page, search]);
+  }, [isPractitioner, page, region, search]);
 
   const title = isPractitioner ? "Accredited Media Practitioners" : "Registered Media Houses";
   const blurb = isPractitioner
     ? "Journalists and media practitioners currently accredited by the Zimbabwe Media Commission."
     : "Mass media services currently registered with the Zimbabwe Media Commission.";
   const placeholder = isPractitioner
-    ? "Search by name, profession or job title"
+    ? "Search by name or category"
     : "Search by media house, registration number or province";
 
   const columns: PdfColumn[] = isPractitioner
     ? [
-        { header: "#", key: "index" },
         { header: "Name", key: "fullName" },
-        { header: "Profession", key: "profession" },
-        { header: "Job Title", key: "jobTitle" },
+        { header: "Category", key: "profession" },
+        { header: "Region", key: "region" },
+        { header: "Country", key: "country" },
+        { header: "Valid Until", key: "validUntil" },
       ]
     : [
         { header: "Media House", key: "mediaHouse" },
+        { header: "Registration Number", key: "registrationNumber" },
         { header: "Province", key: "province" },
         { header: "Website/Social Media", key: "website" },
         { header: "Expires On", key: "expiresOn" },
@@ -129,16 +136,18 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
     return firstAndSurname || record.full_name?.trim() || "Unnamed practitioner";
   };
 
-  const toRow = (record: DirectoryRecord, index: number): Record<string, string> =>
+  const toRow = (record: DirectoryRecord): Record<string, string> =>
     isPractitioner
       ? {
-          index: String(index),
           fullName: displayName(record),
           profession: (record.profession ?? record.category)?.trim() || "—",
-          jobTitle: record.job_title?.trim() || "—",
+          region: record.region?.trim() || "—",
+          country: (record.country ?? record.nationality)?.trim() || "—",
+          validUntil: formatDate(record.expires_at),
         }
       : {
           mediaHouse: displayName(record),
+          registrationNumber: record.registration_no?.trim() || "—",
           province: record.province?.trim() || "—",
           website: record.website?.trim() || record.social_media?.trim() || "—",
           expiresOn: formatDate(record.expires_at),
@@ -149,8 +158,9 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
     let currentPage = 1;
     let totalPages = 1;
     do {
-      const params: { page: number; per_page: number; search?: string } = { page: currentPage, per_page: isPractitioner ? 50 : 100 };
+      const params: { page: number; per_page: number; search?: string; region?: "local" | "foreign" } = { page: currentPage, per_page: isPractitioner ? 50 : 100 };
       if (applySearch && search) params.search = search;
+      if (isPractitioner && region !== "all") params.region = region;
       const res: any = isPractitioner
         ? await portalApi.getAccreditedPractitioners(params)
         : await portalApi.getRegisteredMediaHouses(params);
@@ -172,7 +182,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
         setExportError("There are no records to export.");
         return;
       }
-      const rows = all.map((record, index) => toRow(record, index + 1));
+      const rows = all.map((record) => toRow(record));
       if (mode === "csv") {
         const escapeCsv = (value: string) => {
           const safeValue = /^[=+@\-\t\r]/.test(value) ? `'${value}` : value;
@@ -188,7 +198,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
         const url = URL.createObjectURL(blob);
         const link = document.createElement("a");
         link.href = url;
-        link.download = "registered-media-houses.csv";
+        link.download = isPractitioner ? "accredited-media-practitioners.csv" : "registered-media-houses.csv";
         document.body.appendChild(link);
         link.click();
         link.remove();
@@ -205,7 +215,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
         });
       }
     } catch (err: any) {
-      setExportError(err?.message || "We could not generate the PDF. Please try again.");
+      setExportError(err?.message || "We could not generate the download. Please try again.");
     } finally {
       setExporting(null);
     }
@@ -250,19 +260,17 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
                 {total} {total === 1 ? "record" : "records"}
               </span>
             )}
-            {!isPractitioner && (
-              <button
-                type="button"
-                onClick={() => runExport("csv")}
-                disabled={!!exporting || loading}
-                className="py-2.5 px-4 rounded-xl font-semibold cursor-pointer flex items-center gap-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
-                style={csvButtonStyle}
-                data-testid="button-export-csv-mediahouses"
-              >
-                {exporting === "csv" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
-                Download CSV (Excel-compatible)
-              </button>
-            )}
+            <button
+              type="button"
+              onClick={() => runExport("csv")}
+              disabled={!!exporting || loading}
+              className="py-2.5 px-4 rounded-xl font-semibold cursor-pointer flex items-center gap-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
+              style={csvButtonStyle}
+              data-testid={`button-export-csv-${variant}`}
+            >
+              {exporting === "csv" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
+              Download CSV (Excel-compatible)
+            </button>
             <button
               type="button"
               onClick={() => runExport("pdf")}
@@ -290,6 +298,34 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
             data-testid={`input-directory-search-${variant}`}
           />
         </div>
+
+        {isPractitioner && (
+          <div className="mt-4 flex flex-wrap items-center gap-2" role="group" aria-label="Filter practitioners by region">
+            <span className="mr-1 text-sm font-semibold" style={{ color: "var(--neutral-700)" }}>Region</span>
+            {([
+              ["all", "All regions"],
+              ["local", "Local"],
+              ["foreign", "Foreign"],
+            ] as const).map(([value, label]) => (
+              <button
+                key={value}
+                type="button"
+                aria-pressed={region === value}
+                onClick={() => {
+                  setRegion(value);
+                  setPage(1);
+                }}
+                className="rounded-full px-4 py-2 text-sm font-semibold transition-colors"
+                style={region === value
+                  ? { background: "var(--primary)", color: "#fff", border: "1px solid var(--primary)" }
+                  : { background: "#fff", color: "var(--primary-dark)", border: "1px solid var(--neutral-200)" }}
+                data-testid={`filter-practitioner-region-${value}`}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        )}
 
         {exportError && (
           <div
@@ -366,7 +402,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
             </thead>
             <tbody>
               {records.map((record, index) => {
-                const row = toRow(record, (page - 1) * PER_PAGE + index + 1);
+                const row = toRow(record);
                 return (
                   <tr
                     key={`${record.registration_no ?? index}-${index}`}

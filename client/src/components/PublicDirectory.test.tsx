@@ -81,6 +81,7 @@ describe("PublicDirectory", () => {
       data: [
         {
           organisation_name: "ZMC News",
+          registration_no: "ZMC-MH-001",
           province: "Harare",
           website: "zmcnews.co.zw",
           issued_at: "2024-02-03",
@@ -100,18 +101,18 @@ describe("PublicDirectory", () => {
     const table = await screen.findByTestId("directory-table-mediahouses");
     expect(Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent)).toEqual([
       "Media House",
+      "Registration Number",
       "Province",
       "Website/Social Media",
       "Expires On",
     ]);
     expect(screen.getByTestId("directory-row-0")).toHaveTextContent("03 Feb 2027");
+    expect(screen.getByTestId("directory-row-0")).toHaveTextContent("ZMC-MH-001");
     expect(screen.getByRole("link", { name: "zmcnews.co.zw" })).toHaveAttribute(
       "href",
       "https://zmcnews.co.zw/",
     );
     expect(screen.getByRole("link", { name: "https://instagram.com/byomedia" })).toBeInTheDocument();
-    expect(screen.queryByText("Registration Number")).not.toBeInTheDocument();
-
     const user = userEvent.setup();
     await user.click(screen.getByTestId("button-export-pdf-mediahouses"));
     await waitFor(() => expect(exportPdf).toHaveBeenCalledTimes(1));
@@ -119,6 +120,7 @@ describe("PublicDirectory", () => {
       expect.objectContaining({
         columns: [
           { header: "Media House", key: "mediaHouse" },
+          { header: "Registration Number", key: "registrationNumber" },
           { header: "Province", key: "province" },
           { header: "Website/Social Media", key: "website" },
           { header: "Expires On", key: "expiresOn" },
@@ -127,13 +129,15 @@ describe("PublicDirectory", () => {
     );
   });
 
-  it("renders practitioner rows with only name, profession and job title", async () => {
+  it("renders practitioner rows with the requested public fields", async () => {
     getPractitioners.mockResolvedValue({
       data: [
         {
           full_name: "Tendai Moyo",
-          profession: "Journalist",
-          job_title: "Senior Reporter",
+          category: "Journalist",
+          region: "Local",
+          country: "Zimbabwean",
+          expires_at: "2027-06-30",
         },
       ],
       meta: { last_page: 1, total: 1 },
@@ -141,12 +145,18 @@ describe("PublicDirectory", () => {
 
     renderWithProviders(<PublicDirectory variant="practitioners" />);
 
-    expect(await screen.findByTestId("directory-table-practitioners")).toBeInTheDocument();
+    const table = await screen.findByTestId("directory-table-practitioners");
+    expect(Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent)).toEqual([
+      "Name", "Category", "Region", "Country", "Valid Until",
+    ]);
     expect(screen.getByTestId("directory-row-0")).toHaveTextContent("Tendai Moyo");
     expect(screen.getByTestId("directory-row-0")).toHaveTextContent("Journalist");
-    expect(screen.getByTestId("directory-row-0")).toHaveTextContent("Senior Reporter");
+    expect(screen.getByTestId("directory-row-0")).toHaveTextContent("Local");
+    expect(screen.getByTestId("directory-row-0")).toHaveTextContent("Zimbabwean");
+    expect(screen.getByTestId("directory-row-0")).toHaveTextContent("30 Jun 2027");
+    expect(screen.getByTestId("button-export-csv-practitioners")).toBeInTheDocument();
     expect(screen.queryByText("Accreditation Number")).not.toBeInTheDocument();
-    expect(screen.queryByText("Status")).not.toBeInTheDocument();
+    expect(screen.queryByText("Job Title")).not.toBeInTheDocument();
     expect(screen.getByText("1 record")).toBeInTheDocument();
   });
 

@@ -18,19 +18,31 @@ class PublicApiTest extends TestCase
         $this->assertEquals((float) config('fees.media_house.application_fee'), $res->json('data.media_house.application_fee'));
     }
 
-    public function test_directory_exposes_only_name_profession_and_job_title(): void
+    public function test_directory_exposes_only_the_requested_public_practitioner_fields(): void
     {
         $holder = $this->makeUser();
-        $this->makeRecord($holder, ['first_name' => 'Tendai', 'surname' => 'Moyo', 'accreditation_number' => 'ACC20260001', 'organisation' => 'Secret Employer Ltd']);
+        $this->makeRecord($holder, [
+            'first_name' => 'Tendai',
+            'surname' => 'Moyo',
+            'accreditation_number' => 'ACC20260001',
+            'category' => 'Journalist',
+            'nationality' => 'Zimbabwean',
+            'expires_at' => '2027-06-30',
+            'designation' => 'Senior Reporter',
+            'organisation' => 'Secret Employer Ltd',
+        ]);
 
         $res = $this->getJson('/api/v1/accredited-practitioners?search=Moyo')->assertOk();
         $row = $res->json('data.0');
 
-        $this->assertEqualsCanonicalizing(['full_name', 'profession', 'job_title'], array_keys($row));
-        $this->assertSame('Journalist', $row['profession']);
-        $this->assertSame('Senior Reporter', $row['job_title']);
+        $this->assertEqualsCanonicalizing(['full_name', 'category', 'region', 'country', 'expires_at'], array_keys($row));
+        $this->assertSame('Journalist', $row['category']);
+        $this->assertSame('Local', $row['region']);
+        $this->assertSame('Zimbabwean', $row['country']);
+        $this->assertSame('2027-06-30', $row['expires_at']);
         $this->assertStringNotContainsString('Secret Employer', $res->getContent());
         $this->assertStringNotContainsString('ACC20260001', $res->getContent());
+        $this->assertStringNotContainsString('Senior Reporter', $res->getContent());
     }
 
     public function test_directory_search_no_longer_matches_accreditation_number_or_employer(): void

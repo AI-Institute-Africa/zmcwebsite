@@ -370,12 +370,14 @@ class WebsiteApiController extends Controller
      */
     public function accreditedPractitioners(Request $request)
     {
-        // Public directory: Name, Profession and Job Title only (no contact, employer or identifier data).
+        // Public directory exposes only the fields displayed on the public practitioner page.
         $perPage = max(1, min((int) $request->input('per_page', 20), 50));
         $search  = trim((string) $request->input('search', ''));
         $category = $request->input('category');
+        $region = $request->validate(['region' => ['nullable', 'in:local,foreign']])['region'] ?? null;
 
-        $query = AccreditationRecord::where('status', 'active')
+        $query = AccreditationRecord::with('application:id,application_type,journalist_scope,accreditation_category_code')
+            ->where('status', 'active')
             ->orderBy('surname')
             ->orderBy('first_name');
 
@@ -393,15 +395,51 @@ class WebsiteApiController extends Controller
             $query->where('category', $category);
         }
 
+        if ($region) {
+            $categoryCodes = $region === 'foreign' ? ['JT'] : ['JE', 'JF', 'JO', 'JS', 'JM', 'JP', 'JD'];
+            $query->where(function ($q) use ($region, $categoryCodes) {
+                $q->whereRaw('LOWER(category) = ?', [$region])
+                    ->orWhereRaw($region === 'local'
+                        ? "LOWER(nationality) LIKE '%zimbabwe%'"
+                        : "(nationality IS NOT NULL AND nationality <> '' AND LOWER(nationality) NOT LIKE '%zimbabwe%')")
+                    ->orWhereHas('application', fn ($application) => $application->where(function ($scope) use ($region, $categoryCodes) {
+                        $scope->whereRaw('LOWER(journalist_scope) = ?', [$region])
+                            ->orWhereIn('accreditation_category_code', $categoryCodes);
+                    }));
+            });
+        }
+
         $records = $query->paginate($perPage);
 
         return $this->corsJson([
             'status' => 'success',
-            'data'   => $records->map(fn ($r) => [
-                'full_name'  => $r->full_name,
-                'profession' => $r->category,
-                'job_title'  => $r->designation,
-            ])->values(),
+            'data'   => $records->map(function ($record) {
+                $application = $record->application;
+                $category = trim((string) $record->category);
+                $categoryCode = $application?->accreditation_category_code;
+                $region = strtolower((string) ($application?->journalist_scope ?? ''));
+                if (!in_array($region, ['local', 'foreign'], true)) {
+                    $nationality = strtolower(trim((string) $record->nationality));
+                    $region = in_array(strtolower($category), ['local', 'foreign'], true)
+                        ? strtolower($category)
+                        : (strtoupper((string) $categoryCode) === 'JT'
+                            ? 'foreign'
+                            : (in_array(strtoupper((string) $categoryCode), ['JE', 'JF', 'JO', 'JS', 'JM', 'JP', 'JD'], true)
+                                ? 'local'
+                                : ($nationality !== '' ? (str_contains($nationality, 'zimbabwe') ? 'local' : 'foreign') : '')));
+                }
+                if (in_array(strtolower($category), ['local', 'foreign'], true)) {
+                    $category = $application?->categoryLabel() ?: 'Media Practitioner';
+                }
+
+                return [
+                    'full_name'  => $record->full_name,
+                    'category'   => $category ?: '—',
+                    'region'     => $region ? ucfirst($region) : '—',
+                    'country'    => $record->nationality,
+                    'expires_at' => $record->expires_at?->toDateString(),
+                ];
+            })->values(),
             'meta' => [
                 'current_page'  => $records->currentPage(),
                 'last_page'     => $records->lastPage(),

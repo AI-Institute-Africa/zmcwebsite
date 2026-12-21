@@ -112,7 +112,7 @@ export const portalApi = {
   },
 
   // Public Directories
-  getAccreditedPractitioners: async (params: { page?: number; per_page?: number; search?: string; category?: string; medium?: string; year?: number } = {}) => {
+  getAccreditedPractitioners: async (params: { page?: number; per_page?: number; search?: string; category?: string; region?: "local" | "foreign"; medium?: string; year?: number } = {}) => {
     const query = new URLSearchParams(params as any).toString();
     const res = await fetch(`${BASE_URL}/accredited-practitioners?${query}`);
     return handleResponse(res);
