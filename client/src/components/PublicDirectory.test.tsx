@@ -103,7 +103,7 @@ describe("PublicDirectory", () => {
       "Media House",
       "Registration Number",
       "Province",
-      "Website/Social Media",
+      "Website",
       "Expires On",
     ]);
     expect(screen.getByTestId("directory-row-0")).toHaveTextContent("03 Feb 2027");
@@ -112,7 +112,6 @@ describe("PublicDirectory", () => {
       "href",
       "https://zmcnews.co.zw/",
     );
-    expect(screen.getByRole("link", { name: "https://instagram.com/byomedia" })).toBeInTheDocument();
     const user = userEvent.setup();
     await user.click(screen.getByTestId("button-export-pdf-mediahouses"));
     await waitFor(() => expect(exportPdf).toHaveBeenCalledTimes(1));
@@ -122,7 +121,7 @@ describe("PublicDirectory", () => {
           { header: "Media House", key: "mediaHouse" },
           { header: "Registration Number", key: "registrationNumber" },
           { header: "Province", key: "province" },
-          { header: "Website/Social Media", key: "website" },
+          { header: "Website", key: "website" },
           { header: "Expires On", key: "expiresOn" },
         ],
       }),

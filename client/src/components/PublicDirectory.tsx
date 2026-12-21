@@ -126,7 +126,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
         { header: "Media House", key: "mediaHouse" },
         { header: "Registration Number", key: "registrationNumber" },
         { header: "Province", key: "province" },
-        { header: "Website/Social Media", key: "website" },
+        { header: "Website", key: "website" },
         { header: "Expires On", key: "expiresOn" },
       ];
 
@@ -149,7 +149,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
           mediaHouse: displayName(record),
           registrationNumber: record.registration_no?.trim() || "—",
           province: record.province?.trim() || "—",
-          website: record.website?.trim() || record.social_media?.trim() || "—",
+          website: record.website?.trim() || "—",
           expiresOn: formatDate(record.expires_at),
         };
 

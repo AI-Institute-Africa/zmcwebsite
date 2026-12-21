@@ -378,6 +378,9 @@ class WebsiteApiController extends Controller
 
         $query = AccreditationRecord::with('application:id,application_type,journalist_scope,accreditation_category_code')
             ->where('status', 'active')
+            ->where(function ($query) {
+                $query->whereNull('expires_at')->orWhereDate('expires_at', '>=', now()->toDateString());
+            })
             ->orderBy('surname')
             ->orderBy('first_name');
 
@@ -475,6 +478,9 @@ class WebsiteApiController extends Controller
         $town     = $request->input('town');
 
         $query = RegistrationRecord::where('status', 'active')
+            ->where(function ($query) {
+                $query->whereNull('expires_at')->orWhereDate('expires_at', '>=', now()->toDateString());
+            })
             ->orderBy('organisation_name')
             ->orderBy('entity_name');
 
