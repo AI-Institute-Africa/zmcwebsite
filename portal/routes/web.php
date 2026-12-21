@@ -1286,6 +1286,7 @@ Route::prefix('portal/accreditation')
             // Menu pages
             Route::get('/queue', [ProductionController::class, 'queue'])->name('queue');
             Route::get('/cards', [ProductionController::class, 'cards'])->name('cards');
+            Route::post('/cards/print-all', [ProductionController::class, 'printAllCards'])->name('cards.print_all');
             Route::get('/certificates', [ProductionController::class, 'certificates'])->name('certificates');
             Route::get('/printing', [ProductionController::class, 'printing'])->name('printing');
             Route::get('/issuance', [ProductionController::class, 'issuance'])->name('issuance');

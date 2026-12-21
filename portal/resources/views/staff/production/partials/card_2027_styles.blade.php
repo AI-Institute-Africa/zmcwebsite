@@ -1,0 +1,74 @@
+<style>
+    *{box-sizing:border-box;margin:0;padding:0}
+    @page{size:85.6mm 53.98mm;margin:0}
+    html,body{width:100%;background:#fff;font-family:Georgia,"Times New Roman",serif;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+    .print-container{width:85.6mm}
+    .card-page{position:relative;width:85.6mm;height:53.98mm;min-width:85.6mm;min-height:53.98mm;overflow:hidden;page-break-after:always;break-after:page;page-break-inside:avoid;break-inside:avoid;background:#fff}
+    .card-page:last-child{page-break-after:avoid;break-after:auto}
+    .card-front{background:center center/100% 100% no-repeat;box-shadow:inset 0 0 0 .25mm #c9a86c,inset 0 0 0 .65mm rgba(255,255,255,.92),inset 0 0 0 .9mm #c9a86c}
+    .front-photo{position:absolute;left:5%;top:44.5%;width:21.5%;height:34%;background:#fff;border:.55mm solid #c9a86c;border-radius:1mm;overflow:hidden;z-index:3;box-shadow:0 .45mm 0 -.15mm #f4d37a,0 1mm 2mm rgba(0,0,0,.12)}
+    .front-photo img{display:block;width:100%;height:100%;object-fit:cover;background:#fff}
+    .print-instructions{margin:0 auto 12px;max-width:85.6mm;color:#fff;font:14px/1.45 Arial,sans-serif;text-align:center}
+    .photo-placeholder{height:100%;display:flex;align-items:center;justify-content:center;font-size:2.2mm;color:#777;font-weight:700;text-align:center}
+    .front-details{position:absolute;left:29%;bottom:20.5%;width:66%;color:#101010;z-index:3;font-family:Georgia,"Times New Roman",serif;font-size:2.5mm;line-height:1.12;font-weight:900;background:rgba(255,255,255,.94);border:0.18mm solid rgba(17,17,17,.12);border-radius:1mm;padding:1.1mm 1.35mm;box-shadow:0 .45mm 1.2mm rgba(0,0,0,.12)}
+    .front-row{display:flex;align-items:baseline;white-space:nowrap;margin-bottom:.7mm}
+    .front-label{min-width:14mm;font-weight:1000}
+    .front-value{font-weight:1000;max-width:43mm;overflow:hidden;text-overflow:ellipsis}
+    .front-row.name{padding-bottom:.25mm}
+    .front-valid{margin-top:.3mm;font-size:2.35mm;font-weight:1000;white-space:nowrap}
+    .front-valid strong{font-weight:1000}
+    /* Keep the accreditation number clear of the LOCAL/FOREIGN MEDIA badge. */
+    .front-serial{position:absolute;left:42%;right:auto;bottom:4.7%;color:#111;font-size:2.45mm;font-weight:1000;letter-spacing:.12mm;z-index:4;text-shadow:none;white-space:nowrap}
+
+    .card-back{background:url('{{ asset("card_back_2027.jpg") }}') center center/100% 100% no-repeat;border:0.35mm solid #12335b;padding:0;box-shadow:inset 0 0 0 .25mm #c9a86c,inset 0 0 0 .65mm rgba(255,255,255,.92),inset 0 0 0 .9mm #c9a86c}
+    /* Cover the artwork's decorative QR with the real per-card QR. */
+    .back-qr{position:absolute;left:70.8%;top:34.8%;width:17%;height:27%;background:#fff;border:.35mm solid #c9a227;border-radius:.8mm;box-sizing:border-box;padding:.6mm;z-index:6;display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .back-qr img{display:block;width:100%;height:100%}
+    .back-top{position:relative;height:15mm;background:#000;color:#fff;display:flex;align-items:center;justify-content:space-between;padding:2.4mm 5mm 2.1mm 5mm;border-bottom:1mm solid #e0b500}
+    .back-top.is-foreign{border-bottom-color:#1f6f43}
+    .back-type{position:absolute;left:5mm;bottom:1.4mm;color:#fff;background:#12335b;border:0.25mm solid #e0b500;border-radius:1.2mm;padding:.6mm 2.2mm;font-size:2.15mm;line-height:1;font-weight:900;text-transform:uppercase;letter-spacing:.25mm}
+    .back-brand{font-size:4.2mm;line-height:1.08;font-weight:900;letter-spacing:.2mm;white-space:nowrap}.back-brand span{color:#f1c40f;font-size:inherit;line-height:inherit;font-weight:inherit;letter-spacing:inherit}
+    .back-tagline{max-width:43mm;text-align:right;color:#f4cd44;font-size:2.35mm;line-height:1.12;font-weight:800}
+    .back-body{position:relative;height:38.6mm;padding:3.6mm 5mm;color:#16345b}
+    .back-copy{width:53mm;height:auto;overflow:visible}.back-copy p{font-size:2.4mm;line-height:1.2;margin-bottom:.65mm}.back-legal{position:absolute;left:5mm;bottom:5mm;width:53mm;color:#16345b}.back-legal .concern{font-size:2.55mm;font-weight:900;margin-bottom:.8mm}.back-legal p{font-size:1.85mm;line-height:1.22;margin:0}
+    .qr-box{position:absolute;right:4.4mm;top:4mm;width:22mm;height:22mm;background:#fff;border:.5mm solid #d6a900;border-radius:2.5mm;padding:1.1mm;display:flex;align-items:center;justify-content:center;overflow:hidden}.qr-box>div{width:100%;height:100%;display:flex;align-items:center;justify-content:center;overflow:hidden}.qr-box canvas,.qr-box img{display:block;width:100% !important;height:100% !important;max-width:100%;max-height:100%;object-fit:contain}.qr-label{position:absolute;right:4.7mm;top:27mm;width:21.5mm;text-align:center;font-size:2mm;line-height:1;color:#16345b;font-weight:900}
+    .back-url{position:absolute;left:5mm;right:5mm;bottom:1.7mm;text-align:center;font-size:2.4mm;font-weight:900;color:#16345b}
+    @media screen{body{display:flex;justify-content:center;padding:20px;background:#2c3e50}.print-container{box-shadow:0 4px 18px rgba(0,0,0,.3)}}
+    @media print{
+      html,body{width:85.6mm;height:auto;margin:0;padding:0;background:#fff;overflow:visible}
+      .print-container{width:85.6mm;margin:0;padding:0}
+      .card-page{box-shadow:none}
+      .print-instructions{display:none}
+    }
+    /* ---- Front face polish ---- */
+    .front-details{font-family:'Montserrat','Segoe UI',Arial,sans-serif;background:rgba(255,255,255,.86);border:.18mm solid rgba(201,168,108,.85);padding:1mm 1.3mm;box-shadow:0 .35mm 1mm rgba(15,23,42,.10)}
+    .front-row{margin-bottom:.45mm;font-size:2.1mm;font-weight:900;color:#0f172a}
+    .front-label{font-size:2.1mm;text-transform:uppercase;letter-spacing:.02mm;color:#14532d;font-weight:900;min-width:13mm}
+    .front-category-label{text-transform:none}
+    .front-value{font-size:2.1mm;font-weight:900;color:#0f172a}
+    .front-row.name{padding-bottom:.2mm;margin-bottom:.6mm}
+    .front-row.name .front-label{font-size:2.1mm;font-weight:900;line-height:1.12}
+    .front-row.name .front-value{font-size:2.1mm;font-weight:900;line-height:1.12}
+    .front-valid{font-size:2.1mm;font-weight:900;color:#111;white-space:nowrap;line-height:1.12}
+    .front-valid-label{display:inline-block;font-size:80%;color:#14532d}
+    .front-valid-label:first-child{width:13mm;min-width:13mm}
+    .front-valid-label:not(:first-child){margin-left:1mm}
+    .front-valid-range{color:#111}
+    .front-serial{left:42%;bottom:6.2%;width:51%;height:7%;display:flex;align-items:center;justify-content:center;font-size:2.1mm}
+    /* Keep the same typeface and size across all card details. */
+    .front-details,
+    .front-details .front-row,
+    .front-details .front-label,
+    .front-details .front-value,
+    .front-details .front-valid,
+    .front-details .front-valid-label,
+    .front-details .front-valid-range,
+    .front-details .front-category-label{font-family:'Montserrat','Segoe UI',Arial,sans-serif!important;font-size:2.1mm!important;line-height:1.12!important}
+    .front-details{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;bottom:26%!important}
+    /* Card printers (e.g. Entrust) can feed the back side upside down: this turns the back artwork 180 degrees. */
+    body.rotate-back .card-back{transform:rotate(180deg)}
+    .print-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;margin:0 auto 14px;max-width:150mm;color:#fff;font:14px/1.4 Arial,sans-serif}
+    .print-toolbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+    .print-toolbar button{font:inherit;padding:6px 14px;border:0;border-radius:4px;background:#e0b500;color:#111;font-weight:700;cursor:pointer}
+    @media print{.print-toolbar{display:none!important}}
+  </style>

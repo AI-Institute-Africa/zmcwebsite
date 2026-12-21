@@ -23,6 +23,9 @@ use Illuminate\Support\Facades\Storage;
 
 class ProductionController extends Controller
 {
+    /** Most cards sent to the printer in one "Print all approved" job. */
+    public const BULK_CARD_PRINT_LIMIT = 100;
+
     /**
      * Build a production query with region scoping (collection_region).
      */
@@ -134,6 +137,8 @@ class ProductionController extends Controller
             'pageNote' => 'Generate / print accreditation cards (AP3/AP5).',
             'applications' => $applications,
             'mode' => 'cards',
+            'approvedCardCount' => $this->approvedCardsQuery()->count(),
+            'approvedCardLimit' => self::BULK_CARD_PRINT_LIMIT,
         ]);
     }
 
@@ -606,7 +611,25 @@ class ProductionController extends Controller
         }
         $application->load(['applicant', 'documents', 'accreditationRecord']);
 
-        $payload = $data['card_payload'];
+        $payload = $this->duplexCardPayload($application, $data['card_payload']);
+
+        $template = $data['template'] ?? 'default';
+        $template_data = $this->getCardTemplateData($template);
+        $isForeign = strtoupper((string) ($payload['scope'] ?? 'LOCAL')) === 'FOREIGN';
+        // Both scopes now use the supplied 2027 front artwork; the template selects the correct artwork.
+        $view = 'staff.production.card_print_2027_duplex';
+
+        return view($view, compact('application', 'payload', 'template', 'template_data', 'isForeign'));
+    }
+
+    /**
+     * Build the final payload printed on the 2027 duplex card from the
+     * officer's saved edits. Validity, accreditation number, holder ID and QR
+     * always come from the system so stale edits cannot change them.
+     * Expects $application to have applicant, documents and accreditationRecord loaded.
+     */
+    private function duplexCardPayload(Application $application, array $payload): array
+    {
         $cardIssueDate = now();
         $payload['valid_from'] = $cardIssueDate->format('Y-m-d');
         $payload['valid_to'] = $cardIssueDate->copy()->endOfYear()->format('Y-m-d');
@@ -634,13 +657,75 @@ class ProductionController extends Controller
             $payload['photo_url'] = $passportPhoto->url;
         }
 
-        $template = $data['template'] ?? 'default';
-        $template_data = $this->getCardTemplateData($template);
-        $isForeign = strtoupper((string) ($payload['scope'] ?? 'LOCAL')) === 'FOREIGN';
-        // Both scopes now use the supplied 2027 front artwork; the template selects the correct artwork.
-        $view = 'staff.production.card_print_2027_duplex';
+        return $payload;
+    }
 
-        return view($view, compact('application', 'payload', 'template', 'template_data', 'isForeign'));
+    /**
+     * Accreditation cards that are "Approved for Production" and have not been
+     * printed yet. Printing them moves them to "Card Generated", so they drop
+     * out of this set and a repeat click never reprints the same cards. Same
+     * region and lock scoping as the Card Production list.
+     */
+    private function approvedCardsQuery()
+    {
+        return $this->baseQuery([Application::PRODUCTION_APPROVED])
+            ->where('application_type', 'accreditation');
+    }
+
+    /**
+     * Print every approved card in one job (front then back for each card, so
+     * a duplex / card printer prints them back to back). Approved cards that
+     * are still "Approved for Production" move to "Card Generated", exactly as
+     * when a single card is printed, so they reach the Printing queue.
+     */
+    public function printAllCards(Request $request)
+    {
+        $apps = $this->approvedCardsQuery()
+            ->reorder()->orderBy('id')
+            ->with(['applicant', 'documents', 'accreditationRecord'])
+            ->limit(self::BULK_CARD_PRINT_LIMIT)
+            ->get();
+
+        if ($apps->isEmpty()) {
+            return redirect()->route('staff.production.cards')
+                ->with('error', 'There are no approved cards waiting to be printed.');
+        }
+
+        $cards = [];
+        foreach ($apps as $application) {
+            $from = $application->status;
+            if (!$application->accreditationRecord) {
+                $this->ensureRecordCreated($application);
+            }
+            ApplicationWorkflow::transition($application, Application::CARD_GENERATED, 'production_generate_card');
+            $application->refresh();
+            $this->audit('production_generate_card', $application, $from, $application->status, ['bulk' => true]);
+            $application->load(['applicant', 'documents', 'accreditationRecord']);
+
+            $fd = (array) ($application->form_data ?? []);
+            $name = trim(($fd['first_name'] ?? '') . ' ' . ($fd['surname'] ?? ''));
+            $edits = (array) ($fd['card_edits'] ?? []);
+            $payload = $this->duplexCardPayload($application, array_merge([
+                'name' => $name !== '' ? $name : ($application->applicant?->name ?? '—'),
+                'scope' => strtoupper((string) ($application->journalist_scope ?: 'local')),
+                'organisation' => $fd['employer_name'] ?? 'Freelance',
+                'designation' => $fd['designation'] ?? 'Media Practitioner',
+                'category' => $application->accreditation_category_code ?? $fd['accreditation_category_code'] ?? 'JE',
+            ], $edits));
+
+            $cards[] = ['application' => $application, 'payload' => $payload];
+        }
+
+        $this->audit('production_print_all_cards', $apps->first(), null, null, [
+            'count' => count($cards),
+            'application_ids' => $apps->pluck('id')->all(),
+        ]);
+
+        return view('staff.production.card_print_2027_bulk', [
+            'cards' => $cards,
+            // Approved cards still waiting for the next job (over the per-job limit).
+            'remaining' => $this->approvedCardsQuery()->count(),
+        ]);
     }
 
     private function getCardTemplateData(string $template): array

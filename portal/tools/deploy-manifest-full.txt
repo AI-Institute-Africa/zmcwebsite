@@ -441,6 +441,11 @@ resources/views/staff/pr/website_people.blade.php
 resources/views/staff/pr/website_settings.blade.php
 resources/views/staff/production/card_preview.blade.php
 resources/views/staff/production/card_print_2027_duplex.blade.php
+resources/views/staff/production/card_print_2027_bulk.blade.php
+resources/views/staff/production/partials/card_2027_pages.blade.php
+resources/views/staff/production/partials/card_2027_print_script.blade.php
+resources/views/staff/production/partials/card_2027_styles.blade.php
+resources/views/staff/production/partials/card_2027_toolbar.blade.php
 resources/views/staff/production/certificate_mass_media_dust_pink.blade.php
 resources/views/staff/production/certificate_preview.blade.php
 resources/views/staff/production/dashboard.blade.php

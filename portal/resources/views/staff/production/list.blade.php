@@ -97,6 +97,18 @@
         {{ $pageTitle ?? 'Items' }}
       </h2>
 
+      @if(($mode ?? '') === 'cards')
+        @php $approvedCardCount = (int) ($approvedCardCount ?? 0); $approvedCardLimit = (int) ($approvedCardLimit ?? 100); @endphp
+        <form method="POST" action="{{ route('staff.production.cards.print_all') }}" target="_blank" class="d-flex align-items-center gap-2"
+              onsubmit="return confirm('Print {{ min($approvedCardCount, $approvedCardLimit) }} approved card(s) now? They will move to Card Generated.');">
+          @csrf
+          <button type="submit" class="btn btn-sm btn-primary fw-bold" @if($approvedCardCount === 0) disabled @endif
+                  data-bs-toggle="tooltip" title="Prints the front and back of every card that is Approved for Production in one job (up to {{ $approvedCardLimit }} at a time)">
+            <i class="ri-printer-line me-1"></i> Print all approved cards ({{ $approvedCardCount }})
+          </button>
+        </form>
+      @endif
+
       @if(($mode ?? '') === 'printing')
         <form id="batchForm" method="POST" action="{{ route('staff.production.batch.print') }}" class="d-flex align-items-center gap-2" onsubmit="const c=document.querySelectorAll('input[form=\\'batchForm\\']:checked:not(:disabled)').length;if(!c){alert('Select at least one item to print.');return false;}const b=this.querySelector('button[type=submit]');if(b){b.disabled=true;b.innerHTML='<i class=\\'ri-loader-4-line me-1\\'></i> Processing...';}">
           @csrf
