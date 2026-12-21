@@ -158,8 +158,7 @@
               </td>
               <td class="pe-3 text-end">
                 <a href="{{ route('staff.accounts.levies.receipt', $levy->id) }}" 
-                   class="btn btn-sm btn-primary" 
-                   target="_blank">
+                   class="btn btn-sm btn-primary">
                   <i class="ri-file-pdf-line me-1"></i> Receipt
                 </a>
                 @php

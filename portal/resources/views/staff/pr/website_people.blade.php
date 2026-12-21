@@ -88,7 +88,7 @@
                             <h2 class="h5 mb-0 fw-bold">{{ $pageTitle }}</h2>
                             <small class="text-muted">{{ $pagePeople->count() }} profiles · {{ $pageSections->count() }} sections</small>
                         </div>
-                        <a href="{{ route('api.v1.website-pages.show', $pageKey) }}" target="_blank" rel="noopener" class="small">View public API</a>
+                        <a href="{{ route('api.v1.website-pages.show', $pageKey) }}" rel="noopener" class="small">View public API</a>
                     </div>
 
                     {{-- Section headings --}}

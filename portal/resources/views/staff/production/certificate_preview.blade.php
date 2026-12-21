@@ -98,7 +98,6 @@
 
         <form method="POST"
               action="{{ route('staff.production.applications.certificate.print', $application) }}"
-              target="_blank"
               id="certForm">
           @csrf
           {{-- Fixed hidden fields --}}
@@ -177,7 +176,7 @@
             </button>
           </div>
           <div class="form-text mt-2 text-muted">
-            Opens a print-ready page in a new tab. Use browser print (Ctrl+P / Cmd+P).
+            Opens the print-ready page here. Use browser print (Ctrl+P / Cmd+P) if the print dialog does not appear.
           </div>
         </form>
       </div>

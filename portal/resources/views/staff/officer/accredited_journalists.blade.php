@@ -42,8 +42,7 @@
             </li>
             <li>
               <a class="dropdown-item"
-                href="{{ route('staff.officer.records.export', ['type' => 'journalists']) }}?format=pdf&{{ http_build_query(request()->only(['search', 'category', 'sex', 'nationality', 'province', 'medium', 'organisation', 'year', 'collection_status', 'expiry_status', 'status_filter', 'scope'])) }}"
-                target="_blank">
+                href="{{ route('staff.officer.records.export', ['type' => 'journalists']) }}?format=pdf&{{ http_build_query(request()->only(['search', 'category', 'sex', 'nationality', 'province', 'medium', 'organisation', 'year', 'collection_status', 'expiry_status', 'status_filter', 'scope'])) }}">
                 <i class="ri-file-pdf-line me-2 text-danger"></i> PDF
               </a>
             </li>

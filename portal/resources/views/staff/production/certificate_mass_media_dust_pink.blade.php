@@ -361,10 +361,18 @@
         .certificate-qr #certQr img,
         .certificate-qr #certQr canvas { width: 100% !important; height: auto !important; aspect-ratio: 1; display: block; }
         .certificate-qr span { display: block; margin-top: .7mm; color: #1b3855; font: 800 2.2mm/1 Arial, sans-serif; white-space: nowrap; }
+        .print-page-toolbar { position: fixed; z-index: 1000; top: 12px; left: 50%; transform: translateX(-50%); display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 8px; background: #173d30; box-shadow: 0 4px 16px rgba(0,0,0,.2); font: 700 14px Arial, sans-serif; white-space: nowrap; }
+        .print-page-toolbar a, .print-page-toolbar button { padding: 7px 12px; border: 1px solid #fff; border-radius: 5px; color: #fff; background: transparent; text-decoration: none; font: inherit; cursor: pointer; }
+        .print-page-toolbar button { color: #173d30; background: #fff; }
+        @media print { .print-page-toolbar { display: none !important; } }
         @media screen { .cert-page { box-shadow: 0 10px 30px rgba(0,0,0,.16); } }
     </style>
 </head>
 <body>
+<div class="print-page-toolbar" aria-label="Print controls">
+    <a href="{{ route('staff.production.printing') }}">Back to printing</a>
+    <button type="button" onclick="window.print()">Print</button>
+</div>
 <div class="cert-page">
 
     {{-- ── Zimbabwe flag full-page background watermark ────────────────── --}}

@@ -74,7 +74,7 @@
                   </div>
                 </div>
                 <div class="d-flex gap-2">
-                  <a class="btn btn-outline-primary btn-sm" target="_blank" href="{{ $doc->url }}">
+                  <a class="btn btn-outline-primary btn-sm" href="{{ $doc->url }}">
                     <i class="ri-eye-line"></i>
                   </a>
                 </div>

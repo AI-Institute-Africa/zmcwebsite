@@ -905,7 +905,7 @@
       let docRows = docs.length ? '' : `<tr><td colspan="3" class="text-muted text-center">—</td></tr>`;
       docs.forEach(doc => {
         const open = doc.url
-          ? `<a href="${doc.url}" target="_blank" class="btn btn-sm zmc-icon-btn btn-outline-primary" title="Open document">
+          ? `<a href="${doc.url}" class="btn btn-sm zmc-icon-btn btn-outline-primary" title="Open document">
                <i class="fa-solid fa-arrow-up-right-from-square"></i>
              </a>`
           : `<span class="text-muted">—</span>`;

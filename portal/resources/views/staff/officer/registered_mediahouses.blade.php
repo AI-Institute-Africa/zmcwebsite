@@ -38,7 +38,7 @@
             </a>
           </li>
           <li>
-            <a class="dropdown-item" href="{{ route('staff.officer.records.export', ['type' => 'mediahouses']) }}?format=pdf&{{ http_build_query(request()->only(['search','category','province','year','registration_status','collection_status','expiry_status','pub_medium','pub_status','form_type','status_filter'])) }}" target="_blank">
+            <a class="dropdown-item" href="{{ route('staff.officer.records.export', ['type' => 'mediahouses']) }}?format=pdf&{{ http_build_query(request()->only(['search','category','province','year','registration_status','collection_status','expiry_status','pub_medium','pub_status','form_type','status_filter'])) }}">
               <i class="ri-file-pdf-line me-2 text-danger"></i> PDF
             </a>
           </li>
@@ -672,7 +672,7 @@
                   </td>
                   <td>
                     @if($website && $website !== '—')
-                      <a href="{{ Str::startsWith($website, 'http') ? $website : 'https://' . $website }}" target="_blank"
+                      <a href="{{ Str::startsWith($website, 'http') ? $website : 'https://' . $website }}"
                         class="text-truncate d-inline-block" style="max-width:160px;" title="{{ $website }}">{{ $website }}</a>
                     @else
                       <span class="text-muted">—</span>
@@ -915,7 +915,7 @@
                   </td>
                   <td class="pub-website">
                     @if(($firstPub['website'] ?? '') && $firstPub['website'] !== '—')
-                      <a href="{{ Str::startsWith($firstPub['website'], 'http') ? $firstPub['website'] : 'https://' . $firstPub['website'] }}" target="_blank"
+                      <a href="{{ Str::startsWith($firstPub['website'], 'http') ? $firstPub['website'] : 'https://' . $firstPub['website'] }}"
                         title="{{ $firstPub['website'] }}" class="text-truncate d-inline-block" style="max-width:150px;">{{ $firstPub['website'] }}</a>
                     @else
                       <span class="text-muted">—</span>
@@ -1239,7 +1239,7 @@ function changePublication(selectElement) {
   const websiteCell = row.querySelector('.pub-website');
   if (website && website !== '—') {
     const url = website.startsWith('http') ? website : 'https://' + website;
-    websiteCell.innerHTML = `<a href="${url}" target="_blank" title="${website}" class="text-truncate d-inline-block" style="max-width:150px;">${website}</a>`;
+    websiteCell.innerHTML = `<a href="${url}" title="${website}" class="text-truncate d-inline-block" style="max-width:150px;">${website}</a>`;
   } else {
     websiteCell.innerHTML = '<span class="text-muted">—</span>';
   }

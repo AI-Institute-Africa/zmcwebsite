@@ -36,7 +36,7 @@
               <td class="text-end">
                 <a class="btn btn-sm zmc-icon-btn btn-outline-primary" href="{{ route('staff.accounts.applications.show', $app->id) }}" data-bs-toggle="tooltip" title="View application"><i class="ri-eye-line"></i></a>
                 @if($app->waiver_path)
-                  <a class="btn btn-sm zmc-icon-btn btn-outline-info" href="{{ route('staff.applications.file', ['application' => $app->id, 'kind' => 'waiver']) }}" target="_blank" rel="noopener" data-bs-toggle="tooltip" title="Download waiver letter"><i class="ri-download-2-line"></i></a>
+                  <a class="btn btn-sm zmc-icon-btn btn-outline-info" href="{{ route('staff.applications.file', ['application' => $app->id, 'kind' => 'waiver']) }}" rel="noopener" data-bs-toggle="tooltip" title="Download waiver letter"><i class="ri-download-2-line"></i></a>
                 @endif
                 <button type="button" class="btn btn-sm zmc-icon-btn btn-outline-dark" data-bs-toggle="modal" data-bs-target="#forwardWaiver{{ $app->id }}" data-bs-toggle="tooltip" title="Forward to Accreditation Officer"><i class="ri-share-forward-line"></i></button>
               </td>

@@ -132,7 +132,7 @@
                             </a>
                         </li>
                         <li>
-                            <a class="dropdown-item" href="{{ route('staff.pr.subscribers.export.pdf') }}" target="_blank">
+                            <a class="dropdown-item" href="{{ route('staff.pr.subscribers.export.pdf') }}">
                                 <i class="ri-file-pdf-line me-2"></i> Export as PDF
                             </a>
                         </li>

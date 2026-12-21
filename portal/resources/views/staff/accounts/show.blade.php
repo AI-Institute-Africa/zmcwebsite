@@ -25,7 +25,7 @@
   <div class="alert alert-success d-flex justify-content-between align-items-center">
     <div>{{ session('success') }}</div>
     @if(session('download_receipt_url'))
-      <a href="{{ session('download_receipt_url') }}" target="_blank" class="btn btn-sm btn-success border-white ms-3">
+      <a href="{{ session('download_receipt_url') }}" class="btn btn-sm btn-success border-white ms-3">
         <i class="ri-file-list-3-line me-1"></i> View Receipt
       </a>
     @endif
@@ -73,10 +73,10 @@
       <div class="card-body small">
         <div class="d-flex flex-wrap gap-2 mb-3">
           @if($hasProof)
-            <a class="btn btn-sm btn-outline-info" href="{{ route('staff.applications.file', ['application' => $application->id, 'kind' => 'proof']) }}" target="_blank" rel="noopener"><i class="ri-attachment-2 me-1"></i> Payment proof</a>
+            <a class="btn btn-sm btn-outline-info" href="{{ route('staff.applications.file', ['application' => $application->id, 'kind' => 'proof']) }}" rel="noopener"><i class="ri-attachment-2 me-1"></i> Payment proof</a>
           @endif
           @if($hasWaiver)
-            <a class="btn btn-sm btn-outline-info" href="{{ route('staff.applications.file', ['application' => $application->id, 'kind' => 'waiver']) }}" target="_blank" rel="noopener"><i class="ri-file-paper-2-line me-1"></i> Waiver letter</a>
+            <a class="btn btn-sm btn-outline-info" href="{{ route('staff.applications.file', ['application' => $application->id, 'kind' => 'waiver']) }}" rel="noopener"><i class="ri-file-paper-2-line me-1"></i> Waiver letter</a>
           @endif
           @if(!$hasProof && !$hasWaiver)
             <span class="text-muted">No payment proof or waiver attached.</span>
@@ -179,7 +179,7 @@
           <div class="list-group">
             @foreach($application->documents as $doc)
               <a class="list-group-item list-group-item-action d-flex justify-content-between align-items-center"
-                 href="{{ $doc->url }}" target="_blank" rel="noopener">
+                 href="{{ $doc->url }}" rel="noopener">
                 <div>
                   <div class="fw-semibold">{{ $doc->original_name ?? $doc->doc_type }}</div>
                   <div class="small text-muted">{{ strtoupper($doc->doc_type) }} • Uploaded {{ $doc->created_at?->format('Y-m-d H:i') }}</div>

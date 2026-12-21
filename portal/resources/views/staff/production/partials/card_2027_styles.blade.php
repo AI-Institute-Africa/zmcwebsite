@@ -69,6 +69,7 @@
     body.rotate-back .card-back{transform:rotate(180deg)}
     .print-toolbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:10px 18px;margin:0 auto 14px;max-width:150mm;color:#fff;font:14px/1.4 Arial,sans-serif}
     .print-toolbar label{display:flex;align-items:center;gap:6px;cursor:pointer}
+    .print-toolbar .print-back{font:inherit;padding:6px 14px;border:1px solid rgba(255,255,255,.7);border-radius:4px;color:#fff;text-decoration:none;font-weight:700}
     .print-toolbar button{font:inherit;padding:6px 14px;border:0;border-radius:4px;background:#e0b500;color:#111;font-weight:700;cursor:pointer}
     @media print{.print-toolbar{display:none!important}}
   </style>

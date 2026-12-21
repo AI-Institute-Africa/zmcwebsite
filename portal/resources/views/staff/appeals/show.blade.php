@@ -63,7 +63,7 @@
           @if($appeal->attachment_path)
             <div class="col-12">
               <div class="text-muted small mb-1">Uploaded Document</div>
-              <a href="{{ Storage::url($appeal->attachment_path) }}" target="_blank" class="btn btn-sm btn-outline-dark">
+              <a href="{{ Storage::url($appeal->attachment_path) }}" class="btn btn-sm btn-outline-dark">
                 <i class="ri-file-download-line me-1"></i> {{ $appeal->attachment_original_name ?? 'Download Attachment' }}
               </a>
             </div>
@@ -87,7 +87,7 @@
                 @if(!empty($comm->attachments))
                   <div class="mt-2 d-flex flex-wrap gap-2">
                     @foreach($comm->attachments as $attachment)
-                      <a href="{{ Storage::url($attachment['path'] ?? '') }}" target="_blank" class="btn btn-sm btn-outline-secondary">
+                      <a href="{{ Storage::url($attachment['path'] ?? '') }}" class="btn btn-sm btn-outline-secondary">
                         <i class="ri-attachment-line me-1"></i>{{ $attachment['name'] ?? 'Attachment' }}
                       </a>
                     @endforeach

@@ -44,7 +44,7 @@
               <td>{{ optional($doc->created_at)->format('Y-m-d H:i') }}</td>
               <td class="text-end">
                 @if(!empty($doc->file_path))
-                  <a class="btn btn-sm btn-outline-primary" target="_blank" href="{{ asset('storage/'.ltrim($doc->file_path,'/')) }}">
+                  <a class="btn btn-sm btn-outline-primary" href="{{ asset('storage/'.ltrim($doc->file_path,'/')) }}">
                     <i class="ri-eye-line me-1"></i>Preview
                   </a>
                 @else

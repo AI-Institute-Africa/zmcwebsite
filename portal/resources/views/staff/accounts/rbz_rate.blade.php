@@ -79,7 +79,7 @@
             <div><div class="fw-bold">ZWG conversion</div><div class="small text-muted">Used for new PayNow requests</div></div>
           </div>
           <p class="small text-muted mb-2">Existing transactions retain the exchange rate captured when the payment was initiated.</p>
-          <p class="small text-muted mb-0">Source: <a href="https://www.rbz.co.zw/index.php" target="_blank" rel="noopener">rbz.co.zw</a>{{ $sourceLabel ? ' · ' . $sourceLabel : '' }}</p>
+          <p class="small text-muted mb-0">Source: <a href="https://www.rbz.co.zw/index.php" rel="noopener">rbz.co.zw</a>{{ $sourceLabel ? ' · ' . $sourceLabel : '' }}</p>
         </div>
       </div>
     </div>

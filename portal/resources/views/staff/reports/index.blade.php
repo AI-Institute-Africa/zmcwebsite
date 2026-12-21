@@ -411,7 +411,7 @@
                 Object.entries(filters.value).forEach(([k, v]) => { if (v) params.append(k, v); });
                 params.append('tab', activeTab.value);
                 params.append('format', format);
-                window.open(`{{ route('staff.reports.export') }}?${params.toString()}`, '_blank');
+                window.location.assign(`{{ route('staff.reports.export') }}?${params.toString()}`);
             };
 
             onMounted(fetchConfig);

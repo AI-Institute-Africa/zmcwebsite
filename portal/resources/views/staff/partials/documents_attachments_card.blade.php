@@ -88,7 +88,7 @@
                 <div class="d-flex justify-content-between align-items-start">
                   <div class="d-flex align-items-start gap-2 flex-grow-1">
                     @if($isImage)
-                      <a href="{{ $doc->url }}" target="_blank" class="flex-shrink-0">
+                      <a href="{{ $doc->url }}" class="flex-shrink-0">
                         <img src="{{ $doc->url }}" alt="{{ $doc->document_type }}" class="rounded border" style="width: 50px; height: 50px; object-fit: cover;">
                       </a>
                     @else
@@ -116,7 +116,7 @@
                   </div>
                   <div class="d-flex align-items-center gap-1">
                     <span class="badge bg-{{ $statusColor }}-subtle text-{{ $statusColor }} border border-{{ $statusColor }}">{{ ucfirst($doc->status ?? 'pending') }}</span>
-                    <a href="{{ $doc->url }}" target="_blank" class="btn btn-xs btn-outline-primary py-0 px-1" title="View / Download">
+                    <a href="{{ $doc->url }}" class="btn btn-xs btn-outline-primary py-0 px-1" title="View / Download">
                       <i class="ri-eye-line"></i>
                     </a>
                   </div>
@@ -186,7 +186,7 @@
               <div class="small fw-semibold">Payment Proof Uploaded</div>
               <div style="font-size: 0.7rem;" class="text-muted">{{ basename($ps->proof_path) }}</div>
             </div>
-            <a href="{{ asset('storage/' . $ps->proof_path) }}" target="_blank" class="btn btn-xs btn-outline-success py-0 px-2">
+            <a href="{{ asset('storage/' . $ps->proof_path) }}" class="btn btn-xs btn-outline-success py-0 px-2">
               <i class="ri-eye-line me-1"></i>View Proof
             </a>
           </div>
@@ -199,7 +199,7 @@
               <div class="small fw-semibold">Waiver Document</div>
               <div style="font-size: 0.7rem;" class="text-muted">{{ basename($ps->waiver_path) }}</div>
             </div>
-            <a href="{{ asset('storage/' . $ps->waiver_path) }}" target="_blank" class="btn btn-xs btn-outline-warning py-0 px-2">
+            <a href="{{ asset('storage/' . $ps->waiver_path) }}" class="btn btn-xs btn-outline-warning py-0 px-2">
               <i class="ri-eye-line me-1"></i>View Waiver
             </a>
           </div>
@@ -250,7 +250,7 @@
         <div class="flex-grow-1">
           <div class="small fw-semibold">Payment Proof</div>
         </div>
-        <a href="{{ asset('storage/' . $appProofPath) }}" target="_blank" class="btn btn-xs btn-outline-success py-0 px-2">
+        <a href="{{ asset('storage/' . $appProofPath) }}" class="btn btn-xs btn-outline-success py-0 px-2">
           <i class="ri-eye-line me-1"></i>View
         </a>
       </div>
@@ -261,7 +261,7 @@
         <div class="flex-grow-1">
           <div class="small fw-semibold">Waiver Document</div>
         </div>
-        <a href="{{ asset('storage/' . $appWaiverPath) }}" target="_blank" class="btn btn-xs btn-outline-warning py-0 px-2">
+        <a href="{{ asset('storage/' . $appWaiverPath) }}" class="btn btn-xs btn-outline-warning py-0 px-2">
           <i class="ri-eye-line me-1"></i>View
         </a>
       </div>

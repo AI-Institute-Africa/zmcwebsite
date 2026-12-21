@@ -312,7 +312,6 @@
                 @if($proofUrl)
                   <a
                     href="{{ $proofUrl }}"
-                    target="_blank"
                     rel="noopener"
                     class="btn btn-sm zmc-icon-btn btn-outline-info"
                     data-bs-toggle="tooltip" data-bs-placement="top"
@@ -951,7 +950,7 @@
       let docRows = docs.length ? '' : `<tr><td colspan="3" class="text-muted text-center">—</td></tr>`;
       docs.forEach(doc => {
         const open = doc.url
-          ? `<a href="${doc.url}" target="_blank" class="btn btn-sm zmc-icon-btn btn-outline-primary" title="Open document">
+          ? `<a href="${doc.url}" class="btn btn-sm zmc-icon-btn btn-outline-primary" title="Open document">
                <i class="fa-solid fa-arrow-up-right-from-square"></i>
              </a>`
           : `<span class="text-muted">—</span>`;
@@ -986,7 +985,7 @@
       const proofLink = (url, label) => {
         const safe = zmcSafeUrl(url);
         if (!safe) return `<span class="text-muted">No file</span>`;
-        return `<a href="${zmcEsc(safe)}" target="_blank" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
+        return `<a href="${zmcEsc(safe)}" rel="noopener noreferrer" class="btn btn-sm btn-outline-primary">
              <i class="ri-attachment-2 me-1"></i>${zmcEsc(label || 'Open file')}
            </a>`;
       };

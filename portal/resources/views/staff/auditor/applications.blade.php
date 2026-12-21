@@ -219,7 +219,7 @@
         const hasDesc = links.some(l => l.description);
         let linkRows = links.map(l => `
           <tr>
-            <td class="small fw-bold"><a href="${zmcFmt(l.url)}" target="_blank" rel="noopener noreferrer" class="text-primary text-decoration-none"><i class="ri-links-line me-1"></i>${zmcFmt(l.url)}</a></td>
+            <td class="small fw-bold"><a href="${zmcFmt(l.url)}" rel="noopener noreferrer" class="text-primary text-decoration-none"><i class="ri-links-line me-1"></i>${zmcFmt(l.url)}</a></td>
             ${hasDesc ? `<td class="small text-muted">${zmcFmt(l.description)}</td>` : ''}
           </tr>
         `).join('');
@@ -268,7 +268,7 @@
           <tr>
             <td class="small fw-semibold">${zmcFmt(d.document_type || d.doc_type)}</td>
             <td class="small text-truncate" style="max-width:200px;">${zmcFmt(d.original_name)}</td>
-            <td class="text-end"><a href="${d.url}" target="_blank" class="btn btn-xs btn-outline-primary py-0 px-2 small">View</a></td>
+            <td class="text-end"><a href="${d.url}" class="btn btn-xs btn-outline-primary py-0 px-2 small">View</a></td>
           </tr>
         `).join('');
         html += zmcBlock('Uploaded Documents', `

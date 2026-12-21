@@ -91,7 +91,7 @@
               <td>{{ str_replace('_', ' ', $app->payment_submission_method ?? 'none') }}</td>
               <td>
                 @if($hasProof)
-                  <a class="btn btn-sm zmc-icon-btn btn-outline-info" href="{{ route('staff.applications.file', ['application' => $app->id, 'kind' => 'proof']) }}" target="_blank" rel="noopener" title="View proof of payment"><i class="ri-attachment-2"></i></a>
+                  <a class="btn btn-sm zmc-icon-btn btn-outline-info" href="{{ route('staff.applications.file', ['application' => $app->id, 'kind' => 'proof']) }}" rel="noopener" title="View proof of payment"><i class="ri-attachment-2"></i></a>
                 @else
                   <span class="text-muted">—</span>
                 @endif

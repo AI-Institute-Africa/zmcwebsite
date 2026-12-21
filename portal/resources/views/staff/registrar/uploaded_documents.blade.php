@@ -105,7 +105,7 @@
                           </span>
                         </td>
                         <td class="text-end pe-3 py-2">
-                          <a href="{{ $doc->url }}" target="_blank" class="btn btn-sm btn-outline-primary py-1 px-2" title="Open document" aria-label="Open document">
+                          <a href="{{ $doc->url }}" class="btn btn-sm btn-outline-primary py-1 px-2" title="Open document" aria-label="Open document">
                             <i class="ri-external-link-line"></i>
                           </a>
                         </td>

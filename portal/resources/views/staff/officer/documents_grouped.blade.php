@@ -77,7 +77,7 @@
                       <td class="small text-muted">{{ $doc->original_name ?? '—' }}</td>
                       <td class="text-capitalize">{{ $doc->status ?? '—' }}</td>
                       <td class="text-end">
-                        <a href="{{ $doc->url }}" target="_blank" class="btn btn-sm btn-outline-primary"><i class="ri-external-link-line me-1"></i>View</a>
+                        <a href="{{ $doc->url }}" class="btn btn-sm btn-outline-primary"><i class="ri-external-link-line me-1"></i>View</a>
                       </td>
                     </tr>
                   @endforeach

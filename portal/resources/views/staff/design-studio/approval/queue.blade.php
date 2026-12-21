@@ -95,7 +95,7 @@
           </div>
         @endif
         <div class="mt-3">
-          <a href="{{ route('staff.design-studio.show', $tpl->id) }}" class="btn btn-sm btn-outline-primary" target="_blank">
+          <a href="{{ route('staff.design-studio.show', $tpl->id) }}" class="btn btn-sm btn-outline-primary">
             <i class="ri-eye-line me-1"></i> Full Preview
           </a>
         </div>

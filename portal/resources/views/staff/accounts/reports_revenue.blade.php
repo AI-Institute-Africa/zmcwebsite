@@ -285,7 +285,7 @@
               <td class="text-end pe-3">
                 @if($pay->application_id)
                   <a href="{{ route('staff.accounts.applications.receipt', $pay->application_id) }}"
-                     class="btn btn-sm btn-outline-info" target="_blank" title="Download Receipt">
+                     class="btn btn-sm btn-outline-info" title="Download Receipt">
                     <i class="ri-file-download-line"></i>
                   </a>
                 @else

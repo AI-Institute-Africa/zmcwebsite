@@ -108,7 +108,7 @@
 
           <div class="d-flex flex-wrap gap-2 mb-3">
             @if($complaint->attachment_path)
-              <a target="_blank" href="{{ route('staff.research.download', $complaint) }}" class="btn btn-outline-primary btn-sm"><i class="ri-attachment-line me-1"></i>{{ $complaint->attachment_original_name ?: 'View attachment' }}</a>
+              <a href="{{ route('staff.research.download', $complaint) }}" class="btn btn-outline-primary btn-sm"><i class="ri-attachment-line me-1"></i>{{ $complaint->attachment_original_name ?: 'View attachment' }}</a>
             @endif
             @if($canManage)
               <a href="{{ route('staff.research.pdf', $complaint) }}" class="btn btn-outline-dark btn-sm"><i class="ri-file-pdf-line me-1"></i>Download form (PDF)</a>

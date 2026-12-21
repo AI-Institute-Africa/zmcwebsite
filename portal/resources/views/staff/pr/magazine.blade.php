@@ -72,7 +72,7 @@
                             </div>
                             <div class="d-flex flex-wrap gap-2 mt-3">
                                 @if($issue->fileUrl())
-                                    <a class="btn btn-sm btn-outline-secondary" href="{{ $issue->fileUrl() }}" target="_blank" rel="noopener"><i class="ri-eye-line"></i> View</a>
+                                    <a class="btn btn-sm btn-outline-secondary" href="{{ $issue->fileUrl() }}" rel="noopener"><i class="ri-eye-line"></i> View</a>
                                 @endif
                                 <button type="button" class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#editIssue{{ $issue->id }}"><i class="ri-edit-line"></i> Edit</button>
                                 <form method="POST" action="{{ route('staff.pr.magazine.destroy', $issue) }}" onsubmit="return confirm('Remove this edition from the website? The PDF and cover will be deleted. This cannot be undone.')">

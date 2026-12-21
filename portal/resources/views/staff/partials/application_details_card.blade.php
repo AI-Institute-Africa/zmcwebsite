@@ -384,7 +384,7 @@
 
     @if($passportPhoto)
       <div class="p-3 border-bottom text-center bg-light">
-        <a href="{{ $passportPhoto->url }}" target="_blank">
+        <a href="{{ $passportPhoto->url }}">
           <img src="{{ $passportPhoto->url }}" alt="Passport Photo" class="rounded border shadow-sm" style="max-height: 160px; max-width: 140px; object-fit: cover;">
         </a>
         <div class="mt-1 small text-muted">Passport Photo</div>
@@ -512,7 +512,7 @@
                   <td class="ps-3 fw-bold">{{ $i }}</td>
                   <td>
                     @if($url)
-                      <a href="{{ $url }}" target="_blank" rel="noopener noreferrer">{{ $url }}</a>
+                      <a href="{{ $url }}" rel="noopener noreferrer">{{ $url }}</a>
                     @else
                       —
                     @endif

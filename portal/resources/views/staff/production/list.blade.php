@@ -99,7 +99,7 @@
 
       @if(($mode ?? '') === 'cards')
         @php $approvedCardCount = (int) ($approvedCardCount ?? 0); $approvedCardLimit = (int) ($approvedCardLimit ?? 100); @endphp
-        <form method="POST" action="{{ route('staff.production.cards.print_all') }}" target="_blank" class="d-flex align-items-center gap-2"
+        <form method="POST" action="{{ route('staff.production.cards.print_all') }}" class="d-flex align-items-center gap-2"
               onsubmit="return confirm('Print {{ min($approvedCardCount, $approvedCardLimit) }} approved card(s) now? They will move to Card Generated.');">
           @csrf
           <button type="submit" class="btn btn-sm btn-primary fw-bold" @if($approvedCardCount === 0) disabled @endif
@@ -171,7 +171,7 @@
 
                 {{-- Card preview --}}
                 @if($isAccred)
-                  <a href="{{ route('staff.production.applications.card.preview', $app) }}" target="_blank" class="btn btn-sm zmc-icon-btn btn-outline-success" data-bs-toggle="tooltip" title="Preview / edit card (then print)">
+                  <a href="{{ route('staff.production.applications.card.preview', $app) }}" class="btn btn-sm zmc-icon-btn btn-outline-success" data-bs-toggle="tooltip" title="Preview / edit card (then print)">
                     <i class="ri-id-card-line"></i>
                   </a>
                 @else
@@ -182,7 +182,7 @@
 
                 {{-- Certificate preview --}}
                 @if($isReg)
-                  <a href="{{ route('staff.production.applications.certificate.preview', $app) }}" target="_blank" class="btn btn-sm zmc-icon-btn btn-outline-success" data-bs-toggle="tooltip" title="Preview / edit certificate (then print)">
+                  <a href="{{ route('staff.production.applications.certificate.preview', $app) }}" class="btn btn-sm zmc-icon-btn btn-outline-success" data-bs-toggle="tooltip" title="Preview / edit certificate (then print)">
                     <i class="ri-award-line"></i>
                   </a>
                   <a href="{{ route('staff.production.applications.certificate.download', $app) }}" class="btn btn-sm zmc-icon-btn btn-outline-dark" data-bs-toggle="tooltip" title="Re-download certificate as PDF">
@@ -547,7 +547,7 @@
       let docRows = docs.length ? '' : `<tr><td colspan="3" class="text-muted text-center">—</td></tr>`;
       docs.forEach(doc => {
         const open = doc.url
-          ? `<a href="${doc.url}" target="_blank" class="btn btn-sm zmc-icon-btn btn-outline-primary" title="Open document">
+          ? `<a href="${doc.url}" class="btn btn-sm zmc-icon-btn btn-outline-primary" title="Open document">
                <i class="fa-solid fa-arrow-up-right-from-square"></i>
              </a>`
           : `<span class="text-muted">—</span>`;

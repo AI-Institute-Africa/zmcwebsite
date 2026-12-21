@@ -473,7 +473,7 @@
                         </td>
                         <td>
                             @if($t->attachment_path)
-                                <a href="{{ asset('storage/'.$t->attachment_path) }}" target="_blank" class="text-primary"><i class="ri-attachment-line me-1"></i>{{ Str::limit($t->attachment_original_name ?? 'Download', 20) }}</a>
+                                <a href="{{ asset('storage/'.$t->attachment_path) }}" class="text-primary"><i class="ri-attachment-line me-1"></i>{{ Str::limit($t->attachment_original_name ?? 'Download', 20) }}</a>
                             @else
                                 <span class="text-muted">—</span>
                             @endif
@@ -553,7 +553,7 @@
                         </td>
                         <td>
                             @if($v->attachment_path)
-                                <a href="{{ asset('storage/'.$v->attachment_path) }}" target="_blank" class="text-primary"><i class="ri-attachment-line me-1"></i>{{ Str::limit($v->attachment_original_name ?? 'Download', 20) }}</a>
+                                <a href="{{ asset('storage/'.$v->attachment_path) }}" class="text-primary"><i class="ri-attachment-line me-1"></i>{{ Str::limit($v->attachment_original_name ?? 'Download', 20) }}</a>
                             @else
                                 <span class="text-muted">—</span>
                             @endif
@@ -686,7 +686,7 @@
                                             </div>
                                             <div class="d-flex gap-1">
                                                 @if($docLink)
-                                                <a href="{{ $docLink }}" class="btn btn-sm btn-link p-0" target="_blank" rel="noopener" title="Open file">
+                                                <a href="{{ $docLink }}" class="btn btn-sm btn-link p-0" rel="noopener" title="Open file">
                                                     <i class="ri-download-line" style="color:{{ $categoryInfo['itemColor'] }};"></i>
                                                 </a>
                                                 @endif
@@ -988,12 +988,12 @@
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold small">Replace Image</label>
                         <input class="form-control rounded-3" type="file" name="image" accept="image/*">
-                        @if($n->image_path)<div class="small text-muted mt-1"><i class="ri-image-line me-1"></i><a href="{{ asset('storage/'.$n->image_path) }}" target="_blank">View current</a></div>@endif
+                        @if($n->image_path)<div class="small text-muted mt-1"><i class="ri-image-line me-1"></i><a href="{{ asset('storage/'.$n->image_path) }}">View current</a></div>@endif
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold small">Replace Attachment</label>
                         <input class="form-control rounded-3" type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*">
-                        @if($n->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$n->attachment_path) }}" target="_blank">{{ $n->attachment_original_name ?? 'Current file' }}</a></div>@endif
+                        @if($n->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$n->attachment_path) }}">{{ $n->attachment_original_name ?? 'Current file' }}</a></div>@endif
                     </div>
                     <div class="col-12 col-md-6"><label class="form-label fw-semibold small">Target Portal</label>
                         <select class="form-select rounded-3" name="target_portal" required>
@@ -1039,12 +1039,12 @@
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold small">Replace Image</label>
                         <input class="form-control rounded-3" type="file" name="image" accept="image/*">
-                        @if($e->image_path)<div class="small text-muted mt-1"><i class="ri-image-line me-1"></i><a href="{{ asset('storage/'.$e->image_path) }}" target="_blank">View current</a></div>@endif
+                        @if($e->image_path)<div class="small text-muted mt-1"><i class="ri-image-line me-1"></i><a href="{{ asset('storage/'.$e->image_path) }}">View current</a></div>@endif
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold small">Replace Attachment</label>
                         <input class="form-control rounded-3" type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*">
-                        @if($e->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$e->attachment_path) }}" target="_blank">{{ $e->attachment_original_name ?? 'Download' }}</a></div>@endif
+                        @if($e->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$e->attachment_path) }}">{{ $e->attachment_original_name ?? 'Download' }}</a></div>@endif
                     </div>
                     <div class="col-12 col-md-6"><label class="form-label fw-semibold small">Target Portal</label>
                         <select class="form-select rounded-3" name="target_portal" required>
@@ -1137,7 +1137,7 @@
                     <div class="col-md-6">
                         <label class="form-label fw-semibold small">Replace Attachment</label>
                         <input class="form-control rounded-3" type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*">
-                        @if($n->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$n->attachment_path) }}" target="_blank">{{ $n->attachment_original_name ?? 'Current file' }}</a></div>@endif
+                        @if($n->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$n->attachment_path) }}">{{ $n->attachment_original_name ?? 'Current file' }}</a></div>@endif
                     </div>
                     <div class="col-md-6 d-flex align-items-end">
                         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_published" value="1" @checked($n->is_published) id="news_pub{{ $n->id }}"><label class="form-check-label small" for="news_pub{{ $n->id }}">Published</label></div>
@@ -1152,7 +1152,7 @@
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold small">Replace Attachment</label>
                         <input class="form-control rounded-3" type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*">
-                        @if($n->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$n->attachment_path) }}" target="_blank">{{ $n->attachment_original_name ?? 'Download' }}</a></div>@endif
+                        @if($n->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$n->attachment_path) }}">{{ $n->attachment_original_name ?? 'Download' }}</a></div>@endif
                     </div>
                     <div class="col-12">
                         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_published" value="1" @checked($n->is_published) id="news_pub{{ $n->id }}"><label class="form-check-label small" for="news_pub{{ $n->id }}">Published</label></div>
@@ -1432,12 +1432,12 @@
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold small">Replace Image</label>
                         <input type="file" name="image" class="form-control rounded-3" accept="image/jpeg,image/png,image/webp">
-                        @if($t->image_path)<div class="small text-muted mt-1"><i class="ri-image-line me-1"></i><a href="{{ asset('storage/'.$t->image_path) }}" target="_blank">Current image</a></div>@endif
+                        @if($t->image_path)<div class="small text-muted mt-1"><i class="ri-image-line me-1"></i><a href="{{ asset('storage/'.$t->image_path) }}">Current image</a></div>@endif
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold small">Replace Attachment</label>
                         <input type="file" name="attachment" class="form-control rounded-3" accept=".pdf,.doc,.docx,.xls,.xlsx">
-                        @if($t->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$t->attachment_path) }}" target="_blank">Current file</a></div>@endif
+                        @if($t->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$t->attachment_path) }}">Current file</a></div>@endif
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold small">Language</label>
@@ -1507,12 +1507,12 @@
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold small">Replace Image</label>
                         <input type="file" name="image" class="form-control rounded-3" accept="image/*">
-                        @if($v->image_path)<div class="small text-muted mt-1"><i class="ri-image-line me-1"></i><a href="{{ asset('storage/'.$v->image_path) }}" target="_blank">View current</a></div>@endif
+                        @if($v->image_path)<div class="small text-muted mt-1"><i class="ri-image-line me-1"></i><a href="{{ asset('storage/'.$v->image_path) }}">View current</a></div>@endif
                     </div>
                     <div class="col-12 col-md-6">
                         <label class="form-label fw-semibold small">Replace Attachment</label>
                         <input type="file" name="attachment" class="form-control rounded-3" accept=".pdf,.doc,.docx,.xls,.xlsx">
-                        @if($v->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$v->attachment_path) }}" target="_blank">Current file</a></div>@endif
+                        @if($v->attachment_path)<div class="small text-muted mt-1"><i class="ri-attachment-line me-1"></i><a href="{{ asset('storage/'.$v->attachment_path) }}">Current file</a></div>@endif
                     </div>
                     <div class="col-12">
                         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_published" value="1" @checked($v->is_published) id="vac_pub{{ $v->id }}"><label class="form-check-label small" for="vac_pub{{ $v->id }}">Published</label></div>
@@ -1605,7 +1605,7 @@
                             </select>
                         </div>
                         <div class="col-12 col-md-6"><label class="form-label fw-semibold small">Replace File (optional) <span class="text-muted">(max 100 MB)</span></label><input class="form-control rounded-3" type="file" name="file" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt">
-                            @if($d->file_path) <div class="small text-muted mt-1">Current: <a href="{{ asset('storage/'.$d->file_path) }}" target="_blank">{{ $d->file_original_name }}</a></div> @elseif($d->static_path) <div class="small text-muted mt-1">Current: built-in file <a href="{{ $d->static_path }}" target="_blank" rel="noopener">{{ $d->file_original_name ?: $d->static_path }}</a>. Choose a new file above to replace it.</div> @endif
+                            @if($d->file_path) <div class="small text-muted mt-1">Current: <a href="{{ asset('storage/'.$d->file_path) }}">{{ $d->file_original_name }}</a></div> @elseif($d->static_path) <div class="small text-muted mt-1">Current: built-in file <a href="{{ $d->static_path }}" rel="noopener">{{ $d->file_original_name ?: $d->static_path }}</a>. Choose a new file above to replace it.</div> @endif
                         </div>
                         <div class="col-12">
                             <div class="form-check form-switch"><input class="form-check-input" type="checkbox" name="is_published" value="1" {{ $d->is_published ? 'checked' : '' }} id="d_pub_edit_{{ $d->id }}"><label class="form-check-label small" for="d_pub_edit_{{ $d->id }}">Publish to website</label></div>

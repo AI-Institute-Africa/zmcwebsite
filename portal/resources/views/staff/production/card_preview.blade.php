@@ -141,7 +141,7 @@
     </div>
     <div class="d-flex align-items-center gap-2">
       {{-- Removed reference pill as requested --}}
-      <a href="{{ route('staff.production.dashboard') }}" class="btn btn-white border shadow-sm btn-sm px-3" title="Back">
+      <a href="{{ route('staff.production.printing') }}" class="btn btn-white border shadow-sm btn-sm px-3" title="Back to printing queue">
         <i class="ri-arrow-left-line me-1"></i> Back
       </a>
     </div>
@@ -152,7 +152,7 @@
       <div class="zmc-card">
         <h2 class="fw-bold mb-3"><i class="ri-edit-2-line me-2" style="color:var(--zmc-accent-dark)"></i> Edit fields</h2>
 
-        <form method="POST" enctype="multipart/form-data" action="{{ route('staff.production.applications.card.print_duplex', $application) }}" target="_blank" id="cardForm" data-save-url="{{ route('staff.production.applications.card.save', $application) }}">
+        <form method="POST" enctype="multipart/form-data" action="{{ route('staff.production.applications.card.print_duplex', $application) }}" id="cardForm" data-save-url="{{ route('staff.production.applications.card.save', $application) }}">
           @csrf
 
           <input type="hidden" name="card_payload[ref]" id="p_ref" value="{{ e($payload['ref']) }}">
@@ -241,7 +241,7 @@
             <button type="submit" class="btn btn-outline-success fw-bold" formaction="{{ route('staff.production.applications.card.save', $application) }}" formtarget="_self">
               <i class="ri-save-line me-1"></i> Save changes
             </button>
-            <button type="submit" class="btn btn-warning fw-bold px-4 py-2" formtarget="_blank" title="Open one print job containing page 1 (front) and page 2 (back)">
+            <button type="submit" class="btn btn-warning fw-bold px-4 py-2" title="Open one print job containing page 1 (front) and page 2 (back)">
               <i class="ri-printer-cloud-line me-1"></i> Print both sides (duplex)
             </button>
             <button type="button" class="btn btn-outline-dark fw-bold" id="btnDownloadCard">

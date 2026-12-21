@@ -97,7 +97,7 @@
                         </td>
                         <td>
                             @if($appeal->payment_proof_path)
-                                <a href="{{ route('staff.accounts.foia_appeals.payment_proof', $appeal) }}" class="btn btn-sm btn-outline-primary rounded-pill" target="_blank">
+                                <a href="{{ route('staff.accounts.foia_appeals.payment_proof', $appeal) }}" class="btn btn-sm btn-outline-primary rounded-pill">
                                     <i class="ri-file-download-line me-1"></i>{{ Str::limit($appeal->payment_proof_original_name ?? 'Download', 20) }}
                                 </a>
                             @else

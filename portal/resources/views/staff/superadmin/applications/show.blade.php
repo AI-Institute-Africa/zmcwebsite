@@ -151,14 +151,14 @@
                         </div>
                         @if($lastSub->proof_path)
                           <div class="mt-2 p-2 bg-light rounded">
-                            <a href="{{ asset('storage/' . $lastSub->proof_path) }}" target="_blank" class="btn btn-sm btn-outline-success w-100">
+                            <a href="{{ asset('storage/' . $lastSub->proof_path) }}" class="btn btn-sm btn-outline-success w-100">
                               <i class="ri-eye-line me-1"></i> View Payment Proof
                             </a>
                           </div>
                         @endif
                         @if($lastSub->waiver_path)
                           <div class="mt-2 p-2 bg-light rounded">
-                            <a href="{{ asset('storage/' . $lastSub->waiver_path) }}" target="_blank" class="btn btn-sm btn-outline-warning w-100">
+                            <a href="{{ asset('storage/' . $lastSub->waiver_path) }}" class="btn btn-sm btn-outline-warning w-100">
                               <i class="ri-eye-line me-1"></i> View Waiver Document
                             </a>
                           </div>
@@ -190,7 +190,7 @@
                             @endphp
                             @if($pPath)
                                 <div class="mt-2 p-2 bg-light rounded">
-                                    <a href="{{ asset('storage/' . $pPath) }}" target="_blank" class="btn btn-sm btn-outline-success w-100">
+                                    <a href="{{ asset('storage/' . $pPath) }}" class="btn btn-sm btn-outline-success w-100">
                                         <i class="ri-eye-line me-1"></i> View Payment Proof
                                     </a>
                                 </div>
@@ -205,7 +205,7 @@
                             @endphp
                             @if($wPath)
                                 <div class="mt-2 p-2 bg-light rounded">
-                                    <a href="{{ asset('storage/' . $wPath) }}" target="_blank" class="btn btn-sm btn-outline-warning w-100">
+                                    <a href="{{ asset('storage/' . $wPath) }}" class="btn btn-sm btn-outline-warning w-100">
                                         <i class="ri-eye-line me-1"></i> View Waiver Document
                                     </a>
                                 </div>
