@@ -3,6 +3,7 @@ import { afterEach, vi } from "vitest";
 
 afterEach(() => {
   vi.restoreAllMocks();
+  if (typeof sessionStorage !== "undefined") sessionStorage.clear();
 });
 
 // jsdom does not implement several browser APIs that Radix/shadcn and our

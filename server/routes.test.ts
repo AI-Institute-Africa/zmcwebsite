@@ -4,6 +4,7 @@ import express from "express";
 import { createServer, type Server } from "http";
 import type { AddressInfo } from "net";
 import { registerRoutes } from "./routes";
+import { sanitizeQuery } from "./chatLog";
 
 let httpServer: Server;
 let baseUrl: string;
@@ -173,5 +174,52 @@ describe("POST /api/complaints", () => {
     expect(res.status).toBe(500);
     expect((await res.json()).message).toMatch(/email provider rejected/i);
     vi.unstubAllEnvs();
+  });
+});
+
+describe("chat search routes", () => {
+  it("validates input, serves results and reports a missing index", async () => {
+    const stub = {
+      search: (q: string) => (q === "none" ? null : { confident: true, answer: { title: "T", url: "https://zmc.org.zw/contact", source: "website" as const, text: "x" }, related: [] }),
+      status: () => ({ pages: 1, chunks: 2, builtAt: "now" }),
+    };
+    await new Promise<void>((resolve) => httpServer.close(() => resolve()));
+    const app = express();
+    app.use(express.json());
+    httpServer = createServer(app);
+    const logged: any[] = [];
+    const log = { logQuery: (...a: any[]) => logged.push(['q', ...a]), logFeedback: (e: any) => logged.push(['f', e]), logHandoff: (e: any) => logged.push(['h', e]) };
+    await registerRoutes(httpServer, app, stub, log);
+    await new Promise<void>((resolve) => httpServer.listen(0, "127.0.0.1", resolve));
+    const base = `http://127.0.0.1:${(httpServer.address() as AddressInfo).port}`;
+
+    expect((await fetch(`${base}/api/chat/search`)).status).toBe(400);
+    expect((await fetch(`${base}/api/chat/search?q=none`)).status).toBe(503);
+    const ok = await fetch(`${base}/api/chat/search?q=contact`);
+    expect(ok.status).toBe(200);
+    expect((await ok.json()).answer.url).toBe("https://zmc.org.zw/contact");
+    expect(await (await fetch(`${base}/api/chat/status`)).json()).toMatchObject({ pages: 1, chunks: 2 });
+    expect(logged[0]).toEqual(['q', 'contact', 'answer', 'https://zmc.org.zw/contact']);
+
+    const post = (body: unknown) =>
+      fetch(`${base}/api/chat/feedback`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    expect((await post({ query: "jobs", rating: "up", outcome: "list" })).status).toBe(204);
+    expect((await post({ query: "jobs", rating: "meh", outcome: "list" })).status).toBe(400);
+    expect((await post({ rating: "up", outcome: "list" })).status).toBe(400);
+    expect(logged.at(-1)).toEqual(['f', { query: "jobs", rating: "up", outcome: "list", url: undefined }]);
+
+    const handoff = (body: unknown) =>
+      fetch(`${base}/api/chat/handoff`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+    expect((await handoff({ kind: "whatsapp", reason: "no_answer", query: "renew licence" })).status).toBe(204);
+    expect(logged.at(-1)).toEqual(['h', { kind: "whatsapp", reason: "no_answer", query: "renew licence" }]);
+    expect((await handoff({ kind: "fax", reason: "no_answer" })).status).toBe(400);
+    expect((await handoff({ kind: "email", reason: "because" })).status).toBe(400);
+  });
+});
+
+describe("chat log privacy", () => {
+  it("strips emails and phone numbers and caps length", () => {
+    expect(sanitizeQuery("email me at jane@example.com or call +263 77 123 4567")).toBe("email me at [email] or call [number]");
+    expect(sanitizeQuery("x".repeat(500))).toHaveLength(200);
   });
 });

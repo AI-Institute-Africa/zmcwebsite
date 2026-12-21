@@ -17,6 +17,7 @@ const allowlist = [
   "express-session",
   "jsonwebtoken",
   "memorystore",
+  "minisearch",
   "multer",
   "nanoid",
   "nodemailer",

@@ -126,6 +126,10 @@ export const portalApi = {
     const res = await fetch(`${BASE_URL}/public-stats`);
     return handleResponse(res);
   },
+  getFees: async () => {
+    const res = await fetch(`${BASE_URL}/fees`);
+    return handleResponse(res);
+  },
   getWebsiteSettings: async () => {
     const res = await fetch(`${BASE_URL}/website-settings`);
     return handleResponse(res);

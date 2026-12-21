@@ -1570,6 +1570,12 @@ class PrOfficerController extends Controller
             'chatbot_name' => ['required', 'string', 'max:60'],
             'chatbot_welcome' => ['required', 'string', 'max:2000'],
             'chatbot_fallback' => ['required', 'string', 'max:2000'],
+            'chatbot_suggestions' => ['nullable', 'string', 'max:600'],
+            'chatbot_answer_accreditation' => ['required', 'string', 'max:4000'],
+            'chatbot_answer_registration' => ['required', 'string', 'max:4000'],
+            'chatbot_answer_complaints' => ['required', 'string', 'max:4000'],
+            'chatbot_answer_appeals' => ['required', 'string', 'max:4000'],
+            'chatbot_answer_training' => ['required', 'string', 'max:4000'],
         ]);
 
         WebsiteSettings::save($data);

@@ -106,6 +106,44 @@
                                 <label class="form-label" for="chatbot_fallback">Message when it does not understand</label>
                                 <textarea id="chatbot_fallback" name="chatbot_fallback" class="form-control" rows="2" maxlength="2000" required>{{ old('chatbot_fallback', $settings['chatbot_fallback']) }}</textarea>
                             </div>
+                            <div class="col-12">
+                                <label class="form-label" for="chatbot_suggestions">Suggested questions</label>
+                                <textarea id="chatbot_suggestions" name="chatbot_suggestions" class="form-control" rows="5" maxlength="600">{{ old('chatbot_suggestions', $settings['chatbot_suggestions']) }}</textarea>
+                                <div class="form-text">Shown as "Try asking" buttons when the chat opens. One question per line, up to 6. Leave empty to hide them. Pick ones the assistant answers well (see the weekly chat report).</div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <div class="col-12">
+                <section class="card border-0 shadow-sm rounded-4">
+                    <div class="card-header bg-white border-0 py-3">
+                        <h2 class="h5 fw-bold mb-1"><i class="ri-question-answer-line me-1"></i> Chatbot answers</h2>
+                        <p class="small text-muted mb-0">What the assistant says when a visitor picks one of the five main categories (or asks about it). Plain text; blank lines separate paragraphs and lines starting with <code>•</code> show as bullets. The buttons and links under each answer are fixed. Fees are read automatically from the fee schedule.</p>
+                    </div>
+                    <div class="card-body">
+                        <div class="row g-3">
+                            <div class="col-md-6">
+                                <label class="form-label" for="chatbot_answer_accreditation">Accreditation</label>
+                                <textarea id="chatbot_answer_accreditation" name="chatbot_answer_accreditation" class="form-control" rows="8" maxlength="4000" required>{{ old('chatbot_answer_accreditation', $settings['chatbot_answer_accreditation']) }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="chatbot_answer_registration">Mass media registration</label>
+                                <textarea id="chatbot_answer_registration" name="chatbot_answer_registration" class="form-control" rows="8" maxlength="4000" required>{{ old('chatbot_answer_registration', $settings['chatbot_answer_registration']) }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="chatbot_answer_complaints">Media complaints</label>
+                                <textarea id="chatbot_answer_complaints" name="chatbot_answer_complaints" class="form-control" rows="8" maxlength="4000" required>{{ old('chatbot_answer_complaints', $settings['chatbot_answer_complaints']) }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="chatbot_answer_appeals">FOIA appeals</label>
+                                <textarea id="chatbot_answer_appeals" name="chatbot_answer_appeals" class="form-control" rows="8" maxlength="4000" required>{{ old('chatbot_answer_appeals', $settings['chatbot_answer_appeals']) }}</textarea>
+                            </div>
+                            <div class="col-md-6">
+                                <label class="form-label" for="chatbot_answer_training">Capacity building</label>
+                                <textarea id="chatbot_answer_training" name="chatbot_answer_training" class="form-control" rows="8" maxlength="4000" required>{{ old('chatbot_answer_training', $settings['chatbot_answer_training']) }}</textarea>
+                            </div>
                         </div>
                     </div>
                 </section>

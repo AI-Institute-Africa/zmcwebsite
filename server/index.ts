@@ -1,5 +1,8 @@
 import express, { type Request, Response, NextFunction } from "express";
 import { registerRoutes } from "./routes";
+import { createSearchService } from "./search";
+import { startIndexWatch } from "./indexWatch";
+import { sendAlertEmail } from "./alerts";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 
@@ -12,6 +15,8 @@ process.on("unhandledRejection", (reason) => {
 });
 
 const app = express();
+// Behind nginx: use X-Forwarded-For so per-IP rate limits see real visitors.
+app.set("trust proxy", 1);
 const httpServer = createServer(app);
 
 declare module "http" {
@@ -69,7 +74,8 @@ app.use((req, res, next) => {
 });
 
 (async () => {
-  await registerRoutes(httpServer, app);
+  const chatSearch = createSearchService();
+  await registerRoutes(httpServer, app, chatSearch);
 
   app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
     const status = err.status || err.statusCode || 500;
@@ -101,6 +107,10 @@ app.use((req, res, next) => {
     },
     () => {
       log(`serving on port ${port}`);
+      // Email when the nightly crawl stops producing a fresh chat index.
+      if (process.env.NODE_ENV === "production" && process.env.CHAT_WATCH !== "off") {
+        startIndexWatch({ search: chatSearch, send: sendAlertEmail });
+      }
     },
   );
 })();

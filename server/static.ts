@@ -2,17 +2,9 @@ import express, { type Express } from "express";
 import fs from "fs";
 import path from "path";
 
-// Client routes declared in client/src/App.tsx. Everything else falls through
-// to the SPA so it can render the 404 page, but with an honest 404 status.
-const SPA_ROUTES: RegExp[] = [
-  /^\/$/,
-  /^\/(?:about|commissioners|secretariat|accreditation|accredited-practitioners|verify-accreditation|verify-media-house|registration|registered-media-houses|complaints|appeals|downloads|events|contact|vacancies|tenders|press-releases|magazine|photos|media-hub)\/?$/,
-  /^\/(?:events|notices|vacancies|tenders|press-releases)\/[^/]+\/?$/,
-];
+import { isSpaRoute } from "@shared/routes";
 
-export function isSpaRoute(pathname: string): boolean {
-  return SPA_ROUTES.some((route) => route.test(pathname));
-}
+export { isSpaRoute };
 
 export function serveStatic(app: Express) {
   // In production (esbuild bundle), __dirname/require.main are unreliable.

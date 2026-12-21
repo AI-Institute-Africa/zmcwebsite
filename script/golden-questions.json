@@ -1,0 +1,407 @@
+[
+ {
+  "q": "foia request form",
+  "expect": {
+   "urls": [
+    "foia-request-form"
+   ]
+  }
+ },
+ {
+  "q": "form to appeal a foia decision",
+  "expect": {
+   "urls": [
+    "foia-appeal-form"
+   ]
+  }
+ },
+ {
+  "q": "freedom of information act 2020",
+  "expect": {
+   "urls": [
+    "freedom-of-information-act-2020",
+    "summary-of-freedom-of-information-act"
+   ]
+  }
+ },
+ {
+  "q": "foia regulations",
+  "expect": {
+   "urls": [
+    "si-229-of-2021"
+   ],
+   "related": true
+  }
+ },
+ {
+  "q": "fee schedule statutory instrument 65 of 2022",
+  "expect": {
+   "urls": [
+    "si-65-of-2022"
+   ]
+  }
+ },
+ {
+  "q": "zmc act",
+  "expect": {
+   "urls": [
+    "zmc-act-chapter-10-35"
+   ]
+  }
+ },
+ {
+  "q": "constitution of zimbabwe",
+  "expect": {
+   "urls": [
+    "constitution-of-zimbabwe-2023"
+   ]
+  }
+ },
+ {
+  "q": "zmc organogram",
+  "expect": {
+   "urls": [
+    "zmc-organogram",
+    "/secretariat"
+   ]
+  }
+ },
+ {
+  "q": "service charter",
+  "expect": {
+   "urls": [
+    "zmc-service-charter"
+   ]
+  }
+ },
+ {
+  "q": "SI 169C of 2002 accreditation regulations",
+  "expect": {
+   "urls": [
+    "si-169c-of-2002"
+   ]
+  }
+ },
+ {
+  "q": "SI 10 of 2004",
+  "expect": {
+   "urls": [
+    "si-10-of-2004"
+   ]
+  }
+ },
+ {
+  "q": "application form for local journalist accreditation",
+  "expect": {
+   "urls": [
+    "accreditation-journalist-local-ap3",
+    "/accreditation"
+   ]
+  }
+ },
+ {
+  "q": "foreign journalist accreditation form",
+  "expect": {
+   "urls": [
+    "accreditation-journalist-foreign"
+   ]
+  }
+ },
+ {
+  "q": "form to register a news agency",
+  "expect": {
+   "urls": [
+    "registration-news-agency-ap2"
+   ]
+  }
+ },
+ {
+  "q": "register a foreign media representative office",
+  "expect": {
+   "urls": [
+    "registration-foreign-representative-office-ap4",
+    "/registration"
+   ]
+  }
+ },
+ {
+  "q": "mass media levy form",
+  "expect": {
+   "urls": [
+    "mass-media-levy-ap6"
+   ]
+  }
+ },
+ {
+  "q": "renewal of registration or accreditation form",
+  "expect": {
+   "urls": [
+    "renewal-registration-accreditation-ap5"
+   ]
+  }
+ },
+ {
+  "q": "form to register a mass media service",
+  "expect": {
+   "urls": [
+    "registration-mass-media-service-ap1",
+    "/registration"
+   ]
+  }
+ },
+ {
+  "q": "how do I register a media house",
+  "expect": {
+   "urls": [
+    "/registration",
+    "registration-mass-media-service-ap1"
+   ]
+  }
+ },
+ {
+  "q": "how to get a press card",
+  "expect": {
+   "urls": [
+    "/accreditation",
+    "accreditation-journalist-local-ap3"
+   ]
+  }
+ },
+ {
+  "q": "how do I make a complaint against a journalist",
+  "expect": {
+   "urls": [
+    "/complaints"
+   ]
+  }
+ },
+ {
+  "q": "what if my request for information is refused",
+  "expect": {
+   "urls": [
+    "/appeals",
+    "foia"
+   ]
+  }
+ },
+ {
+  "q": "who are the commissioners",
+  "expect": {
+   "urls": [
+    "/commissioners"
+   ]
+  }
+ },
+ {
+  "q": "secretariat directors and staff",
+  "expect": {
+   "urls": [
+    "/secretariat"
+   ],
+   "related": true
+  }
+ },
+ {
+  "q": "contact phone number and address",
+  "expect": {
+   "urls": [
+    "/contact"
+   ]
+  }
+ },
+ {
+  "q": "where is the office located",
+  "expect": {
+   "urls": [
+    "/contact"
+   ]
+  }
+ },
+ {
+  "q": "verify a journalist accreditation number",
+  "expect": {
+   "urls": [
+    "/verify-accreditation"
+   ]
+  }
+ },
+ {
+  "q": "list of accredited journalists",
+  "expect": {
+   "urls": [
+    "/accredited-practitioners"
+   ]
+  }
+ },
+ {
+  "q": "list of registered media houses",
+  "expect": {
+   "urls": [
+    "/registered-media-houses"
+   ]
+  }
+ },
+ {
+  "q": "about the zimbabwe media commission and its mandate",
+  "expect": {
+   "urls": [
+    "/about"
+   ]
+  }
+ },
+ {
+  "q": "magazine",
+  "expect": {
+   "urls": [
+    "/magazine"
+   ]
+  }
+ },
+ {
+  "q": "photo gallery",
+  "expect": {
+   "urls": [
+    "/photos"
+   ]
+  }
+ },
+ {
+  "q": "downloads and forms",
+  "expect": {
+   "urls": [
+    "/downloads"
+   ]
+  }
+ },
+ {
+  "q": "how long does accreditation take",
+  "expect": {
+   "urls": [
+    "/accreditation",
+    "zmc-service-charter"
+   ],
+   "related": true
+  }
+ },
+ {
+  "q": "what are the fees for registering community media",
+  "expect": {
+   "urls": [
+    "/registration",
+    "si-65-of-2022"
+   ],
+   "related": true
+  }
+ },
+ {
+  "q": "how much does a press card cost",
+  "expect": {
+   "urls": [
+    "/accreditation",
+    "si-65-of-2022"
+   ],
+   "related": true
+  }
+ },
+ {
+  "q": "defamation complaint",
+  "expect": {
+   "urls": [
+    "/complaints"
+   ],
+   "related": true
+  }
+ },
+ {
+  "q": "training courses",
+  "expect": {
+   "urls": [
+    "traininghub.zmc.org.zw",
+    "/media-hub"
+   ],
+   "related": true
+  }
+ },
+ {
+  "q": "online learning platform for journalists",
+  "expect": {
+   "urls": [
+    "traininghub.zmc.org.zw",
+    "/media-hub"
+   ],
+   "related": true
+  }
+ },
+ {
+  "q": "media hub",
+  "expect": {
+   "urls": [
+    "traininghub.zmc.org.zw",
+    "/media-hub"
+   ]
+  }
+ },
+ {
+  "q": "latest press releases",
+  "expect": {
+   "list": "press"
+  }
+ },
+ {
+  "q": "recent news",
+  "expect": {
+   "list": "press"
+  }
+ },
+ {
+  "q": "latest notices",
+  "expect": {
+   "list": [
+    "notice",
+    "press"
+   ]
+  }
+ },
+ {
+  "q": "any jobs",
+  "expect": {
+   "list": "vacancy"
+  }
+ },
+ {
+  "q": "open tenders",
+  "expect": {
+   "list": "tender"
+  }
+ },
+ {
+  "q": "upcoming events",
+  "expect": {
+   "list": "event"
+  }
+ },
+ {
+  "q": "best pizza recipe",
+  "expect": {
+   "fallback": true
+  }
+ },
+ {
+  "q": "who won the football match yesterday",
+  "expect": {
+   "fallback": true
+  }
+ },
+ {
+  "q": "bitcoin price today",
+  "expect": {
+   "fallback": true
+  }
+ },
+ {
+  "q": "weather in harare tomorrow",
+  "expect": {
+   "fallback": true
+  }
+ }
+]

@@ -50,6 +50,10 @@ npm run dev        # tsx server/index.ts ; Express API + Vite client on one port
   host `0.0.0.0`. Visit `http://localhost:5000`.
 - `NODE_ENV=development` (Vite middleware) vs `production` (`serveStatic`).
 
+## Chatbot search
+
+The chat assistant answers from a crawled index of zmc.org.zw + traininghub.zmc.org.zw (and the documents they serve). `npm run crawl` builds `data/chat-index.json` (Playwright; needs `npx playwright install chromium`), `GET /api/chat/search?q=` serves it (`server/search.ts`), `npm run crawl:check` tests the real chat UI. Details: `DEPLOYMENT.md` §3.
+
 ## Scripts (`package.json`)
 
 | command | does |
@@ -59,6 +63,9 @@ npm run dev        # tsx server/index.ts ; Express API + Vite client on one port
 | `npm test` | `vitest run` (all: `client/`, `server/`, `shared/`, `portal` UX test if `portal/` present) |
 | `npm run test:watch` | `vitest` watch |
 | `npm run test:coverage` | `vitest run --coverage` |
+| `npm run crawl` / `crawl:check` | build the chatbot index / end-to-end test the chat UI |
+| `npm run chat:golden` | check the 50 golden questions against the current index |
+| `npm run chat:report` | what visitors asked the chatbot, unanswered questions, 👎 answers |
 | `npm run build` | production build (`tsx script/build.ts`) → `dist/` |
 | `npm start` | `node dist/index.cjs` (`NODE_ENV=production`) |
 | `npm run db:push` | `drizzle-kit push` (needs `DATABASE_URL`; schema `shared/schema.ts`, out `./migrations`, PostgreSQL) |
