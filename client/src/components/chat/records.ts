@@ -86,7 +86,7 @@ export function listMessage(list: ChatList): Message {
   const content = list.unverifiedCount
     ? `${heading}\n\nSome listings have no closing date, so I couldn't confirm whether they're open.`
     : heading;
-  return { type: "bot", content, cards: list.items.map(toCard), links: [viewAll], actions: [MAIN_MENU] };
+  return { type: "bot", content, cards: list.items.slice(0, 3).map(toCard), links: [viewAll], actions: [MAIN_MENU] };
 }
 
 /** Related pages when there is no exact answer. */
