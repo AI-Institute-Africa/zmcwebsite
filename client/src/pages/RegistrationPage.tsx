@@ -2,6 +2,7 @@ import { useState, useEffect } from "react";
 import { Building2, FileText, CheckCircle, X, ExternalLink, ShieldCheck } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
+import VerifyMediaHouse from "../components/VerifyMediaHouse";
 import { openMediaHouseAuth } from "../lib/portalAuth";
 
 interface RegistrationPageProps {
@@ -26,6 +27,14 @@ export default function RegistrationPage({ onNavigate }: RegistrationPageProps) 
       document.documentElement.style.overflow = "";
     };
   }, [showModal]);
+
+  useEffect(() => {
+    if (window.location.hash === "#verify-mass-media-service") {
+      window.requestAnimationFrame(() => {
+        document.getElementById("verify-mass-media-service")?.scrollIntoView({ behavior: "smooth", block: "start" });
+      });
+    }
+  }, []);
 
   const steps = [
     { number: 1, title: "Gather Documents", desc: "Prepare all required documents" },
@@ -145,6 +154,19 @@ export default function RegistrationPage({ onNavigate }: RegistrationPageProps) 
               ))}
             </div>
           </div>
+
+          <section id="verify-mass-media-service" className="mb-8 scroll-mt-32">
+            <div className="mb-4">
+              <h2 className="m-0" style={{ color: "var(--primary)" }}>Verify a Mass Media Service</h2>
+              <p className="text-sm md:text-base mt-2 mb-0" style={{ color: "var(--neutral-600)" }}>
+                Check a service’s registration using the registration number printed on its certificate or QR code.
+              </p>
+            </div>
+            <VerifyMediaHouse
+              heading="Enter a registration number"
+              description="We’ll check the number against the Zimbabwe Media Commission’s active media service registration records."
+            />
+          </section>
 
           {/* Quick Register Box */}
           <div

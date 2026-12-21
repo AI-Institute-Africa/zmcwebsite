@@ -61,7 +61,15 @@ function Field({ label, value, icon: Icon }: { label: string; value?: string; ic
   );
 }
 
-export default function VerifyMediaHouse() {
+interface VerifyMediaHouseProps {
+  heading?: string;
+  description?: string;
+}
+
+export default function VerifyMediaHouse({
+  heading = "Verify a Media House Registration Number",
+  description = "Enter a media house registration number to confirm it is valid and to view the organisation's details.",
+}: VerifyMediaHouseProps) {
   const [number, setNumber] = useState("");
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -117,10 +125,10 @@ export default function VerifyMediaHouse() {
         style={{ boxShadow: "var(--shadow-sm)", border: "1px solid var(--neutral-100)" }}
       >
         <h2 className="m-0" style={{ color: "var(--primary)" }}>
-          Verify a Media House Registration Number
+          {heading}
         </h2>
         <p className="text-sm md:text-base mt-2 mb-6 leading-relaxed" style={{ color: "var(--neutral-600)" }}>
-          Enter a media house registration number to confirm it is valid and to view the organisation's details.
+          {description}
         </p>
 
         <form onSubmit={handleVerify} className="flex flex-col sm:flex-row gap-3">

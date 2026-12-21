@@ -54,7 +54,7 @@
                 <div class="text-muted small">{{ $doc->created_at?->diffForHumans() }}</div>
               </div>
               @if($doc->path)
-                <a class="btn btn-sm btn-outline-primary" target="_blank" href="{{ \Illuminate\Support\Facades\Storage::url($doc->path) }}">
+                <a class="btn btn-sm btn-outline-primary" href="{{ \Illuminate\Support\Facades\Storage::url($doc->path) }}">
                   <i class="ri-external-link-line"></i>
                 </a>
               @endif

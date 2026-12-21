@@ -459,7 +459,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                   {[
                     { label: t.nav.howToRegister, path: "/registration" },
                     { label: t.nav.registeredMediaHouses, path: "/registered-media-houses" },
-                    { label: "Verify Media House", path: "/verify-media-house" },
+                    { label: "Verify a Mass Media Service", path: "/registration#verify-mass-media-service" },
                   ].map((item) => (
                     <Link
                       key={item.path}
@@ -811,7 +811,7 @@ export default function Header({ currentPage, onNavigate }: HeaderProps) {
                   {[
                     { label: t.nav.howToRegister, path: "/registration" },
                     { label: t.nav.registeredMediaHouses, path: "/registered-media-houses" },
-                    { label: "Verify Media House", path: "/verify-media-house" },
+                    { label: "Verify a Mass Media Service", path: "/registration#verify-mass-media-service" },
                   ].map((item) => (
                     <Link
                       key={item.path}

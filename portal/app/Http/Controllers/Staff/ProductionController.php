@@ -990,9 +990,7 @@ class ProductionController extends Controller
         $application->load(['applicant', 'registrationRecord']);
         $payload = $data['certificate_payload'];
         $payload['right_sign_title'] = 'EXECUTIVE SECRETARY';
-        $verificationKey = $application->registrationRecord->qr_token
-            ?: ($application->registrationRecord->registration_no ?: $application->registrationRecord->record_number);
-        $payload['qr_value'] = route('public.verify', $verificationKey ?: 'invalid');
+        $payload['qr_value'] = \App\Support\MediaHouseNotifier::verificationUrl($application->registrationRecord->registration_no);
         $payload['reg_no'] = $payload['reg_no'] ?? ($application->registrationRecord->registration_no ?? '—');
 
         // Always use the single official ZMC certificate template
@@ -1028,9 +1026,7 @@ class ProductionController extends Controller
         $payload = \App\Support\MediaHouseNotifier::certificatePayload($application, $overrides);
 
         if ($application->registrationRecord) {
-            $key = $application->registrationRecord->qr_token
-                ?: ($application->registrationRecord->registration_no ?: $application->registrationRecord->record_number);
-            $payload['qr_value'] = route('public.verify', $key ?: 'invalid');
+            $payload['qr_value'] = \App\Support\MediaHouseNotifier::verificationUrl($application->registrationRecord->registration_no);
             $payload['qr_image'] = extension_loaded('gd')
                 ? \App\Support\PractitionerCard::qrDataUri($payload['qr_value'])
                 : null;
@@ -1305,9 +1301,9 @@ class ProductionController extends Controller
             ?? $record?->certificate_no
             ?? $application->generateFormattedNumber();
 
-        $qrCodeValue = $record?->qr_token
-            ? route('public.verify', $record->qr_token)
-            : null;
+        $qrCodeValue = $application->application_type === 'registration'
+            ? \App\Support\MediaHouseNotifier::verificationUrl($record?->registration_no)
+            : ($record?->qr_token ? route('public.verify', $record->qr_token) : null);
 
         $templateId = $template?->id;
         $templateVersionId = $template?->versions()->latest()->first()?->id;

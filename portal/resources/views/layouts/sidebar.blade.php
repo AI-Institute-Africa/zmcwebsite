@@ -99,7 +99,7 @@
       </li>
 
       <li>
-        <a href="{{ config('services.media_hub.url') }}" target="_blank" rel="noopener noreferrer">
+        <a href="{{ config('services.media_hub.url') }}" rel="noopener noreferrer">
           <i class="ri-links-line"></i><span>ZMC Media Hub</span>
         </a>
       </li>
@@ -172,7 +172,7 @@
       </li>
 
       <li>
-        <a href="{{ config('services.media_hub.url') }}" target="_blank" rel="noopener noreferrer">
+        <a href="{{ config('services.media_hub.url') }}" rel="noopener noreferrer">
           <i class="ri-links-line"></i><span>ZMC Media Hub</span>
         </a>
       </li>

@@ -137,8 +137,6 @@ export default function MagazinePage({ onNavigate }: MagazinePageProps) {
                           <a
                             href={issue.file_url}
                             download
-                            target="_blank"
-                            rel="noopener noreferrer"
                             className="inline-flex items-center gap-2 py-2.5 px-4 rounded-xl text-sm font-semibold no-underline transition-all hover:-translate-y-0.5"
                             style={{ color: "var(--primary)", border: "1px solid var(--primary)" }}
                             data-testid={`magazine-download-${issue.id}`}

@@ -16,6 +16,15 @@ use Illuminate\Support\Facades\Mail;
  */
 class MediaHouseNotifier
 {
+    /** Public website verification URL for a mass media service's registration number. */
+    public static function verificationUrl(?string $registrationNumber): string
+    {
+        $baseUrl = rtrim((string) config('app.website_url', 'https://zmc.org.zw'), '/');
+        $number = trim((string) $registrationNumber);
+
+        return $baseUrl . '/verify-media-house' . ($number !== '' ? '?number=' . rawurlencode($number) : '');
+    }
+
     /** Flattened application form data (AP1 fields may be nested). */
     public static function formData(Application $application): array
     {
@@ -124,9 +133,7 @@ class MediaHouseNotifier
         $category = $form['ap1_category'] ?? $form['category'] ?? $form['mass_media_category']
             ?? $application->media_house_category_code ?? 'Mass Media Service';
         $regNo = $record?->registration_no ?? $application->receipt_number ?? $application->generateFormattedNumber();
-        $qrValue = $record?->qr_token
-            ? route('public.verify', $record->qr_token)
-            : route('public.verify', 'invalid');
+        $qrValue = self::verificationUrl($record?->registration_no);
 
         $payload = array_merge([
             'org_name'          => $orgName,

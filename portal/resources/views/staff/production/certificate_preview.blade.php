@@ -36,9 +36,7 @@
          ?? $application->generateFormattedNumber();
 
   // QR value
-  $qrValue = ($application->registrationRecord?->qr_token)
-           ? route('public.verify', $application->registrationRecord->qr_token)
-           : route('public.verify', 'invalid');
+  $qrValue = \App\Support\MediaHouseNotifier::verificationUrl($application->registrationRecord?->registration_no);
 
   // Merge saved edits
   $saved = (array) ($application->form_data['certificate_edits'] ?? []);

@@ -240,8 +240,6 @@ export default function DownloadsPage({ onNavigate }: DownloadsPageProps) {
                       <a
                         key={fileIndex}
                         href={fileUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
                         {...(isPageAnchor ? {} : { download: true })}
                         className={rowClass}
                         style={rowStyle}

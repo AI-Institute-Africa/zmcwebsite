@@ -65,7 +65,7 @@ return [
     |
     */
 
-    'website_url' => env('WEBSITE_URL', env('APP_URL', 'http://localhost')),
+    'website_url' => env('WEBSITE_URL', 'https://zmc.org.zw'),
 
     /*
     |--------------------------------------------------------------------------

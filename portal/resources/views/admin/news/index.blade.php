@@ -75,10 +75,10 @@
             <td class="small">{{ $n->published_at ? $n->published_at->format('d M Y H:i') : '—' }}</td>
             <td class="small">
               @if($n->image_path)
-                <a href="{{ asset('storage/'.$n->image_path) }}" target="_blank" class="me-2">Image</a>
+                <a href="{{ asset('storage/'.$n->image_path) }}" class="me-2">Image</a>
               @endif
               @if($n->attachment_path)
-                <a href="{{ asset('storage/'.$n->attachment_path) }}" target="_blank">{{ $n->attachment_original_name ?? 'Attachment' }}</a>
+                <a href="{{ asset('storage/'.$n->attachment_path) }}">{{ $n->attachment_original_name ?? 'Attachment' }}</a>
               @endif
               @if(!$n->image_path && !$n->attachment_path)
                 —
@@ -143,14 +143,14 @@
             <label class="form-label zmc-lbl">Replace Image (optional)</label>
             <input class="form-control zmc-input" type="file" name="image" accept="image/*">
             @if($n->image_path)
-              <div class="small text-muted mt-1">Current: <a href="{{ asset('storage/'.$n->image_path) }}" target="_blank">View image</a></div>
+              <div class="small text-muted mt-1">Current: <a href="{{ asset('storage/'.$n->image_path) }}">View image</a></div>
             @endif
           </div>
           <div class="col-12 col-md-6">
             <label class="form-label zmc-lbl">Replace Attachment (optional)</label>
             <input class="form-control zmc-input" type="file" name="attachment" accept=".pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,image/*">
             @if($n->attachment_path)
-              <div class="small text-muted mt-1">Current: <a href="{{ asset('storage/'.$n->attachment_path) }}" target="_blank">{{ $n->attachment_original_name ?? 'Download' }}</a></div>
+              <div class="small text-muted mt-1">Current: <a href="{{ asset('storage/'.$n->attachment_path) }}">{{ $n->attachment_original_name ?? 'Download' }}</a></div>
             @endif
           </div>
           <div class="col-12">
