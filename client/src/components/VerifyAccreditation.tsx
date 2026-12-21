@@ -4,9 +4,9 @@ import {
   Loader2,
   AlertCircle,
   BadgeCheck,
-  BadgeX,
-  ShieldCheck,
+  MapPin,
   ShieldX,
+  ShieldCheck,
   UserRound,
   Briefcase,
 } from "lucide-react";
@@ -19,8 +19,9 @@ interface VerificationData {
   surname?: string;
   full_name?: string;
   category?: string;
-  designation?: string;
-  employment_type?: string | null;
+  region?: string;
+  scope?: string;
+  journalist_scope?: string;
   status?: string;
   issued_at?: string;
   expires_at?: string;
@@ -34,11 +35,15 @@ interface VerificationResult {
   data?: VerificationData;
 }
 
-const EMPLOYMENT_LABELS: Record<string, string> = {
-  employed: "Employed (worker)",
-  freelancer: "Freelancer",
-  student: "Student",
-  unemployed: "Not employed",
+const CATEGORY_LABELS: Record<string, string> = {
+  JE: "Full-time employed media practitioner",
+  JF: "Freelance journalist",
+  JO: "Journalist with a foreign media office",
+  JS: "Journalist stringing for a foreign media service",
+  JM: "Journalist reporting locally and abroad",
+  JP: "Content creation, photography or public relations",
+  JD: "Digital and social media practitioner",
+  JT: "Foreign journalist on a temporary permit",
 };
 
 function formatDate(value?: string) {
@@ -53,11 +58,25 @@ function personName(data: VerificationData) {
   return firstAndSurname || data.full_name?.trim() || "—";
 }
 
-function professionLabel(category?: string) {
+function categoryLabel(category?: string) {
   if (!category) return "";
-  return ["local", "foreign"].includes(category.trim().toLowerCase())
-    ? "Media Practitioner"
-    : category;
+  const normalized = category.trim();
+  if (["local", "foreign"].includes(normalized.toLowerCase())) return "Media Practitioner";
+  return CATEGORY_LABELS[normalized.toUpperCase()] || normalized;
+}
+
+function regionLabel(data?: VerificationData) {
+  const explicit = data?.region || data?.scope || data?.journalist_scope;
+  const category = data?.category?.trim();
+  const value = explicit || (category && ["local", "foreign"].includes(category.toLowerCase()) ? category : "");
+  if (value) {
+    const normalized = value.trim().toLowerCase();
+    if (normalized === "local") return "Local";
+    if (normalized === "foreign") return "Foreign";
+  }
+  if (category?.toUpperCase() === "JT") return "Foreign";
+  if (category && /^(JE|JF|JO|JS|JM|JP|JD)$/i.test(category)) return "Local";
+  return "";
 }
 
 function Field({ label, value, icon: Icon }: { label: string; value?: string; icon: React.ComponentType<{ className?: string; style?: React.CSSProperties }> }) {
@@ -65,11 +84,11 @@ function Field({ label, value, icon: Icon }: { label: string; value?: string; ic
   return (
     <div className="flex items-start gap-3 py-3" style={{ borderTop: "1px solid var(--neutral-100)" }}>
       <Icon className="w-5 h-5 mt-0.5 flex-shrink-0" style={{ color: "var(--primary)" }} />
-      <div>
+      <div className="min-w-0">
         <p className="text-xs font-semibold uppercase tracking-wide m-0" style={{ color: "var(--neutral-400)" }}>
           {label}
         </p>
-        <p className="text-base m-0 mt-0.5" style={{ color: "var(--neutral-800)" }}>
+        <p className="text-base m-0 mt-0.5 break-words" style={{ color: "var(--neutral-800)" }}>
           {value}
         </p>
       </div>
@@ -125,8 +144,8 @@ export default function VerifyAccreditation() {
   const isSuccess = result?.status === "success" && result?.valid === true;
   const isInactive = result?.status === "invalid";
   const isNotFound = result?.status === "not_found";
-  const employmentLabel = data?.employment_type ? EMPLOYMENT_LABELS[data.employment_type] ?? data.employment_type : "";
-  const profession = professionLabel(data?.category);
+  const category = categoryLabel(data?.category);
+  const region = regionLabel(data);
 
   return (
     <div>
@@ -238,32 +257,10 @@ export default function VerifyAccreditation() {
           </div>
 
           <div className="bg-white p-6 md:p-8">
-            <p className="text-xs font-semibold uppercase tracking-wide m-0 mb-1" style={{ color: "var(--neutral-400)" }}>
-              Practitioner
-            </p>
-            <h3 className="m-0 mb-4" style={{ color: "var(--neutral-900)" }}>
-              {personName(data)}
-            </h3>
-
-            <div className="flex flex-wrap gap-2 mb-2">
-              {employmentLabel && (
-                <span
-                  className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold"
-                  style={
-                    data.employment_type === "freelancer"
-                      ? { background: "var(--accent-soft)", color: "var(--accent-dark)" }
-                      : { background: "var(--primary-lighter)", color: "var(--primary-dark)" }
-                  }
-                >
-                  <Briefcase className="w-3.5 h-3.5" />
-                  {employmentLabel}
-                </span>
-              )}
-            </div>
-
-            <Field label="Designation" value={data.designation} icon={UserRound} />
-            {profession && <Field label="Profession" value={profession} icon={Briefcase} />}
+            <Field label="Name" value={personName(data)} icon={UserRound} />
+            <Field label="Category" value={category} icon={Briefcase} />
             <Field label="Valid Until" value={formatDate(data.expires_at)} icon={ShieldCheck} />
+            <Field label="Region" value={region} icon={MapPin} />
 
             <button
               type="button"

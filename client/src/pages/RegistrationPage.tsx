@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { Building2, FileText, CheckCircle, X, ExternalLink } from "lucide-react";
+import { Building2, FileText, CheckCircle, X, ExternalLink, ShieldCheck } from "lucide-react";
 import { useLanguage } from "../i18n/LanguageContext";
 import PageHero from "../components/PageHero";
 import { openMediaHouseAuth } from "../lib/portalAuth";
@@ -192,6 +192,21 @@ export default function RegistrationPage({ onNavigate }: RegistrationPageProps) 
                   Renew Now <ExternalLink className="w-4 h-4" />
                 </button>
               </div>
+            </div>
+
+            <div className="mt-8 text-center">
+              <p className="text-sm mb-3" style={{ color: "var(--neutral-600)" }}>
+                Already registered? Confirm a media house registration number is genuine.
+              </p>
+              <button
+                type="button"
+                onClick={() => onNavigate("verify-media-house")}
+                className="py-3 px-7 rounded-xl font-semibold border-2 cursor-pointer inline-flex items-center justify-center gap-2"
+                style={{ borderColor: "var(--primary)", background: "#fff", color: "var(--primary)" }}
+                data-testid="button-verify-media-house"
+              >
+                <ShieldCheck className="w-5 h-5" /> Verify Media House
+              </button>
             </div>
           </div>
         </div>

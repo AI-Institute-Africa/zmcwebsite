@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent, screen } from "@testing-library/react";
+import { fireEvent, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import ContactPage from "./ContactPage";
 import { SubscribeProvider } from "../components/SubscribeDialog";
@@ -53,7 +53,9 @@ describe("ContactPage", () => {
     expect(screen.getByTestId("text-switchboard-0")).toHaveTextContent("+263 242 253509/10");
     expect(screen.getByTestId("text-directline-0")).toHaveTextContent("+263 242 253463");
     expect(screen.getByTestId("text-hotline")).toHaveTextContent("0719 299 150");
+    expect(screen.getByTestId("text-hotline").querySelector("a")).toHaveAttribute("href", "tel:0719299150");
     expect(screen.getByTestId("text-whatsapp")).toHaveTextContent("0719 299 150");
+    expect(screen.getByTestId("text-whatsapp").querySelector("a")).toHaveAttribute("href", "https://wa.me/263719299150");
     expect(screen.getByTestId("text-email")).toHaveAttribute("href", "mailto:info@zmc.org.zw");
     expect(screen.getByTestId("text-hours")).toHaveTextContent("Mon - Fri");
   });
@@ -63,6 +65,34 @@ describe("ContactPage", () => {
     await screen.findByTestId("card-office-bulawayo");
     expect(screen.getByTestId("card-office-bulawayo")).toHaveTextContent("+263 713 879 044");
     expect(screen.getByTestId("iframe-google-map")).toHaveAttribute("title", "Head Office - Harare Location");
+  });
+
+  it("keeps the head office out of regional cards and fills missing Bulawayo details", async () => {
+    getOfficesMock.mockResolvedValue({
+      data: [
+        { id: 1, code: "HQ", name: "Head Office (Harare)", region: "Harare", address: "Harare address" },
+        { id: 2, code: "BYO", name: "Bulawayo Regional Office", region: "Bulawayo", address: "", phone: "" },
+      ],
+    });
+
+    setup();
+
+    expect(await screen.findByText("Bulawayo Regional Office")).toBeInTheDocument();
+    await waitFor(() => expect(screen.queryByTestId("card-office-harare")).not.toBeInTheDocument());
+    expect(screen.getByTestId("card-office-bulawayo")).toHaveTextContent(
+      "17 Rylanders Court, Windsor Park Complex, 16th Avenue, Famona, Bulawayo",
+    );
+    expect(screen.getByTestId("card-office-bulawayo")).toHaveTextContent("+263 713 879 044");
+    expect(screen.getByTestId("card-office-bulawayo").querySelector('a[href="tel:+263713879044"]')).toBeInTheDocument();
+  });
+
+  it("keeps the Bulawayo fallback when the offices API is unavailable", async () => {
+    getOfficesMock.mockRejectedValueOnce(new Error("Network unavailable"));
+
+    setup();
+
+    expect(await screen.findByTestId("card-office-bulawayo")).toHaveTextContent("17 Rylanders Court");
+    expect(screen.queryByTestId("card-office-harare")).not.toBeInTheDocument();
   });
 
   it("submits the contact form to the API", async () => {

@@ -48,9 +48,8 @@ describe("VerifyAccreditation", () => {
         accreditation_number: "ZMC/ACC/2026/0001",
         first_name: "Tendai",
         surname: "Moyo",
-        designation: "Senior Reporter",
         category: "Journalist",
-        employment_type: "employed",
+        region: "local",
         expires_at: "2027-06-30T00:00:00Z",
       },
     });
@@ -59,25 +58,30 @@ describe("VerifyAccreditation", () => {
 
     expect(await screen.findByText("Valid & Active Accreditation")).toBeInTheDocument();
     expect(screen.getByText("Tendai Moyo")).toBeInTheDocument();
-    expect(screen.getByText("Employed (worker)")).toBeInTheDocument();
-    expect(screen.getByText("Senior Reporter")).toBeInTheDocument();
     expect(screen.getByText("Journalist")).toBeInTheDocument();
+    expect(screen.getByText("Category")).toBeInTheDocument();
+    expect(screen.getByText("Valid Until")).toBeInTheDocument();
+    expect(screen.getByText("Region")).toBeInTheDocument();
+    expect(screen.getByText("Local")).toBeInTheDocument();
+    expect(screen.queryByText("Designation")).not.toBeInTheDocument();
+    expect(screen.queryByText("Senior Reporter")).not.toBeInTheDocument();
     // Sensitive details are not shown publicly.
     expect(screen.queryByText("Zimbabwean")).not.toBeInTheDocument();
     expect(verifyAccreditation).toHaveBeenCalledWith("ZMC/ACC/2026/0001");
   });
 
-  it("labels a freelancer with the freelancer badge", async () => {
+  it("shows the category without employment details", async () => {
     verifyAccreditation.mockResolvedValue({
       status: "success",
       valid: true,
-      data: { full_name: "Rudo Chikafu", employment_type: "freelancer" },
+      data: { full_name: "Rudo Chikafu", category: "JF" },
     });
 
     await submitNumber("ZMC/ACC/2026/0002");
 
-    expect(await screen.findByText("Freelancer")).toBeInTheDocument();
+    expect(await screen.findByText("Freelance journalist")).toBeInTheDocument();
     expect(screen.getByText("Rudo Chikafu")).toBeInTheDocument();
+    expect(screen.getByText("Local")).toBeInTheDocument();
   });
 
   it.each(["Local", "foreign"])("shows Media Practitioner for the %s scope", async (category) => {
@@ -90,7 +94,23 @@ describe("VerifyAccreditation", () => {
     await submitNumber("ZMC/ACC/2026/0005");
 
     expect(await screen.findByText("Media Practitioner")).toBeInTheDocument();
-    expect(screen.queryByText(category)).not.toBeInTheDocument();
+    expect(screen.getByText("Category")).toBeInTheDocument();
+    expect(screen.getByText("Region")).toBeInTheDocument();
+    expect(screen.getByText(category.toLowerCase() === "local" ? "Local" : "Foreign")).toBeInTheDocument();
+    expect(screen.getByText("Category").parentElement).toHaveTextContent("Media Practitioner");
+  });
+
+  it("shows a readable category and region for foreign category codes", async () => {
+    verifyAccreditation.mockResolvedValue({
+      status: "success",
+      valid: true,
+      data: { full_name: "Rudo Chikafu", category: "JT" },
+    });
+
+    await submitNumber("ZMC/ACC/2026/0006");
+
+    expect(await screen.findByText("Foreign journalist on a temporary permit")).toBeInTheDocument();
+    expect(screen.getByText("Foreign")).toBeInTheDocument();
   });
 
   it("shows the not-found state when there is no matching record", async () => {

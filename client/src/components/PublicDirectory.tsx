@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Search, Loader2, AlertCircle, Inbox, FileDown, Download } from "lucide-react";
+import { Search, Loader2, AlertCircle, Inbox, FileSpreadsheet, Download } from "lucide-react";
 import { portalApi } from "../lib/api";
 import { exportTableToPdf, type PdfColumn } from "../lib/pdfExport";
 
@@ -20,6 +20,8 @@ interface DirectoryRecord {
   job_title?: string;
   accreditation_number?: string;
   registration_no?: string;
+  website?: string | null;
+  social_media?: string | null;
   province?: string;
   issued_at?: string | null;
   expires_at?: string | null;
@@ -34,6 +36,15 @@ const formatDate = (value?: string | null) => {
   return d.toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" });
 };
 
+const externalUrl = (value: string) => {
+  try {
+    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`);
+    return ["http:", "https:"].includes(url.protocol) ? url.toString() : null;
+  } catch {
+    return null;
+  }
+};
+
 export default function PublicDirectory({ variant }: PublicDirectoryProps) {
   const isPractitioner = variant === "practitioners";
 
@@ -45,7 +56,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
   const [page, setPage] = useState(1);
   const [lastPage, setLastPage] = useState(1);
   const [total, setTotal] = useState(0);
-  const [exporting, setExporting] = useState<null | "pdf" | "legacy">(null);
+  const [exporting, setExporting] = useState<null | "pdf" | "csv">(null);
   const [exportError, setExportError] = useState("");
 
   useEffect(() => {
@@ -106,12 +117,10 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
         { header: "Job Title", key: "jobTitle" },
       ]
     : [
-        { header: "#", key: "index" },
         { header: "Media House", key: "mediaHouse" },
-        { header: "Registration Number", key: "registrationNumber" },
         { header: "Province", key: "province" },
-        { header: "Approved On", key: "approvedOn" },
-        { header: "Valid Until", key: "validUntil" },
+        { header: "Website/Social Media", key: "website" },
+        { header: "Expires On", key: "expiresOn" },
       ];
 
   const displayName = (record: DirectoryRecord) => {
@@ -129,12 +138,10 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
           jobTitle: record.job_title?.trim() || "—",
         }
       : {
-          index: String(index),
           mediaHouse: displayName(record),
-          registrationNumber: record.registration_no?.trim() || "—",
           province: record.province?.trim() || "—",
-          approvedOn: formatDate(record.issued_at),
-          validUntil: formatDate(record.expires_at),
+          website: record.website?.trim() || record.social_media?.trim() || "—",
+          expiresOn: formatDate(record.expires_at),
         };
 
   const fetchAllRecords = async (applySearch: boolean): Promise<DirectoryRecord[]> => {
@@ -155,25 +162,37 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
     return all;
   };
 
-  const runExport = async (mode: "pdf" | "legacy") => {
+  const runExport = async (mode: "pdf" | "csv") => {
     if (exporting) return;
     setExporting(mode);
     setExportError("");
     try {
-      const all = await fetchAllRecords(mode === "pdf");
+      const all = await fetchAllRecords(true);
       if (all.length === 0) {
         setExportError("There are no records to export.");
         return;
       }
       const rows = all.map((record, index) => toRow(record, index + 1));
-      if (mode === "legacy") {
-        await exportTableToPdf({
-          title: "Registered Media Houses — Legacy List",
-          subtitle: `${rows.length} ${rows.length === 1 ? "record" : "records"}  •  Zimbabwe Media Commission`,
-          columns,
-          rows,
-          filename: "registered-media-houses-legacy-list.pdf",
-        });
+      if (mode === "csv") {
+        const escapeCsv = (value: string) => {
+          const safeValue = /^[=+@\-\t\r]/.test(value) ? `'${value}` : value;
+          return `"${safeValue.replace(/"/g, '""')}"`;
+        };
+        const csv = [
+          columns.map((column) => column.header),
+          ...rows.map((row) => columns.map((column) => row[column.key] ?? "")),
+        ]
+          .map((line) => line.map(escapeCsv).join(","))
+          .join("\r\n");
+        const blob = new Blob([`\uFEFF${csv}`], { type: "text/csv;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "registered-media-houses.csv";
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        window.setTimeout(() => URL.revokeObjectURL(url), 0);
       } else {
         await exportTableToPdf({
           title,
@@ -205,7 +224,7 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
   };
 
   const exportButtonStyle = { background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" } as const;
-  const legacyButtonStyle = { background: "#fff", color: "var(--primary-dark)", border: "2px solid var(--primary)" } as const;
+  const csvButtonStyle = { background: "#fff", color: "var(--primary-dark)", border: "2px solid var(--primary)" } as const;
 
   return (
     <div>
@@ -234,14 +253,14 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
             {!isPractitioner && (
               <button
                 type="button"
-                onClick={() => runExport("legacy")}
+                onClick={() => runExport("csv")}
                 disabled={!!exporting || loading}
                 className="py-2.5 px-4 rounded-xl font-semibold cursor-pointer flex items-center gap-2 text-sm disabled:opacity-60 disabled:cursor-not-allowed"
-                style={legacyButtonStyle}
-                data-testid="button-download-legacy-list"
+                style={csvButtonStyle}
+                data-testid="button-export-csv-mediahouses"
               >
-                {exporting === "legacy" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileDown className="w-4 h-4" />}
-                Download Legacy List
+                {exporting === "csv" ? <Loader2 className="w-4 h-4 animate-spin" /> : <FileSpreadsheet className="w-4 h-4" />}
+                Download CSV (Excel-compatible)
               </button>
             )}
             <button
@@ -356,7 +375,17 @@ export default function PublicDirectory({ variant }: PublicDirectoryProps) {
                   >
                     {columns.map((col) => (
                       <td key={col.key} className="px-4 py-3 align-top" style={{ color: "var(--neutral-700)" }}>
-                        {col.key === "status" ? statusBadge(row[col.key]) : row[col.key]}
+                        {col.key === "status" ? statusBadge(row[col.key]) : col.key === "website" && row[col.key] !== "—" ? (
+                          <a
+                            href={externalUrl(row[col.key]) || undefined}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="break-all underline"
+                            style={{ color: "var(--primary)" }}
+                          >
+                            {row[col.key]}
+                          </a>
+                        ) : row[col.key]}
                       </td>
                     ))}
                   </tr>

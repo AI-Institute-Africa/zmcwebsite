@@ -71,9 +71,10 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
   const websiteSettings = useWebsiteSettings();
   const [formSubmitted, setFormSubmitted] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [regionals, setRegionals] = useState<RegionalOffice[]>(OFFICES.filter((o) => !o.isHeadOffice));
-  const [officesLoaded, setOfficesLoaded] = useState(false);
 
+  const formRef = useRef<HTMLFormElement>(null);
   const nameRef = useRef<HTMLInputElement>(null);
   const lastnameRef = useRef<HTMLInputElement>(null);
   const emailRef = useRef<HTMLInputElement>(null);
@@ -88,31 +89,69 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
       .getOffices()
       .then((response: any) => {
         if (!active) return;
-        const list = response?.data ?? response ?? [];
-        setRegionals(
-          list.map((o: any) => ({
-            id: String(o.id ?? o.code),
+        const list = Array.isArray(response?.data)
+          ? response.data
+          : Array.isArray(response)
+            ? response
+            : [];
+        const apiRegionals: RegionalOffice[] = list
+          .filter((o: any) => {
+            const code = String(o.code || "").trim().toLowerCase();
+            const name = String(o.name || "").trim();
+            return code !== "hq" && !/^(head office|headquarters)\b/i.test(name);
+          })
+          .map((o: any) => ({
+            id: String(o.id ?? o.code ?? o.region ?? o.name),
             name: o.name,
             city: o.region,
             address: o.address,
             phone: o.phone,
             email: o.email,
             hours: o.schedule,
-          })),
+          }));
+
+        const regionalDefaults = OFFICES.filter((office) => !office.isHeadOffice);
+        const matchesDefault = (office: RegionalOffice, fallback: RegionalOffice) =>
+          office.city?.trim().toLowerCase() === fallback.city?.trim().toLowerCase() ||
+          office.id.trim().toLowerCase() === fallback.id.trim().toLowerCase() ||
+          office.name.toLowerCase().includes(fallback.city?.toLowerCase() || "");
+
+        const mergedDefaults = regionalDefaults.map((fallback) => {
+          const live = apiRegionals.find((office) => matchesDefault(office, fallback));
+          if (!live) return fallback;
+          return {
+            ...fallback,
+            ...live,
+            id: fallback.id,
+            name: live.name || fallback.name,
+            city: live.city || fallback.city,
+            address: live.address || fallback.address,
+            phone: live.phone || fallback.phone,
+            email: live.email || fallback.email,
+            hours: live.hours || fallback.hours,
+          };
+        });
+        const additionalRegionals = apiRegionals.filter(
+          (office) => !regionalDefaults.some((fallback) => matchesDefault(office, fallback)),
         );
-        setOfficesLoaded(true);
+        setRegionals([...mergedDefaults, ...additionalRegionals]);
       })
-      .catch(() => {
-        if (active) setOfficesLoaded(true);
-      });
+      .catch(() => undefined);
 
     return () => {
       active = false;
     };
   }, []);
 
+  useEffect(() => {
+    if (!formSubmitted) return;
+    const timeout = window.setTimeout(() => setFormSubmitted(false), 5000);
+    return () => window.clearTimeout(timeout);
+  }, [formSubmitted]);
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (isSubmitting) return;
     setSubmitError("");
 
     const firstName = (nameRef.current?.value || "").trim();
@@ -128,6 +167,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
       return;
     }
 
+    setIsSubmitting(true);
     try {
       await portalApi.submitContact({
         full_name: fullName,
@@ -136,10 +176,12 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
         subject,
         message,
       });
+      formRef.current?.reset();
       setFormSubmitted(true);
-      setTimeout(() => setFormSubmitted(false), 5000);
-    } catch (err: any) {
-      setSubmitError(err.message || "Failed to send your message. Please try again.");
+    } catch (err: unknown) {
+      setSubmitError(err instanceof Error ? err.message : "Failed to send your message. Please try again.");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -170,11 +212,11 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
       {/* Content */}
       <div className="py-12 md:py-16 px-4 md:px-8">
         <div className="max-w-[1200px] mx-auto">
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-12">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-12">
             {/* Contact Form */}
             <div>
               <div
-                className="bg-white rounded-[20px] p-10"
+                className="bg-white rounded-[20px] p-5 sm:p-8 lg:p-10"
                 style={{ boxShadow: "var(--shadow-sm)", border: "1px solid var(--neutral-100)" }}
               >
                 <h2 className="mb-6" style={{ color: "var(--primary)", borderBottom: "2px solid var(--primary-lighter)", paddingBottom: "0.75rem" }}>
@@ -182,7 +224,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                 </h2>
 
                 {formSubmitted ? (
-                  <div className="text-center py-12">
+                  <div className="text-center py-12" role="status">
                     <div
                       className="w-20 h-20 rounded-full mx-auto mb-6 flex items-center justify-center text-white"
                       style={{ background: "linear-gradient(135deg, #22c55e 0%, #16a34a 100%)" }}
@@ -193,13 +235,14 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                     <p style={{ color: "var(--neutral-600)" }}>Thank you for contacting us. We'll respond within 24-48 hours.</p>
                   </div>
                 ) : (
-                  <form onSubmit={handleSubmit}>
+                  <form ref={formRef} onSubmit={handleSubmit}>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                       <div>
                         <label htmlFor="contact-first" className="block mb-2 font-medium text-[0.9rem]" style={{ color: "var(--neutral-700)" }}>{t.pages.contact.fullName} *</label>
                         <input
                           type="text"
                           required
+                          autoComplete="given-name"
                           className="w-full py-3 px-4 rounded-xl text-base transition-all focus:outline-none"
                           style={{ border: "2px solid var(--neutral-200)", background: "var(--neutral-50)" }}
                           id="contact-first"
@@ -212,6 +255,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                         <input
                           type="text"
                           required
+                          autoComplete="family-name"
                           className="w-full py-3 px-4 rounded-xl text-base transition-all focus:outline-none"
                           style={{ border: "2px solid var(--neutral-200)", background: "var(--neutral-50)" }}
                           id="contact-last"
@@ -225,6 +269,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                       <input
                         type="email"
                         required
+                        autoComplete="email"
                         className="w-full py-3 px-4 rounded-xl text-base transition-all focus:outline-none"
                         style={{ border: "2px solid var(--neutral-200)", background: "var(--neutral-50)" }}
                           id="contact-email"
@@ -236,6 +281,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                       <label htmlFor="contact-phone" className="block mb-2 font-medium text-[0.9rem]" style={{ color: "var(--neutral-700)" }}>{t.pages.contact.phone}</label>
                       <input
                         type="tel"
+                        autoComplete="tel"
                         className="w-full py-3 px-4 rounded-xl text-base transition-all focus:outline-none"
                         style={{ border: "2px solid var(--neutral-200)", background: "var(--neutral-50)" }}
                           id="contact-phone"
@@ -275,18 +321,19 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                       />
                     </div>
                     {submitError && (
-                      <div className="mt-3 p-3 rounded-xl text-sm" style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c" }}>
+                        <div role="alert" className="mt-3 p-3 rounded-xl text-sm" style={{ background: "#fef2f2", border: "1px solid #fecaca", color: "#b91c1c" }}>
                         {submitError}
                       </div>
                     )}
                     <button
                       type="submit"
+                      disabled={isSubmitting}
                       className="w-full py-4 rounded-xl font-semibold text-base border-none cursor-pointer text-white flex items-center justify-center gap-2"
-                      style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)" }}
+                      style={{ background: "linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%)", opacity: isSubmitting ? 0.75 : 1, cursor: isSubmitting ? "wait" : "pointer" }}
                       data-testid="button-send-message"
                     >
                       <Send className="w-5 h-5" />
-                      {t.pages.contact.send}
+                      {isSubmitting ? "Sending…" : t.pages.contact.send}
                     </button>
 
                     <div className="mt-4 pt-4" style={{ borderTop: "1px solid var(--neutral-100)" }}>
@@ -350,7 +397,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                       <div>
                         <p className="font-medium text-[0.9rem] mb-1" style={{ color: "var(--neutral-700)" }}>Switchboard</p>
                         {headSwitchboard.map((num, i) => (
-                          <p key={i} className="text-[0.95rem] whitespace-nowrap" style={{ color: "var(--neutral-600)" }} data-testid={`text-switchboard-${i}`}>{num}</p>
+                        <p key={i} className="text-[0.95rem] break-words" style={{ color: "var(--neutral-600)" }} data-testid={`text-switchboard-${i}`}>{num}</p>
                         ))}
                       </div>
                     </div>
@@ -361,7 +408,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                       <div>
                         <p className="font-medium text-[0.9rem] mb-1" style={{ color: "var(--neutral-700)" }}>Direct Lines</p>
                         {headDirectLines.map((num, i) => (
-                          <p key={i} className="text-[0.95rem] whitespace-nowrap" style={{ color: "var(--neutral-600)" }} data-testid={`text-directline-${i}`}>{num}</p>
+                        <p key={i} className="text-[0.95rem] break-words" style={{ color: "var(--neutral-600)" }} data-testid={`text-directline-${i}`}>{num}</p>
                         ))}
                       </div>
                     </div>
@@ -371,7 +418,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                       <Phone className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--primary)" }} />
                       <div>
                         <p className="font-medium text-[0.9rem] mb-1" style={{ color: "var(--neutral-700)" }}>Hotline</p>
-                        <p className="text-[0.95rem] whitespace-nowrap" style={{ color: "var(--neutral-600)" }} data-testid="text-hotline"><a href={`https://wa.me/${head.hotline.replace(/\D/g, "").replace(/^0/, "263")}`} target="_blank" rel="noopener noreferrer" className="no-underline hover:underline" style={{ color: "var(--primary)" }}>{head.hotline}</a></p>
+                        <p className="text-[0.95rem] break-words" style={{ color: "var(--neutral-600)" }} data-testid="text-hotline"><a href={`tel:${head.hotline.replace(/[^\d+]/g, "")}`} className="no-underline hover:underline" style={{ color: "var(--primary)" }}>{head.hotline}</a></p>
                       </div>
                     </div>
                   )}
@@ -380,7 +427,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                       <MessageCircle className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--primary)" }} />
                       <div>
                         <p className="font-medium text-[0.9rem] mb-1" style={{ color: "var(--neutral-700)" }}>WhatsApp</p>
-                        <p className="text-[0.95rem] whitespace-nowrap" style={{ color: "var(--neutral-600)" }} data-testid="text-whatsapp">{head.whatsapp}</p>
+                        <p className="text-[0.95rem] break-words" style={{ color: "var(--neutral-600)" }} data-testid="text-whatsapp"><a href={`https://wa.me/${head.whatsapp.replace(/\D/g, "").replace(/^0/, "263")}`} target="_blank" rel="noopener noreferrer" className="no-underline hover:underline" style={{ color: "var(--primary)" }}>{head.whatsapp}</a></p>
                       </div>
                     </div>
                   )}
@@ -398,7 +445,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                       <Clock className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--primary)" }} />
                       <div>
                         <p className="font-medium text-[0.9rem] mb-1" style={{ color: "var(--neutral-700)" }}>Office Hours</p>
-                        <p className="text-[0.95rem] whitespace-nowrap" style={{ color: "var(--neutral-600)" }} data-testid="text-hours">{head.hours}</p>
+                        <p className="text-[0.95rem] break-words" style={{ color: "var(--neutral-600)" }} data-testid="text-hours">{head.hours}</p>
                       </div>
                     </div>
                   )}
@@ -409,7 +456,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
               {regionals.map((office) => (
                 <div
                   key={office.id}
-                  className="bg-white rounded-[20px] p-8 mb-6"
+                  className="bg-white rounded-[20px] p-5 sm:p-8 mb-6"
                   style={{ boxShadow: "var(--shadow-sm)", border: "1px solid var(--neutral-100)" }}
                   data-testid={`card-office-${office.city?.toLowerCase() || office.id}`}
                 >
@@ -423,6 +470,11 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                     <h3 className="m-0" style={{ color: "var(--primary-dark)" }}>{office.name}</h3>
                   </div>
                   <div className="space-y-4">
+                    {!office.address && !office.phone && !office.email && !office.hours && (
+                      <p className="m-0 rounded-lg px-4 py-3 text-sm" style={{ background: "var(--neutral-50)", color: "var(--neutral-600)" }}>
+                        Contact details are currently unavailable. Please contact the Head Office for assistance.
+                      </p>
+                    )}
                     {office.address && (
                       <div className="flex items-start gap-4">
                         <MapPin className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--primary)" }} />
@@ -437,7 +489,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                         <Phone className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--primary)" }} />
                         <div>
                           <p className="font-medium text-[0.9rem] mb-1" style={{ color: "var(--neutral-700)" }}>Contact Number</p>
-                          <p className="text-[0.95rem] whitespace-nowrap" style={{ color: "var(--neutral-600)" }}>{office.phone}</p>
+                          <a href={`tel:${office.phone.replace(/[^\d+]/g, "")}`} className="text-[0.95rem] break-words no-underline hover:underline" style={{ color: "var(--primary)" }}>{office.phone}</a>
                         </div>
                       </div>
                     )}
@@ -455,7 +507,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
                         <Clock className="w-5 h-5 mt-1 flex-shrink-0" style={{ color: "var(--primary)" }} />
                         <div>
                           <p className="font-medium text-[0.9rem] mb-1" style={{ color: "var(--neutral-700)" }}>Office Hours</p>
-                          <p className="text-[0.95rem] whitespace-nowrap" style={{ color: "var(--neutral-600)" }}>{office.hours}</p>
+                          <p className="text-[0.95rem] break-words" style={{ color: "var(--neutral-600)" }}>{office.hours}</p>
                         </div>
                       </div>
                     )}
@@ -465,7 +517,7 @@ export default function ContactPage({ onNavigate }: ContactPageProps) {
 
               {/* Google Maps Embed */}
               <div
-                className="rounded-[20px] overflow-hidden h-[250px]"
+                className="rounded-[20px] overflow-hidden h-[220px] sm:h-[280px]"
                 style={{ border: "1px solid var(--neutral-200)" }}
                 data-testid="map-embed"
               >

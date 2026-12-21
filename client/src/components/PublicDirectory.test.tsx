@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import PublicDirectory from "./PublicDirectory";
@@ -29,6 +29,11 @@ describe("PublicDirectory", () => {
     exportPdf.mockReset().mockResolvedValue(undefined);
   });
 
+  afterEach(() => {
+    vi.restoreAllMocks();
+    vi.unstubAllGlobals();
+  });
+
   it("renders the practitioners variant heading with no legacy list button", async () => {
     renderWithProviders(<PublicDirectory variant="practitioners" />);
 
@@ -38,13 +43,88 @@ describe("PublicDirectory", () => {
     await screen.findByText("No records to display yet");
   });
 
-  it("renders the media houses variant with the legacy list button", async () => {
+  it("renders the media houses variant with CSV and PDF export buttons", async () => {
     renderWithProviders(<PublicDirectory variant="mediahouses" />);
 
     expect(screen.getByRole("heading", { name: "Registered Media Houses" })).toBeInTheDocument();
-    expect(screen.getByTestId("button-download-legacy-list")).toBeInTheDocument();
+    expect(screen.getByTestId("button-export-csv-mediahouses")).toBeInTheDocument();
+    expect(screen.queryByTestId("button-download-legacy-list")).not.toBeInTheDocument();
     expect(screen.getByTestId("button-export-pdf-mediahouses")).toBeInTheDocument();
     await screen.findByText("No records to display yet");
+  });
+
+  it("downloads an Excel-compatible CSV of all matching media houses", async () => {
+    const NativeURL = globalThis.URL;
+    const createObjectURL = vi.fn((_blob: Blob) => "blob:registered-media-houses");
+    const revokeObjectURL = vi.fn();
+    vi.stubGlobal("URL", Object.assign(class extends NativeURL {}, { createObjectURL, revokeObjectURL }));
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => undefined);
+    getMediaHouses.mockResolvedValue({
+      data: [{ organisation_name: "ZMC News", province: "Harare", website: "zmc.org.zw" }],
+      meta: { last_page: 1, total: 1 },
+    });
+
+    const user = userEvent.setup();
+    renderWithProviders(<PublicDirectory variant="mediahouses" />);
+    await screen.findByTestId("directory-table-mediahouses");
+
+    await user.click(screen.getByTestId("button-export-csv-mediahouses"));
+
+    await waitFor(() => expect(createObjectURL).toHaveBeenCalledTimes(1));
+    expect(createObjectURL.mock.calls[0][0]).toBeInstanceOf(Blob);
+    expect((createObjectURL.mock.calls[0][0] as Blob).type).toBe("text/csv;charset=utf-8");
+    expect(click).toHaveBeenCalledTimes(1);
+  });
+
+  it("shows only the requested media house columns and links website or social details", async () => {
+    getMediaHouses.mockResolvedValue({
+      data: [
+        {
+          organisation_name: "ZMC News",
+          province: "Harare",
+          website: "zmcnews.co.zw",
+          issued_at: "2024-02-03",
+          expires_at: "2027-02-03",
+        },
+        {
+          organisation_name: "Bulawayo Media",
+          province: "Bulawayo",
+          social_media: "https://instagram.com/byomedia",
+        },
+      ],
+      meta: { last_page: 1, total: 2 },
+    });
+
+    renderWithProviders(<PublicDirectory variant="mediahouses" />);
+
+    const table = await screen.findByTestId("directory-table-mediahouses");
+    expect(Array.from(table.querySelectorAll("thead th")).map((th) => th.textContent)).toEqual([
+      "Media House",
+      "Province",
+      "Website/Social Media",
+      "Expires On",
+    ]);
+    expect(screen.getByTestId("directory-row-0")).toHaveTextContent("03 Feb 2027");
+    expect(screen.getByRole("link", { name: "zmcnews.co.zw" })).toHaveAttribute(
+      "href",
+      "https://zmcnews.co.zw/",
+    );
+    expect(screen.getByRole("link", { name: "https://instagram.com/byomedia" })).toBeInTheDocument();
+    expect(screen.queryByText("Registration Number")).not.toBeInTheDocument();
+
+    const user = userEvent.setup();
+    await user.click(screen.getByTestId("button-export-pdf-mediahouses"));
+    await waitFor(() => expect(exportPdf).toHaveBeenCalledTimes(1));
+    expect(exportPdf).toHaveBeenCalledWith(
+      expect.objectContaining({
+        columns: [
+          { header: "Media House", key: "mediaHouse" },
+          { header: "Province", key: "province" },
+          { header: "Website/Social Media", key: "website" },
+          { header: "Expires On", key: "expiresOn" },
+        ],
+      }),
+    );
   });
 
   it("renders practitioner rows with only name, profession and job title", async () => {

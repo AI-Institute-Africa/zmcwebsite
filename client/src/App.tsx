@@ -19,6 +19,7 @@ const AboutPage = lazy(() => import("./pages/AboutPage"));
 const AccreditationPage = lazy(() => import("./pages/AccreditationPage"));
 const AccreditedPractitionersPage = lazy(() => import("./pages/AccreditedPractitionersPage"));
 const VerifyAccreditationPage = lazy(() => import("./pages/VerifyAccreditationPage"));
+const VerifyMediaHousePage = lazy(() => import("./pages/VerifyMediaHousePage"));
 const RegistrationPage = lazy(() => import("./pages/RegistrationPage"));
 const RegisteredMediaHousesPage = lazy(() => import("./pages/RegisteredMediaHousesPage"));
 const ComplaintsPage = lazy(() => import("./pages/ComplaintsPage"));
@@ -71,6 +72,9 @@ function Router() {
       </Route>
       <Route path="/verify-accreditation">
         <VerifyAccreditationPage onNavigate={handleNavigate} />
+      </Route>
+      <Route path="/verify-media-house">
+        <VerifyMediaHousePage onNavigate={handleNavigate} />
       </Route>
       <Route path="/registration">
         <RegistrationPage onNavigate={handleNavigate} />
