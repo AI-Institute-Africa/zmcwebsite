@@ -3,11 +3,63 @@ import { createServer, type Server } from "http";
 import { storage } from "./storage";
 import { insertSubscriberSchema, complaintSchema, type ComplaintInput } from "@shared/schema";
 import { fromZodError } from "zod-validation-error";
-import { createSearchService, type SearchService } from "./search";
+import { createSearchService, detectIntent, type SearchService } from "./search";
 import { indexAgeHours } from "./indexWatch";
 import { HANDOFF_KINDS, HANDOFF_REASONS, createChatLogger, type ChatLogger, type ChatOutcome } from "./chatLog";
+import type { ChatSearchResponse } from "@shared/chatIndex";
 
 const SENDPULSE_URL = "https://api.sendpulse.com/smtp/emails";
+const PUBLIC_NEWS_URL = "https://portal.zmc.org.zw/api/v1/news?limit=3";
+const PRESS_RELEASES_URL = "https://zmc.org.zw/press-releases";
+let latestPressReleasesCache: { expiresAt: number; response: ChatSearchResponse } | null = null;
+
+/** Keep the most common live list question useful while the nightly index is unavailable. */
+async function liveLatestPressReleases(): Promise<ChatSearchResponse | null> {
+  if (latestPressReleasesCache && latestPressReleasesCache.expiresAt > Date.now()) {
+    return latestPressReleasesCache.response;
+  }
+  try {
+    const res = await fetch(PUBLIC_NEWS_URL, { signal: AbortSignal.timeout(5000) });
+    if (!res.ok) return null;
+    const payload = await res.json() as { data?: unknown };
+    if (!Array.isArray(payload.data)) return null;
+    const items = payload.data.slice(0, 3).flatMap((item: any) => {
+      if (!item || item.id == null || typeof item.title !== "string") return [];
+      const rawSummary = String(item.excerpt || item.summary || item.body || "");
+      const summary = rawSummary
+        .replace(/<(script|style)[^>]*>[\s\S]*?<\/\1>/gi, " ")
+        .replace(/<[^>]*>/g, " ")
+        .replace(/&nbsp;|&#160;/gi, " ")
+        .replace(/&amp;/gi, "&")
+        .replace(/&quot;/gi, '"')
+        .replace(/&#39;|&apos;/gi, "'")
+        .replace(/&lt;/gi, "<")
+        .replace(/&gt;/gi, ">")
+        .replace(/\s+/g, " ")
+        .replace(/\s+([.,!?;:])/g, "$1")
+        .trim()
+        .slice(0, 280);
+      return [{
+        title: item.title,
+        url: `${PRESS_RELEASES_URL}/${encodeURIComponent(String(item.id))}`,
+        source: "website" as const,
+        type: "press_release" as const,
+        ...(item.published_at || item.created_at ? { date: item.published_at || item.created_at } : {}),
+        ...(summary ? { summary } : {}),
+      }];
+    });
+    const response: ChatSearchResponse = {
+      confident: true,
+      answer: null,
+      related: [],
+      list: { type: "press", label: "press releases", listUrl: PRESS_RELEASES_URL, items },
+    };
+    latestPressReleasesCache = { expiresAt: Date.now() + 120_000, response };
+    return response;
+  } catch {
+    return null;
+  }
+}
 
 // ---------------------------------------------------------------------------
 // Email
@@ -97,13 +149,18 @@ export async function registerRoutes(
   // ---- Chatbot search (index built by script/crawl.ts) ----------------------
   const allowChat = createRateLimiter(CHAT_RATE_LIMIT);
 
-  app.get("/api/chat/search", (req, res) => {
+  app.get("/api/chat/search", async (req, res) => {
     if (!allowChat(req.ip || "unknown")) {
       return res.status(429).json({ message: "Too many questions. Please wait a moment." });
     }
     const q = typeof req.query.q === "string" ? req.query.q.trim().slice(0, CHAT_MAX_QUERY) : "";
     if (!q) return res.status(400).json({ message: "Missing question." });
-    const result = chatSearch.search(q);
+    let result = chatSearch.search(q);
+    const intent = detectIntent(q);
+    if (intent.rule?.key === "press" && intent.wantsList && (!result || !result.list || result.list.items.length === 0)) {
+      const liveResult = await liveLatestPressReleases();
+      if (liveResult?.list?.items.length) result = liveResult;
+    }
     if (!result) return res.status(503).json({ message: "Search index is not available yet." });
     const outcome: ChatOutcome = result.list
       ? result.list.none

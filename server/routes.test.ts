@@ -215,6 +215,44 @@ describe("chat search routes", () => {
     expect((await handoff({ kind: "fax", reason: "no_answer" })).status).toBe(400);
     expect((await handoff({ kind: "email", reason: "because" })).status).toBe(400);
   });
+
+  it("uses live press releases when search has no index or press records", async () => {
+    await new Promise<void>((resolve) => httpServer.close(() => resolve()));
+    const app = express();
+    app.use(express.json());
+    httpServer = createServer(app);
+    const noPressRecords = {
+      search: () => ({ confident: false, answer: null, related: [], list: { type: "press" as const, label: "press releases", listUrl: "https://zmc.org.zw/press-releases", items: [], none: true } }),
+      status: () => null,
+    };
+    await registerRoutes(httpServer, app, noPressRecords);
+    await new Promise<void>((resolve) => httpServer.listen(0, "127.0.0.1", resolve));
+    const base = `http://127.0.0.1:${(httpServer.address() as AddressInfo).port}`;
+
+    const fetchSpy = vi.spyOn(globalThis, "fetch").mockImplementation((input: any, init?: any) => {
+      const url = typeof input === "string" ? input : input?.url ?? String(input);
+      if (url === "https://portal.zmc.org.zw/api/v1/news?limit=3") {
+        return Promise.resolve(new Response(JSON.stringify({ data: [{
+          id: 14,
+          title: "A New Digital Chapter",
+          body: "<p>Latest <strong>news</strong>.</p><script>bad()</script>",
+          published_at: "2026-12-18T10:00:00Z",
+        }] }), { status: 200, headers: { "Content-Type": "application/json" } }));
+      }
+      return realFetch(input, init);
+    });
+
+    const res = await fetch(`${base}/api/chat/search?q=Latest%20press%20releases`);
+    expect(res.status).toBe(200);
+    const result = await res.json();
+    expect(result.list.items[0]).toMatchObject({
+      title: "A New Digital Chapter",
+      url: "https://zmc.org.zw/press-releases/14",
+      summary: "Latest news.",
+    });
+    expect(fetchSpy).toHaveBeenCalledWith("https://portal.zmc.org.zw/api/v1/news?limit=3", expect.anything());
+    fetchSpy.mockRestore();
+  });
 });
 
 describe("chat log privacy", () => {
